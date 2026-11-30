@@ -6,3 +6,11 @@ _Captured: 2026-11-30 · 4 file change(s)_
 
 ---
 
+## T02 — Pure helpers for review, PR text and cleanup
+
+Added queueTargets, cleanupRisk and reviewCount to src/shared/queueRules.js and the task branch of composePr in src/shared/prFlow.js, with tests in test/queueRules.test.js (3) and test/prFlow.test.js (1). A test pins that queueTargets' id equals specManager's queue worktree id.
+
+_Captured: 2026-11-30 · 4 file change(s)_
+
+---
+

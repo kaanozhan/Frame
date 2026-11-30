@@ -29660,16 +29660,17 @@
           "purpose": "The first paragraph under a markdown `## <heading>`, trimmed; '' when absent."
         },
         "composePr": {
-          "line": 87,
+          "line": 90,
           "params": [
             "{ spec = null",
+            "task = null",
             "commits = []",
             "branch = '' } = {}"
           ],
           "purpose": "Title and body for a workspace's PR."
         },
         "pickMergeMethod": {
-          "line": 114,
+          "line": 124,
           "params": [
             "allowed",
             "setting"
@@ -29677,7 +29678,7 @@
           "purpose": "The merge method to use: the project's setting when the repo allows it,"
         },
         "fixChecksPrompt": {
-          "line": 129,
+          "line": 139,
           "params": [
             "{ branch",
             "number",
@@ -29686,7 +29687,7 @@
           "purpose": "The prompt \"Fix failing checks\" hands the workspace's agent. It names the"
         },
         "offBranchError": {
-          "line": 150,
+          "line": 160,
           "params": [
             "{ branch",
             "headRef",
@@ -29695,14 +29696,14 @@
           "purpose": "Why a push must not run because the workspace's folder left its branch, or"
         },
         "explainPushError": {
-          "line": 168,
+          "line": 178,
           "params": [
             "error"
           ],
           "purpose": "A push error with the user's options appended when git could not reach the"
         },
         "isPushable": {
-          "line": 177,
+          "line": 187,
           "params": [
             "{ branch",
             "base }"
@@ -29710,7 +29711,7 @@
           "purpose": "A workspace branch may be pushed unless it is (or names) its own base."
         },
         "pushArgs": {
-          "line": 192,
+          "line": 202,
           "params": [
             "{ branch",
             "base",
@@ -29719,14 +29720,14 @@
           "purpose": "The argv for pushing a workspace branch (workspace-hardening L1). The push"
         },
         "parseConflicts": {
-          "line": 205,
+          "line": 215,
           "params": [
             "stdout"
           ],
           "purpose": "`git diff --name-only --diff-filter=U -z` → conflicted paths, in order, no duplicates."
         },
         "updateMenuState": {
-          "line": 220,
+          "line": 230,
           "params": [
             "{ behind = 0",
             "merging = false",
@@ -29736,7 +29737,7 @@
           "purpose": "The update items a workspace row offers: `[{ id, label }]`."
         },
         "conflictPrompt": {
-          "line": 233,
+          "line": 243,
           "params": [
             "{ branch",
             "base = 'main'",
@@ -29745,21 +29746,21 @@
           "purpose": "The prompt that hands an update's conflicts to an agent in the workspace."
         },
         "updateMessage": {
-          "line": 246,
+          "line": 256,
           "params": [
             "result"
           ],
           "purpose": "One sentence for the user about an update's result."
         },
         "mergeLanded": {
-          "line": 271,
+          "line": 281,
           "params": [
             "pr"
           ],
           "purpose": "Whether a PR read back after `gh pr merge` has actually merged. On a"
         },
         "baseForBranch": {
-          "line": 281,
+          "line": 291,
           "params": [
             "{ branch",
             "upstream",
@@ -29768,7 +29769,7 @@
           "purpose": "The base a workspace opened from an existing branch should record"
         }
       },
-      "sizeBytes": 13651,
+      "sizeBytes": 14210,
       "extraction": {
         "status": "parsed"
       },
@@ -29901,7 +29902,10 @@
         "queueWorktreeRel",
         "nextPhaseCommand",
         "startCommand",
-        "worktreeRoots"
+        "worktreeRoots",
+        "queueTargets",
+        "cleanupRisk",
+        "reviewCount"
       ],
       "depends": [],
       "functions": {
@@ -30128,15 +30132,39 @@
           ],
           "purpose": "The worktrees whose spec copies are live (plan D16): every item that has"
         },
+        "queueTargets": {
+          "line": 356,
+          "params": [
+            "items"
+          ],
+          "purpose": "Queue items as review / PR targets (queue-review-and-pr D4): every item"
+        },
+        "cleanupRisk": {
+          "line": 386,
+          "params": [
+            "{ dirty = 0",
+            "unmerged = 0",
+            "unpushed = 0",
+            "prMerged = false } = {}"
+          ],
+          "purpose": "Whether cleaning up a queue worktree would lose work (D8), or null."
+        },
+        "reviewCount": {
+          "line": 393,
+          "params": [
+            "items"
+          ],
+          "purpose": "Items waiting for the user's review."
+        },
         "nextPhaseCommand": {
-          "line": 351,
+          "line": 398,
           "params": [
             "phase"
           ],
           "purpose": "The next single phase for step-by-step (D20); null when nothing is left."
         },
         "startCommand": {
-          "line": 365,
+          "line": 412,
           "params": [
             "item",
             "phase"
@@ -30144,7 +30172,7 @@
           "purpose": "The spec command an item starts with: `spec.auto` in full auto, the next"
         }
       },
-      "sizeBytes": 15694,
+      "sizeBytes": 17468,
       "extraction": {
         "status": "parsed"
       },
@@ -30153,6 +30181,7 @@
         "purposes": {
           "activeCount": "2089280efd93d43e",
           "add": "bd493f157f7b1c25",
+          "cleanupRisk": "0fb2ba24b7015174",
           "deriveMissing": "bc56cf39b6d02f19",
           "homeOf": "5df436e951805108",
           "markInterrupted": "6fb3870448480177",
@@ -30161,10 +30190,12 @@
           "nextRunnable": "8213fa5bc87065a1",
           "normalizeItem": "efa71ec91679fc17",
           "normalizeQueue": "42b7b6df9584e712",
+          "queueTargets": "1eae4b67a6cfe13d",
           "queueWorktreeRel": "b8f5dc4c9f021f44",
           "refusal": "fa514f8257eccfd6",
           "remove": "6a0a0ca02b78e804",
           "reorder": "7794d1b9e4379f47",
+          "reviewCount": "3c58476afa118f85",
           "setConfirm": "2f575bc7887c1587",
           "setFlowMode": "b2a4594ca8024e1b",
           "setState": "c307d483ef40319d",
@@ -35170,7 +35201,7 @@
         "src/shared/prFlow"
       ],
       "functions": {},
-      "sizeBytes": 13032,
+      "sizeBytes": 13766,
       "extraction": {
         "status": "parsed"
       },
@@ -35334,7 +35365,7 @@
           ]
         }
       },
-      "sizeBytes": 9672,
+      "sizeBytes": 11691,
       "extraction": {
         "status": "parsed"
       }
@@ -40941,6 +40972,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d3763bc55e9d000fd2fa13667b3c9b427cea8a4cc2bba4597426d26ab3676940"
+    "revision": "c528a73495d0830aa8f911c79dc1b8a95d18ebfd097a5f2d21b040a63fad8f80"
   }
 }

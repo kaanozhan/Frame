@@ -166,3 +166,33 @@ test('normalizeQueue drops bad and duplicate items', () => {
   assert.strictEqual(n.parallel, 9);
   assert.deepStrictEqual(n.items.map((i) => [i.id, i.state]), [['a', 'queued']]);
 });
+
+// ─── Review and PRs (queue-review-and-pr) ─────────────────────
+
+test('queueTargets: items with a worktree, under the queue:<key> id', () => {
+  const items = [
+    { id: 'q1', kind: 'task', ref: 'task-a', title: 'A', state: 'review', worktree: { path: '/p/.frame/worktrees/queue-task-a', branch: 'frame/queue/task-a', base: 'main' }, terminalId: 'term-3' },
+    { id: 'q2', kind: 'spec', ref: 's', title: 'S', state: 'queued', worktree: null }
+  ];
+  const t = q.queueTargets(items);
+  assert.equal(t.length, 1);
+  assert.deepStrictEqual(
+    { id: t[0].id, name: t[0].name, path: t[0].path, branch: t[0].branch, base: t[0].base, queue: t[0].queue, itemId: t[0].itemId, terminalId: t[0].terminalId },
+    { id: 'queue:task-a', name: 'frame/queue/task-a', path: '/p/.frame/worktrees/queue-task-a', branch: 'frame/queue/task-a', base: 'main', queue: true, itemId: 'q1', terminalId: 'term-3' }
+  );
+  assert.equal(q.queueTargets(items)[0].id, q.worktreeRoots(items).map((r) => `queue:${r.key}`)[0], 'the same id specManager gives the worktree');
+});
+
+test('cleanupRisk: uncommitted work always, unmerged work only when it is pushed nowhere', () => {
+  assert.deepStrictEqual(q.cleanupRisk({ dirty: 2 }), { reason: 'uncommitted', count: 2 });
+  assert.deepStrictEqual(q.cleanupRisk({ dirty: 1, prMerged: true }), { reason: 'uncommitted', count: 1 });
+  assert.deepStrictEqual(q.cleanupRisk({ unmerged: 3, unpushed: 3 }), { reason: 'unpushed', count: 3 });
+  assert.equal(q.cleanupRisk({ unmerged: 3, unpushed: 0 }), null, 'pushed: the remote keeps it');
+  assert.equal(q.cleanupRisk({ unmerged: 3, unpushed: 3, prMerged: true }), null, 'a merged PR keeps it (squash leaves the commits unmerged locally)');
+  assert.equal(q.cleanupRisk({}), null);
+});
+
+test('reviewCount counts items in review only', () => {
+  assert.equal(q.reviewCount([{ state: 'review' }, { state: 'done' }, { state: 'review' }, { state: 'running' }]), 2);
+  assert.equal(q.reviewCount(null), 0);
+});
