@@ -22,8 +22,9 @@
  *   older than `windowDays` are dropped and reported as `olderCount`,
  *   unless `windowDays` is 0 or `showOlder`. Active is never windowed. Age
  *   is read from `completedAt || updatedAt`.
- * - `sortMode` (`default` | `category` | `priority`) sorts inside each
- *   section, stable on file order.
+ * - `sortMode` (`default` | `category` | `priority` | `date`) sorts inside
+ *   each section, stable on file order. `date` is newest `createdAt` first;
+ *   a missing or invalid `createdAt` goes last.
  * - `counts` answer "what will I see if I click": spec tasks enter `all`,
  *   `active` and `done` only while revealed, and `done` follows the window.
  *   `doneTotal` is the unwindowed done count; `status:in_progress` and
@@ -77,6 +78,18 @@ function comparatorFor(sortMode, indexOf) {
     return (a, b) => {
       const cmp = (a.category || '').localeCompare(b.category || '');
       return cmp !== 0 ? cmp : indexOf.get(a) - indexOf.get(b);
+    };
+  }
+  if (sortMode === 'date') {
+    const timeOf = (t) => {
+      const ms = Date.parse(t.createdAt);
+      return Number.isFinite(ms) ? ms : -Infinity;
+    };
+    return (a, b) => {
+      const ta = timeOf(a);
+      const tb = timeOf(b);
+      if (ta !== tb) return ta === -Infinity ? 1 : tb === -Infinity ? -1 : tb - ta;
+      return indexOf.get(a) - indexOf.get(b);
     };
   }
   return null;

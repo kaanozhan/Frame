@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-11-27",
+  "lastUpdated": "2026-11-30",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 114257,
+      "sizeBytes": 114670,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -9515,14 +9515,15 @@
           "line": 157
         },
         "refreshServer": {
-          "line": 178,
+          "line": 192,
           "params": [
-            "projectPath"
+            "projectPath",
+            "{ onlyKey = null } = {}"
           ],
-          "purpose": "Ask every server holding `projectPath`'s workspaces for their state (and make them push changes)."
+          "purpose": "Ask every server holding `projectPath`'s workspaces for their state (and"
         },
         "onServer": {
-          "line": 195,
+          "line": 210,
           "params": [
             "method",
             "id",
@@ -9531,43 +9532,43 @@
           "purpose": "Run a PR-flow action of a server workspace on its own server, or return null for a local one."
         },
         "settled": {
-          "line": 210,
+          "line": 225,
           "purpose": "Resolves once no refresh is running or queued. Workspace actions start a"
         },
         "refresh": {
-          "line": 218,
+          "line": 233,
           "params": [
             "projectPath"
           ],
           "purpose": "Re-read and push the state of `projectPath`'s workspaces. Calls that land"
         },
         "setWatched": {
-          "line": 246,
+          "line": 261,
           "params": [
             "projectPath"
           ],
           "purpose": "Make `projectPath` the polled and pushed project (Frame Server's"
         },
         "watched": {
-          "line": 251,
+          "line": 266,
           "purpose": "The polled project, or null."
         },
         "getState": {
-          "line": 256,
+          "line": 271,
           "params": [
             "projectPath"
           ],
           "purpose": "The last state read for a project, or null."
         },
         "recordOf": {
-          "line": 265,
+          "line": 280,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "baseOf": {
-          "line": 273,
+          "line": 288,
           "params": [
             "projectPath",
             "ws"
@@ -9575,26 +9576,26 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 278,
+          "line": 293,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 290,
+          "line": 305,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 299,
+          "line": 314,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "heldSpec": {
-          "line": 324,
+          "line": 339,
           "params": [
             "projectPath",
             "id"
@@ -9602,7 +9603,7 @@
           "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
         },
         "prDraft": {
-          "line": 338,
+          "line": 353,
           "params": [
             "projectPath",
             "id"
@@ -9610,7 +9611,7 @@
           "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
         },
         "prCreate": {
-          "line": 349,
+          "line": 364,
           "params": [
             "projectPath",
             "id",
@@ -9621,7 +9622,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 377,
+          "line": 392,
           "params": [
             "projectPath",
             "id"
@@ -9629,14 +9630,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 427,
+          "line": 442,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 464,
+          "line": 479,
           "params": [
             "projectPath",
             "id"
@@ -9644,7 +9645,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 482,
+          "line": 497,
           "params": [
             "ipcMain"
           ]
@@ -9664,7 +9665,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 22875,
+      "sizeBytes": 23610,
       "extraction": {
         "status": "parsed"
       },
@@ -9680,7 +9681,7 @@
           "prCreate": "33db61ed0da6f9aa",
           "prDraft": "62d68c7cdebe2e3d",
           "refresh": "0316824b93954fd9",
-          "refreshServer": "c8572b9dd80532a4",
+          "refreshServer": "504dc0adafe375f8",
           "rowState": "114f885ae19483b9",
           "serverProjectsOf": "e2d28f5b919c60d9",
           "setWatched": "1b0ebe93abb317e0",
@@ -20837,21 +20838,21 @@
       ],
       "functions": {
         "specSlugOf": {
-          "line": 58,
+          "line": 59,
           "params": [
             "task"
           ],
           "purpose": "The spec slug of a `spec:<slug>:T##` task, or null for any other task."
         },
         "comparatorFor": {
-          "line": 68,
+          "line": 69,
           "params": [
             "sortMode",
             "indexOf"
           ]
         },
         "buildListModel": {
-          "line": 85,
+          "line": 98,
           "params": [
             "{\n  tasks = []",
             "scope = 'active'",
@@ -20861,7 +20862,7 @@
           ]
         }
       },
-      "sizeBytes": 5865,
+      "sizeBytes": 6336,
       "extraction": {
         "status": "parsed"
       },
@@ -21221,7 +21222,7 @@
           "line": 1164
         },
         "commitSortToFile": {
-          "line": 1191,
+          "line": 1192,
           "purpose": "Commit the current sorted view to tasks.json. Ids only (tasks-list-view"
         }
       },
@@ -21238,7 +21239,7 @@
           "REORDER_TASKS"
         ]
       },
-      "sizeBytes": 44280,
+      "sizeBytes": 44359,
       "extraction": {
         "status": "parsed"
       },
@@ -22159,41 +22160,41 @@
           "purpose": "Row state of a workspace, or null before the first read."
         },
         "access": {
-          "line": 74,
+          "line": 75,
           "params": [
             "ws"
           ],
           "purpose": "GitHub access for `ws`: the desktop's `gh` for local workspaces, its own"
         },
         "prBlockedReason": {
-          "line": 84,
+          "line": 85,
           "params": [
             "ws"
           ],
           "purpose": "Why PR actions are unavailable for `ws`, or null when they are. Server messages name the host."
         },
         "checksDot": {
-          "line": 94,
+          "line": 96,
           "params": [
             "pr"
           ]
         },
         "rowBadgesHtml": {
-          "line": 103,
+          "line": 105,
           "params": [
             "ws"
           ],
           "purpose": "Badges under a workspace row's labels: dirty, ↑unpushed, ↓behind, PR."
         },
         "menuItems": {
-          "line": 131,
+          "line": 133,
           "params": [
             "ws"
           ],
           "purpose": "Row-menu items for a workspace: `{ id, label, disabled?, title? }`."
         },
         "runAction": {
-          "line": 161,
+          "line": 163,
           "params": [
             "id",
             "ws"
@@ -22201,40 +22202,40 @@
           "purpose": "Run a PR-flow menu action for a workspace. Returns true when it was ours."
         },
         "push": {
-          "line": 176,
+          "line": 178,
           "params": [
             "ws"
           ]
         },
         "openCreatePrOnce": {
-          "line": 204,
+          "line": 206,
           "params": [
             "ws"
           ]
         },
         "fixChecks": {
-          "line": 285,
+          "line": 287,
           "params": [
             "ws"
           ],
           "purpose": "Hand the failing checks to an agent in the workspace: select it, then a new"
         },
         "merge": {
-          "line": 305,
+          "line": 307,
           "params": [
             "ws"
           ],
           "purpose": "Merge the workspace's PR with the project's method (main decides: the"
         },
         "updateFromBase": {
-          "line": 338,
+          "line": 340,
           "params": [
             "ws"
           ],
           "purpose": "Fetch the base and merge it into the workspace branch (main decides; see"
         },
         "workspaceAgentLanes": {
-          "line": 372,
+          "line": 374,
           "params": [
             "projectPath",
             "workspaceId"
@@ -22242,14 +22243,14 @@
           "purpose": "A workspace's terminals running an agent, most recently active first:"
         },
         "askConflictChoiceOnce": {
-          "line": 393,
+          "line": 395,
           "params": [
             "ws",
             "files"
           ]
         },
         "resolveConflicts": {
-          "line": 426,
+          "line": 428,
           "params": [
             "ws",
             "files = null",
@@ -22258,7 +22259,7 @@
           "purpose": "Hand a stopped update to an agent in the workspace: the most recently"
         },
         "abortUpdate": {
-          "line": 447,
+          "line": 449,
           "params": [
             "ws",
             "{ confirmed = false",
@@ -22267,7 +22268,7 @@
           "purpose": "Abort a stopped update (`git merge --abort`): the branch goes back to where it was."
         },
         "openOnGitHub": {
-          "line": 457,
+          "line": 459,
           "params": [
             "ws"
           ],
@@ -22282,7 +22283,7 @@
           "OPEN_GITHUB_ISSUE"
         ]
       },
-      "sizeBytes": 21064,
+      "sizeBytes": 21245,
       "extraction": {
         "status": "parsed"
       },
@@ -37669,7 +37670,7 @@
           "purpose": "Interleaved on purpose so file order is observable everywhere."
         }
       },
-      "sizeBytes": 13988,
+      "sizeBytes": 14821,
       "extraction": {
         "status": "parsed"
       },
@@ -37931,6 +37932,47 @@
           "gitWrite": "e08d17cebb278718",
           "makeProject": "7f672baea984bab4"
         }
+      }
+    },
+    "test/workspaceGitStateReconnect.test": {
+      "file": "test/workspaceGitStateReconnect.test.js",
+      "description": "Server PR state after a reconnect (#235): when a Frame Server's link comes",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "events",
+        "src/main/workspaceGitState",
+        "src/shared/ipcChannels"
+      ],
+      "functions": {
+        "fakeLink": {
+          "line": 22,
+          "params": [
+            "key",
+            "host",
+            "serverProjectPath",
+            "wsId"
+          ]
+        },
+        "waitFor": {
+          "line": 79,
+          "params": [
+            "pred",
+            "ms = 2000"
+          ]
+        }
+      },
+      "sizeBytes": 6157,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e47ac739da633183"
       }
     },
     "test/workspaceNames.test": {
@@ -40817,7 +40859,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 449,
+        "parsed": 450,
         "unsupported": 94,
         "partial": 0
       }
@@ -40864,9 +40906,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 638,
+      "visitedEntries": 639,
       "traversedDirectories": 87,
-      "eligibleFiles": 543,
+      "eligibleFiles": 544,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -40883,7 +40925,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 543,
+      "indexedFiles": 544,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -40891,6 +40933,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "cb10bc2ecd82b3efe28009934c00e6547b3810c845ba58e1a0f66992a04b4877"
+    "revision": "e09cd1e1b0172aa48ca51db428a179c28a4883ee7a78fdc5f3d7c44f69f6af6f"
   }
 }
