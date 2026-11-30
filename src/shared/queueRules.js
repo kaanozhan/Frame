@@ -87,7 +87,7 @@ function normalizeItem(raw) {
     title: typeof raw.title === 'string' ? raw.title : raw.ref,
     addedAt: raw.addedAt || null,
     state: STORED_STATES.has(raw.state) ? raw.state : STATES.QUEUED,
-    worktree: raw.worktree && typeof raw.worktree.path === 'string' ? { path: raw.worktree.path, branch: raw.worktree.branch || null } : null,
+    worktree: raw.worktree && typeof raw.worktree.path === 'string' ? { path: raw.worktree.path, branch: raw.worktree.branch || null, base: raw.worktree.base || null } : null,
     terminalId: typeof raw.terminalId === 'string' ? raw.terminalId : null,
     startedAt: raw.startedAt || null,
     finishedAt: raw.finishedAt || null,

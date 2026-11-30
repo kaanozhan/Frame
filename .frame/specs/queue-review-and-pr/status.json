@@ -1,7 +1,7 @@
 {
   "slug": "queue-review-and-pr",
   "title": "Queue review and PRs",
-  "phase": "tasks_generated",
+  "phase": "implementing",
   "generated_task_ids": [
     "task-spec-queue-review-and-pr-T01",
     "task-spec-queue-review-and-pr-T02",
@@ -14,8 +14,8 @@
   ],
   "ai_tool": "claude-code",
   "created_at": "2026-11-30T16:01:47Z",
-  "updated_at": "2026-11-30T16:32:58.645Z",
-  "last_phase_at": "2026-11-30T16:32:58.338Z",
+  "updated_at": "2026-11-30T16:34:45.741Z",
+  "last_phase_at": "2026-11-30T16:34:32.345Z",
   "flow_mode": "step-by-step",
   "implement_mode": "guided"
 }

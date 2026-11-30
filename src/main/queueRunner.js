@@ -68,9 +68,22 @@ async function worktreeFor(checkout, item) {
   const git = require('./gitBranchesManager');
   const taken = await git.queueBranches(checkout);
   const key = rules.worktreeKey(item, taken);
+  // The branch the worktree starts from is its PR's base (queue-review-and-pr D4).
+  const base = (item.worktree && item.worktree.base) || await currentBranch(checkout);
   const res = await git.createQueueWorktree(checkout, { key, existing: item.worktree });
   if (res.error) throw new Error(`Could not create the worktree: ${res.error}`);
-  return { path: res.path, branch: res.branch };
+  return { path: res.path, branch: res.branch, base };
+}
+
+/** The checkout's branch now, or null when HEAD is detached. */
+async function currentBranch(checkout) {
+  try {
+    const { stdout } = await require('./gitBranchesManager').execGitArgs(['rev-parse', '--abbrev-ref', 'HEAD'], checkout);
+    const name = String(stdout || '').trim();
+    return name && name !== 'HEAD' ? name : null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function tasksPathOf(checkout) {
@@ -114,7 +127,7 @@ async function prepareTask(checkout, item, { confirm = 'ask' } = {}) {
   const worktree = await worktreeFor(checkout, item);
   require('./workspaceTooling').provision(checkout, worktree.path);
   // The queue's "Before starting" setting: ask like Play, or decide and go on.
-  const prompt = buildTaskPrompt(task, { tasksPath: tasksPathOf(checkout), decide: confirm === 'decide' });
+  const prompt = buildTaskPrompt(task, { tasksPath: tasksPathOf(checkout), decide: confirm === 'decide', queue: true });
   const launchFlags = require('./specManager').getAutoLaunchFlags(worktree.path, AI_TOOL);
   return { cwd: worktree.path, worktree, command: null, launchFlags, prompt, task };
 }

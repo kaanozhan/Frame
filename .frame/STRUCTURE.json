@@ -6513,28 +6513,35 @@
             "item"
           ]
         },
+        "currentBranch": {
+          "line": 79,
+          "params": [
+            "checkout"
+          ],
+          "purpose": "The checkout's branch now, or null when HEAD is detached."
+        },
         "tasksPathOf": {
-          "line": 76,
+          "line": 89,
           "params": [
             "checkout"
           ]
         },
         "findTask": {
-          "line": 82,
+          "line": 95,
           "params": [
             "checkout",
             "taskId"
           ]
         },
         "prepareSpec": {
-          "line": 88,
+          "line": 101,
           "params": [
             "checkout",
             "item"
           ]
         },
         "prepareTask": {
-          "line": 111,
+          "line": 124,
           "params": [
             "checkout",
             "item",
@@ -6542,7 +6549,7 @@
           ]
         },
         "prepare": {
-          "line": 126,
+          "line": 139,
           "params": [
             "checkout",
             "item"
@@ -6550,7 +6557,7 @@
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
         }
       },
-      "sizeBytes": 6034,
+      "sizeBytes": 6597,
       "extraction": {
         "status": "parsed"
       },
@@ -6558,6 +6565,7 @@
         "description": "bf735bfa00aba11e",
         "purposes": {
           "copySpecIn": "af0959e48bf25819",
+          "currentBranch": "2ba21389df55fa1d",
           "prepare": "d59fcd1d5c3c70a7",
           "workspaceRootOf": "1c903bb90d2bf557"
         }
@@ -20918,7 +20926,7 @@
           "purpose": "Build the task prompt that gets injected into the AI CLI. A task missing"
         }
       },
-      "sizeBytes": 5812,
+      "sizeBytes": 6146,
       "extraction": {
         "status": "parsed"
       },
@@ -30136,7 +30144,7 @@
           "purpose": "The spec command an item starts with: `spec.auto` in full auto, the next"
         }
       },
-      "sizeBytes": 15661,
+      "sizeBytes": 15694,
       "extraction": {
         "status": "parsed"
       },
@@ -37643,7 +37651,7 @@
           "purpose": "The builder as it stood in tasksPanel.js before this spec, kept verbatim"
         }
       },
-      "sizeBytes": 9694,
+      "sizeBytes": 10678,
       "extraction": {
         "status": "parsed"
       },
@@ -40933,6 +40941,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "acbff2ba3601631162dcca2799f40a2f127e77a4bf2f55f2bfc3bd5905bcb3e0"
+    "revision": "d3763bc55e9d000fd2fa13667b3c9b427cea8a4cc2bba4597426d26ab3676940"
   }
 }
