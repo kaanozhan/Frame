@@ -14,3 +14,11 @@ _Captured: 2026-11-30 · 4 file change(s)_
 
 ---
 
+## T03 — PR state for queue worktrees on the desktop
+
+Queue targets joined the workspace PR flow in src/main/workspaceGitState.js (provider, recordOf fallback, task PR text, no archive after a queue merge, merged notice) and src/main/queueManager.js (provider registration, review → done on merge). Verified against a local bare remote; gh-backed PR create/merge is exercised in T06 through the existing dialogs.
+
+_Captured: 2026-11-30 · 2 file change(s)_
+
+---
+

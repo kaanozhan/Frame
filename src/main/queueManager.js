@@ -384,6 +384,16 @@ function okOnly(r) {
 
 function init(window) {
   mainWindow = window;
+  // Review and PRs (queue-review-and-pr): the Mac's queue worktrees get the
+  // workspace PR flow under their queue:<key> ids; a merged PR moves the item to done.
+  try {
+    const gitState = require('./workspaceGitState');
+    gitState.setQueueTargetsProvider((projectPath) => rules.queueTargets(macQueue(projectPath).items));
+    gitState.onQueueTargetMerged((projectPath, target) => {
+      const it = rules.find(macQueue(projectPath), target.itemId);
+      if (it && it.state === rules.STATES.REVIEW) macChange(projectPath, (q) => rules.setState(q, it.id, rules.STATES.DONE, { note: it.note }, { now: nowIso() }));
+    });
+  } catch (e) { logger.warn('queue', `PR flow not wired: ${e.message}`); }
   try { require('./specManager').setQueueRootsProvider(liveRoots); } catch (e) { logger.warn('queue', `spec provider not set: ${e.message}`); }
 }
 

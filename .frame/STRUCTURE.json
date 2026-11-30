@@ -6193,6 +6193,7 @@
         "specManager",
         "serverConnection",
         "workspaceManager",
+        "workspaceGitState",
         "ptyManager"
       ],
       "functions": {
@@ -6409,7 +6410,7 @@
           ]
         },
         "setupIPC": {
-          "line": 390,
+          "line": 400,
           "params": [
             "ipcMain"
           ]
@@ -6429,7 +6430,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 18864,
+      "sizeBytes": 19568,
       "extraction": {
         "status": "parsed"
       },
@@ -9434,7 +9435,10 @@
         "merge",
         "updateFromBase",
         "abortUpdate",
-        "PR_FIELDS"
+        "PR_FIELDS",
+        "setQueueTargetsProvider",
+        "onQueueTargetMerged",
+        "queueTargetsOf"
       ],
       "depends": [
         "fs",
@@ -9449,6 +9453,7 @@
         "workspaceManager",
         "shared/serverRouting",
         "serverConnection",
+        "tasksManager",
         "frameProject",
         "specManager"
       ],
@@ -9459,21 +9464,48 @@
             "window"
           ]
         },
+        "setQueueTargetsProvider": {
+          "line": 61,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`fn(projectPath) → [{ id: 'queue:<key>', path, branch, base, queue: true, itemId, kind, ref, title }]`"
+        },
+        "onQueueTargetMerged": {
+          "line": 66,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`fn(projectPath, target)` — a queue target's PR was seen merged."
+        },
+        "queueTargetsOf": {
+          "line": 70,
+          "params": [
+            "projectPath"
+          ]
+        },
+        "noteQueueMerged": {
+          "line": 79,
+          "params": [
+            "projectPath",
+            "target"
+          ]
+        },
         "activeWorkspaces": {
-          "line": 50,
+          "line": 84,
           "params": [
             "projectPath"
           ]
         },
         "prFor": {
-          "line": 60,
+          "line": 94,
           "params": [
             "projectPath",
             "branch"
           ]
         },
         "rowState": {
-          "line": 71,
+          "line": 105,
           "params": [
             "projectPath",
             "ws",
@@ -9483,47 +9515,47 @@
           "purpose": "RowState for one workspace (see the plan's data shapes)."
         },
         "collect": {
-          "line": 95,
+          "line": 129,
           "params": [
             "projectPath"
           ]
         },
         "send": {
-          "line": 115,
+          "line": 150,
           "params": [
             "payload"
           ]
         },
         "serverLocationOf": {
-          "line": 133,
+          "line": 168,
           "params": [
             "id"
           ]
         },
         "serverProjectsOf": {
-          "line": 138,
+          "line": 173,
           "params": [
             "projectPath"
           ],
           "purpose": "`[serverKey, serverProjectPath]` of every server that holds workspaces of `projectPath`."
         },
         "dropServer": {
-          "line": 146,
+          "line": 181,
           "params": [
             "key"
           ]
         },
         "withServer": {
-          "line": 150,
+          "line": 185,
           "params": [
             "payload"
           ]
         },
         "wireServer": {
-          "line": 157
+          "line": 192
         },
         "refreshServer": {
-          "line": 192,
+          "line": 227,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -9531,7 +9563,7 @@
           "purpose": "Ask every server holding `projectPath`'s workspaces for their state (and"
         },
         "onServer": {
-          "line": 210,
+          "line": 245,
           "params": [
             "method",
             "id",
@@ -9540,43 +9572,51 @@
           "purpose": "Run a PR-flow action of a server workspace on its own server, or return null for a local one."
         },
         "settled": {
-          "line": 225,
+          "line": 260,
           "purpose": "Resolves once no refresh is running or queued. Workspace actions start a"
         },
         "refresh": {
-          "line": 233,
+          "line": 268,
           "params": [
             "projectPath"
           ],
           "purpose": "Re-read and push the state of `projectPath`'s workspaces. Calls that land"
         },
         "setWatched": {
-          "line": 261,
+          "line": 296,
           "params": [
             "projectPath"
           ],
           "purpose": "Make `projectPath` the polled and pushed project (Frame Server's"
         },
         "watched": {
-          "line": 266,
+          "line": 301,
           "purpose": "The polled project, or null."
         },
         "getState": {
-          "line": 271,
+          "line": 306,
           "params": [
             "projectPath"
           ],
           "purpose": "The last state read for a project, or null."
         },
         "recordOf": {
-          "line": 280,
+          "line": 315,
           "params": [
             "projectPath",
             "id"
           ]
         },
+        "queueTask": {
+          "line": 322,
+          "params": [
+            "projectPath",
+            "ws"
+          ],
+          "purpose": "A queued task's title and description, for its PR text (queue-review-and-pr D10)."
+        },
         "baseOf": {
-          "line": 288,
+          "line": 337,
           "params": [
             "projectPath",
             "ws"
@@ -9584,26 +9624,26 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 293,
+          "line": 342,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 305,
+          "line": 354,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 314,
+          "line": 363,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "heldSpec": {
-          "line": 339,
+          "line": 388,
           "params": [
             "projectPath",
             "id"
@@ -9611,7 +9651,7 @@
           "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
         },
         "prDraft": {
-          "line": 353,
+          "line": 402,
           "params": [
             "projectPath",
             "id"
@@ -9619,7 +9659,7 @@
           "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
         },
         "prCreate": {
-          "line": 364,
+          "line": 413,
           "params": [
             "projectPath",
             "id",
@@ -9630,7 +9670,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 392,
+          "line": 441,
           "params": [
             "projectPath",
             "id"
@@ -9638,14 +9678,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 442,
+          "line": 494,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 479,
+          "line": 531,
           "params": [
             "projectPath",
             "id"
@@ -9653,7 +9693,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 497,
+          "line": 549,
           "params": [
             "ipcMain"
           ]
@@ -9673,7 +9713,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 23610,
+      "sizeBytes": 26100,
       "extraction": {
         "status": "parsed"
       },
@@ -9685,13 +9725,16 @@
           "getState": "dbc9f664ea1c334c",
           "heldSpec": "e5bb998202c6ad99",
           "merge": "c5b756ff9e37571f",
+          "onQueueTargetMerged": "9d7c04340ef88ec2",
           "onServer": "112f910dff741420",
           "prCreate": "33db61ed0da6f9aa",
           "prDraft": "62d68c7cdebe2e3d",
+          "queueTask": "a217a9daf95c6ee3",
           "refresh": "0316824b93954fd9",
           "refreshServer": "504dc0adafe375f8",
           "rowState": "114f885ae19483b9",
           "serverProjectsOf": "e2d28f5b919c60d9",
+          "setQueueTargetsProvider": "c5f2b8ff1c9cbcb6",
           "setWatched": "1b0ebe93abb317e0",
           "settled": "924103a09437413a",
           "watched": "d802027afc129d5a"
@@ -40972,6 +41015,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c528a73495d0830aa8f911c79dc1b8a95d18ebfd097a5f2d21b040a63fad8f80"
+    "revision": "211b94f021654362008392840ee4c35822e7c82cf85693cf060f6a23cd8c6a03"
   }
 }
