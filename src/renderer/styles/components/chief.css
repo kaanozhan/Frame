@@ -321,3 +321,20 @@
   line-height: 1.45;
   color: var(--text-secondary);
 }
+
+/* "n review" (queue-review-and-pr): finished items waiting for the user. */
+.chief-queue-review {
+  padding: 2px var(--space-sm);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--warning-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chief-queue-review[hidden],
+.chief-queue-start[hidden],
+.chief-queue-par[hidden] {
+  display: none;
+}

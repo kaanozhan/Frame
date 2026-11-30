@@ -322,3 +322,14 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* The sidebar Queue row's "n review" mark (queue-review-and-pr). */
+.project-nav-review {
+  padding: 0 5px;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  color: var(--warning-ink);
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}

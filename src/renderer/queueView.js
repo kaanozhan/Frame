@@ -69,7 +69,26 @@ function init() {
   if (state.getProjectPath()) load();
 }
 
+// One notice when an item reaches review (queue-review-and-pr D11). The
+// first payload of a project only sets the baseline: nothing is announced
+// for items that were already in review.
+let lastStates = { projectPath: null, byId: null };
+
+function announceReview(data) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  const prev = lastStates.projectPath === data.projectPath ? lastStates.byId : null;
+  if (prev) {
+    for (const it of items) {
+      if (it.state === 'review' && prev.get(it.id) && prev.get(it.id) !== 'review') {
+        notify.info(`"${it.title || it.ref}" is ready for review — open the Queue to review it or open a PR.`);
+      }
+    }
+  }
+  lastStates = { projectPath: data.projectPath, byId: new Map(items.map((it) => [it.id, it.state])) };
+}
+
 function apply(data) {
+  announceReview(data);
   payload = {
     projectPath: data.projectPath,
     items: Array.isArray(data.items) ? data.items : [],
@@ -103,6 +122,11 @@ function emit() {
 function onChange(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+/** Items waiting in review: the sidebar's and the Chief's "n review". */
+function reviewCount() {
+  return payload.items.filter((it) => it.state === 'review').length;
 }
 
 /** Items not done: the sidebar count. */
@@ -560,6 +584,7 @@ module.exports = {
   isInlineMounted: () => mounted,
   onChange,
   count,
+  reviewCount,
   items,
   current,
   isQueued,

@@ -11350,114 +11350,114 @@
           ]
         },
         "refreshPending": {
-          "line": 199,
+          "line": 201,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
         "render": {
-          "line": 206,
+          "line": 208,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 229,
+          "line": 231,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 239,
+          "line": 241,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 253,
+          "line": 261,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 263,
+          "line": 271,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 270,
+          "line": 278,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
         "setMode": {
-          "line": 277,
+          "line": 285,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 286,
+          "line": 294,
           "params": [
             "terminalId"
           ]
         },
         "stopped": {
-          "line": 309,
+          "line": 317,
           "params": [
             "terminalId"
           ],
           "purpose": "The Chief's session left its terminal (back at the shell): show Start again."
         },
         "approvalTitle": {
-          "line": 319,
+          "line": 327,
           "params": [
             "rec"
           ],
           "purpose": "\"Send to 1st Terminal (blue)\": the target as the user sees it, not its id."
         },
         "approvalDetail": {
-          "line": 328,
+          "line": 336,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a queue start: its worktree and terminal)."
         },
         "renderCards": {
-          "line": 337,
+          "line": 345,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 376,
+          "line": 384,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 394
+          "line": 402
         },
         "rememberLocation": {
-          "line": 398,
+          "line": 406,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 407,
+          "line": 415,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 412,
+          "line": 420,
           "params": [
             "projectPath",
             "key"
@@ -11465,28 +11465,28 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 418,
+          "line": 426,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 427,
+          "line": 435,
           "params": [
             "id"
           ]
         },
         "renderNav": {
-          "line": 432
+          "line": 440
         },
         "refreshTargets": {
-          "line": 482,
+          "line": 490,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 492,
+          "line": 500,
           "params": [
             "projectPath",
             "key"
@@ -11494,13 +11494,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 507,
+          "line": 515,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 518,
+          "line": 526,
           "params": [
             "multiTerminalUI"
           ]
@@ -11524,7 +11524,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 26217,
+      "sizeBytes": 26808,
       "extraction": {
         "status": "parsed"
       },
@@ -16511,66 +16511,66 @@
           "purpose": "Setup IPC listeners"
         },
         "applyAgentStatuses": {
-          "line": 241,
+          "line": 242,
           "params": [
             "map"
           ],
           "purpose": "Per-project agent status counts (from projectStatusBadges). Stored for the"
         },
         "getAgentStatus": {
-          "line": 247,
+          "line": 248,
           "params": [
             "projectPath"
           ],
           "purpose": "{ approval, input } counts for one project, or undefined."
         },
         "selectNextProject": {
-          "line": 254,
+          "line": 255,
           "purpose": "Select next project in list"
         },
         "selectPrevProject": {
-          "line": 265,
+          "line": 266,
           "purpose": "Select previous project in list"
         },
         "focus": {
-          "line": 276,
+          "line": 277,
           "purpose": "\"Focus Project List\" now means: open the switcher dropdown."
         },
         "blur": {
-          "line": 281,
+          "line": 282,
           "purpose": "No list rows to blur anymore — kept for callers."
         },
         "getProjects": {
-          "line": 287,
+          "line": 288,
           "purpose": "Snapshot of the registered projects (switcher menu, file panels). Copy so"
         },
         "loadCollapsedGroups": {
-          "line": 355
+          "line": 357
         },
         "saveCollapsedGroups": {
-          "line": 364,
+          "line": 366,
           "params": [
             "state"
           ]
         },
         "buildProjectNav": {
-          "line": 372
+          "line": 374
         },
         "revealNavItem": {
-          "line": 444,
+          "line": 447,
           "params": [
             "view"
           ],
           "purpose": "Make a nav row reachable without changing the user's saved layout: expand"
         },
         "placeProjectNav": {
-          "line": 457
+          "line": 460
         },
         "refreshProjectNav": {
-          "line": 469
+          "line": 472
         },
         "updateProjectNav": {
-          "line": 549,
+          "line": 558,
           "purpose": "Called by multiTerminalUI on every manager state change so the Terminals"
         }
       },
@@ -16588,7 +16588,7 @@
           "REMOVE_PROJECT_FROM_REGISTRY"
         ]
       },
-      "sizeBytes": 22134,
+      "sizeBytes": 22687,
       "extraction": {
         "status": "parsed"
       },
@@ -17044,6 +17044,7 @@
         "isInlineMounted",
         "onChange",
         "count",
+        "reviewCount",
         "items",
         "current",
         "isQueued",
@@ -17078,51 +17079,61 @@
         "init": {
           "line": 54
         },
+        "announceReview": {
+          "line": 77,
+          "params": [
+            "data"
+          ]
+        },
         "apply": {
-          "line": 72,
+          "line": 90,
           "params": [
             "data"
           ]
         },
         "load": {
-          "line": 85
+          "line": 104
         },
         "emit": {
-          "line": 96
+          "line": 115
         },
         "onChange": {
-          "line": 103,
+          "line": 122,
           "params": [
             "fn"
           ],
           "purpose": "Subscribe to queue changes (the sidebar row's count, the Chief lane)."
         },
+        "reviewCount": {
+          "line": 128,
+          "purpose": "Items waiting in review: the sidebar's and the Chief's \"n review\"."
+        },
         "count": {
-          "line": 109,
+          "line": 133,
           "purpose": "Items not done: the sidebar count."
         },
         "items": {
-          "line": 113
+          "line": 137
         },
         "current": {
-          "line": 117
+          "line": 141
         },
         "sourceForTask": {
-          "line": 122,
+          "line": 146,
           "params": [
             "task"
           ],
           "purpose": "A task as a queue source: its id, the facts the rules check, and its home."
         },
         "sourceForSpec": {
-          "line": 134,
+          "line": 158,
           "params": [
             "spec"
           ],
           "purpose": "A spec as a queue source; a spec in a server workspace is queued on that server."
         },
         "isQueued": {
-          "line": 148,
+          "line": 172,
           "params": [
             "kind",
             "ref"
@@ -17130,14 +17141,14 @@
           "purpose": "Whether a task id / spec slug is queued (not done) — the spec card's icon."
         },
         "addSource": {
-          "line": 158,
+          "line": 182,
           "params": [
             "source"
           ],
           "purpose": "Adds a source: `{ kind, ref, title, status?, source?, phase?, malformed?, home? }`."
         },
         "call": {
-          "line": 173,
+          "line": 197,
           "params": [
             "channel",
             "args",
@@ -17145,16 +17156,16 @@
           ]
         },
         "ui": {
-          "line": 193
+          "line": 217
         },
         "openSource": {
-          "line": 197,
+          "line": 221,
           "params": [
             "item"
           ]
         },
         "cleanupItem": {
-          "line": 210,
+          "line": 234,
           "params": [
             "item",
             "force = false"
@@ -17162,20 +17173,20 @@
           "purpose": "Remove a finished item's worktree and branch; asks first when work would be lost."
         },
         "openTerminal": {
-          "line": 227,
+          "line": 251,
           "params": [
             "item"
           ]
         },
         "carriesSource": {
-          "line": 235,
+          "line": 259,
           "params": [
             "e"
           ],
           "purpose": "True when a drag carries a queue source (task tile / spec card)."
         },
         "setDragSource": {
-          "line": 241,
+          "line": 265,
           "params": [
             "e",
             "source"
@@ -17183,104 +17194,104 @@
           "purpose": "Put a queue source on a drag (T06/T07 call this from their dragstart)."
         },
         "acceptDrops": {
-          "line": 250,
+          "line": 274,
           "params": [
             "el"
           ],
           "purpose": "Makes `el` a drop target that queues a dragged task or spec."
         },
         "mountInline": {
-          "line": 283,
+          "line": 307,
           "params": [
             "container"
           ]
         },
         "notifyDetached": {
-          "line": 302
+          "line": 326
         },
         "render": {
-          "line": 312
+          "line": 336
         },
         "renderConfirm": {
-          "line": 342
+          "line": 366
         },
         "renderEmpty": {
-          "line": 348
+          "line": 372
         },
         "targetOf": {
-          "line": 366,
+          "line": 390,
           "params": [
             "it"
           ],
           "purpose": "The PR-flow target of an item with a worktree, in workspacePr's `ws` shape; null without one."
         },
         "workspacePr": {
-          "line": 383
+          "line": 407
         },
         "prActionsFor": {
-          "line": 388,
+          "line": 412,
           "params": [
             "it"
           ],
           "purpose": "The PR-flow buttons a finished item offers (review; then the PR's own steps)."
         },
         "prBadgesHtml": {
-          "line": 398,
+          "line": 422,
           "params": [
             "it"
           ]
         },
         "actionsFor": {
-          "line": 404,
+          "line": 428,
           "params": [
             "it"
           ]
         },
         "renderRow": {
-          "line": 418,
+          "line": 442,
           "params": [
             "it",
             "i"
           ]
         },
         "renderMode": {
-          "line": 450,
+          "line": 474,
           "params": [
             "it"
           ]
         },
         "itemOf": {
-          "line": 457,
+          "line": 481,
           "params": [
             "el"
           ]
         },
         "onClick": {
-          "line": 462,
+          "line": 486,
           "params": [
             "e"
           ]
         },
         "onDragStart": {
-          "line": 503,
+          "line": 527,
           "params": [
             "e"
           ]
         },
         "onDragOver": {
-          "line": 512,
+          "line": 536,
           "params": [
             "e"
           ]
         },
         "onDrop": {
-          "line": 523,
+          "line": 547,
           "params": [
             "e"
           ]
         },
         "clearDropMarks": {
-          "line": 545,
+          "line": 569,
           "params": [
             "endDrag = true"
           ]
@@ -17292,7 +17303,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 23531,
+      "sizeBytes": 24530,
       "extraction": {
         "status": "parsed"
       },
@@ -17307,6 +17318,7 @@
           "isQueued": "cd2df3256ed324cc",
           "onChange": "4784d58088436a23",
           "prActionsFor": "843584c53e219327",
+          "reviewCount": "55631a8b8ea403eb",
           "setDragSource": "6747cea8c4c39a78",
           "sourceForSpec": "85d3f1a1052331c3",
           "sourceForTask": "0afd11aa59b107a1",
@@ -20307,7 +20319,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 6619,
+      "sizeBytes": 7028,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20511,7 +20523,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5982,
+      "sizeBytes": 6244,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -41138,6 +41150,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f585a578bae8affbd9a1fab34fd7099615c047821c560abf39d5ce5a68c59236"
+    "revision": "91eb4eeecf2f77f7a673ada881bc208d2c2e8d595f6e09c2c8cac1c8c5351b06"
   }
 }

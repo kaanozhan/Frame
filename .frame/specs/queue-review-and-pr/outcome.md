@@ -54,3 +54,11 @@ _Captured: 2026-11-30 · 6 file change(s)_
 
 ---
 
+## T08 — Tell the user when work waits for review
+
+Added the review notice and reviewCount to src/renderer/queueView.js, the sidebar mark to projectListUI.js (style in queue.css), and the Chief bar's 'n review' to chiefLane.js / chief.css. The sandbox run also showed restart recovery at work: an item seeded as running with a terminal that did not exist came back interrupted on load.
+
+_Captured: 2026-11-30 · 5 file change(s)_
+
+---
+

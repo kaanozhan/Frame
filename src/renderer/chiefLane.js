@@ -162,6 +162,7 @@ function decorate(terminalId, projectPath, host = null) {
   queueBar.className = 'chief-queue';
   queueBar.hidden = true;
   queueBar.innerHTML = `
+    <button type="button" class="chief-queue-review" title="Finished items waiting for your review — open the Queue"></button>
     <button type="button" class="chief-queue-start" title="Let the Chief work this machine's queue: each item in its own worktree and terminal"></button>
     <span class="chief-queue-par" title="How many items run at once (the terminal limit is 9)">
       <button type="button" class="chief-queue-step" data-step="-1" aria-label="Fewer at once">−</button>
@@ -172,6 +173,7 @@ function decorate(terminalId, projectPath, host = null) {
 
   c.els = { overlay, chip, cards, queueBar };
   queueBar.querySelector('.chief-queue-start').addEventListener('click', (e) => { e.stopPropagation(); startQueueOn(terminalId); });
+  queueBar.querySelector('.chief-queue-review').addEventListener('click', (e) => { e.stopPropagation(); if (ui && ui.showQueue) ui.showQueue(); });
   queueBar.querySelectorAll('.chief-queue-step').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     stepParallel(terminalId, Number(b.dataset.step));
@@ -242,9 +244,15 @@ function renderQueueBar(terminalId) {
   const { items, parallel } = queueFor(terminalId);
   const open = items.filter((it) => ['queued', 'interrupted', 'running'].includes(it.state));
   const running = items.filter((it) => it.state === 'running').length;
+  const review = items.filter((it) => it.state === 'review').length;
   const bar = c.els.queueBar;
-  bar.hidden = !c.running || open.length === 0;
+  bar.hidden = !c.running || (open.length === 0 && review === 0);
+  const rev = bar.querySelector('.chief-queue-review');
+  rev.hidden = review === 0;
+  rev.textContent = `${review} review`;
+  bar.querySelector('.chief-queue-par').hidden = open.length === 0;
   const btn = bar.querySelector('.chief-queue-start');
+  btn.hidden = open.length === 0;
   btn.textContent = running ? `Queue running · ${running}/${open.length}` : `Start queue · ${open.length}`;
   btn.classList.toggle('running', running > 0);
   bar.querySelector('.chief-queue-n').textContent = String(parallel);
