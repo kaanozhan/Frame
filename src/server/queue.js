@@ -15,6 +15,7 @@
  *   queue.set      { projectPath, itemId, action, mode? }   → { item }
  *   queue.parallel { projectPath, parallel }                → { parallel }
  *   queue.confirm  { projectPath, confirm: 'ask'|'decide' } → { confirm }
+ *   queue.cleanup  { projectPath, itemId, force? }          → { ok } | { ok:false, confirm, reason, count } | { ok:false, error }
  *   queue.watch    { projectPath } / queue.unwatch
  *   event: queue.changed { projectPath }
  *
@@ -156,6 +157,21 @@ function setup({ registerMethods, broadcast }) {
       else if (action === 'flowMode') fn = (q) => rules.setFlowMode(q, itemId, mode);
       else throw new Error('Unknown action.');
       return { item: apply(dir, fn).item };
+    },
+    // Clean up an item's worktree and branch in this clone (queue-review-and-pr D8).
+    'queue.cleanup': async ({ projectPath, itemId, force = false } = {}) => {
+      const dir = needFrame(project(projectPath));
+      const it = rules.find(store.load(dir), itemId);
+      if (!it) return { ok: false, error: rules.REFUSAL_TEXT['not-found'] };
+      let prMerged = false;
+      try {
+        const t = rules.queueTargets([it])[0];
+        const s = t && require('../main/workspaceGitState').getState(dir);
+        prMerged = !!(s && s.workspaces && s.workspaces[t.id] && s.workspaces[t.id].pr && s.workspaces[t.id].pr.state === 'merged');
+      } catch (_) { prMerged = false; }
+      const res = await require('../main/queueRunner').cleanup(dir, it, { force: force === true, prMerged });
+      if (res.ok) store.update(dir, (q) => rules.setState(q, itemId, it.state, { worktree: null, note: it.note }));
+      return res;
     },
     'queue.confirm': async ({ projectPath, confirm } = {}) => {
       const dir = needFrame(project(projectPath));

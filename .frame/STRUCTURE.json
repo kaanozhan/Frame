@@ -2699,6 +2699,8 @@
         "setupIPC",
         "queueBranches",
         "createQueueWorktree",
+        "queueWorktreeFacts",
+        "removeQueueWorktree",
         "localBranchExists",
         "defaultRemoteBranch",
         "fetchBranch",
@@ -3074,28 +3076,47 @@
           ],
           "purpose": "The worktree a queue item runs in: `existing` when it is still a worktree"
         },
+        "queueWorktreeFacts": {
+          "line": 818,
+          "params": [
+            "checkout",
+            "{ path",
+            "branch",
+            "base = 'main' } = {}"
+          ],
+          "purpose": "What cleaning up a queue worktree would lose (queue-review-and-pr D8):"
+        },
+        "removeQueueWorktree": {
+          "line": 839,
+          "params": [
+            "checkout",
+            "{ path",
+            "branch } = {}"
+          ],
+          "purpose": "Remove a queue item's worktree and its frame/queue/<key> branch. Only a"
+        },
         "orchWorktreePath": {
-          "line": 819,
+          "line": 859,
           "params": [
             "projectPath",
             "slug"
           ]
         },
         "getHeadSha": {
-          "line": 823,
+          "line": 863,
           "params": [
             "projectPath"
           ]
         },
         "branchExists": {
-          "line": 832,
+          "line": 872,
           "params": [
             "projectPath",
             "branchName"
           ]
         },
         "createOrchWorktree": {
-          "line": 846,
+          "line": 886,
           "params": [
             "projectPath",
             "slug"
@@ -3103,7 +3124,7 @@
           "purpose": "Create a fresh worker worktree for a spec, branched from current HEAD."
         },
         "removeOrchWorktree": {
-          "line": 867,
+          "line": 907,
           "params": [
             "projectPath",
             "slug",
@@ -3112,7 +3133,7 @@
           "purpose": "Remove a spec's worker worktree (force). Optionally delete its work branch."
         },
         "worktreeChangedFiles": {
-          "line": 882,
+          "line": 922,
           "params": [
             "projectPath",
             "slug",
@@ -3121,7 +3142,7 @@
           "purpose": "Files actually changed on a spec's work branch relative to a base ref."
         },
         "mergeWorkToIntegration": {
-          "line": 899,
+          "line": 939,
           "params": [
             "projectPath",
             "slug"
@@ -3129,7 +3150,7 @@
           "purpose": "Merge a spec's work branch into its per-spec integration branch. Because the"
         },
         "isWorkMerged": {
-          "line": 918,
+          "line": 958,
           "params": [
             "projectPath",
             "slug"
@@ -3137,14 +3158,14 @@
           "purpose": "Whether a spec's work branch has been merged (its integration branch exists"
         },
         "listOrchBranches": {
-          "line": 934,
+          "line": 974,
           "params": [
             "projectPath"
           ],
           "purpose": "List orchestration branches present in the repo, grouped by slug. Used for"
         },
         "setupIPC": {
-          "line": 954,
+          "line": 994,
           "params": [
             "ipcMain"
           ],
@@ -3166,7 +3187,7 @@
           "TOGGLE_GIT_BRANCHES_PANEL"
         ]
       },
-      "sizeBytes": 40564,
+      "sizeBytes": 42550,
       "extraction": {
         "status": "parsed"
       },
@@ -3206,7 +3227,9 @@
           "mergeWorkToIntegration": "5fdd31c529fff0f9",
           "pushBranch": "ddd89a5237603350",
           "queueBranches": "100b678bfb6fcef9",
+          "queueWorktreeFacts": "e3a3a0068870d0cb",
           "removeOrchWorktree": "ee09f7af04806f80",
+          "removeQueueWorktree": "e72c7fa95b291b72",
           "removeWorkspaceWorktree": "3f14e3547c30a6c2",
           "removeWorktree": "679ea312f5b749d1",
           "revCount": "01cb38e9254e5fe0",
@@ -6181,6 +6204,7 @@
         "setConfirm",
         "serverHomeOfTarget",
         "serverQueueRoots",
+        "cleanupItem",
         "refreshServerQueues",
         "serverListsOf",
         "_resetForTests"
@@ -6196,6 +6220,7 @@
         "workspaceGitState",
         "serverConnection",
         "workspaceManager",
+        "queueRunner",
         "ptyManager"
       ],
       "functions": {
@@ -6414,20 +6439,37 @@
           ],
           "purpose": "\"Before starting\" for the whole project: this Mac's queue and every"
         },
+        "prMergedOf": {
+          "line": 418,
+          "params": [
+            "projectPath",
+            "item"
+          ],
+          "purpose": "Whether this machine's PR flow saw the item's PR merged (a squash leaves its commits unmerged locally)."
+        },
+        "cleanupItem": {
+          "line": 433,
+          "params": [
+            "projectPath",
+            "itemId",
+            "{ force = false } = {}"
+          ],
+          "purpose": "Clean up an item's worktree and branch (queue-review-and-pr D8): on its own"
+        },
         "okOnly": {
-          "line": 417,
+          "line": 446,
           "params": [
             "r"
           ]
         },
         "init": {
-          "line": 423,
+          "line": 452,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 438,
+          "line": 467,
           "params": [
             "ipcMain"
           ]
@@ -6440,6 +6482,7 @@
           "QUEUE_REMOVE",
           "QUEUE_REORDER",
           "QUEUE_SET",
+          "QUEUE_CLEANUP",
           "QUEUE_CONFIRM",
           "QUEUE_PARALLEL"
         ],
@@ -6447,7 +6490,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 21560,
+      "sizeBytes": 23041,
       "extraction": {
         "status": "parsed"
       },
@@ -6455,11 +6498,13 @@
         "description": "e0297a72f3631625",
         "purposes": {
           "addSource": "b829bf40e12eb3ab",
+          "cleanupItem": "7d66b8621a2e147b",
           "itemHome": "360224a7f1ba6464",
           "macChange": "04eb3663f3cab14c",
           "macQueue": "40a47c4ece0ddcd8",
           "macSources": "05bdfeaf4c7ed3c4",
           "onServer": "f59e253571454140",
+          "prMergedOf": "d989e067e92aa7b4",
           "queuePayload": "8f906f667f40a47c",
           "refreshServerQueues": "cb8ff05fbbfb1854",
           "reorderItems": "020959477131b491",
@@ -6478,6 +6523,7 @@
       "description": "queueRunner — gets one queue item ready to run (work-queue spec, T08).",
       "exports": [
         "prepare",
+        "cleanup",
         "AI_TOOL",
         "_copySpecIn"
       ],
@@ -6575,15 +6621,26 @@
             "item"
           ],
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
+        },
+        "cleanup": {
+          "line": 152,
+          "params": [
+            "checkout",
+            "item",
+            "{ force = false",
+            "prMerged = false } = {}"
+          ],
+          "purpose": "Clean up a queue item's worktree and branch (queue-review-and-pr D8)."
         }
       },
-      "sizeBytes": 6597,
+      "sizeBytes": 7666,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "bf735bfa00aba11e",
         "purposes": {
+          "cleanup": "b41260a8dab7ce2e",
           "copySpecIn": "af0959e48bf25819",
           "currentBranch": "2ba21389df55fa1d",
           "prepare": "d59fcd1d5c3c70a7",
@@ -17096,21 +17153,29 @@
             "item"
           ]
         },
+        "cleanupItem": {
+          "line": 210,
+          "params": [
+            "item",
+            "force = false"
+          ],
+          "purpose": "Remove a finished item's worktree and branch; asks first when work would be lost."
+        },
         "openTerminal": {
-          "line": 209,
+          "line": 227,
           "params": [
             "item"
           ]
         },
         "carriesSource": {
-          "line": 217,
+          "line": 235,
           "params": [
             "e"
           ],
           "purpose": "True when a drag carries a queue source (task tile / spec card)."
         },
         "setDragSource": {
-          "line": 223,
+          "line": 241,
           "params": [
             "e",
             "source"
@@ -17118,104 +17183,104 @@
           "purpose": "Put a queue source on a drag (T06/T07 call this from their dragstart)."
         },
         "acceptDrops": {
-          "line": 232,
+          "line": 250,
           "params": [
             "el"
           ],
           "purpose": "Makes `el` a drop target that queues a dragged task or spec."
         },
         "mountInline": {
-          "line": 265,
+          "line": 283,
           "params": [
             "container"
           ]
         },
         "notifyDetached": {
-          "line": 284
+          "line": 302
         },
         "render": {
-          "line": 294
+          "line": 312
         },
         "renderConfirm": {
-          "line": 324
+          "line": 342
         },
         "renderEmpty": {
-          "line": 330
+          "line": 348
         },
         "targetOf": {
-          "line": 348,
+          "line": 366,
           "params": [
             "it"
           ],
           "purpose": "The PR-flow target of an item with a worktree, in workspacePr's `ws` shape; null without one."
         },
         "workspacePr": {
-          "line": 365
+          "line": 383
         },
         "prActionsFor": {
-          "line": 370,
+          "line": 388,
           "params": [
             "it"
           ],
           "purpose": "The PR-flow buttons a finished item offers (review; then the PR's own steps)."
         },
         "prBadgesHtml": {
-          "line": 380,
+          "line": 398,
           "params": [
             "it"
           ]
         },
         "actionsFor": {
-          "line": 386,
+          "line": 404,
           "params": [
             "it"
           ]
         },
         "renderRow": {
-          "line": 398,
+          "line": 418,
           "params": [
             "it",
             "i"
           ]
         },
         "renderMode": {
-          "line": 430,
+          "line": 450,
           "params": [
             "it"
           ]
         },
         "itemOf": {
-          "line": 437,
+          "line": 457,
           "params": [
             "el"
           ]
         },
         "onClick": {
-          "line": 442,
+          "line": 462,
           "params": [
             "e"
           ]
         },
         "onDragStart": {
-          "line": 482,
+          "line": 503,
           "params": [
             "e"
           ]
         },
         "onDragOver": {
-          "line": 491,
+          "line": 512,
           "params": [
             "e"
           ]
         },
         "onDrop": {
-          "line": 502,
+          "line": 523,
           "params": [
             "e"
           ]
         },
         "clearDropMarks": {
-          "line": 524,
+          "line": 545,
           "params": [
             "endDrag = true"
           ]
@@ -17227,7 +17292,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 22149,
+      "sizeBytes": 23531,
       "extraction": {
         "status": "parsed"
       },
@@ -17237,6 +17302,7 @@
           "acceptDrops": "b796ef793ca62890",
           "addSource": "8df9afc3d3d04c63",
           "carriesSource": "be8013f6778ac798",
+          "cleanupItem": "e18902e1b8099cb5",
           "count": "2e8c1c804ae27520",
           "isQueued": "cd2df3256ed324cc",
           "onChange": "4784d58088436a23",
@@ -27988,18 +28054,19 @@
         "tooling",
         "main/workspaceGitState",
         "main/specManager",
-        "fs"
+        "fs",
+        "main/queueRunner"
       ],
       "functions": {
         "setup": {
-          "line": 35,
+          "line": 36,
           "params": [
             "{ registerMethods",
             "broadcast }"
           ]
         }
       },
-      "sizeBytes": 8185,
+      "sizeBytes": 9250,
       "extraction": {
         "status": "parsed"
       },
@@ -29250,7 +29317,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 22471,
+      "sizeBytes": 22681,
       "extraction": {
         "status": "parsed"
       },
@@ -39480,6 +39547,11 @@
         "name": "queue-confirm",
         "direction": "",
         "description": ""
+      },
+      "QUEUE_CLEANUP": {
+        "name": "queue-cleanup",
+        "direction": "",
+        "description": ""
       }
     }
   },
@@ -41066,6 +41138,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6fedcb004f25282d98471f89b89da247bc0bc05fdcc510845fb7c99f7c916cdd"
+    "revision": "f585a578bae8affbd9a1fab34fd7099615c047821c560abf39d5ce5a68c59236"
   }
 }

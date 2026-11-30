@@ -206,6 +206,24 @@ function openSource(item) {
   }
 }
 
+/** Remove a finished item's worktree and branch; asks first when work would be lost. */
+async function cleanupItem(item, force = false) {
+  const projectPath = state.getProjectPath();
+  if (!projectPath) return;
+  let res;
+  try { res = await ipcRenderer.invoke(IPC.QUEUE_CLEANUP, { projectPath, itemId: item.id, force }); } catch (err) { res = { ok: false, error: err.message }; }
+  if (res && res.confirm && !force) {
+    const what = res.reason === 'uncommitted'
+      ? `${res.count} uncommitted change${res.count === 1 ? '' : 's'}`
+      : `${res.count} commit${res.count === 1 ? '' : 's'} that ${res.count === 1 ? 'is' : 'are'} neither merged nor pushed`;
+    const branch = item.worktree && item.worktree.branch ? ` (${item.worktree.branch})` : '';
+    if (window.confirm(`"${item.title}"${branch} has ${what}. Clean up deletes its worktree and branch, and that work is lost. Delete anyway?`)) return cleanupItem(item, true);
+    return;
+  }
+  if (res && res.ok) notify.success(`Cleaned up ${item.worktree && item.worktree.branch ? item.worktree.branch : item.title}`);
+  else notify.error((res && res.error) || 'Could not clean it up');
+}
+
 function openTerminal(item) {
   const host = ui();
   if (host && item.terminalId && typeof host.enterLane === 'function') host.enterLane(item.terminalId);
@@ -390,6 +408,8 @@ function actionsFor(it) {
   if (it.state === 'needs-you') a.push(['continue', 'Continue', true]);
   if (['failed', 'interrupted', 'needs-you', 'review', 'done'].includes(it.state)) a.push(['reset', 'Reset']);
   if (it.terminalId) a.push(['terminal', 'Open terminal']);
+  // Clean up a finished item's worktree and branch (queue-review-and-pr).
+  if (it.worktree && ['done', 'failed'].includes(it.state)) a.push(['cleanup', 'Clean up', it.state === 'done']);
   if (it.state !== 'missing') a.push(['source', it.kind === 'spec' ? 'Open spec' : 'Open task']);
   if (it.state !== 'running') a.push(['remove', 'Remove']);
   return a;
@@ -468,6 +488,7 @@ function onClick(e) {
     case 'remove': removeItem(it.id); break;
     case 'source': openSource(it); break;
     case 'terminal': openTerminal(it); break;
+    case 'cleanup': cleanupItem(it); break;
     case 'mode': if (btn.dataset.mode !== it.flowMode) setItem(it.id, 'flowMode', btn.dataset.mode); break;
     default: break;
   }

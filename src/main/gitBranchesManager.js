@@ -810,6 +810,46 @@ async function createQueueWorktree(checkout, { key, existing = null } = {}) {
   return { error: null, path: wtPath, branch, reused: false };
 }
 
+/**
+ * What cleaning up a queue worktree would lose (queue-review-and-pr D8):
+ * `{ dirty, unmerged, unpushed }` — uncommitted files, commits not in its
+ * base (origin/<base> when known, else <base>), and commits on no remote.
+ */
+async function queueWorktreeFacts(checkout, { path: wtPath, branch, base = 'main' } = {}) {
+  const st = fs.existsSync(wtPath || '') ? await worktreeStatus(wtPath) : { count: 0 };
+  let baseRef = base || 'main';
+  try { await execGitArgs(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${baseRef}`], checkout); baseRef = `origin/${baseRef}`; } catch (_) { /* local base */ }
+  const exists = !!branch && await localBranchExists(branch, checkout);
+  const unmerged = exists ? await revCount(checkout, `${baseRef}..${branch}`) : 0;
+  let unpushed = 0;
+  if (exists) {
+    try {
+      const { stdout } = await execGitArgs(['rev-list', '--count', branch, '--not', '--remotes'], checkout);
+      unpushed = parseInt(stdout, 10) || 0;
+    } catch (_) { unpushed = unmerged; }
+  }
+  return { dirty: Number(st.count) || 0, unmerged, unpushed };
+}
+
+/**
+ * Remove a queue item's worktree and its frame/queue/<key> branch. Only a
+ * queue branch is ever deleted; the caller decided (cleanupRisk) that nothing
+ * is lost or the user said so. Argv only.
+ */
+async function removeQueueWorktree(checkout, { path: wtPath, branch } = {}) {
+  if (!checkout) return { error: 'Missing parameters' };
+  if (wtPath && fs.existsSync(wtPath)) {
+    const res = await removeWorkspaceWorktree(checkout, wtPath, true);
+    if (res.error) return res;
+  } else {
+    try { await execGitArgs(['worktree', 'prune'], checkout); } catch (_) { /* nothing to prune */ }
+  }
+  if (branch && branch.startsWith('frame/queue/') && await localBranchExists(branch, checkout)) {
+    try { await execGitArgs(['branch', '-D', branch], checkout); } catch (err) { return { error: err.error || err.message }; }
+  }
+  return { error: null };
+}
+
 // ─── Orchestration helpers ────────────────────────────────
 //
 // Worker worktrees for orchestration live under .frame/worktrees/<slug> on a
@@ -1032,6 +1072,8 @@ module.exports = {
   queueWorktreePath,
   queueBranches,
   createQueueWorktree,
+  queueWorktreeFacts,
+  removeQueueWorktree,
   // Workspace helpers (workspaces spec)
   execGitArgs,
   localBranchExists,

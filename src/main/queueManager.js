@@ -414,6 +414,35 @@ async function setConfirm(projectPath, confirm) {
   return errors.length ? { ok: false, error: errors.join(' '), confirm: value } : { ok: true, confirm: value };
 }
 
+/** Whether this machine's PR flow saw the item's PR merged (a squash leaves its commits unmerged locally). */
+function prMergedOf(projectPath, item) {
+  const t = rules.queueTargets([item])[0];
+  try {
+    const s = t && require('./workspaceGitState').getState(projectPath);
+    const row = s && s.workspaces && s.workspaces[t.id];
+    return !!(row && row.pr && row.pr.state === 'merged');
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Clean up an item's worktree and branch (queue-review-and-pr D8): on its own
+ * machine; asks back (`confirm`) when work would be lost unless `force`.
+ */
+async function cleanupItem(projectPath, itemId, { force = false } = {}) {
+  const home = itemHome(projectPath, itemId);
+  if (home && home.location === 'server') {
+    const r = await onServer(projectPath, home, 'queue.cleanup', { itemId, force });
+    return r.ok ? (r.res || { ok: true }) : r;
+  }
+  const it = rules.find(macQueue(projectPath), itemId);
+  if (!it) return { ok: false, error: rules.REFUSAL_TEXT['not-found'] };
+  const res = await require('./queueRunner').cleanup(projectPath, it, { force, prMerged: prMergedOf(projectPath, it) });
+  if (res.ok) macChange(projectPath, (q) => rules.setState(q, itemId, q.items.find((x) => x.id === itemId).state, { worktree: null, note: it.note }));
+  return res;
+}
+
 function okOnly(r) {
   return r.ok ? { ok: true } : r;
 }
@@ -454,6 +483,7 @@ function setupIPC(ipcMain) {
   ipcMain.handle(IPC.QUEUE_REMOVE, (event, { projectPath, itemId } = {}) => removeItem(projectPath, itemId));
   ipcMain.handle(IPC.QUEUE_REORDER, (event, { projectPath, ids } = {}) => reorderItems(projectPath, ids));
   ipcMain.handle(IPC.QUEUE_SET, (event, { projectPath, itemId, action, mode } = {}) => setItem(projectPath, itemId, action, mode));
+  ipcMain.handle(IPC.QUEUE_CLEANUP, (event, { projectPath, itemId, force = false } = {}) => cleanupItem(projectPath, itemId, { force: force === true }));
   ipcMain.handle(IPC.QUEUE_CONFIRM, (event, { projectPath, confirm } = {}) => setConfirm(projectPath, confirm));
   ipcMain.handle(IPC.QUEUE_PARALLEL, (event, { projectPath, parallel, serverKey = null } = {}) => setParallel(projectPath, parallel, serverKey));
 }
@@ -473,6 +503,7 @@ module.exports = {
   setConfirm,
   serverHomeOfTarget,
   serverQueueRoots,
+  cleanupItem,
   refreshServerQueues,
   serverListsOf,
   _resetForTests: () => { serverQueues.clear(); serverWired = false; currentProjectPath = null; }

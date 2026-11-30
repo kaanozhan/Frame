@@ -143,4 +143,21 @@ async function prepare(checkout, item) {
   throw new Error('Unknown item kind.');
 }
 
-module.exports = { prepare, AI_TOOL, _copySpecIn: copySpecIn };
+/**
+ * Clean up a queue item's worktree and branch (queue-review-and-pr D8).
+ * `{ ok }`, or `{ ok:false, confirm:true, reason, count }` when work would be
+ * lost and `force` is not set — the user decides — or `{ ok:false, error }`.
+ * The caller clears the item's worktree in its queue.
+ */
+async function cleanup(checkout, item, { force = false, prMerged = false } = {}) {
+  if (!item || !item.worktree || !item.worktree.path) return { ok: false, error: 'It has no worktree.' };
+  if (item.state === rules.STATES.RUNNING) return { ok: false, error: 'It is running — wait for it to finish first.' };
+  const git = require('./gitBranchesManager');
+  const wt = { path: item.worktree.path, branch: item.worktree.branch, base: item.worktree.base || 'main' };
+  const risk = rules.cleanupRisk({ ...(await git.queueWorktreeFacts(checkout, wt)), prMerged });
+  if (risk && !force) return { ok: false, confirm: true, ...risk };
+  const res = await git.removeQueueWorktree(checkout, wt);
+  return res.error ? { ok: false, error: res.error } : { ok: true };
+}
+
+module.exports = { prepare, cleanup, AI_TOOL, _copySpecIn: copySpecIn };

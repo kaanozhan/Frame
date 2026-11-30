@@ -46,3 +46,11 @@ _Captured: 2026-11-30 · 3 file change(s)_
 
 ---
 
+## T07 — Clean up a finished item's worktree and branch
+
+Clean up end to end: queueWorktreeFacts / removeQueueWorktree in gitBranchesManager.js, queueRunner.cleanup, queueManager.cleanupItem with QUEUE_CLEANUP, queue.cleanup on Frame Server, and the row action with a confirm in queueView.js. Beyond the plan's file list for this step, queueRunner.js holds the shared cleanup so the desktop and the server run the same check.
+
+_Captured: 2026-11-30 · 6 file change(s)_
+
+---
+
