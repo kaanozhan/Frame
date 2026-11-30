@@ -17317,6 +17317,8 @@
         "notify",
         "workspaceSection",
         "workspacePr",
+        "terminal",
+        "laneStatus",
         "agentDispatch"
       ],
       "functions": {
@@ -17358,14 +17360,14 @@
           ]
         },
         "open": {
-          "line": 86,
+          "line": 91,
           "params": [
             "ws"
           ],
           "purpose": "Open the review of a workspace record (`{ id, name, path, branch, base }`)."
         },
         "createViewport": {
-          "line": 101
+          "line": 107
         }
       },
       "ipc": {
@@ -17374,7 +17376,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 30013,
+      "sizeBytes": 31752,
       "extraction": {
         "status": "parsed"
       },
@@ -41038,6 +41040,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "772ddd28976c10e2186fc8860c2efddf7574b4365fc532a6df26042d235f6730"
+    "revision": "5f476f499e8b7703a65ede93d0bab1ad615a2dfc1e672065d7818b9db1f34dcd"
   }
 }

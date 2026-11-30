@@ -30,3 +30,11 @@ _Captured: 2026-11-30 · 4 file change(s)_
 
 ---
 
+## T05 — Review tab on a queue item
+
+Added the queue case to src/renderer/reviewSection.js: open without selecting a workspace, queueLanes (the item's own terminal) and newQueueLane (a terminal in the worktree; refused for a server item). Verified in the app together with T06, which adds the row's Review changes button.
+
+_Captured: 2026-11-30 · 1 file change(s)_
+
+---
+
