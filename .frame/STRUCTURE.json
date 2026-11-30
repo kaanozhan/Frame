@@ -2700,6 +2700,7 @@
         "queueBranches",
         "createQueueWorktree",
         "queueBase",
+        "hideTrackedTooling",
         "queueWorktreeFacts",
         "removeQueueWorktree",
         "localBranchExists",
@@ -3086,8 +3087,16 @@
           ],
           "purpose": "The facts pickQueueBase needs about a checkout: origin's HEAD branch, the"
         },
+        "hideTrackedTooling": {
+          "line": 872,
+          "params": [
+            "worktreePath",
+            "relPaths = []"
+          ],
+          "purpose": "Frame's tooling copies inside a queue worktree stay out of its changes."
+        },
         "queueWorktreeFacts": {
-          "line": 869,
+          "line": 897,
           "params": [
             "checkout",
             "{ path",
@@ -3097,7 +3106,7 @@
           "purpose": "What cleaning up a queue worktree would lose (queue-review-and-pr D8):"
         },
         "removeQueueWorktree": {
-          "line": 890,
+          "line": 918,
           "params": [
             "checkout",
             "{ path",
@@ -3106,27 +3115,27 @@
           "purpose": "Remove a queue item's worktree and its frame/queue/<key> branch. Only a"
         },
         "orchWorktreePath": {
-          "line": 910,
+          "line": 938,
           "params": [
             "projectPath",
             "slug"
           ]
         },
         "getHeadSha": {
-          "line": 914,
+          "line": 942,
           "params": [
             "projectPath"
           ]
         },
         "branchExists": {
-          "line": 923,
+          "line": 951,
           "params": [
             "projectPath",
             "branchName"
           ]
         },
         "createOrchWorktree": {
-          "line": 937,
+          "line": 965,
           "params": [
             "projectPath",
             "slug"
@@ -3134,7 +3143,7 @@
           "purpose": "Create a fresh worker worktree for a spec, branched from current HEAD."
         },
         "removeOrchWorktree": {
-          "line": 958,
+          "line": 986,
           "params": [
             "projectPath",
             "slug",
@@ -3143,7 +3152,7 @@
           "purpose": "Remove a spec's worker worktree (force). Optionally delete its work branch."
         },
         "worktreeChangedFiles": {
-          "line": 973,
+          "line": 1001,
           "params": [
             "projectPath",
             "slug",
@@ -3152,7 +3161,7 @@
           "purpose": "Files actually changed on a spec's work branch relative to a base ref."
         },
         "mergeWorkToIntegration": {
-          "line": 990,
+          "line": 1018,
           "params": [
             "projectPath",
             "slug"
@@ -3160,7 +3169,7 @@
           "purpose": "Merge a spec's work branch into its per-spec integration branch. Because the"
         },
         "isWorkMerged": {
-          "line": 1009,
+          "line": 1037,
           "params": [
             "projectPath",
             "slug"
@@ -3168,14 +3177,14 @@
           "purpose": "Whether a spec's work branch has been merged (its integration branch exists"
         },
         "listOrchBranches": {
-          "line": 1025,
+          "line": 1053,
           "params": [
             "projectPath"
           ],
           "purpose": "List orchestration branches present in the repo, grouped by slug. Used for"
         },
         "setupIPC": {
-          "line": 1045,
+          "line": 1073,
           "params": [
             "ipcMain"
           ],
@@ -3197,7 +3206,7 @@
           "TOGGLE_GIT_BRANCHES_PANEL"
         ]
       },
-      "sizeBytes": 45379,
+      "sizeBytes": 46573,
       "extraction": {
         "status": "parsed"
       },
@@ -3221,6 +3230,7 @@
           "fastForwardIfOn": "501459df58132b5e",
           "fetchBranch": "5fbf03b136ac7bf3",
           "headState": "3eae62e2f2328ce8",
+          "hideTrackedTooling": "f8d103c9d553a9bc",
           "init": "4ed6c1db9529d664",
           "isWorkMerged": "39ca7ffa9b37d991",
           "isWorkingTreeClean": "077fc8ab2e75ee0d",
@@ -6545,10 +6555,11 @@
         "renderer/tasks/runPrompt",
         "frameStore",
         "specManager",
+        "workspaceTooling",
         "gitBranchesManager",
+        "child_process",
         "shared/frameConstants",
         "tasksManager",
-        "workspaceTooling",
         "queueStore"
       ],
       "functions": {
@@ -6583,35 +6594,59 @@
           ],
           "purpose": "Copies main's spec folder into the worktree when the worktree has none (D15)."
         },
+        "provisionQueueWorktree": {
+          "line": 72,
+          "params": [
+            "checkout",
+            "worktreePath"
+          ],
+          "purpose": "Frame's tooling into a queue worktree, with any tracked copies hidden from"
+        },
+        "moveSettingsOut": {
+          "line": 85,
+          "params": [
+            "checkout",
+            "worktreePath",
+            "key",
+            "launchFlags"
+          ],
+          "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
+        },
+        "keyOf": {
+          "line": 104,
+          "params": [
+            "worktreePath"
+          ]
+        },
         "worktreeFor": {
-          "line": 67,
+          "line": 108,
           "params": [
             "checkout",
             "item"
           ]
         },
         "tasksPathOf": {
-          "line": 85,
+          "line": 126,
           "params": [
             "checkout"
           ]
         },
         "findTask": {
-          "line": 91,
+          "line": 132,
           "params": [
             "checkout",
             "taskId"
           ]
         },
         "prepareSpec": {
-          "line": 97,
+          "line": 138,
           "params": [
             "checkout",
             "item"
           ]
         },
         "prepareTask": {
-          "line": 120,
+          "line": 165,
           "params": [
             "checkout",
             "item",
@@ -6619,7 +6654,7 @@
           ]
         },
         "prepare": {
-          "line": 135,
+          "line": 180,
           "params": [
             "checkout",
             "item"
@@ -6627,7 +6662,7 @@
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
         },
         "cleanup": {
-          "line": 148,
+          "line": 193,
           "params": [
             "checkout",
             "item",
@@ -6637,7 +6672,7 @@
           "purpose": "Clean up a queue item's worktree and branch (queue-review-and-pr D8)."
         }
       },
-      "sizeBytes": 7795,
+      "sizeBytes": 10379,
       "extraction": {
         "status": "parsed"
       },
@@ -6646,7 +6681,9 @@
         "purposes": {
           "cleanup": "b41260a8dab7ce2e",
           "copySpecIn": "af0959e48bf25819",
+          "moveSettingsOut": "a501e365efb5307c",
           "prepare": "d59fcd1d5c3c70a7",
+          "provisionQueueWorktree": "450a87e552bcecef",
           "workspaceRootOf": "1c903bb90d2bf557"
         }
       }
@@ -41165,6 +41202,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "cc78b9a60ed56a3afd31fc8f51d66f8a0d8080a16110f98fbbb1e1bb0faa2ab1"
+    "revision": "4acf81cc23683f48f9b60a6c7c8d03f0c16c966fc79770f3afd6e2c9560bc013"
   }
 }

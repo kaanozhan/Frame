@@ -862,6 +862,34 @@ async function queueBase(checkout) {
 }
 
 /**
+ * Frame's tooling copies inside a queue worktree stay out of its changes.
+ * A project may still track `.frame/bin` (etc.) in git from before those
+ * became machine-local; the fresh copies then differ from the committed ones,
+ * and the agent's commit, the Review tab and Clean up would all see them.
+ * Marks the tracked files under `relPaths` skip-worktree in that worktree
+ * only — the main checkout and its commits are untouched. Returns the count.
+ */
+async function hideTrackedTooling(worktreePath, relPaths = []) {
+  const paths = (relPaths || []).filter(Boolean);
+  if (!worktreePath || !paths.length) return 0;
+  let files = [];
+  try {
+    const { stdout } = await execGitArgs(['ls-files', '-z', '--', ...paths], worktreePath, { maxBuffer: LIST_MAX_BUFFER });
+    files = String(stdout || '').split('\0').filter(Boolean);
+  } catch (_) {
+    return 0;
+  }
+  if (!files.length) return 0;
+  try {
+    await execGitArgs(['update-index', '--skip-worktree', '--', ...files], worktreePath);
+  } catch (err) {
+    logger.warn('gitBranches', `could not hide tooling in ${worktreePath}: ${err.error || err.message}`);
+    return 0;
+  }
+  return files.length;
+}
+
+/**
  * What cleaning up a queue worktree would lose (queue-review-and-pr D8):
  * `{ dirty, unmerged, unpushed }` — uncommitted files, commits not in its
  * base (origin/<base> when known, else <base>), and commits on no remote.
@@ -1124,6 +1152,7 @@ module.exports = {
   queueBranches,
   createQueueWorktree,
   queueBase,
+  hideTrackedTooling,
   queueWorktreeFacts,
   removeQueueWorktree,
   // Workspace helpers (workspaces spec)

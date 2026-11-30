@@ -70,3 +70,11 @@ _Captured: 2026-12-01 · 5 file change(s)_
 
 ---
 
+## Follow-up — Frame's own files never leak into a queue item's changes
+
+Cleaning up the old worktrees showed each one "dirty" with three `.frame/bin` files: this repository still tracks `.frame/bin`, so the tooling Frame copies into a worktree differed from the committed copies — the agent's `git add`, the Review tab and Clean up would all see them. A reproduction showed a second leak: `.frame/implement-permissions.json`, written into the worktree for the agent's `--settings`, is committed by `git add -A` wherever `.frame/.gitignore` does not list it. Fixed in the product, not the repository (the user: changing this repo would be "my project's problem, not Frame's"): `gitBranchesManager.hideTrackedTooling` marks the tracked tooling copies skip-worktree in that worktree only, and `queueRunner.moveSettingsOut` moves the permissions file to the main checkout's `.frame/runtime/queue/<key>-permissions.json` (removed again by Clean up). Verified on temp repos: tracked `.frame/bin` with newer local copies → worktree clean after prepare, the agent's `git add -A` commit holds only its own file, Clean up sees nothing uncommitted, the main checkout's own state unchanged; for both spec and task items the flags point at the moved file.
+
+_Captured: 2026-12-01 · 2 file change(s)_
+
+---
+
