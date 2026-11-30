@@ -6179,6 +6179,8 @@
         "setItem",
         "setParallel",
         "setConfirm",
+        "serverHomeOfTarget",
+        "serverQueueRoots",
         "refreshServerQueues",
         "serverListsOf",
         "_resetForTests"
@@ -6315,40 +6317,55 @@
           ],
           "purpose": "Calls `method` on a server home and re-reads that server's queue; `{ ok, res }` or `{ ok:false, error }`."
         },
+        "serverHomeOfTarget": {
+          "line": 269,
+          "params": [
+            "id",
+            "projectPath = currentProjectPath"
+          ],
+          "purpose": "Where a queue worktree target of a server item lives (queue-review-and-pr"
+        },
+        "serverQueueRoots": {
+          "line": 281,
+          "params": [
+            "projectPath = currentProjectPath"
+          ],
+          "purpose": "Every server item's worktree of the current project, as server panel roots (review routing)."
+        },
         "sourceHome": {
-          "line": 265,
+          "line": 294,
           "params": [
             "source"
           ],
           "purpose": "The server home a source names (its task or spec lives on that server), or null for the Mac."
         },
         "cleanSource": {
-          "line": 272,
+          "line": 301,
           "params": [
             "source"
           ]
         },
         "push": {
-          "line": 277,
+          "line": 306,
           "params": [
             "projectPath"
           ]
         },
         "errorOf": {
-          "line": 286,
+          "line": 315,
           "params": [
             "res"
           ]
         },
         "reply": {
-          "line": 290,
+          "line": 319,
           "params": [
             "res",
             "extra = {}"
           ]
         },
         "addSource": {
-          "line": 301,
+          "line": 330,
           "params": [
             "projectPath",
             "source"
@@ -6356,14 +6373,14 @@
           "purpose": "`source` = { kind, ref, title, status?, source?, phase?, malformed?, home? }."
         },
         "removeItem": {
-          "line": 311,
+          "line": 340,
           "params": [
             "projectPath",
             "itemId"
           ]
         },
         "reorderItems": {
-          "line": 318,
+          "line": 347,
           "params": [
             "projectPath",
             "ids"
@@ -6371,7 +6388,7 @@
           "purpose": "Each home gets its own part of the order; a move never crosses homes."
         },
         "setItem": {
-          "line": 341,
+          "line": 370,
           "params": [
             "projectPath",
             "itemId",
@@ -6381,7 +6398,7 @@
           "purpose": "Done (review → done), Continue (needs-you → queued), Reset (→ queued), flow mode."
         },
         "setParallel": {
-          "line": 352,
+          "line": 381,
           "params": [
             "projectPath",
             "n",
@@ -6390,7 +6407,7 @@
           "purpose": "One machine's parallel limit: the Mac's, or `serverKey`'s for its server project."
         },
         "setConfirm": {
-          "line": 367,
+          "line": 396,
           "params": [
             "projectPath",
             "confirm"
@@ -6398,19 +6415,19 @@
           "purpose": "\"Before starting\" for the whole project: this Mac's queue and every"
         },
         "okOnly": {
-          "line": 379,
+          "line": 408,
           "params": [
             "r"
           ]
         },
         "init": {
-          "line": 385,
+          "line": 414,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 400,
+          "line": 429,
           "params": [
             "ipcMain"
           ]
@@ -6430,7 +6447,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 19568,
+      "sizeBytes": 21018,
       "extraction": {
         "status": "parsed"
       },
@@ -6446,7 +6463,9 @@
           "queuePayload": "8f906f667f40a47c",
           "refreshServerQueues": "cb8ff05fbbfb1854",
           "reorderItems": "020959477131b491",
+          "serverHomeOfTarget": "618657f5ff1a9965",
           "serverProjectsOf": "509cbc43be447245",
+          "serverQueueRoots": "6c578e7f871f5110",
           "setConfirm": "42563248cc76ec4c",
           "setItem": "07c71b97d0415c53",
           "setParallel": "4f62fe6ff3b4a242",
@@ -7228,7 +7247,8 @@
       "depends": [
         "shared/serverRouting",
         "serverConnection",
-        "workspaceManager"
+        "workspaceManager",
+        "queueManager"
       ],
       "functions": {
         "server": {
@@ -7238,7 +7258,7 @@
           "line": 28
         },
         "resolve": {
-          "line": 43,
+          "line": 48,
           "params": [
             "p",
             "ctx = null"
@@ -7246,34 +7266,34 @@
           "purpose": "The server workspace a panel call belongs to: `{ root, host, serverKey, id,"
         },
         "rootOf": {
-          "line": 52,
+          "line": 57,
           "params": [
             "p"
           ],
           "purpose": "Path-only routing, for calls that carry no workspace context."
         },
         "ctxOf": {
-          "line": 57,
+          "line": 62,
           "params": [
             "x"
           ],
           "purpose": "The `{ workspaceId }` context of an IPC payload or trailing argument, or null."
         },
         "offlineError": {
-          "line": 61,
+          "line": 66,
           "params": [
             "entry"
           ]
         },
         "linkOf": {
-          "line": 66,
+          "line": 71,
           "params": [
             "entry"
           ],
           "purpose": "The connected link of `entry`'s server, or null."
         },
         "call": {
-          "line": 72,
+          "line": 77,
           "params": [
             "entry",
             "method",
@@ -7283,7 +7303,7 @@
           "purpose": "A server call for a routed panel, on its own server; rejects with the offline error while that server is down."
         }
       },
-      "sizeBytes": 3167,
+      "sizeBytes": 3446,
       "extraction": {
         "status": "parsed"
       },
@@ -9438,7 +9458,8 @@
         "PR_FIELDS",
         "setQueueTargetsProvider",
         "onQueueTargetMerged",
-        "queueTargetsOf"
+        "queueTargetsOf",
+        "_noteQueueMerged"
       ],
       "depends": [
         "fs",
@@ -9450,6 +9471,7 @@
         "githubManager",
         "pollGate",
         "logger",
+        "queueManager",
         "workspaceManager",
         "shared/serverRouting",
         "serverConnection",
@@ -9533,29 +9555,29 @@
           ]
         },
         "serverProjectsOf": {
-          "line": 173,
+          "line": 177,
           "params": [
             "projectPath"
           ],
           "purpose": "`[serverKey, serverProjectPath]` of every server that holds workspaces of `projectPath`."
         },
         "dropServer": {
-          "line": 181,
+          "line": 185,
           "params": [
             "key"
           ]
         },
         "withServer": {
-          "line": 185,
+          "line": 189,
           "params": [
             "payload"
           ]
         },
         "wireServer": {
-          "line": 192
+          "line": 196
         },
         "refreshServer": {
-          "line": 227,
+          "line": 231,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -9563,7 +9585,7 @@
           "purpose": "Ask every server holding `projectPath`'s workspaces for their state (and"
         },
         "onServer": {
-          "line": 245,
+          "line": 249,
           "params": [
             "method",
             "id",
@@ -9572,43 +9594,43 @@
           "purpose": "Run a PR-flow action of a server workspace on its own server, or return null for a local one."
         },
         "settled": {
-          "line": 260,
+          "line": 264,
           "purpose": "Resolves once no refresh is running or queued. Workspace actions start a"
         },
         "refresh": {
-          "line": 268,
+          "line": 272,
           "params": [
             "projectPath"
           ],
           "purpose": "Re-read and push the state of `projectPath`'s workspaces. Calls that land"
         },
         "setWatched": {
-          "line": 296,
+          "line": 300,
           "params": [
             "projectPath"
           ],
           "purpose": "Make `projectPath` the polled and pushed project (Frame Server's"
         },
         "watched": {
-          "line": 301,
+          "line": 305,
           "purpose": "The polled project, or null."
         },
         "getState": {
-          "line": 306,
+          "line": 310,
           "params": [
             "projectPath"
           ],
           "purpose": "The last state read for a project, or null."
         },
         "recordOf": {
-          "line": 315,
+          "line": 319,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "queueTask": {
-          "line": 322,
+          "line": 326,
           "params": [
             "projectPath",
             "ws"
@@ -9616,7 +9638,7 @@
           "purpose": "A queued task's title and description, for its PR text (queue-review-and-pr D10)."
         },
         "baseOf": {
-          "line": 337,
+          "line": 341,
           "params": [
             "projectPath",
             "ws"
@@ -9624,26 +9646,26 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 342,
+          "line": 346,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 354,
+          "line": 358,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 363,
+          "line": 367,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "heldSpec": {
-          "line": 388,
+          "line": 392,
           "params": [
             "projectPath",
             "id"
@@ -9651,7 +9673,7 @@
           "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
         },
         "prDraft": {
-          "line": 402,
+          "line": 406,
           "params": [
             "projectPath",
             "id"
@@ -9659,7 +9681,7 @@
           "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
         },
         "prCreate": {
-          "line": 413,
+          "line": 417,
           "params": [
             "projectPath",
             "id",
@@ -9670,7 +9692,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 441,
+          "line": 445,
           "params": [
             "projectPath",
             "id"
@@ -9678,14 +9700,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 494,
+          "line": 498,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 531,
+          "line": 535,
           "params": [
             "projectPath",
             "id"
@@ -9693,7 +9715,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 549,
+          "line": 553,
           "params": [
             "ipcMain"
           ]
@@ -9713,7 +9735,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26100,
+      "sizeBytes": 26354,
       "extraction": {
         "status": "parsed"
       },
@@ -27936,6 +27958,7 @@
         "main/queueStore",
         "shared/queueRules",
         "tooling",
+        "main/workspaceGitState",
         "main/specManager",
         "fs"
       ],
@@ -27948,7 +27971,7 @@
           ]
         }
       },
-      "sizeBytes": 7318,
+      "sizeBytes": 8185,
       "extraction": {
         "status": "parsed"
       },
@@ -41015,6 +41038,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "211b94f021654362008392840ee4c35822e7c82cf85693cf060f6a23cd8c6a03"
+    "revision": "772ddd28976c10e2186fc8860c2efddf7574b4365fc532a6df26042d235f6730"
   }
 }

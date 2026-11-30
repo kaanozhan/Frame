@@ -261,6 +261,35 @@ async function onServer(projectPath, home, method, args) {
   }
 }
 
+/**
+ * Where a queue worktree target of a server item lives (queue-review-and-pr
+ * D6): `{ serverKey, serverProjectPath, host, offline, root }`, or null when
+ * the id is the Mac's (the Mac's own queue wins a shared key) or unknown.
+ */
+function serverHomeOfTarget(id, projectPath = currentProjectPath) {
+  if (!id || !String(id).startsWith('queue:')) return null;
+  if (projectPath && rules.queueTargets(macQueue(projectPath).items).some((t) => t.id === id)) return null;
+  for (const e of serverQueues.values()) {
+    if (projectPath && e.projectPath !== projectPath) continue;
+    const t = rules.queueTargets(e.items).find((x) => x.id === id);
+    if (t) return { serverKey: e.serverKey, serverProjectPath: e.serverProjectPath, host: e.host, offline: !!e.offline, root: t.path };
+  }
+  return null;
+}
+
+/** Every server item's worktree of the current project, as server panel roots (review routing). */
+function serverQueueRoots(projectPath = currentProjectPath) {
+  const out = [];
+  for (const e of serverQueues.values()) {
+    if (projectPath && e.projectPath !== projectPath) continue;
+    for (const t of rules.queueTargets(e.items)) {
+      if (!serverHomeOfTarget(t.id, projectPath)) continue; // the Mac holds that key
+      out.push({ id: t.id, root: t.path, host: e.host, serverKey: e.serverKey, projectPath: e.projectPath, serverProjectPath: e.serverProjectPath });
+    }
+  }
+  return out;
+}
+
 /** The server home a source names (its task or spec lives on that server), or null for the Mac. */
 function sourceHome(source) {
   const h = source && source.home;
@@ -433,6 +462,8 @@ module.exports = {
   setItem,
   setParallel,
   setConfirm,
+  serverHomeOfTarget,
+  serverQueueRoots,
   refreshServerQueues,
   serverListsOf,
   _resetForTests: () => { serverQueues.clear(); serverWired = false; currentProjectPath = null; }

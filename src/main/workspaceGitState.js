@@ -166,6 +166,10 @@ const serverState = new Map(); // desktop projectPath → Map<serverKey, last se
 let serverWired = false;
 
 function serverLocationOf(id) {
+  // A server queue item's worktree (queue-review-and-pr D6): its own server.
+  if (String(id).startsWith('queue:')) {
+    try { return require('./queueManager').serverHomeOfTarget(id); } catch (_) { return null; }
+  }
   try { return require('./workspaceManager').serverLocation(id); } catch (_) { return null; }
 }
 
@@ -573,4 +577,4 @@ function setupIPC(ipcMain) {
 
 module.exports = { init, setupIPC, refresh, settled, setWatched,
   watched, getState, activeWorkspaces, push, prDraft, prCreate, merge, updateFromBase, abortUpdate, PR_FIELDS,
-  setQueueTargetsProvider, onQueueTargetMerged, queueTargetsOf };
+  setQueueTargetsProvider, onQueueTargetMerged, queueTargetsOf, _noteQueueMerged: noteQueueMerged };

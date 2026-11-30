@@ -22,3 +22,11 @@ _Captured: 2026-11-30 · 2 file change(s)_
 
 ---
 
+## T04 — Server items: PR and review on their own server
+
+Server items route to their server: serverHomeOfTarget / serverQueueRoots in queueManager.js, the queue: branch of serverLocationOf in workspaceGitState.js, queue roots in serverPanels.js, and the server-side provider + merged → done in src/server/queue.js. Deviation: src/server/panels.js was in the plan but needed no change (review.* already accept any root). workspaceGitState exports _noteQueueMerged for tests.
+
+_Captured: 2026-11-30 · 4 file change(s)_
+
+---
+

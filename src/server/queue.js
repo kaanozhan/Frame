@@ -42,6 +42,22 @@ function setup({ registerMethods, broadcast }) {
   const { isFrameProject } = require('./tooling');
   const watchers = new Map(); // projectPath → { watcher, timer }
 
+  // Review and PRs (queue-review-and-pr): this clone's queue worktrees get the
+  // workspace PR flow (pr.* methods) under their queue:<key> ids, and a merged
+  // PR moves the item to done — while no desktop is connected too.
+  try {
+    const prState = require('../main/workspaceGitState');
+    prState.setQueueTargetsProvider((checkout) => rules.queueTargets(store.load(checkout).items));
+    prState.onQueueTargetMerged((checkout, target) => {
+      store.update(checkout, (q) => {
+        const it = rules.find(q, target.itemId);
+        return it && it.state === rules.STATES.REVIEW ? rules.setState(q, it.id, rules.STATES.DONE, { note: it.note }, { now: new Date().toISOString() }) : { queue: q, refused: 'bad-state' };
+      });
+    });
+  } catch (err) {
+    console.warn(`[frame-server] queue worktrees not shared with the PR flow: ${err.message}`);
+  }
+
   // The live queue worktrees of a clone (work-queue D16): specManager lists
   // their spec copies in place of main's, and specs.* accepts them as roots.
   try { require('../main/specManager').setQueueRootsProvider((checkout) => rules.worktreeRoots(store.load(checkout).items)); } catch (err) {
