@@ -62,3 +62,11 @@ _Captured: 2026-11-30 · 5 file change(s)_
 
 ---
 
+## Follow-up — queue worktrees start from the project's base branch, never the current branch
+
+The user's first Review changes on a one-commit task showed 63 files: the worktree had been created from whatever the main checkout was on (then `feat/work-queue`), so the item's branch carried 25 unrelated commits (made worse by the later history rewrite, which gave main different hashes). New items now start from the project's base branch, freshly fetched: `queueRules.pickQueueBase` (origin/HEAD → origin main/master → local main/master → the current branch only when none exists; `origin/<base>` when that ref exists) and `gitBranchesManager.queueBase` (asks the remote for its default with a read-only `ls-remote --symref` when origin/HEAD is not set, fetches it), used by `queueRunner.worktreeFor`; `createQueueWorktree` takes the start point; a resumed item keeps its worktree and base. Reproduced and verified on temp repos: feature branch with origin, without a remote, a `develop` default with no origin/HEAD (which first exposed the same fallback through a second door), a teammate's newer push, resume — 0 unrelated commits and files in every case, the main checkout untouched. Test: pickQueueBase in queueRules.test.js. Items created before this fix keep their polluted branches; they are reset or cleaned up by hand.
+
+_Captured: 2026-12-01 · 5 file change(s)_
+
+---
+

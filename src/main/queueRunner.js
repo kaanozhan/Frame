@@ -68,22 +68,18 @@ async function worktreeFor(checkout, item) {
   const git = require('./gitBranchesManager');
   const taken = await git.queueBranches(checkout);
   const key = rules.worktreeKey(item, taken);
-  // The branch the worktree starts from is its PR's base (queue-review-and-pr D4).
-  const base = (item.worktree && item.worktree.base) || await currentBranch(checkout);
-  const res = await git.createQueueWorktree(checkout, { key, existing: item.worktree });
-  if (res.error) throw new Error(`Could not create the worktree: ${res.error}`);
-  return { path: res.path, branch: res.branch, base };
-}
-
-/** The checkout's branch now, or null when HEAD is detached. */
-async function currentBranch(checkout) {
-  try {
-    const { stdout } = await require('./gitBranchesManager').execGitArgs(['rev-parse', '--abbrev-ref', 'HEAD'], checkout);
-    const name = String(stdout || '').trim();
-    return name && name !== 'HEAD' ? name : null;
-  } catch (_) {
-    return null;
+  // A resumed item keeps its worktree and base. A new one starts from the
+  // project's base branch, freshly fetched — never from the branch the main
+  // checkout happens to be on (queueRules.pickQueueBase).
+  if (item.worktree && item.worktree.path) {
+    const kept = await git.createQueueWorktree(checkout, { key, existing: item.worktree });
+    if (!kept.error && kept.reused) return { path: kept.path, branch: kept.branch, base: item.worktree.base || null };
   }
+  const where = await git.queueBase(checkout);
+  if (!where.base) throw new Error('Could not tell which branch to start from — the project has no main, master or default branch.');
+  const res = await git.createQueueWorktree(checkout, { key, startPoint: where.startPoint });
+  if (res.error) throw new Error(`Could not create the worktree: ${res.error}`);
+  return { path: res.path, branch: res.branch, base: where.base };
 }
 
 function tasksPathOf(checkout) {

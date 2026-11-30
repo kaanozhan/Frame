@@ -2699,6 +2699,7 @@
         "setupIPC",
         "queueBranches",
         "createQueueWorktree",
+        "queueBase",
         "queueWorktreeFacts",
         "removeQueueWorktree",
         "localBranchExists",
@@ -2744,6 +2745,7 @@
         "gitBranchRefs",
         "shared/gitRefNames",
         "shared/gitMissing",
+        "shared/queueRules",
         "serverPanels"
       ],
       "functions": {
@@ -3072,12 +3074,20 @@
           "params": [
             "checkout",
             "{ key",
-            "existing = null } = {}"
+            "existing = null",
+            "startPoint = null } = {}"
           ],
           "purpose": "The worktree a queue item runs in: `existing` when it is still a worktree"
         },
+        "queueBase": {
+          "line": 820,
+          "params": [
+            "checkout"
+          ],
+          "purpose": "The facts pickQueueBase needs about a checkout: origin's HEAD branch, the"
+        },
         "queueWorktreeFacts": {
-          "line": 818,
+          "line": 869,
           "params": [
             "checkout",
             "{ path",
@@ -3087,7 +3097,7 @@
           "purpose": "What cleaning up a queue worktree would lose (queue-review-and-pr D8):"
         },
         "removeQueueWorktree": {
-          "line": 839,
+          "line": 890,
           "params": [
             "checkout",
             "{ path",
@@ -3096,27 +3106,27 @@
           "purpose": "Remove a queue item's worktree and its frame/queue/<key> branch. Only a"
         },
         "orchWorktreePath": {
-          "line": 859,
+          "line": 910,
           "params": [
             "projectPath",
             "slug"
           ]
         },
         "getHeadSha": {
-          "line": 863,
+          "line": 914,
           "params": [
             "projectPath"
           ]
         },
         "branchExists": {
-          "line": 872,
+          "line": 923,
           "params": [
             "projectPath",
             "branchName"
           ]
         },
         "createOrchWorktree": {
-          "line": 886,
+          "line": 937,
           "params": [
             "projectPath",
             "slug"
@@ -3124,7 +3134,7 @@
           "purpose": "Create a fresh worker worktree for a spec, branched from current HEAD."
         },
         "removeOrchWorktree": {
-          "line": 907,
+          "line": 958,
           "params": [
             "projectPath",
             "slug",
@@ -3133,7 +3143,7 @@
           "purpose": "Remove a spec's worker worktree (force). Optionally delete its work branch."
         },
         "worktreeChangedFiles": {
-          "line": 922,
+          "line": 973,
           "params": [
             "projectPath",
             "slug",
@@ -3142,7 +3152,7 @@
           "purpose": "Files actually changed on a spec's work branch relative to a base ref."
         },
         "mergeWorkToIntegration": {
-          "line": 939,
+          "line": 990,
           "params": [
             "projectPath",
             "slug"
@@ -3150,7 +3160,7 @@
           "purpose": "Merge a spec's work branch into its per-spec integration branch. Because the"
         },
         "isWorkMerged": {
-          "line": 958,
+          "line": 1009,
           "params": [
             "projectPath",
             "slug"
@@ -3158,14 +3168,14 @@
           "purpose": "Whether a spec's work branch has been merged (its integration branch exists"
         },
         "listOrchBranches": {
-          "line": 974,
+          "line": 1025,
           "params": [
             "projectPath"
           ],
           "purpose": "List orchestration branches present in the repo, grouped by slug. Used for"
         },
         "setupIPC": {
-          "line": 994,
+          "line": 1045,
           "params": [
             "ipcMain"
           ],
@@ -3187,7 +3197,7 @@
           "TOGGLE_GIT_BRANCHES_PANEL"
         ]
       },
-      "sizeBytes": 42550,
+      "sizeBytes": 45379,
       "extraction": {
         "status": "parsed"
       },
@@ -3226,6 +3236,7 @@
           "mergeRef": "2e98a7d4780d893c",
           "mergeWorkToIntegration": "5fdd31c529fff0f9",
           "pushBranch": "ddd89a5237603350",
+          "queueBase": "bb4f3423bdcc539f",
           "queueBranches": "100b678bfb6fcef9",
           "queueWorktreeFacts": "e3a3a0068870d0cb",
           "removeOrchWorktree": "ee09f7af04806f80",
@@ -6579,35 +6590,28 @@
             "item"
           ]
         },
-        "currentBranch": {
-          "line": 79,
-          "params": [
-            "checkout"
-          ],
-          "purpose": "The checkout's branch now, or null when HEAD is detached."
-        },
         "tasksPathOf": {
-          "line": 89,
+          "line": 85,
           "params": [
             "checkout"
           ]
         },
         "findTask": {
-          "line": 95,
+          "line": 91,
           "params": [
             "checkout",
             "taskId"
           ]
         },
         "prepareSpec": {
-          "line": 101,
+          "line": 97,
           "params": [
             "checkout",
             "item"
           ]
         },
         "prepareTask": {
-          "line": 124,
+          "line": 120,
           "params": [
             "checkout",
             "item",
@@ -6615,7 +6619,7 @@
           ]
         },
         "prepare": {
-          "line": 139,
+          "line": 135,
           "params": [
             "checkout",
             "item"
@@ -6623,7 +6627,7 @@
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
         },
         "cleanup": {
-          "line": 152,
+          "line": 148,
           "params": [
             "checkout",
             "item",
@@ -6633,7 +6637,7 @@
           "purpose": "Clean up a queue item's worktree and branch (queue-review-and-pr D8)."
         }
       },
-      "sizeBytes": 7666,
+      "sizeBytes": 7795,
       "extraction": {
         "status": "parsed"
       },
@@ -6642,7 +6646,6 @@
         "purposes": {
           "cleanup": "b41260a8dab7ce2e",
           "copySpecIn": "af0959e48bf25819",
-          "currentBranch": "2ba21389df55fa1d",
           "prepare": "d59fcd1d5c3c70a7",
           "workspaceRootOf": "1c903bb90d2bf557"
         }
@@ -30078,7 +30081,8 @@
         "worktreeRoots",
         "queueTargets",
         "cleanupRisk",
-        "reviewCount"
+        "reviewCount",
+        "pickQueueBase"
       ],
       "depends": [],
       "functions": {
@@ -30329,15 +30333,25 @@
           ],
           "purpose": "Items waiting for the user's review."
         },
+        "pickQueueBase": {
+          "line": 411,
+          "params": [
+            "{ originHead = null",
+            "remote = []",
+            "local = []",
+            "current = null } = {}"
+          ],
+          "purpose": "Where a new queue worktree starts, and so its PR's base. Never the branch"
+        },
         "nextPhaseCommand": {
-          "line": 398,
+          "line": 424,
           "params": [
             "phase"
           ],
           "purpose": "The next single phase for step-by-step (D20); null when nothing is left."
         },
         "startCommand": {
-          "line": 412,
+          "line": 438,
           "params": [
             "item",
             "phase"
@@ -30345,7 +30359,7 @@
           "purpose": "The spec command an item starts with: `spec.auto` in full auto, the next"
         }
       },
-      "sizeBytes": 17468,
+      "sizeBytes": 18840,
       "extraction": {
         "status": "parsed"
       },
@@ -30363,6 +30377,7 @@
           "nextRunnable": "8213fa5bc87065a1",
           "normalizeItem": "efa71ec91679fc17",
           "normalizeQueue": "42b7b6df9584e712",
+          "pickQueueBase": "b38611fa88e90a30",
           "queueTargets": "1eae4b67a6cfe13d",
           "queueWorktreeRel": "b8f5dc4c9f021f44",
           "refusal": "fa514f8257eccfd6",
@@ -35538,7 +35553,7 @@
           ]
         }
       },
-      "sizeBytes": 11691,
+      "sizeBytes": 12967,
       "extraction": {
         "status": "parsed"
       }
@@ -41150,6 +41165,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "91eb4eeecf2f77f7a673ada881bc208d2c2e8d595f6e09c2c8cac1c8c5351b06"
+    "revision": "cc78b9a60ed56a3afd31fc8f51d66f8a0d8080a16110f98fbbb1e1bb0faa2ab1"
   }
 }

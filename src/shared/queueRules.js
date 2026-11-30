@@ -394,6 +394,32 @@ function reviewCount(items) {
   return list(items).filter((it) => it && it.state === STATES.REVIEW).length;
 }
 
+/**
+ * Where a new queue worktree starts, and so its PR's base. Never the branch
+ * the user happens to be on: a queue item started while the main checkout
+ * sits on a feature branch would carry that branch's commits into its own
+ * review and PR (found 2026-12-01: 25 unrelated commits in a one-commit task).
+ *
+ * The project's default branch wins — `origin/HEAD`, else origin's main /
+ * master, else a local main / master; the current branch only when none of
+ * those exists. The start point is `origin/<base>` when that ref exists
+ * (fetched just before), else the local `<base>`.
+ *
+ * facts: { originHead, remote: [branch names under origin/], local: [local branch names], current }
+ * → { base, startPoint } | { base: null, startPoint: null }
+ */
+function pickQueueBase({ originHead = null, remote = [], local = [], current = null } = {}) {
+  const remoteSet = new Set(list(remote));
+  const localSet = new Set(list(local));
+  let base = null;
+  if (originHead && remoteSet.has(originHead)) base = originHead;
+  if (!base) base = ['main', 'master'].find((n) => remoteSet.has(n)) || null;
+  if (!base) base = ['main', 'master'].find((n) => localSet.has(n)) || null;
+  if (!base && current) base = current;
+  if (!base) return { base: null, startPoint: null };
+  return { base, startPoint: remoteSet.has(base) ? `origin/${base}` : base };
+}
+
 /** The next single phase for step-by-step (D20); null when nothing is left. */
 function nextPhaseCommand(phase) {
   switch (phase) {
@@ -457,5 +483,6 @@ module.exports = {
   worktreeRoots,
   queueTargets,
   cleanupRisk,
-  reviewCount
+  reviewCount,
+  pickQueueBase
 };

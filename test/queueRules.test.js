@@ -196,3 +196,15 @@ test('reviewCount counts items in review only', () => {
   assert.equal(q.reviewCount([{ state: 'review' }, { state: 'done' }, { state: 'review' }, { state: 'running' }]), 2);
   assert.equal(q.reviewCount(null), 0);
 });
+
+// ─── Where a queue worktree starts (never the current branch when a base exists) ──
+
+test('pickQueueBase: origin HEAD, then origin main/master, then local main/master, then current', () => {
+  assert.deepStrictEqual(q.pickQueueBase({ originHead: 'develop', remote: ['develop', 'main'], local: ['main'], current: 'feat/x' }), { base: 'develop', startPoint: 'origin/develop' });
+  assert.deepStrictEqual(q.pickQueueBase({ originHead: null, remote: ['main'], local: ['main'], current: 'feat/x' }), { base: 'main', startPoint: 'origin/main' });
+  assert.deepStrictEqual(q.pickQueueBase({ remote: ['master'], current: 'feat/x' }), { base: 'master', startPoint: 'origin/master' });
+  assert.deepStrictEqual(q.pickQueueBase({ remote: [], local: ['main'], current: 'feat/x' }), { base: 'main', startPoint: 'main' }, 'no remote: local main, not the feature branch');
+  assert.deepStrictEqual(q.pickQueueBase({ local: [], current: 'trunk' }), { base: 'trunk', startPoint: 'trunk' }, 'only when nothing else exists');
+  assert.deepStrictEqual(q.pickQueueBase({}), { base: null, startPoint: null });
+  assert.deepStrictEqual(q.pickQueueBase({ originHead: 'gone', remote: ['main'] }), { base: 'main', startPoint: 'origin/main' }, 'an origin HEAD with no ref is skipped');
+});
