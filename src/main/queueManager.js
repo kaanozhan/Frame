@@ -80,7 +80,16 @@ function liveRoots(projectPath) {
   return rules.worktreeRoots(macQueue(projectPath).items);
 }
 
+const targetSig = new Map(); // projectPath → signature of its PR targets and their states
+
 function followWorktrees(projectPath, queue) {
+  // An item reaching review (or leaving its worktree) re-reads the PR flow's
+  // row state now rather than at the next 3-minute poll (queue-review-and-pr).
+  const tsig = rules.queueTargets(queue.items).map((t) => `${t.id}:${t.state}`).sort().join('\n');
+  if (targetSig.get(projectPath) !== tsig) {
+    targetSig.set(projectPath, tsig);
+    try { require('./workspaceGitState').refresh(projectPath); } catch (_) { /* not loaded (tests) */ }
+  }
   const sig = rules.worktreeRoots(queue.items).map((r) => r.root).sort().join('\n');
   if (worktreeSig.get(projectPath) === sig) return;
   worktreeSig.set(projectPath, sig);

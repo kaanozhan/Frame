@@ -6193,9 +6193,9 @@
         "logger",
         "tasksManager",
         "specManager",
+        "workspaceGitState",
         "serverConnection",
         "workspaceManager",
-        "workspaceGitState",
         "ptyManager"
       ],
       "functions": {
@@ -6241,55 +6241,55 @@
           ]
         },
         "followWorktrees": {
-          "line": 83,
+          "line": 85,
           "params": [
             "projectPath",
             "queue"
           ]
         },
         "queuePayload": {
-          "line": 91,
+          "line": 100,
           "params": [
             "projectPath"
           ],
           "purpose": "What every QUEUE_DATA push carries: the Mac's queue, then each server's."
         },
         "serverConn": {
-          "line": 117
+          "line": 126
         },
         "linkOf": {
-          "line": 121,
+          "line": 130,
           "params": [
             "serverKey"
           ]
         },
         "serverProjectsOf": {
-          "line": 131,
+          "line": 140,
           "params": [
             "projectPath"
           ],
           "purpose": "The server projects holding `projectPath`, one per server and server project."
         },
         "serverListsOf": {
-          "line": 143,
-          "params": [
-            "projectPath"
-          ]
-        },
-        "serverNotesOf": {
           "line": 152,
           "params": [
             "projectPath"
           ]
         },
+        "serverNotesOf": {
+          "line": 161,
+          "params": [
+            "projectPath"
+          ]
+        },
         "markOffline": {
-          "line": 162,
+          "line": 171,
           "params": [
             "serverKey = null"
           ]
         },
         "refreshServerQueues": {
-          "line": 172,
+          "line": 181,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -6297,10 +6297,10 @@
           "purpose": "Re-read the server queues of `projectPath` (only `onlyKey`'s when given), watch them, push. Never throws."
         },
         "wireServers": {
-          "line": 208
+          "line": 217
         },
         "itemHome": {
-          "line": 247,
+          "line": 256,
           "params": [
             "projectPath",
             "itemId"
@@ -6308,7 +6308,7 @@
           "purpose": "The home of an item id in the merged list: `{ location:'mac' }`, a server home, or null."
         },
         "onServer": {
-          "line": 252,
+          "line": 261,
           "params": [
             "projectPath",
             "home",
@@ -6318,7 +6318,7 @@
           "purpose": "Calls `method` on a server home and re-reads that server's queue; `{ ok, res }` or `{ ok:false, error }`."
         },
         "serverHomeOfTarget": {
-          "line": 269,
+          "line": 278,
           "params": [
             "id",
             "projectPath = currentProjectPath"
@@ -6326,46 +6326,46 @@
           "purpose": "Where a queue worktree target of a server item lives (queue-review-and-pr"
         },
         "serverQueueRoots": {
-          "line": 281,
+          "line": 290,
           "params": [
             "projectPath = currentProjectPath"
           ],
           "purpose": "Every server item's worktree of the current project, as server panel roots (review routing)."
         },
         "sourceHome": {
-          "line": 294,
+          "line": 303,
           "params": [
             "source"
           ],
           "purpose": "The server home a source names (its task or spec lives on that server), or null for the Mac."
         },
         "cleanSource": {
-          "line": 301,
+          "line": 310,
           "params": [
             "source"
           ]
         },
         "push": {
-          "line": 306,
+          "line": 315,
           "params": [
             "projectPath"
           ]
         },
         "errorOf": {
-          "line": 315,
+          "line": 324,
           "params": [
             "res"
           ]
         },
         "reply": {
-          "line": 319,
+          "line": 328,
           "params": [
             "res",
             "extra = {}"
           ]
         },
         "addSource": {
-          "line": 330,
+          "line": 339,
           "params": [
             "projectPath",
             "source"
@@ -6373,14 +6373,14 @@
           "purpose": "`source` = { kind, ref, title, status?, source?, phase?, malformed?, home? }."
         },
         "removeItem": {
-          "line": 340,
+          "line": 349,
           "params": [
             "projectPath",
             "itemId"
           ]
         },
         "reorderItems": {
-          "line": 347,
+          "line": 356,
           "params": [
             "projectPath",
             "ids"
@@ -6388,7 +6388,7 @@
           "purpose": "Each home gets its own part of the order; a move never crosses homes."
         },
         "setItem": {
-          "line": 370,
+          "line": 379,
           "params": [
             "projectPath",
             "itemId",
@@ -6398,7 +6398,7 @@
           "purpose": "Done (review → done), Continue (needs-you → queued), Reset (→ queued), flow mode."
         },
         "setParallel": {
-          "line": 381,
+          "line": 390,
           "params": [
             "projectPath",
             "n",
@@ -6407,7 +6407,7 @@
           "purpose": "One machine's parallel limit: the Mac's, or `serverKey`'s for its server project."
         },
         "setConfirm": {
-          "line": 396,
+          "line": 405,
           "params": [
             "projectPath",
             "confirm"
@@ -6415,19 +6415,19 @@
           "purpose": "\"Before starting\" for the whole project: this Mac's queue and every"
         },
         "okOnly": {
-          "line": 408,
+          "line": 417,
           "params": [
             "r"
           ]
         },
         "init": {
-          "line": 414,
+          "line": 423,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 429,
+          "line": 438,
           "params": [
             "ipcMain"
           ]
@@ -6447,7 +6447,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 21018,
+      "sizeBytes": 21560,
       "extraction": {
         "status": "parsed"
       },
@@ -17006,6 +17006,7 @@
         "state",
         "notify",
         "dnd/reorder",
+        "workspacePr",
         "terminal",
         "tasksDashboard",
         "specsDashboard"
@@ -17021,50 +17022,50 @@
           "line": 54
         },
         "apply": {
-          "line": 70,
+          "line": 72,
           "params": [
             "data"
           ]
         },
         "load": {
-          "line": 83
+          "line": 85
         },
         "emit": {
-          "line": 94
+          "line": 96
         },
         "onChange": {
-          "line": 101,
+          "line": 103,
           "params": [
             "fn"
           ],
           "purpose": "Subscribe to queue changes (the sidebar row's count, the Chief lane)."
         },
         "count": {
-          "line": 107,
+          "line": 109,
           "purpose": "Items not done: the sidebar count."
         },
         "items": {
-          "line": 111
+          "line": 113
         },
         "current": {
-          "line": 115
+          "line": 117
         },
         "sourceForTask": {
-          "line": 120,
+          "line": 122,
           "params": [
             "task"
           ],
           "purpose": "A task as a queue source: its id, the facts the rules check, and its home."
         },
         "sourceForSpec": {
-          "line": 132,
+          "line": 134,
           "params": [
             "spec"
           ],
           "purpose": "A spec as a queue source; a spec in a server workspace is queued on that server."
         },
         "isQueued": {
-          "line": 146,
+          "line": 148,
           "params": [
             "kind",
             "ref"
@@ -17072,14 +17073,14 @@
           "purpose": "Whether a task id / spec slug is queued (not done) — the spec card's icon."
         },
         "addSource": {
-          "line": 156,
+          "line": 158,
           "params": [
             "source"
           ],
           "purpose": "Adds a source: `{ kind, ref, title, status?, source?, phase?, malformed?, home? }`."
         },
         "call": {
-          "line": 171,
+          "line": 173,
           "params": [
             "channel",
             "args",
@@ -17087,29 +17088,29 @@
           ]
         },
         "ui": {
-          "line": 191
+          "line": 193
         },
         "openSource": {
-          "line": 195,
+          "line": 197,
           "params": [
             "item"
           ]
         },
         "openTerminal": {
-          "line": 207,
+          "line": 209,
           "params": [
             "item"
           ]
         },
         "carriesSource": {
-          "line": 215,
+          "line": 217,
           "params": [
             "e"
           ],
           "purpose": "True when a drag carries a queue source (task tile / spec card)."
         },
         "setDragSource": {
-          "line": 221,
+          "line": 223,
           "params": [
             "e",
             "source"
@@ -17117,81 +17118,104 @@
           "purpose": "Put a queue source on a drag (T06/T07 call this from their dragstart)."
         },
         "acceptDrops": {
-          "line": 230,
+          "line": 232,
           "params": [
             "el"
           ],
           "purpose": "Makes `el` a drop target that queues a dragged task or spec."
         },
         "mountInline": {
-          "line": 263,
+          "line": 265,
           "params": [
             "container"
           ]
         },
         "notifyDetached": {
-          "line": 282
+          "line": 284
         },
         "render": {
-          "line": 292
+          "line": 294
         },
         "renderConfirm": {
-          "line": 322
+          "line": 324
         },
         "renderEmpty": {
-          "line": 328
+          "line": 330
+        },
+        "targetOf": {
+          "line": 348,
+          "params": [
+            "it"
+          ],
+          "purpose": "The PR-flow target of an item with a worktree, in workspacePr's `ws` shape; null without one."
+        },
+        "workspacePr": {
+          "line": 365
+        },
+        "prActionsFor": {
+          "line": 370,
+          "params": [
+            "it"
+          ],
+          "purpose": "The PR-flow buttons a finished item offers (review; then the PR's own steps)."
+        },
+        "prBadgesHtml": {
+          "line": 380,
+          "params": [
+            "it"
+          ]
         },
         "actionsFor": {
-          "line": 337,
+          "line": 386,
           "params": [
             "it"
           ]
         },
         "renderRow": {
-          "line": 349,
+          "line": 398,
           "params": [
             "it",
             "i"
           ]
         },
         "renderMode": {
-          "line": 378,
+          "line": 430,
           "params": [
             "it"
           ]
         },
         "itemOf": {
-          "line": 385,
+          "line": 437,
           "params": [
             "el"
           ]
         },
         "onClick": {
-          "line": 390,
-          "params": [
-            "e"
-          ]
-        },
-        "onDragStart": {
-          "line": 422,
-          "params": [
-            "e"
-          ]
-        },
-        "onDragOver": {
-          "line": 431,
-          "params": [
-            "e"
-          ]
-        },
-        "onDrop": {
           "line": 442,
           "params": [
             "e"
           ]
         },
+        "onDragStart": {
+          "line": 482,
+          "params": [
+            "e"
+          ]
+        },
+        "onDragOver": {
+          "line": 491,
+          "params": [
+            "e"
+          ]
+        },
+        "onDrop": {
+          "line": 502,
+          "params": [
+            "e"
+          ]
+        },
         "clearDropMarks": {
-          "line": 464,
+          "line": 524,
           "params": [
             "endDrag = true"
           ]
@@ -17203,7 +17227,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 19483,
+      "sizeBytes": 22149,
       "extraction": {
         "status": "parsed"
       },
@@ -17216,9 +17240,11 @@
           "count": "2e8c1c804ae27520",
           "isQueued": "cd2df3256ed324cc",
           "onChange": "4784d58088436a23",
+          "prActionsFor": "843584c53e219327",
           "setDragSource": "6747cea8c4c39a78",
           "sourceForSpec": "85d3f1a1052331c3",
-          "sourceForTask": "0afd11aa59b107a1"
+          "sourceForTask": "0afd11aa59b107a1",
+          "targetOf": "e5c277b4bf4a0475"
         }
       }
     },
@@ -20419,7 +20445,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5666,
+      "sizeBytes": 5982,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -41040,6 +41066,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "5f476f499e8b7703a65ede93d0bab1ad615a2dfc1e672065d7818b9db1f34dcd"
+    "revision": "6fedcb004f25282d98471f89b89da247bc0bc05fdcc510845fb7c99f7c916cdd"
   }
 }

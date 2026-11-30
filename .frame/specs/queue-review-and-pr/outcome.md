@@ -38,3 +38,11 @@ _Captured: 2026-11-30 · 1 file change(s)_
 
 ---
 
+## T06 — Git and PR state, and review actions, in the queue row
+
+Wired the PR flow into the queue row in src/renderer/queueView.js (targetOf, prActionsFor, prBadgesHtml, data-pr clicks) with styles in queue.css, and an immediate PR-state refresh on item changes in queueManager.followWorktrees. Deviation: src/renderer/workspacePr.js was in the plan but needed no change. Open PR's gh path was not run against GitHub here (the isolated instance has no signed-in gh); push and the PR text were verified in T03 against a local remote.
+
+_Captured: 2026-11-30 · 3 file change(s)_
+
+---
+
