@@ -82,17 +82,23 @@ function saveViewed(scope, viewed) {
 /**
  * Open the review of a workspace record (`{ id, name, path, branch, base }`).
  * Selects the workspace first, so the tab lives in that workspace's scope.
+ *
+ * A queue item's worktree (queue-review-and-pr D9) comes as a queue target
+ * (`{ id: 'queue:<key>', queue: true, terminalId, location? }`): it is not a
+ * workspace, so nothing is selected; its comments go to the item's own
+ * terminal while it is open, else to a new agent in the worktree.
  */
 function open(ws) {
   if (!host || !ws || ws.missing || !ws.path) return;
-  require('./workspaceSection').select(ws);
+  if (!ws.queue) require('./workspaceSection').select(ws);
   host.openSection('review', {
     projectPath: state.getProjectPath(),
     workspaceId: ws.id,
     root: ws.path,
     name: ws.name,
     branch: ws.branch,
-    base: ws.base || 'main'
+    base: ws.base || 'main',
+    ...(ws.queue ? { queue: true, terminalId: ws.terminalId || null, onServer: ws.location === 'server' } : {})
   }, api, { newTab: false });
 }
 
@@ -474,7 +480,35 @@ function createViewport() {
 
   /** The workspace's terminals running an agent, most recently active first. */
   function agentLanes() {
-    return ref ? require('./workspacePr').workspaceAgentLanes(ref.projectPath, ref.workspaceId) : [];
+    if (!ref) return [];
+    if (ref.queue) return queueLanes();
+    return require('./workspacePr').workspaceAgentLanes(ref.projectPath, ref.workspaceId);
+  }
+
+  /** A queue item's own terminal, while it is still there (queue-review-and-pr D9). */
+  function queueLanes() {
+    if (!ref.terminalId) return [];
+    try {
+      const ui = require('./terminal').getMultiTerminalUI();
+      const t = ui && ui.getManager().getTerminal(ref.terminalId);
+      if (!t) return [];
+      const st = require('./laneStatus').getStatus(ref.terminalId) || {};
+      return [{ id: ref.terminalId, name: t.state.customName || t.state.name || 'Terminal', agentName: st.agentName || 'agent' }];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /**
+   * A new agent for a queue item opens in its worktree (not in the selected
+   * workspace). A server item's worktree is on its server: no new lane here.
+   */
+  async function newQueueLane() {
+    if (ref.onServer) throw new Error('Its terminal on the server is closed — open a terminal there to continue.');
+    const ui = require('./terminal').getMultiTerminalUI();
+    const id = await ui.getManager().createTerminal({ projectPath: ref.projectPath, workspaceId: 'main', cwd: ref.root });
+    if (!id) throw new Error('No terminal could be opened (the terminal limit may be reached).');
+    return id;
   }
 
   function resolvedTarget(lanes) {
@@ -492,8 +526,9 @@ function createViewport() {
     changed();
     let res;
     try {
+      const lane = target === 'new' && ref.queue ? await newQueueLane() : target;
       res = await require('./agentDispatch').dispatch({
-        ...(target === 'new' ? { createNew: true } : { terminalId: target }),
+        ...(lane === 'new' ? { createNew: true } : { terminalId: lane }),
         prompt,
         assignment: { kind: 'task', label: `review: ${ref.branch || ref.name}`, ref: `review-${ref.workspaceId}` }
       });

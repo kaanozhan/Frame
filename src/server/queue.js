@@ -15,6 +15,7 @@
  *   queue.set      { projectPath, itemId, action, mode? }   → { item }
  *   queue.parallel { projectPath, parallel }                → { parallel }
  *   queue.confirm  { projectPath, confirm: 'ask'|'decide' } → { confirm }
+ *   queue.cleanup  { projectPath, itemId, force? }          → { ok } | { ok:false, confirm, reason, count } | { ok:false, error }
  *   queue.watch    { projectPath } / queue.unwatch
  *   event: queue.changed { projectPath }
  *
@@ -41,6 +42,22 @@ function setup({ registerMethods, broadcast }) {
   const rules = require('../shared/queueRules');
   const { isFrameProject } = require('./tooling');
   const watchers = new Map(); // projectPath → { watcher, timer }
+
+  // Review and PRs (queue-review-and-pr): this clone's queue worktrees get the
+  // workspace PR flow (pr.* methods) under their queue:<key> ids, and a merged
+  // PR moves the item to done — while no desktop is connected too.
+  try {
+    const prState = require('../main/workspaceGitState');
+    prState.setQueueTargetsProvider((checkout) => rules.queueTargets(store.load(checkout).items));
+    prState.onQueueTargetMerged((checkout, target) => {
+      store.update(checkout, (q) => {
+        const it = rules.find(q, target.itemId);
+        return it && it.state === rules.STATES.REVIEW ? rules.setState(q, it.id, rules.STATES.DONE, { note: it.note }, { now: new Date().toISOString() }) : { queue: q, refused: 'bad-state' };
+      });
+    });
+  } catch (err) {
+    console.warn(`[frame-server] queue worktrees not shared with the PR flow: ${err.message}`);
+  }
 
   // The live queue worktrees of a clone (work-queue D16): specManager lists
   // their spec copies in place of main's, and specs.* accepts them as roots.
@@ -140,6 +157,21 @@ function setup({ registerMethods, broadcast }) {
       else if (action === 'flowMode') fn = (q) => rules.setFlowMode(q, itemId, mode);
       else throw new Error('Unknown action.');
       return { item: apply(dir, fn).item };
+    },
+    // Clean up an item's worktree and branch in this clone (queue-review-and-pr D8).
+    'queue.cleanup': async ({ projectPath, itemId, force = false } = {}) => {
+      const dir = needFrame(project(projectPath));
+      const it = rules.find(store.load(dir), itemId);
+      if (!it) return { ok: false, error: rules.REFUSAL_TEXT['not-found'] };
+      let prMerged = false;
+      try {
+        const t = rules.queueTargets([it])[0];
+        const s = t && require('../main/workspaceGitState').getState(dir);
+        prMerged = !!(s && s.workspaces && s.workspaces[t.id] && s.workspaces[t.id].pr && s.workspaces[t.id].pr.state === 'merged');
+      } catch (_) { prMerged = false; }
+      const res = await require('../main/queueRunner').cleanup(dir, it, { force: force === true, prMerged });
+      if (res.ok) store.update(dir, (q) => rules.setState(q, itemId, it.state, { worktree: null, note: it.note }));
+      return res;
     },
     'queue.confirm': async ({ projectPath, confirm } = {}) => {
       const dir = needFrame(project(projectPath));

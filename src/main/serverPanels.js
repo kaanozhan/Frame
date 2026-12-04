@@ -26,11 +26,16 @@ function server() {
 }
 
 function roots() {
+  let out = [];
   try {
-    return require('./workspaceManager').serverRoots();
+    out = require('./workspaceManager').serverRoots();
   } catch (_) {
-    return [];
+    out = [];
   }
+  // A server queue item's worktree (queue-review-and-pr): review reads route
+  // to its server by its queue:<key> id, like a server workspace's.
+  try { out = [...out, ...require('./queueManager').serverQueueRoots()]; } catch (_) { /* no queue */ }
+  return out;
 }
 
 /**

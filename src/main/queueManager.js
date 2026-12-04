@@ -80,7 +80,16 @@ function liveRoots(projectPath) {
   return rules.worktreeRoots(macQueue(projectPath).items);
 }
 
+const targetSig = new Map(); // projectPath → signature of its PR targets and their states
+
 function followWorktrees(projectPath, queue) {
+  // An item reaching review (or leaving its worktree) re-reads the PR flow's
+  // row state now rather than at the next 3-minute poll (queue-review-and-pr).
+  const tsig = rules.queueTargets(queue.items).map((t) => `${t.id}:${t.state}`).sort().join('\n');
+  if (targetSig.get(projectPath) !== tsig) {
+    targetSig.set(projectPath, tsig);
+    try { require('./workspaceGitState').refresh(projectPath); } catch (_) { /* not loaded (tests) */ }
+  }
   const sig = rules.worktreeRoots(queue.items).map((r) => r.root).sort().join('\n');
   if (worktreeSig.get(projectPath) === sig) return;
   worktreeSig.set(projectPath, sig);
@@ -261,6 +270,35 @@ async function onServer(projectPath, home, method, args) {
   }
 }
 
+/**
+ * Where a queue worktree target of a server item lives (queue-review-and-pr
+ * D6): `{ serverKey, serverProjectPath, host, offline, root }`, or null when
+ * the id is the Mac's (the Mac's own queue wins a shared key) or unknown.
+ */
+function serverHomeOfTarget(id, projectPath = currentProjectPath) {
+  if (!id || !String(id).startsWith('queue:')) return null;
+  if (projectPath && rules.queueTargets(macQueue(projectPath).items).some((t) => t.id === id)) return null;
+  for (const e of serverQueues.values()) {
+    if (projectPath && e.projectPath !== projectPath) continue;
+    const t = rules.queueTargets(e.items).find((x) => x.id === id);
+    if (t) return { serverKey: e.serverKey, serverProjectPath: e.serverProjectPath, host: e.host, offline: !!e.offline, root: t.path };
+  }
+  return null;
+}
+
+/** Every server item's worktree of the current project, as server panel roots (review routing). */
+function serverQueueRoots(projectPath = currentProjectPath) {
+  const out = [];
+  for (const e of serverQueues.values()) {
+    if (projectPath && e.projectPath !== projectPath) continue;
+    for (const t of rules.queueTargets(e.items)) {
+      if (!serverHomeOfTarget(t.id, projectPath)) continue; // the Mac holds that key
+      out.push({ id: t.id, root: t.path, host: e.host, serverKey: e.serverKey, projectPath: e.projectPath, serverProjectPath: e.serverProjectPath });
+    }
+  }
+  return out;
+}
+
 /** The server home a source names (its task or spec lives on that server), or null for the Mac. */
 function sourceHome(source) {
   const h = source && source.home;
@@ -376,6 +414,35 @@ async function setConfirm(projectPath, confirm) {
   return errors.length ? { ok: false, error: errors.join(' '), confirm: value } : { ok: true, confirm: value };
 }
 
+/** Whether this machine's PR flow saw the item's PR merged (a squash leaves its commits unmerged locally). */
+function prMergedOf(projectPath, item) {
+  const t = rules.queueTargets([item])[0];
+  try {
+    const s = t && require('./workspaceGitState').getState(projectPath);
+    const row = s && s.workspaces && s.workspaces[t.id];
+    return !!(row && row.pr && row.pr.state === 'merged');
+  } catch (_) {
+    return false;
+  }
+}
+
+/**
+ * Clean up an item's worktree and branch (queue-review-and-pr D8): on its own
+ * machine; asks back (`confirm`) when work would be lost unless `force`.
+ */
+async function cleanupItem(projectPath, itemId, { force = false } = {}) {
+  const home = itemHome(projectPath, itemId);
+  if (home && home.location === 'server') {
+    const r = await onServer(projectPath, home, 'queue.cleanup', { itemId, force });
+    return r.ok ? (r.res || { ok: true }) : r;
+  }
+  const it = rules.find(macQueue(projectPath), itemId);
+  if (!it) return { ok: false, error: rules.REFUSAL_TEXT['not-found'] };
+  const res = await require('./queueRunner').cleanup(projectPath, it, { force, prMerged: prMergedOf(projectPath, it) });
+  if (res.ok) macChange(projectPath, (q) => rules.setState(q, itemId, q.items.find((x) => x.id === itemId).state, { worktree: null, note: it.note }));
+  return res;
+}
+
 function okOnly(r) {
   return r.ok ? { ok: true } : r;
 }
@@ -384,6 +451,16 @@ function okOnly(r) {
 
 function init(window) {
   mainWindow = window;
+  // Review and PRs (queue-review-and-pr): the Mac's queue worktrees get the
+  // workspace PR flow under their queue:<key> ids; a merged PR moves the item to done.
+  try {
+    const gitState = require('./workspaceGitState');
+    gitState.setQueueTargetsProvider((projectPath) => rules.queueTargets(macQueue(projectPath).items));
+    gitState.onQueueTargetMerged((projectPath, target) => {
+      const it = rules.find(macQueue(projectPath), target.itemId);
+      if (it && it.state === rules.STATES.REVIEW) macChange(projectPath, (q) => rules.setState(q, it.id, rules.STATES.DONE, { note: it.note }, { now: nowIso() }));
+    });
+  } catch (e) { logger.warn('queue', `PR flow not wired: ${e.message}`); }
   try { require('./specManager').setQueueRootsProvider(liveRoots); } catch (e) { logger.warn('queue', `spec provider not set: ${e.message}`); }
 }
 
@@ -406,6 +483,7 @@ function setupIPC(ipcMain) {
   ipcMain.handle(IPC.QUEUE_REMOVE, (event, { projectPath, itemId } = {}) => removeItem(projectPath, itemId));
   ipcMain.handle(IPC.QUEUE_REORDER, (event, { projectPath, ids } = {}) => reorderItems(projectPath, ids));
   ipcMain.handle(IPC.QUEUE_SET, (event, { projectPath, itemId, action, mode } = {}) => setItem(projectPath, itemId, action, mode));
+  ipcMain.handle(IPC.QUEUE_CLEANUP, (event, { projectPath, itemId, force = false } = {}) => cleanupItem(projectPath, itemId, { force: force === true }));
   ipcMain.handle(IPC.QUEUE_CONFIRM, (event, { projectPath, confirm } = {}) => setConfirm(projectPath, confirm));
   ipcMain.handle(IPC.QUEUE_PARALLEL, (event, { projectPath, parallel, serverKey = null } = {}) => setParallel(projectPath, parallel, serverKey));
 }
@@ -423,6 +501,9 @@ module.exports = {
   setItem,
   setParallel,
   setConfirm,
+  serverHomeOfTarget,
+  serverQueueRoots,
+  cleanupItem,
   refreshServerQueues,
   serverListsOf,
   _resetForTests: () => { serverQueues.clear(); serverWired = false; currentProjectPath = null; }

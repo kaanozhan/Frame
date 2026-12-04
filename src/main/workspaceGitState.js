@@ -47,6 +47,40 @@ function init(window) {
   }
 }
 
+// ─── Queue worktrees (queue-review-and-pr) ─────────────────
+// A finished queue item's worktree is not a workspace (work-queue D8), but it
+// gets the same row state, review and PR actions under its `queue:<key>` id.
+// The queue tells this module which worktrees exist — queueManager on the
+// desktop, the server's queue module on Frame Server — and hears when one's
+// PR is merged, so it can move the item to done.
+
+let queueTargetsProvider = null;
+let queueMergedListener = null;
+
+/** `fn(projectPath) → [{ id: 'queue:<key>', path, branch, base, queue: true, itemId, kind, ref, title }]` */
+function setQueueTargetsProvider(fn) {
+  queueTargetsProvider = typeof fn === 'function' ? fn : null;
+}
+
+/** `fn(projectPath, target)` — a queue target's PR was seen merged. */
+function onQueueTargetMerged(fn) {
+  queueMergedListener = typeof fn === 'function' ? fn : null;
+}
+
+function queueTargetsOf(projectPath) {
+  if (!queueTargetsProvider || !projectPath) return [];
+  try {
+    return (queueTargetsProvider(projectPath) || []).filter((t) => t && t.queue && t.path && t.branch && fs.existsSync(t.path));
+  } catch (_) {
+    return [];
+  }
+}
+
+function noteQueueMerged(projectPath, target) {
+  if (!queueMergedListener || !target || !target.queue) return;
+  try { queueMergedListener(projectPath, target); } catch (err) { logger.warn('workspaces', `queue merge note failed: ${err.message}`); }
+}
+
 function activeWorkspaces(projectPath) {
   let records = [];
   try {
@@ -102,9 +136,10 @@ async function collect(projectPath) {
   }
   const prev = lastState.get(projectPath);
   const workspaces = {};
-  for (const ws of activeWorkspaces(projectPath)) {
+  for (const ws of [...activeWorkspaces(projectPath), ...queueTargetsOf(projectPath)]) {
     try {
       workspaces[ws.id] = await rowState(projectPath, ws, access, prev && prev.workspaces[ws.id]);
+      if (ws.queue && workspaces[ws.id].pr && workspaces[ws.id].pr.state === 'merged') noteQueueMerged(projectPath, ws);
     } catch (err) {
       logger.warn('workspaces', `git state for ${ws.name} failed: ${err.message}`);
     }
@@ -131,6 +166,10 @@ const serverState = new Map(); // desktop projectPath → Map<serverKey, last se
 let serverWired = false;
 
 function serverLocationOf(id) {
+  // A server queue item's worktree (queue-review-and-pr D6): its own server.
+  if (String(id).startsWith('queue:')) {
+    try { return require('./queueManager').serverHomeOfTarget(id); } catch (_) { return null; }
+  }
   try { return require('./workspaceManager').serverLocation(id); } catch (_) { return null; }
 }
 
@@ -278,7 +317,21 @@ function getState(projectPath) {
 // Never --force, never the base branch, never a commit on the user's behalf.
 
 function recordOf(projectPath, id) {
-  return activeWorkspaces(projectPath).find((r) => r.id === id) || null;
+  return activeWorkspaces(projectPath).find((r) => r.id === id)
+    || queueTargetsOf(projectPath).find((r) => r.id === id)
+    || null;
+}
+
+/** A queued task's title and description, for its PR text (queue-review-and-pr D10). */
+function queueTask(projectPath, ws) {
+  if (!ws || !ws.queue || ws.kind !== 'task') return null;
+  try {
+    const data = require('./tasksManager').loadTasks(projectPath);
+    const t = data && Array.isArray(data.tasks) ? data.tasks.find((x) => x && x.id === ws.ref) : null;
+    return { title: (t && t.title) || ws.title || '', description: (t && t.description) || '' };
+  } catch (_) {
+    return { title: ws.title || '', description: '' };
+  }
 }
 
 /**
@@ -356,7 +409,7 @@ async function prDraft(projectPath, id) {
   if (await noRemote(ws.path)) return { error: NO_REMOTE };
   const base = await baseOf(projectPath, ws);
   const commits = await git.commitSubjects(ws.path, `origin/${base}..HEAD`);
-  const { title, body } = composePr({ spec: heldSpec(projectPath, id), commits, branch: ws.branch });
+  const { title, body } = composePr({ spec: heldSpec(projectPath, id), task: queueTask(projectPath, ws), commits, branch: ws.branch });
   return { error: null, title, body, base, branch: ws.branch, commits: commits.length };
 }
 
@@ -419,7 +472,10 @@ async function merge(projectPath, id) {
   const fastForward = await git.fastForwardIfOn(projectPath, await baseOf(projectPath, ws));
   let archived = false;
   let archiveNote = null;
-  if (settings.archiveOnMerge) {
+  // A queue item is not a workspace: no archive — it goes to done, and its
+  // row offers Clean up (queue-review-and-pr D7).
+  if (ws.queue) noteQueueMerged(projectPath, ws);
+  else if (settings.archiveOnMerge) {
     // Behind the per-project queue so a concurrent create cannot overwrite
     // the record (workspace-hardening L5).
     const a = await require('./workspaceManager').archiveQueued(projectPath, id, {});
@@ -520,4 +576,5 @@ function setupIPC(ipcMain) {
 }
 
 module.exports = { init, setupIPC, refresh, settled, setWatched,
-  watched, getState, activeWorkspaces, push, prDraft, prCreate, merge, updateFromBase, abortUpdate, PR_FIELDS };
+  watched, getState, activeWorkspaces, push, prDraft, prCreate, merge, updateFromBase, abortUpdate, PR_FIELDS,
+  setQueueTargetsProvider, onQueueTargetMerged, queueTargetsOf, _noteQueueMerged: noteQueueMerged };

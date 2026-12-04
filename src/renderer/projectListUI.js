@@ -230,6 +230,7 @@ function setupIPC() {
   queueView.init();
   queueView.onChange(() => {
     navQueueCount = queueView.count();
+    navQueueReview = queueView.reviewCount();
     refreshProjectNav();
   });
 }
@@ -296,6 +297,7 @@ let projectNavEl = null;
 let navSpecsCount = 0;
 let navTasksCount = 0;
 let navQueueCount = 0;
+let navQueueReview = 0; // items waiting in review (queue-review-and-pr)
 
 // Project destinations, grouped (sidebar-nav-groups spec): Work is where
 // you act, Context is what the project knows about itself. The read-only
@@ -388,6 +390,7 @@ function buildProjectNav() {
             <span class="project-nav-right">
               ${item.view === 'terminals' ? '<span class="project-nav-agents" style="display:none"></span>' : ''}
               ${item.view === 'orchestrator' ? '<span class="project-nav-running" style="display:none" title="A conductor session is running">running</span>' : ''}
+              ${item.view === 'queue' ? '<span class="project-nav-review" style="display:none"></span>' : ''}
               ${item.view === 'terminals' || item.count ? `<span class="project-nav-count" data-count="${item.view}"></span>` : ''}
             </span>
           </div>`).join('')}
@@ -540,6 +543,12 @@ function refreshProjectNav() {
   projectNavEl.querySelector('[data-count="tasks"]').textContent = String(navTasksCount);
   const queueCountEl = projectNavEl.querySelector('[data-count="queue"]');
   if (queueCountEl) queueCountEl.textContent = String(navQueueCount);
+  const reviewEl = projectNavEl.querySelector('.project-nav-review');
+  if (reviewEl) {
+    reviewEl.style.display = navQueueReview ? '' : 'none';
+    reviewEl.textContent = `${navQueueReview} review`;
+    reviewEl.title = `${navQueueReview} item${navQueueReview === 1 ? '' : 's'} finished and waiting for your review`;
+  }
 }
 
 /**

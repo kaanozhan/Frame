@@ -222,3 +222,12 @@ test('explainPushError: any other failure is left exactly as git said it', () =>
   assert.equal(explainPushError(raw), raw);
   assert.equal(explainPushError('fatal: Authentication failed for \'https://github.com/o/r.git/\''), 'fatal: Authentication failed for \'https://github.com/o/r.git/\'');
 });
+
+test('composePr for a queued task: its title, its description, then the commits oldest first', () => {
+  const r = composePr({ task: { title: 'Sort tasks by date', description: 'Add a "Date created" sort.' }, commits: ['add test', 'add sort option'] });
+  assert.equal(r.title, 'Sort tasks by date');
+  assert.equal(r.body, 'Add a "Date created" sort.\n\n## Commits\n\n- add sort option\n- add test');
+  const spec = composePr({ spec: { slug: 's', title: 'Spec wins' }, task: { title: 'ignored' }, commits: ['x'] });
+  assert.equal(spec.title, 'Spec wins', 'a spec item keeps its spec text');
+  assert.equal(composePr({ task: { title: '  ' }, commits: ['only'] }).title, 'only', 'an empty task title falls back to the commits');
+});

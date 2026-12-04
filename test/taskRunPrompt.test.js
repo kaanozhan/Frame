@@ -179,3 +179,17 @@ test('decide on a ready task adds only the unattended note', () => {
   const NOTE = " You run unattended from Frame's work queue: ask only if you truly cannot continue; otherwise make a reasonable choice, and list the assumptions you made in your final summary.";
   assert.equal(decide, base.replace(' When the task is fully complete', `${NOTE} When the task is fully complete`));
 });
+
+// ─── From the work queue: commit on the branch, never push (queue-review-and-pr) ──
+
+test('queue: the agent commits its finished work on the branch and never pushes', () => {
+  const task = { id: 'task-c', title: 'Ready', description: 'Do it.', acceptanceCriteria: 'Done.', status: 'pending' };
+  const play = buildTaskPrompt(task, {});
+  const queued = buildTaskPrompt(task, { queue: true });
+  assert.ok(!/git commit/.test(play), 'Play stays as it was');
+  assert.match(queued, /commit your finished work on the current branch/);
+  assert.match(queued, /Never push — Frame opens the pull request\.$/);
+  assert.ok(queued.startsWith(play), 'the line is added after the completion step');
+  const withPath = buildTaskPrompt(task, { tasksPath: '/p/.frame/tasks.json', queue: true });
+  assert.match(withPath, /never edit a \.frame\/tasks\.json inside the working folder instead\. Then commit/, 'after the task-file sentence, which keeps pointing at the task file');
+});

@@ -105,6 +105,12 @@ function buildTaskPrompt(task, opts = {}) {
     prompt += ` Use exactly that file — it can be outside your working folder; never edit a .frame/tasks.json inside the working folder instead.`;
   }
 
+  // From the work queue (queue-review-and-pr D1): the agent commits on its own
+  // branch; Frame pushes and opens the PR on the user's click.
+  if (opts.queue) {
+    prompt += ` Then commit your finished work on the current branch (git add, then git commit with a clear message). Never push — Frame opens the pull request.`;
+  }
+
   return prompt;
 }
 

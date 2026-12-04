@@ -796,7 +796,7 @@ async function isWorktreeOf(checkout, dir) {
  * of `checkout`, else a new one for `key` (the caller picks a key no branch
  * uses). Returns `{ error, path, branch, reused }`.
  */
-async function createQueueWorktree(checkout, { key, existing = null } = {}) {
+async function createQueueWorktree(checkout, { key, existing = null, startPoint = null } = {}) {
   if (existing && existing.path && await isWorktreeOf(checkout, existing.path)) {
     return { error: null, path: existing.path, branch: existing.branch || null, reused: true };
   }
@@ -805,9 +805,128 @@ async function createQueueWorktree(checkout, { key, existing = null } = {}) {
   const branch = `frame/queue/${key}`;
   if (fs.existsSync(wtPath)) return { error: `${wtPath} already exists and is not a worktree of this checkout.` };
   try { fs.mkdirSync(path.dirname(wtPath), { recursive: true }); } catch (e) { return { error: e.message }; }
-  const res = await addWorkspaceWorktree(checkout, wtPath, { branch, createBranch: true });
+  // From the project's base branch (queueBase), never whatever HEAD is.
+  const res = await addWorkspaceWorktree(checkout, wtPath, { branch, createBranch: true, ...(startPoint ? { startPoint } : {}) });
   if (res.error) return res;
   return { error: null, path: wtPath, branch, reused: false };
+}
+
+/**
+ * The facts pickQueueBase needs about a checkout: origin's HEAD branch, the
+ * branches under origin/ and the local ones (only main / master matter), and
+ * the current branch. Fetches the chosen base first so a new worktree starts
+ * from what the remote has now. `{ base, startPoint, fetched, fetchError }`.
+ */
+async function queueBase(checkout) {
+  const { pickQueueBase } = require('../shared/queueRules');
+  const run = async (args) => { try { return String((await execGitArgs(args, checkout)).stdout || '').trim(); } catch (_) { return ''; } };
+  const runLong = async (args) => { try { return String((await execGitArgs(args, checkout, { timeout: FETCH_TIMEOUT_MS })).stdout || '').trim(); } catch (_) { return ''; } };
+  const hasOrigin = !!(await run(['remote', 'get-url', 'origin']));
+  let originHead = hasOrigin ? (await run(['symbolic-ref', '--quiet', '--short', 'refs/remotes/origin/HEAD'])).replace(/^origin\//, '') || null : null;
+  // A remote added by hand (not cloned) has no origin/HEAD: ask the remote
+  // which branch is its default, read-only — a project whose default is
+  // neither main nor master must not fall back to the current branch.
+  if (hasOrigin && !originHead) {
+    const sym = await runLong(['ls-remote', '--symref', 'origin', 'HEAD']);
+    const m = /^ref:\s+refs\/heads\/(\S+)\s+HEAD/m.exec(sym);
+    if (m && isValidBranchName(m[1])) originHead = m[1];
+  }
+  // Fetch origin's default first, so it is known as origin/<name> below.
+  let fetched = false;
+  let fetchError = null;
+  if (originHead) {
+    const f = await fetchBranch(checkout, originHead);
+    fetched = f.fetched;
+    fetchError = f.error;
+  }
+  const remote = [];
+  if (hasOrigin) {
+    for (const n of [originHead, 'main', 'master'].filter(Boolean)) {
+      if (await run(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${n}`])) remote.push(n);
+    }
+  }
+  const local = [];
+  for (const n of ['main', 'master']) if (await localBranchExists(n, checkout)) local.push(n);
+  const current = (await run(['symbolic-ref', '--quiet', '--short', 'HEAD'])) || null;
+  let pick = pickQueueBase({ originHead, remote, local, current });
+  // A base other than origin's default (origin's main / master) is fetched too.
+  if (pick.base && hasOrigin && pick.base !== originHead) {
+    const f = await fetchBranch(checkout, pick.base);
+    fetched = f.fetched;
+    fetchError = f.error;
+    if (f.fetched && !remote.includes(pick.base) && await run(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${pick.base}`])) {
+      pick = pickQueueBase({ originHead, remote: [...remote, pick.base], local, current });
+    }
+  }
+  return { ...pick, fetched, fetchError };
+}
+
+/**
+ * Frame's tooling copies inside a queue worktree stay out of its changes.
+ * A project may still track `.frame/bin` (etc.) in git from before those
+ * became machine-local; the fresh copies then differ from the committed ones,
+ * and the agent's commit, the Review tab and Clean up would all see them.
+ * Marks the tracked files under `relPaths` skip-worktree in that worktree
+ * only — the main checkout and its commits are untouched. Returns the count.
+ */
+async function hideTrackedTooling(worktreePath, relPaths = []) {
+  const paths = (relPaths || []).filter(Boolean);
+  if (!worktreePath || !paths.length) return 0;
+  let files = [];
+  try {
+    const { stdout } = await execGitArgs(['ls-files', '-z', '--', ...paths], worktreePath, { maxBuffer: LIST_MAX_BUFFER });
+    files = String(stdout || '').split('\0').filter(Boolean);
+  } catch (_) {
+    return 0;
+  }
+  if (!files.length) return 0;
+  try {
+    await execGitArgs(['update-index', '--skip-worktree', '--', ...files], worktreePath);
+  } catch (err) {
+    logger.warn('gitBranches', `could not hide tooling in ${worktreePath}: ${err.error || err.message}`);
+    return 0;
+  }
+  return files.length;
+}
+
+/**
+ * What cleaning up a queue worktree would lose (queue-review-and-pr D8):
+ * `{ dirty, unmerged, unpushed }` — uncommitted files, commits not in its
+ * base (origin/<base> when known, else <base>), and commits on no remote.
+ */
+async function queueWorktreeFacts(checkout, { path: wtPath, branch, base = 'main' } = {}) {
+  const st = fs.existsSync(wtPath || '') ? await worktreeStatus(wtPath) : { count: 0 };
+  let baseRef = base || 'main';
+  try { await execGitArgs(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${baseRef}`], checkout); baseRef = `origin/${baseRef}`; } catch (_) { /* local base */ }
+  const exists = !!branch && await localBranchExists(branch, checkout);
+  const unmerged = exists ? await revCount(checkout, `${baseRef}..${branch}`) : 0;
+  let unpushed = 0;
+  if (exists) {
+    try {
+      const { stdout } = await execGitArgs(['rev-list', '--count', branch, '--not', '--remotes'], checkout);
+      unpushed = parseInt(stdout, 10) || 0;
+    } catch (_) { unpushed = unmerged; }
+  }
+  return { dirty: Number(st.count) || 0, unmerged, unpushed };
+}
+
+/**
+ * Remove a queue item's worktree and its frame/queue/<key> branch. Only a
+ * queue branch is ever deleted; the caller decided (cleanupRisk) that nothing
+ * is lost or the user said so. Argv only.
+ */
+async function removeQueueWorktree(checkout, { path: wtPath, branch } = {}) {
+  if (!checkout) return { error: 'Missing parameters' };
+  if (wtPath && fs.existsSync(wtPath)) {
+    const res = await removeWorkspaceWorktree(checkout, wtPath, true);
+    if (res.error) return res;
+  } else {
+    try { await execGitArgs(['worktree', 'prune'], checkout); } catch (_) { /* nothing to prune */ }
+  }
+  if (branch && branch.startsWith('frame/queue/') && await localBranchExists(branch, checkout)) {
+    try { await execGitArgs(['branch', '-D', branch], checkout); } catch (err) { return { error: err.error || err.message }; }
+  }
+  return { error: null };
 }
 
 // ─── Orchestration helpers ────────────────────────────────
@@ -1032,6 +1151,10 @@ module.exports = {
   queueWorktreePath,
   queueBranches,
   createQueueWorktree,
+  queueBase,
+  hideTrackedTooling,
+  queueWorktreeFacts,
+  removeQueueWorktree,
   // Workspace helpers (workspaces spec)
   execGitArgs,
   localBranchExists,
