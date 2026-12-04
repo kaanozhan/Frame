@@ -103,7 +103,7 @@ let filterPopoverEl = null;
 let filterBadgeEl = null;
 
 /**
- * Sort state. mode is 'default' | 'category' | 'priority' (default = file
+ * Sort state. mode is 'default' | 'category' | 'priority' | 'date' (default = file
  * order, the original behavior). applyToFile is the toggle: when true,
  * picking a sort also rewrites tasks.json via REORDER_TASKS so the new order
  * persists.
@@ -1167,7 +1167,8 @@ function updateSortUI() {
   sortBtnEl.classList.toggle('has-sort', active);
   if (sortLabelEl) {
     if (active) {
-      sortLabelEl.textContent = sort.mode === 'priority' ? 'Priority' : 'Type';
+      const SORT_LABELS = { priority: 'Priority', category: 'Type', date: 'Date' };
+      sortLabelEl.textContent = SORT_LABELS[sort.mode] || 'Type';
       sortLabelEl.removeAttribute('hidden');
     } else {
       sortLabelEl.setAttribute('hidden', '');

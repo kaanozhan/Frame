@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-11-30",
+  "lastUpdated": "2026-12-04",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 114257,
+      "sizeBytes": 114670,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -15166,15 +15166,15 @@
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 702,
+          "line": 706,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1265,
+          "line": 1269,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1290,
+          "line": 1294,
           "params": [
             "err"
           ],
@@ -15195,7 +15195,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 47969,
+      "sizeBytes": 48234,
       "extraction": {
         "status": "parsed"
       },
@@ -20755,7 +20755,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30383,
+      "sizeBytes": 30614,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -21057,21 +21057,21 @@
       ],
       "functions": {
         "specSlugOf": {
-          "line": 58,
+          "line": 59,
           "params": [
             "task"
           ],
           "purpose": "The spec slug of a `spec:<slug>:T##` task, or null for any other task."
         },
         "comparatorFor": {
-          "line": 68,
+          "line": 69,
           "params": [
             "sortMode",
             "indexOf"
           ]
         },
         "buildListModel": {
-          "line": 85,
+          "line": 98,
           "params": [
             "{\n  tasks = []",
             "scope = 'active'",
@@ -21081,7 +21081,7 @@
           ]
         }
       },
-      "sizeBytes": 5865,
+      "sizeBytes": 6336,
       "extraction": {
         "status": "parsed"
       },
@@ -21441,7 +21441,7 @@
           "line": 1164
         },
         "commitSortToFile": {
-          "line": 1191,
+          "line": 1192,
           "purpose": "Commit the current sorted view to tasks.json. Ids only (tasks-list-view"
         }
       },
@@ -21458,7 +21458,7 @@
           "REORDER_TASKS"
         ]
       },
-      "sizeBytes": 44280,
+      "sizeBytes": 44359,
       "extraction": {
         "status": "parsed"
       },
@@ -37934,7 +37934,7 @@
           "purpose": "Interleaved on purpose so file order is observable everywhere."
         }
       },
-      "sizeBytes": 13988,
+      "sizeBytes": 14821,
       "extraction": {
         "status": "parsed"
       },
@@ -41202,6 +41202,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "4acf81cc23683f48f9b60a6c7c8d03f0c16c966fc79770f3afd6e2c9560bc013"
+    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
   }
 }
