@@ -18,6 +18,10 @@
 
 .workspace-section[hidden] { display: none; }
 
+/* On the Files tab the tree fills the sidebar; the workspace list stays on
+   the other tabs (task-files-tab-full-sidebar, overturns e13dc55 for Files). */
+#sidebar[data-sidebar-tab="files"] .workspace-section { display: none; }
+
 /* Collapsed, the header names the selected workspace on its right. */
 .ws-head-current {
   display: flex;

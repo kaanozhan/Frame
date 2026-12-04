@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-11-30",
+  "lastUpdated": "2026-12-04",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -14996,15 +14996,15 @@
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 702,
+          "line": 706,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1265,
+          "line": 1269,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1290,
+          "line": 1294,
           "params": [
             "err"
           ],
@@ -15025,7 +15025,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 47969,
+      "sizeBytes": 48234,
       "extraction": {
         "status": "parsed"
       },
@@ -20536,7 +20536,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30383,
+      "sizeBytes": 30614,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -40933,6 +40933,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "e09cd1e1b0172aa48ca51db428a179c28a4883ee7a78fdc5f3d7c44f69f6af6f"
+    "revision": "671090cea6d639d4d09573abdd41847ac2eae4f623b28404c2e9abccbdb771c3"
   }
 }

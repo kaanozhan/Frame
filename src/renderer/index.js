@@ -688,6 +688,10 @@ function revealSidebarTab(tabName) {
   // (project-dropdown spec) — the list/rail it used to defer to is gone.
   const cp = document.getElementById('sidebar-current-project-wrap');
   if (cp) cp.style.display = '';
+  // The active tab names itself on #sidebar so CSS can hide the workspace
+  // section on Files — there the tree fills the sidebar (workspaces.css).
+  const sidebarEl = document.getElementById('sidebar');
+  if (sidebarEl) sidebarEl.dataset.sidebarTab = tabName;
   if (tabName === 'changes') ipcRenderer.send(IPC.REFRESH_GIT_STATUS);
   // GitHub loads on reveal the way Changes refreshes on reveal (D8); the
   // panel's own show() owns the data and the .visible flag.
