@@ -353,12 +353,25 @@ function indexPath(projectPath) {
   return path.join(resolveRoot(projectPath), INDEX_DIR_REL, INDEX_FILE);
 }
 
+/**
+ * Newest mtime among the spec artifacts and the folders holding them. The
+ * folders count because removing or renaming an entry changes only its
+ * parent's mtime: a deleted spec, or a deleted outcome.md, leaves every
+ * remaining file as old as it was.
+ */
 function newestSourceMtime(root) {
   let newest = 0;
   const specsDir = path.join(root, SPECS_REL);
   let entries = [];
-  try { entries = fs.readdirSync(specsDir, { withFileTypes: true }).filter(e => e.isDirectory()); } catch { return 0; }
+  try {
+    newest = fs.statSync(specsDir).mtimeMs;
+    entries = fs.readdirSync(specsDir, { withFileTypes: true }).filter(e => e.isDirectory());
+  } catch { return 0; }
   for (const ent of entries) {
+    try {
+      const st = fs.statSync(path.join(specsDir, ent.name));
+      if (st.mtimeMs > newest) newest = st.mtimeMs;
+    } catch { /* removed meanwhile */ }
     for (const f of SOURCE_FILES) {
       try {
         const st = fs.statSync(path.join(specsDir, ent.name, f));
