@@ -29,9 +29,10 @@ const TOKEN_PATTERNS = [
 ];
 
 // Key=value / key: value pairs with a secret-ish key. Keeps the key, drops
-// the value.
+// the value. The key may carry `_`/`-` prefixed words (DB_PASSWORD,
+// GITHUB_TOKEN, AWS_SECRET_ACCESS_KEY) and may be quoted, as in JSON ("password": "…").
 const KEYED_PATTERN =
-  /\b(password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|auth)(\s*[=:]\s*)(["']?)[^\s"'&;]{4,}\3/gi;
+  /\b((?:[A-Za-z0-9]+[_-])*(?:password|passwd|pwd|secret|token|api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|auth))(["']?\s*[=:]\s*)(["']?)[^\s"'&;]{4,}\3/gi;
 
 function redact(text) {
   if (typeof text !== 'string' || text.length === 0) return text;
