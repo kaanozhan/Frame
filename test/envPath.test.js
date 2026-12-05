@@ -171,3 +171,22 @@ test('loginShell never answers /bin/sh and prefers the passwd entry', () => {
     if (passwd) assert.equal(shell, passwd);
   }
 });
+
+test('findOnPath answers the first executable on the PATH it is given, like which', (t) => {
+  if (process.platform === 'win32') return t.skip('POSIX execute bits');
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'frame-findonpath-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const [a, b, c] = ['a', 'b', 'c'].map((d) => fs.mkdirSync(path.join(root, d)) || path.join(root, d));
+  fs.writeFileSync(path.join(a, 'fish'), '');                       // not executable
+  fs.mkdirSync(path.join(b, 'fish'));                               // a directory
+  fs.writeFileSync(path.join(c, 'fish'), '#!/bin/sh\n');
+  fs.chmodSync(path.join(c, 'fish'), 0o755);
+
+  assert.equal(envPath.findOnPath('fish', [a, b, c].join(':')), path.join(c, 'fish'));
+  assert.equal(envPath.findOnPath('fish', `:${c}:`), path.join(c, 'fish'), 'empty segments are skipped');
+  assert.equal(envPath.findOnPath('fish', [a, b].join(':')), null);
+  assert.equal(envPath.findOnPath('fish', ''), null);
+});
