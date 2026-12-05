@@ -430,6 +430,8 @@ function stopWatching() {
 // `${serverKey}\u0000${serverProjectPath}` → { projectPath, serverKey, serverProjectPath, host, tasksPath, tasks, offline, unsupported }
 const serverTasks = new Map();
 let serverTasksWired = false;
+/** What wireServerTasks subscribed, so the test reset can unsubscribe it. */
+let serverTasksUnsubs = [];
 let serverRowsTimer = null;
 const SERVER_ROWS_SETTLE_MS = 1500;
 const SERVER_CALL_MS = 30 * 1000;
@@ -593,25 +595,26 @@ function wireServerTasks() {
   let sc;
   try { sc = serverConn(); } catch (_) { return; }
   serverTasksWired = true;
-  sc.on('tasks.changed', ({ projectPath: serverProjectPath } = {}, key) => {
+  const on = (name, fn) => { const off = sc.on(name, fn); if (typeof off === 'function') serverTasksUnsubs.push(off); };
+  on('tasks.changed', ({ projectPath: serverProjectPath } = {}, key) => {
     if (!currentProjectPath) return;
     const known = [...serverTasks.values()].some((e) => e.projectPath === currentProjectPath && e.serverKey === key && e.serverProjectPath === serverProjectPath);
     if (known) refreshServerTasks(currentProjectPath, { onlyKey: key }).catch(() => { /* reported inside */ });
   });
-  sc.on('connected', (status, key) => {
+  on('connected', (status, key) => {
     if (currentProjectPath) refreshServerTasks(currentProjectPath, { onlyKey: key || null }).catch(() => { /* reported inside */ });
   });
-  sc.on('disconnected', (status, key) => {
+  on('disconnected', (status, key) => {
     if (markServerTasksOffline(key || null) && currentProjectPath) pushTasks(currentProjectPath);
   });
-  sc.on('removed', (payload, key) => {
+  on('removed', (payload, key) => {
     let changed = false;
     for (const [k, e] of [...serverTasks]) if (e.serverKey === key) { serverTasks.delete(k); changed = true; }
     if (changed && currentProjectPath) pushTasks(currentProjectPath);
   });
   // Server workspace rows reach workspaceManager when the renderer re-lists
   // after this event; give that a moment, then follow the new set.
-  sc.on('workspaces.updated', () => {
+  on('workspaces.updated', () => {
     if (serverRowsTimer) clearTimeout(serverRowsTimer);
     serverRowsTimer = setTimeout(() => {
       serverRowsTimer = null;
@@ -727,6 +730,8 @@ function resetServerTasksForTests() {
   serverTasks.clear();
   refreshing.clear();
   lastLoadRefresh.clear();
+  for (const off of serverTasksUnsubs) off();
+  serverTasksUnsubs = [];
   serverTasksWired = false;
   if (serverRowsTimer) clearTimeout(serverRowsTimer);
   serverRowsTimer = null;

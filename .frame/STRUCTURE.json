@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-05",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -9064,38 +9064,38 @@
           "line": 408
         },
         "serverConn": {
-          "line": 439
+          "line": 441
         },
         "linkOf": {
-          "line": 444,
+          "line": 446,
           "params": [
             "serverKey"
           ],
           "purpose": "The connected link of a server key, or null (down, removed, or no key)."
         },
         "serverProjectsOf": {
-          "line": 454,
+          "line": 456,
           "params": [
             "projectPath"
           ],
           "purpose": "The server projects holding `projectPath`: one per server and server project, from the server workspace rows."
         },
         "serverListsOf": {
-          "line": 467,
+          "line": 469,
           "params": [
             "projectPath"
           ],
           "purpose": "The cached server lists of `projectPath`, in the shape mergeTaskLists takes."
         },
         "serverNotesOf": {
-          "line": 477,
+          "line": 479,
           "params": [
             "projectPath"
           ],
           "purpose": "`[{ host, kind: 'offline' | 'update' }]` for the board's notices."
         },
         "tasksPayload": {
-          "line": 493,
+          "line": 495,
           "params": [
             "projectPath",
             "macData"
@@ -9103,21 +9103,21 @@
           "purpose": "What every TASKS_DATA push carries: the Mac's file with its tasks merged"
         },
         "pushTasks": {
-          "line": 504,
+          "line": 506,
           "params": [
             "projectPath"
           ],
           "purpose": "Push the merged list of `projectPath` to the window."
         },
         "markServerTasksOffline": {
-          "line": 510,
+          "line": 512,
           "params": [
             "serverKey = null"
           ],
           "purpose": "Tag one server's entries (or every server's) offline. Returns whether anything changed."
         },
         "refreshServerTasks": {
-          "line": 524,
+          "line": 526,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -9125,38 +9125,38 @@
           "purpose": "Re-read the server tasks of `projectPath` (only `onlyKey`'s server when"
         },
         "refreshOnce": {
-          "line": 574,
+          "line": 576,
           "params": [
             "projectPath",
             "opts"
           ]
         },
         "refreshOnLoad": {
-          "line": 582,
+          "line": 584,
           "params": [
             "projectPath"
           ],
           "purpose": "A surface asked for the tasks: refresh the servers' unless that just happened."
         },
         "wireServerTasks": {
-          "line": 591,
+          "line": 593,
           "purpose": "Follow the servers: their pushes, connects, drops and removal, and the server workspace set."
         },
         "mergedOf": {
-          "line": 634,
+          "line": 637,
           "params": [
             "projectPath"
           ]
         },
         "serverHome": {
-          "line": 640,
+          "line": 643,
           "params": [
             "home"
           ],
           "purpose": "The connected link for a server home, or `{ error }` with the host named."
         },
         "settleServer": {
-          "line": 646,
+          "line": 649,
           "params": [
             "projectPath",
             "serverKey"
@@ -9164,7 +9164,7 @@
           "purpose": "After a server change: re-read that server's list and push, so the board shows it at once."
         },
         "routeUpdate": {
-          "line": 651,
+          "line": 654,
           "params": [
             "projectPath",
             "taskId",
@@ -9173,14 +9173,14 @@
           "purpose": "`{ success, task?, error? }` — an update for whichever home holds `taskId`."
         },
         "routeDelete": {
-          "line": 668,
+          "line": 671,
           "params": [
             "projectPath",
             "taskId"
           ]
         },
         "routeReorder": {
-          "line": 683,
+          "line": 686,
           "params": [
             "projectPath",
             "order"
@@ -9188,7 +9188,7 @@
           "purpose": "Each home gets its part of the order; a down server's part is refused, the rest still applies."
         },
         "routeAdd": {
-          "line": 705,
+          "line": 708,
           "params": [
             "projectPath",
             "task",
@@ -9197,17 +9197,17 @@
           "purpose": "An add lands where the selected workspace lives: its server's clone, or the Mac."
         },
         "resetServerTasksForTests": {
-          "line": 726,
+          "line": 729,
           "purpose": "Test hook: forget every server entry and subscription."
         },
         "setupIPC": {
-          "line": 735,
+          "line": 740,
           "params": [
             "ipcMain"
           ]
         },
         "getLastSelfWriteAt": {
-          "line": 800,
+          "line": 805,
           "purpose": "Timestamp of this module's last tasks.json write — exported so other"
         }
       },
@@ -9225,7 +9225,7 @@
           "TASK_UPDATED"
         ]
       },
-      "sizeBytes": 31433,
+      "sizeBytes": 31717,
       "extraction": {
         "status": "parsed"
       },
@@ -38010,7 +38010,7 @@
           "line": 134
         }
       },
-      "sizeBytes": 20057,
+      "sizeBytes": 20789,
       "extraction": {
         "status": "parsed"
       },
@@ -41202,6 +41202,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
+    "revision": "cef35c43ec020d53303617744171bb366eea3c936c659a6106aef5e29e414c9e"
   }
 }
