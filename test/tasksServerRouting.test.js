@@ -386,3 +386,16 @@ test('the IPC keeps its shape and carries the reason on a refusal', async () => 
   assert.ok(replies.some(([c]) => c === IPC.TASKS_DATA), 'the merged list still follows');
   tasksManager.stopWatching();
 });
+
+// ─── Test reset: no listener left behind ────────────────────────
+
+test('the test reset unsubscribes from the servers, so re-wiring never stacks listeners', async () => {
+  const events = ['tasks.changed', 'connected', 'disconnected', 'removed', 'workspaces.updated'];
+  for (let i = 0; i < 3; i++) {
+    tasksManager.resetServerTasksForTests();
+    await tasksManager.refreshServerTasks(project);
+    for (const name of events) assert.equal(fakeServer.listenerCount(name), 1, `${name} after wiring ${i + 1} time(s)`);
+  }
+  tasksManager.resetServerTasksForTests();
+  for (const name of events) assert.equal(fakeServer.listenerCount(name), 0, `${name} after the reset`);
+});
