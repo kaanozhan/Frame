@@ -259,9 +259,11 @@ Pre-built binaries available on the [releases page](https://github.com/kaanozhan
 | `Ctrl+Shift+T` | New terminal |
 | `Ctrl+Shift+W` | Close terminal |
 | `Ctrl+Tab` | Next terminal |
-| `Ctrl+Shift+G` | Toggle grid view |
 | `Ctrl+1-9` | Switch to terminal by number |
-| `Ctrl+Shift+H` | Toggle history panel |
+| `Ctrl+Shift+G` | Show GitHub panel |
+| `Ctrl+Shift+K` | Show all keyboard shortcuts |
+
+On macOS, use `Cmd` instead of `Ctrl`.
 
 ---
 
