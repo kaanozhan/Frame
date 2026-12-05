@@ -115,6 +115,19 @@ function stopEverything(box) {
   fs.rmSync(box.dir, { recursive: true, force: true });
 }
 
+// ─── Usage: a flag with no value ─────────────────────────────
+
+test('a value flag given last with no value exits 2 instead of hanging', () => {
+  const box = sandbox();
+  for (const flag of ['--version', '--package-file', '--checksum', '--from-source', '--service', '--home']) {
+    const r = spawnSync('bash', [SCRIPT, flag], { env: box.env(), encoding: 'utf8', timeout: 5000 });
+    assert.equal(r.error, undefined, `${flag}: the installer did not exit (${r.error && r.error.code})`);
+    assert.equal(r.status, 2, `${flag}: ${r.stderr}`);
+    assert.match(r.stderr, new RegExp(`${flag} needs a value`));
+  }
+  assert.equal(fs.existsSync(path.join(box.home, '.frame-server')), false, 'nothing is installed on a usage error');
+});
+
 // ─── S1: the result line on a systemd host ───────────────────
 
 test('S1: on a systemd host where linger cannot be enabled, the result line is valid and says systemd', { skip: REAL_SYSTEMD }, () => {

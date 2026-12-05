@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-05",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -24243,7 +24243,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 19415,
+      "sizeBytes": 19768,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -34900,14 +34900,14 @@
           ]
         },
         "breakVersion": {
-          "line": 187,
+          "line": 200,
           "params": [
             "home",
             "version"
           ]
         },
         "fakeLinux": {
-          "line": 276,
+          "line": 289,
           "params": [
             "box",
             "{ getconf",
@@ -34916,14 +34916,14 @@
           "purpose": "A Linux host whose C library says `libc` (getconf) / `ldd` text."
         },
         "link": {
-          "line": 186,
+          "line": 199,
           "params": [
             "home",
             "name"
           ]
         }
       },
-      "sizeBytes": 17725,
+      "sizeBytes": 18525,
       "extraction": {
         "status": "parsed"
       },
@@ -41202,6 +41202,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
+    "revision": "8b581cd74f2de598e50eb70a2c44c800604cf3286fec963d9eb30957d492c929"
   }
 }
