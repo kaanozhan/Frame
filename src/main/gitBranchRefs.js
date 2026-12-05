@@ -27,6 +27,9 @@ function parseBranchLine(line) {
   if (!trimmed) return null;
   const [refname, name, commit, date, time, ...rest] = trimmed.split('|');
   if (!refname || !name) return null;
+  // A detached HEAD, or one mid-rebase or bisect, lists a pseudo-row such as
+  // "(HEAD detached at a1b2c3d)" with no ref behind it: not a branch.
+  if (!refname.startsWith('refs/')) return null;
   const parsed = parseInt(time, 10);
   return {
     refname,

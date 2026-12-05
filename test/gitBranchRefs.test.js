@@ -47,6 +47,11 @@ test('parseBranchLine tolerates missing fields and garbage', () => {
   assert.equal(row.message, '');
 });
 
+test('parseBranchLine drops the detached-HEAD row git lists among the branches', () => {
+  assert.equal(parseBranchLine('(HEAD detached at a1b2c3d)|(HEAD detached at a1b2c3d)|a1b2c3d|now|1|x'), null);
+  assert.equal(parseBranchLine('(no branch, rebasing main)|(no branch, rebasing main)|a1b2c3d|now|1|x'), null);
+});
+
 test('parseBranchLine keeps the remote HEAD pointer identifiable by refname', () => {
   const row = parseBranchLine('refs/remotes/origin/HEAD|origin|a1b2c3d|now|1|x');
   assert.equal(row.refname.endsWith('/HEAD'), true);
