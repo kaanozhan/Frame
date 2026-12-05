@@ -268,8 +268,7 @@ async function deleteBranch(projectPath, branchName, force = false) {
   }
 
   try {
-    const flag = force ? '-D' : '-d';
-    await execGit(`git branch ${flag} "${branchName}"`, projectPath);
+    await execGitArgs(['branch', force ? '-D' : '-d', branchName], projectPath);
     return { error: null, branch: branchName };
   } catch (err) {
     return { error: err.error || err.message };
