@@ -9,6 +9,7 @@
  *   L2  a branch rename never reads its text as an option
  *   X1  create never hands base/branch text to git as an option (--upload-pack)
  *   L13d the review diff never takes an option as its merge base
+ *   D1  deleting a branch never runs its name as shell
  *
  * Electron and the analytics SDKs are stubbed, as in frameProjectOpen.test.js;
  * githubManager is stubbed so no test ever calls `gh`. HOME points at a temp
@@ -173,6 +174,19 @@ test('X1: a base or branch that is option text never reaches git', async () => {
   assert.ok(viaBranch.error, 'refused');
   assert.equal(fs.existsSync(marker), false, 'no command ran');
   assert.equal(projectRegistry.getWorkspaceRecords(project).length, 0, 'nothing was recorded');
+});
+
+// ─── D1: delete runs no shell ────────────────────────────────
+
+test('D1: deleting a branch whose name holds $(...) deletes it and runs nothing', async () => {
+  const { project } = makeProject();
+  const gitBranches = require('../src/main/gitBranchesManager');
+  const name = 'x$(touch${IFS}pwned)';                       // a valid ref name
+  git(['branch', name], project);
+  const res = await gitBranches.deleteBranch(project, name, true);
+  assert.equal(res.error, null, res.error);
+  assert.equal(fs.existsSync(path.join(project, 'pwned')), false, 'no command ran');
+  assert.equal(git(['branch', '--list', name], project), '', 'the branch is gone');
 });
 
 // ─── L13d: review merge base is a commit, never an option ─────
