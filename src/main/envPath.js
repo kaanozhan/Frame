@@ -24,6 +24,7 @@
  */
 
 const { spawn } = require('child_process');
+const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const logger = require('./logger');
@@ -211,6 +212,24 @@ function primeLoginPath() {
   resolveLoginPath().catch(() => {});
 }
 
+/**
+ * The first executable file called `name` on `searchPath`, or null — what
+ * `which` answers, but against the PATH we pass in rather than the one this
+ * process inherited.
+ */
+function findOnPath(name, searchPath) {
+  for (const dir of String(searchPath || '').split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, name);
+    try {
+      if (!fs.statSync(candidate).isFile()) continue;
+      fs.accessSync(candidate, fs.constants.X_OK);
+      return candidate;
+    } catch (_) { /* not here, or not executable */ }
+  }
+  return null;
+}
+
 /** `env` for a child process: the current environment with the repaired PATH. */
 async function childEnv(extra = {}) {
   return { ...process.env, PATH: await resolveLoginPath(), ...extra };
@@ -232,6 +251,7 @@ module.exports = {
   resolveLoginPath,
   primeLoginPath,
   childEnv,
+  findOnPath,
   mergePath,
   __setProbeForTests
 };
