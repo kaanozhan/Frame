@@ -25016,7 +25016,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 19415,
+      "sizeBytes": 19768,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -35878,14 +35878,14 @@
           ]
         },
         "breakVersion": {
-          "line": 187,
+          "line": 200,
           "params": [
             "home",
             "version"
           ]
         },
         "fakeLinux": {
-          "line": 276,
+          "line": 289,
           "params": [
             "box",
             "{ getconf",
@@ -35894,14 +35894,14 @@
           "purpose": "A Linux host whose C library says `libc` (getconf) / `ldd` text."
         },
         "link": {
-          "line": 186,
+          "line": 199,
           "params": [
             "home",
             "name"
           ]
         }
       },
-      "sizeBytes": 17725,
+      "sizeBytes": 18525,
       "extraction": {
         "status": "parsed"
       },
@@ -42338,6 +42338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7e7d7bb6d936bbeae81878671b047b37b2e5a18f8009799266ab015aa4d6e35f"
+    "revision": "699e107b97008e68ba0fa0b341fcd3f76bb24a8b4eafa87db2198dff9f1ac67b"
   }
 }
