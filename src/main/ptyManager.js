@@ -8,6 +8,7 @@ const path = require('path');
 const pty = require('node-pty');
 const { IPC } = require('../shared/ipcChannels');
 const logger = require('./logger');
+const envPath = require('./envPath');
 const promptLogger = require('./promptLogger');
 const analytics = require('./analytics');
 const pollGate = require('./pollGate');
@@ -161,9 +162,9 @@ function getDefaultShell() {
 
 /**
  * Get available shells on the system
- * @returns {Array<{id: string, name: string, path: string}>}
+ * @returns {Promise<Array<{id: string, name: string, path: string}>>}
  */
-function getAvailableShells() {
+async function getAvailableShells() {
   const shells = [];
   const { execSync } = require('child_process');
   const fs = require('fs');
@@ -209,19 +210,15 @@ function getAvailableShells() {
       { id: 'sh', name: 'Shell', path: '/bin/sh' }
     ];
 
-    // Check for fish shell
-    try {
-      execSync('which fish', { stdio: 'ignore' });
-      const fishPath = execSync('which fish', { encoding: 'utf8' }).trim();
-      unixShells.push({ id: 'fish', name: 'Fish', path: fishPath });
-    } catch {}
-
-    // Check for nushell
-    try {
-      execSync('which nu', { stdio: 'ignore' });
-      const nuPath = execSync('which nu', { encoding: 'utf8' }).trim();
-      unixShells.push({ id: 'nu', name: 'Nushell', path: nuPath });
-    } catch {}
+    // Fish and Nushell live wherever the user installed them (Homebrew's
+    // /opt/homebrew/bin, ~/.cargo/bin, …). Look them up on the login shell's
+    // PATH: a packaged app launched from Finder inherits launchd's PATH,
+    // which has none of those (#147).
+    const searchPath = await envPath.resolveLoginPath();
+    const fishPath = envPath.findOnPath('fish', searchPath);
+    if (fishPath) unixShells.push({ id: 'fish', name: 'Fish', path: fishPath });
+    const nuPath = envPath.findOnPath('nu', searchPath);
+    if (nuPath) unixShells.push({ id: 'nu', name: 'Nushell', path: nuPath });
 
     // Filter to only existing shells and mark default
     for (const shell of unixShells) {
@@ -912,12 +909,9 @@ function setupIPC(ipcMain) {
       availableShellsOnServer(loc).then((shells) => event.reply(IPC.AVAILABLE_SHELLS_DATA, { shells, success: true }));
       return;
     }
-    try {
-      const shells = getAvailableShells();
-      event.reply(IPC.AVAILABLE_SHELLS_DATA, { shells, success: true });
-    } catch (error) {
-      event.reply(IPC.AVAILABLE_SHELLS_DATA, { shells: [], success: false, error: error.message });
-    }
+    getAvailableShells()
+      .then((shells) => event.reply(IPC.AVAILABLE_SHELLS_DATA, { shells, success: true }))
+      .catch((error) => event.reply(IPC.AVAILABLE_SHELLS_DATA, { shells: [], success: false, error: error.message }));
   });
 
   // Create new terminal
