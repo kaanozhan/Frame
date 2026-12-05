@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-05",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -25426,33 +25426,34 @@
           ]
         },
         "newestSourceMtime": {
-          "line": 356,
+          "line": 362,
           "params": [
             "root"
-          ]
+          ],
+          "purpose": "Newest mtime among the spec artifacts and the folders holding them. The"
         },
         "writeIndex": {
-          "line": 372,
+          "line": 385,
           "params": [
             "projectPath"
           ]
         },
         "ensureFresh": {
-          "line": 385,
+          "line": 398,
           "params": [
             "projectPath"
           ],
           "purpose": "Rebuild only when the index is missing or older than the newest spec"
         },
         "catalogLines": {
-          "line": 399,
+          "line": 412,
           "params": [
             "index"
           ],
           "purpose": "One compact line per spec — the {spec_catalog} embed for spec.new."
         }
       },
-      "sizeBytes": 17100,
+      "sizeBytes": 17577,
       "extraction": {
         "status": "parsed"
       },
@@ -25463,6 +25464,7 @@
           "catalogLines": "718c0b376a2d93d6",
           "ensureFresh": "6587c44c71eb2fe8",
           "lexicalKeywords": "d0a6eacbf069c1f6",
+          "newestSourceMtime": "20a9311d856e7a2a",
           "parseDigest": "64f5b6dab96b8ba7",
           "parseFootprint": "2cbd05b5ef6d5091",
           "parseFrontMatter": "ab7e13a321f1523c",
@@ -36916,7 +36918,7 @@
           ]
         }
       },
-      "sizeBytes": 9880,
+      "sizeBytes": 11112,
       "extraction": {
         "status": "parsed"
       },
@@ -41202,6 +41204,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
+    "revision": "df8a1852fb3932fa35708d2deecc5647afab99d05749c9709faaf810c4b14305"
   }
 }
