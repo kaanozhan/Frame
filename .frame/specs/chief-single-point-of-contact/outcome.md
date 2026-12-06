@@ -24,3 +24,11 @@ _Captured: 2026-12-06 · 2 file changes_
 
 ---
 
+## T04 — Let terminal_wait follow several terminals
+
+`terminal_wait` now takes `ids` (up to 20) as well as `id` (only `seconds` is required) and returns the first terminal that stops working as `{ id, status, kind?, timedOut }`; on a timeout with several ids it adds `all` with every status, and unknown ids come back as `notFound` instead of failing the call. Verified with a scratch host: waiting on two working terminals returned the one that turned to `approval` after ~0.7 s, a single-id timeout and a plain `id` call behaved as before.
+
+_Captured: 2026-12-06 · 1 file change_
+
+---
+

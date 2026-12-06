@@ -510,27 +510,35 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   register('terminal_wait', {
     approval: false,
-    description: 'Wait until a terminal stops working (its agent is ready, waiting on the user, or it ended), or until the timeout.',
+    description: 'Wait until a terminal stops working (its agent is ready, waiting on the user, or it ended), or until the timeout. Give `ids` to follow several at once: it returns as soon as the first of them stops, naming which.',
     inputSchema: {
       type: 'object',
       properties: {
         id: { type: 'string', description: 'Terminal id from terminals_list' },
+        ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 20, description: 'Several terminal ids; returns on the first that stops working' },
         seconds: { type: 'integer', minimum: 1, maximum: MAX_WAIT_S, description: `Timeout in seconds (max ${MAX_WAIT_S})` }
       },
-      required: ['id', 'seconds'],
+      required: ['seconds'],
       additionalProperties: false
     },
     async run(chief, args) {
-      const t = findInScope(chief, args.id);
-      if (!t) return { error: 'not-found', reason: 'No such terminal in this project on this machine.' };
+      // `id` or `ids` (chief-single-point-of-contact T04), deduplicated, in the order given.
+      const asked = [...new Set([...(Array.isArray(args.ids) ? args.ids : []), ...(typeof args.id === 'string' ? [args.id] : [])])];
+      const found = asked.map((id) => findInScope(chief, id)).filter(Boolean).map((t) => t.id);
+      if (!found.length) return { error: 'not-found', reason: 'No such terminal in this project on this machine.' };
+      const notFound = asked.filter((id) => !found.includes(id));
       const until = Date.now() + Math.max(1, Math.min(MAX_WAIT_S, Number(args.seconds) || 30)) * 1000;
-      const busy = (s) => s === rules.STATUS.WORKING || s === rules.STATUS.BUSY;
-      let s = statusOf(t.id);
-      while (busy(s.status) && Date.now() < until && !stopped) {
+      const busy = (st) => st === rules.STATUS.WORKING || st === rules.STATUS.BUSY;
+      const view = (id, s) => ({ id, status: s.status, ...(s.kind ? { kind: s.kind } : {}) });
+      for (;;) {
+        const now = found.map((id) => [id, statusOf(id)]);
+        const done = now.find(([, s]) => !busy(s.status));
+        if (done) return { ...view(done[0], done[1]), timedOut: false, ...(notFound.length ? { notFound } : {}) };
+        if (Date.now() >= until || stopped) {
+          return { ...view(now[0][0], now[0][1]), timedOut: true, ...(found.length > 1 ? { all: now.map(([id, s]) => view(id, s)) } : {}), ...(notFound.length ? { notFound } : {}) };
+        }
         await sleep(POLL_MS);
-        s = statusOf(t.id);
       }
-      return { id: t.id, status: s.status, ...(s.kind ? { kind: s.kind } : {}), timedOut: busy(s.status) };
     }
   });
 
