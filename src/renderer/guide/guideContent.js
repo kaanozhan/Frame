@@ -109,7 +109,7 @@ const CHAPTERS = [
             'Clone a repository from GitHub by its URL.',
             'Try the sample project — a small fictional codebase with specs, tasks and notes already filled in.'
           ] },
-          { p: 'The project switcher at the top of the sidebar shows the current project; its menu lists your other projects and ends with “+ Add a project…”. The Welcome screen that greets you when Frame starts has all four too.' }
+          { p: 'The project switcher at the top of the sidebar shows the current project. Its name opens the project\'s Home; the arrows beside it open the menu with “+ Add a project…”, your other projects and Project settings…. The Welcome screen that greets you when Frame starts has all four too.' }
         ],
         actions: [
           { id: 'project.add', label: 'Add a project' },
@@ -181,7 +181,7 @@ const CHAPTERS = [
         blocks: [
           { p: 'Settings are split by what they belong to.' },
           { list: [
-            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the foot of the sidebar\'s project navigation.',
+            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the project menu — the arrows beside the project\'s name.',
             'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from Settings at the foot of the sidebar.'
           ] }
         ],

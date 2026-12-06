@@ -40,3 +40,16 @@ Rebuilt the sidebar body in `index.html` as one panel: switcher, `#project-rows`
 _Captured: 2026-12-06 · 8 file change(s)_
 
 ---
+## T07 — Split the project switcher; Project settings in the project menu
+
+Replaced the switcher markup in `index.html` with a row:
+- `#sidebar-project-home`: avatar letter, name and "Project"; runs `lane.home`.
+- `#sidebar-current-project`: the arrows; the same id, so `setupProjectSwitcher` still owns the menu.
+- `#sidebar-search-btn`: runs `palette.open`.
+- `#sidebar-new-workspace-btn`: runs `workspace.new`.
+
+`index.js` sets the avatar letter and adds "Project settings…" (`settings.openProject`) after the project list when a project is open. `project-section.css` styles the row, and the guide's switcher and Project Settings sentences point at the menu. The search button opens the Command Palette (⌘P): no ⌘K command exists in the registry, unlike what the palette-jump spec's title suggests.
+
+_Captured: 2026-12-06 · 4 file change(s)_
+
+---

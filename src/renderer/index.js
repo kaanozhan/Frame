@@ -465,15 +465,34 @@ function setupButtonHandlers() {
   // active project and opens a dropdown to switch project without leaving
   // the view.
   const currentProjectNameEl = document.getElementById('sidebar-current-project-name');
+  const avatarEl = document.getElementById('sidebar-project-avatar');
   const renderCurrentProject = () => {
     if (!currentProjectNameEl) return;
     const path = state.getProjectPath();
     const name = path ? (path.split('/').pop() || path.split('\\').pop()) : null;
     currentProjectNameEl.textContent = name || 'No project';
+    if (avatarEl) avatarEl.textContent = name ? name.charAt(0).toUpperCase() : '·';
   };
   state.onProjectChange(renderCurrentProject);
   renderCurrentProject();
   setupProjectSwitcher();
+
+  // The rest of the switcher row (sidebar-redesign-agent-desk): the
+  // project's name opens its Home (the overview Home always was), search
+  // opens the palette's jump list, + creates a workspace — each a registered
+  // command, so the shortcut, the menu and this button agree.
+  const homeBtn = document.getElementById('sidebar-project-home');
+  if (homeBtn) homeBtn.addEventListener('click', () => commandRegistry.runById('lane.home'));
+  const searchBtn = document.getElementById('sidebar-search-btn');
+  if (searchBtn) {
+    searchBtn.addEventListener('click', () => commandRegistry.runById('palette.open'));
+    tooltip.attach(searchBtn, 'Search projects, terminals, specs and commands (Cmd+P)', { placement: 'bottom' });
+  }
+  const newWsBtn = document.getElementById('sidebar-new-workspace-btn');
+  if (newWsBtn) {
+    newWsBtn.addEventListener('click', () => commandRegistry.runById('workspace.new'));
+    tooltip.attach(newWsBtn, 'New workspace (Cmd+Shift+N)', { placement: 'bottom' });
+  }
 }
 
 /**
@@ -613,6 +632,25 @@ function setupProjectSwitcher() {
         });
         menu.appendChild(item);
       });
+    }
+
+    // The project's own settings close the menu (sidebar-redesign-agent-desk
+    // D5): they belong to the project, so they sit with it rather than in
+    // the sidebar's foot, which is Frame's.
+    if (active) {
+      const sep2 = document.createElement('div');
+      sep2.className = 'sidebar-project-menu-sep';
+      menu.appendChild(sep2);
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.className = 'sidebar-project-menu-item sidebar-project-menu-settings';
+      settings.setAttribute('role', 'menuitem');
+      settings.innerHTML = '<span class="sidebar-project-menu-item-name">Project settings…</span>';
+      settings.addEventListener('click', () => {
+        close();
+        commandRegistry.runById('settings.openProject');
+      });
+      menu.appendChild(settings);
     }
 
     menu.hidden = false;

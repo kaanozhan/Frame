@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 112560,
+      "sizeBytes": 114060,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -14054,7 +14054,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 39634,
+      "sizeBytes": 39719,
       "extraction": {
         "status": "parsed"
       },
@@ -15151,34 +15151,34 @@
           "purpose": "Setup button click handlers"
         },
         "setupSidebarMoreMenu": {
-          "line": 484,
+          "line": 503,
           "purpose": "The foot's ⋯ menu (sidebar-redesign-agent-desk): Plugins, Send feedback,"
         },
         "setupProjectSwitcher": {
-          "line": 523,
+          "line": 542,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 654,
+          "line": 692,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 693,
+          "line": 731,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 735,
+          "line": 773,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1298,
+          "line": 1336,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1323,
+          "line": 1361,
           "params": [
             "err"
           ],
@@ -15199,7 +15199,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 49504,
+      "sizeBytes": 51515,
       "extraction": {
         "status": "parsed"
       },
@@ -20547,7 +20547,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5265,
+      "sizeBytes": 7895,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -41541,6 +41541,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3cb219f92ac5903daba08a797eabab68502f8a44c65ecb98b7dd97b0853d425a"
+    "revision": "f48e23525d239d6df011736f0a2f0157f2b0dab803cacdbd79404eaac1f6951f"
   }
 }

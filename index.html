@@ -227,13 +227,26 @@
              the app header on 2026-10-22 at the user's request, overturning
              shell-chrome-app-header-collapsible-panels D1: with the sidebar
              collapsed (⌘B) it is out of sight. index.js binds it by id. -->
-        <div id="sidebar-current-project-wrap" class="sidebar-current-project-wrap">
-          <button id="sidebar-current-project" class="sidebar-current-project" tabindex="-1" title="Switch project" aria-haspopup="true" aria-expanded="false">
-            <span class="sidebar-current-project-label">Project</span>
-            <span class="sidebar-current-project-name" id="sidebar-current-project-name">No project</span>
-            <svg class="sidebar-current-project-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"/>
-            </svg>
+        <!-- The switcher row (sidebar-redesign-agent-desk): the project's name
+             opens its Home; the arrows open the project menu (+ Add a
+             project…, the projects, Project settings…); then search and
+             + New workspace. index.js binds the ids. -->
+        <div id="sidebar-current-project-wrap" class="sidebar-current-project-wrap sidebar-switcher-row">
+          <button type="button" id="sidebar-project-home" class="sidebar-project-home" tabindex="-1" title="Project overview (Home)">
+            <span id="sidebar-project-avatar" class="sidebar-project-avatar" aria-hidden="true">·</span>
+            <span class="sidebar-project-text">
+              <span class="sidebar-current-project-name" id="sidebar-current-project-name">No project</span>
+              <span class="sidebar-current-project-label">Project</span>
+            </span>
+          </button>
+          <button type="button" id="sidebar-current-project" class="sidebar-current-project sidebar-project-chevron" tabindex="-1" title="Switch project" aria-label="Switch project" aria-haspopup="true" aria-expanded="false">
+            <svg class="sidebar-current-project-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+          </button>
+          <button type="button" id="sidebar-search-btn" class="sidebar-row-icon-btn" tabindex="-1" aria-label="Search projects, terminals, specs and commands">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </button>
+          <button type="button" id="sidebar-new-workspace-btn" class="sidebar-row-icon-btn primary" tabindex="-1" aria-label="New workspace">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
           </button>
           <div id="sidebar-project-menu" class="sidebar-project-menu" role="menu" hidden></div>
         </div>
