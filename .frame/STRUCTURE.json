@@ -20755,7 +20755,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30614,
+      "sizeBytes": 32899,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22553,6 +22553,7 @@
         "notify",
         "htmlUtils",
         "workspaces/rollup",
+        "workspaces/deskModel",
         "workspacePr",
         "serverConnect",
         "terminal",
@@ -22562,68 +22563,104 @@
       ],
       "functions": {
         "setActions": {
-          "line": 67,
+          "line": 68,
           "params": [
             "next"
           ],
           "purpose": "Let the dialogs plug in without this module requiring them."
         },
         "init": {
-          "line": 71
+          "line": 72
         },
         "load": {
-          "line": 134,
+          "line": 135,
           "params": [
             "{ reselect = false } = {}"
           ],
           "purpose": "Re-read the project's workspaces; with `reselect`, restore the remembered selection."
         },
         "select": {
-          "line": 181,
+          "line": 182,
           "params": [
             "ws"
           ]
         },
         "scheduleRender": {
-          "line": 197
+          "line": 198
         },
         "summaries": {
-          "line": 207
+          "line": 208
         },
         "dotHtml": {
-          "line": 224,
+          "line": 225,
           "params": [
             "summary"
           ]
         },
         "branchLabel": {
-          "line": 235,
+          "line": 236,
           "params": [
             "ws"
           ],
           "purpose": "The branch a row is labelled with: the one git reports for its folder now"
         },
+        "deskFacts": {
+          "line": 257,
+          "params": [
+            "ws",
+            "sums"
+          ],
+          "purpose": "What the desk knows about one workspace: its terminals, git and PR state, status and activity."
+        },
+        "statusWordHtml": {
+          "line": 274,
+          "params": [
+            "facts"
+          ],
+          "purpose": "The status word beside the name; nothing for idle (the second line already says it)."
+        },
+        "machineHtml": {
+          "line": 282,
+          "params": [
+            "ws"
+          ],
+          "purpose": "The machine a workspace runs on: the laptop mark here, the server's name over there."
+        },
+        "branchHtml": {
+          "line": 290,
+          "params": [
+            "label"
+          ]
+        },
         "rowHtml": {
-          "line": 239,
+          "line": 294,
           "params": [
             "ws",
             "{ selectedId",
             "sums }"
           ]
         },
+        "mainRowHtml": {
+          "line": 325,
+          "params": [
+            "{ selectedId",
+            "sums }"
+          ],
+          "purpose": "The project's own checkout: \"Project folder\", its current branch, always on this Mac."
+        },
         "linkView": {
-          "line": 275,
+          "line": 343,
           "params": [
             "srv"
           ],
           "purpose": "A saved server as the Remote group reads it: `{ key, host, phase, state }`."
         },
         "serverViews": {
-          "line": 285,
+          "line": 353,
           "purpose": "Every saved server, in list order (multi-server-connections)."
         },
         "serverHeadHtml": {
-          "line": 295,
+          "line": 363,
           "params": [
             "link",
             "{ collapsed",
@@ -22633,46 +22670,46 @@
           "purpose": "One server's sub-header in Remote, drawn as a labelled sub-separator: the"
         },
         "isServerOpen": {
-          "line": 327,
+          "line": 395,
           "params": [
             "key",
             "count"
           ]
         },
         "setServerOpen": {
-          "line": 331,
+          "line": 399,
           "params": [
             "key",
             "open"
           ]
         },
         "toggleServer": {
-          "line": 336,
+          "line": 404,
           "params": [
             "key"
           ]
         },
         "serverCounts": {
-          "line": 347,
+          "line": 415,
           "params": [
             "list"
           ]
         },
         "openServersThatGrew": {
-          "line": 353,
+          "line": 421,
           "params": [
             "list"
           ]
         },
         "serverEmptyHtml": {
-          "line": 362,
+          "line": 430,
           "params": [
             "link"
           ],
           "purpose": "What a server with no workspaces of this project offers: the next step for its link."
         },
         "remoteGroupHtml": {
-          "line": 380,
+          "line": 448,
           "params": [
             "remote",
             "{ canCreate",
@@ -22682,11 +22719,11 @@
           "purpose": "The Remote group: one sub-header per saved server with its own rows or its"
         },
         "mainLabel": {
-          "line": 408,
+          "line": 476,
           "purpose": "The main row's label: the branch the project's own checkout is on, like"
         },
         "triggerHtml": {
-          "line": 417,
+          "line": 485,
           "params": [
             "{ selectedId",
             "sums }"
@@ -22694,60 +22731,60 @@
           "purpose": "The header: the same section title as the nav's Work and Context — a"
         },
         "render": {
-          "line": 436
+          "line": 510
         },
         "readListOpen": {
-          "line": 508
+          "line": 581
         },
         "setListOpen": {
-          "line": 512,
+          "line": 585,
           "params": [
             "open"
           ]
         },
         "openList": {
-          "line": 518,
+          "line": 591,
           "params": [
             "{ focus = false } = {}"
           ],
           "purpose": "Expand the list; `focus` lands on the selected row so arrows and Enter work straight away."
         },
         "closeList": {
-          "line": 530
+          "line": 603
         },
         "moveFocus": {
-          "line": 539,
+          "line": 612,
           "params": [
             "step"
           ],
           "purpose": "Arrow keys walk the list's rows and buttons, top to bottom."
         },
         "findWs": {
-          "line": 547,
+          "line": 620,
           "params": [
             "id"
           ]
         },
         "onClick": {
-          "line": 551,
+          "line": 624,
           "params": [
             "e"
           ]
         },
         "onKeyDown": {
-          "line": 585,
+          "line": 658,
           "params": [
             "e"
           ]
         },
         "onContextMenu": {
-          "line": 617,
+          "line": 690,
           "params": [
             "e"
           ]
         },
         "showMenu": {
-          "line": 630,
+          "line": 703,
           "params": [
             "ws",
             "x",
@@ -22755,48 +22792,48 @@
           ]
         },
         "hideMenu": {
-          "line": 657
+          "line": 730
         },
         "onMenuClick": {
-          "line": 661,
+          "line": 734,
           "params": [
             "e"
           ]
         },
         "sendFilesTo": {
-          "line": 673,
+          "line": 746,
           "params": [
             "ws"
           ]
         },
         "openNew": {
-          "line": 683,
+          "line": 756,
           "params": [
             "opts"
           ]
         },
         "startRename": {
-          "line": 691,
+          "line": 764,
           "params": [
             "ws",
             "field"
           ]
         },
         "commitRename": {
-          "line": 698,
+          "line": 771,
           "params": [
             "input"
           ]
         },
         "archiveWorkspace": {
-          "line": 718,
+          "line": 791,
           "params": [
             "ws"
           ],
           "purpose": "Archive a workspace (T09). Clean → archived straight away. Uncommitted"
         },
         "rescueBranchName": {
-          "line": 759,
+          "line": 832,
           "params": [
             "ws",
             "head"
@@ -22804,7 +22841,7 @@
           "purpose": "The branch name archive's rescue creates; the sha may be unknown before a commit is made."
         },
         "askRescue": {
-          "line": 765,
+          "line": 838,
           "params": [
             "ws",
             "head"
@@ -22812,14 +22849,14 @@
           "purpose": "The rescue dialog: keep unreachable commits on a rescue branch, or cancel. Resolves true/false."
         },
         "closeWorkspaceTerminals": {
-          "line": 802,
+          "line": 875,
           "params": [
             "workspaceId"
           ],
           "purpose": "Close every terminal of one workspace of the current project."
         },
         "askArchiveChoice": {
-          "line": 815,
+          "line": 888,
           "params": [
             "ws",
             "count"
@@ -22827,41 +22864,41 @@
           "purpose": "The dirty-archive dialog. Resolves `{ action, message }`, or null on cancel."
         },
         "selectedWorkspace": {
-          "line": 873,
+          "line": 946,
           "purpose": "The selected workspace's record, or null on main."
         },
         "restoreWorkspace": {
-          "line": 879,
+          "line": 952,
           "params": [
             "ws"
           ]
         },
         "removeRecord": {
-          "line": 892,
+          "line": 965,
           "params": [
             "ws"
           ]
         },
         "workspaceChipHtml": {
-          "line": 901,
+          "line": 974,
           "params": [
             "ws"
           ],
           "purpose": "A small chip naming the workspace a spec lives in; '' for main."
         },
         "selectSpecWorkspace": {
-          "line": 914,
+          "line": 987,
           "params": [
             "ws"
           ],
           "purpose": "Select the checkout a spec lives in (its workspace, or main). Returns true"
         },
         "getWorkspaces": {
-          "line": 931,
+          "line": 1004,
           "purpose": "Active workspaces of the current project, as last loaded."
         },
         "serverOpen": {
-          "line": 323,
+          "line": 391,
           "params": [
             "("
           ]
@@ -22874,7 +22911,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 42800,
+      "sizeBytes": 47365,
       "extraction": {
         "status": "parsed"
       },
@@ -22886,10 +22923,13 @@
           "askRescue": "24458e85717df59f",
           "branchLabel": "0bfbf12599febeee",
           "closeWorkspaceTerminals": "22a7c42ea098a240",
+          "deskFacts": "716656f38244d093",
           "getWorkspaces": "0eab879c07f7a326",
           "linkView": "aeb38c4ced639f63",
           "load": "e807754c516c9be1",
+          "machineHtml": "e8efff45b880a6ec",
           "mainLabel": "edac7efb729dd2d6",
+          "mainRowHtml": "30eabd3898444757",
           "moveFocus": "95c1b6649ae48ff8",
           "openList": "9beebe76e5da95f3",
           "remoteGroupHtml": "adc0ab63d3466cbd",
@@ -22900,6 +22940,7 @@
           "serverHeadHtml": "c62e3fcf5eb6fe11",
           "serverViews": "7373d424d7bdc9e3",
           "setActions": "4f2a1450120dc24f",
+          "statusWordHtml": "69fc2e08a0169269",
           "triggerHtml": "4f84e2300fec82be",
           "workspaceChipHtml": "f678cae99043073b"
         }
@@ -41358,6 +41399,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f8634a9a0f3dc75585613279c383102420a14a078a61a9de3f924d5b91a21cf4"
+    "revision": "cce06e77fd3aa15537b9b4d4f2bfcaf461b50511e71c83217701eefb8a47bf31"
   }
 }

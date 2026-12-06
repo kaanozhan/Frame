@@ -38,6 +38,7 @@ const laneStatus = require('./laneStatus');
 const notify = require('./notify');
 const { escapeHtml } = require('./htmlUtils');
 const rollup = require('./workspaces/rollup');
+const desk = require('./workspaces/deskModel');
 const workspacePr = require('./workspacePr');
 
 let rootEl = null;
@@ -236,40 +237,107 @@ function branchLabel(ws) {
   return (ws && (ws.headBranch || ws.branch)) || '';
 }
 
+// ─── Row anatomy (sidebar-redesign-agent-desk) ───────────────
+// A row is the workspace, named the way the app names it everywhere: its
+// color square and name, a status word when there is one, what it is doing
+// and its ⎇ branch on the second line, and the machine it runs on. The
+// branch is never the row's name (the confusion this replaced: rows used to
+// read `ws/violet`). The rules live in workspaces/deskModel.js.
+
+const PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+const SERVER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/></svg>';
+const SERVER_SM = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/></svg>';
+const LAPTOP = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>';
+const BRANCH = '<svg class="ws-branch-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>';
+const HOME = '<svg class="ws-home" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+
+const MAIN_NAME = 'Project folder';
+
+/** What the desk knows about one workspace: its terminals, git and PR state, status and activity. */
+function deskFacts(ws, sums) {
+  const summary = rollup.summaryFor(sums, ws.id);
+  // An offline server's last state is stale, and a missing folder has none.
+  const git = ws.offline || ws.missing ? null : workspacePr.rowState(ws.id);
+  const pr = git && git.pr ? git.pr : null;
+  return {
+    summary,
+    git,
+    pr,
+    status: desk.statusOf({ summary, pr, ws }),
+    activity: desk.activityOf({ summary, pr, git, ws })
+  };
+}
+
+const STATUS_WORD = { needs: 'needs you', working: 'working', ready: 'ready' };
+
+/** The status word beside the name; nothing for idle (the second line already says it). */
+function statusWordHtml(facts) {
+  const word = STATUS_WORD[facts.status];
+  if (!word) return '';
+  const tone = facts.status === 'needs' ? (facts.summary.approval ? 'approval' : 'input') : facts.status;
+  return `<span class="ws-status ws-tone-${tone}">${word}</span>`;
+}
+
+/** The machine a workspace runs on: the laptop mark here, the server's name over there. */
+function machineHtml(ws) {
+  if (ws.location === 'server') {
+    const host = ws.host || 'server';
+    return `<span class="ws-machine${ws.offline ? ' offline' : ''}" title="Runs on ${escapeHtml(host)}${ws.offline ? ' — offline' : ''}">${SERVER_SM}<span class="ws-machine-name">${escapeHtml(host)}</span></span>`;
+  }
+  return `<span class="ws-machine" title="Runs on this Mac" aria-label="Runs on this Mac">${LAPTOP}</span>`;
+}
+
+function branchHtml(label) {
+  return `<span class="ws-branch" title="Branch ${escapeHtml(label)}">${BRANCH}<span class="ws-branch-name">${escapeHtml(label)}</span></span>`;
+}
+
 function rowHtml(ws, { selectedId, sums }) {
   const on = ws.id === selectedId ? ' on' : '';
   const missing = ws.missing ? ' missing' : '';
   const where = ws.location === 'server' ? ` server${ws.offline ? ' offline' : ''}` : '';
   const editing = renaming && renaming.id === ws.id;
-  const primary = editing && renaming.field === 'branch'
-    ? `<input class="ws-rename" data-field="branch" value="${escapeHtml(ws.branch)}" spellcheck="false">`
-    : `<span class="ws-primary">${escapeHtml(branchLabel(ws))}</span>`;
-  // A second line only when it adds something: the name when it is not
-  // just the branch's last segment (ws/violet → violet), a missing folder,
-  // an offline server. The Remote group's head already names the host.
-  const tail = branchLabel(ws).split('/').pop();
-  const notes = [
-    ws.name && ws.name !== tail ? escapeHtml(ws.name) : '',
-    ws.missing ? 'missing' : '',
-    ws.offline ? 'offline' : ''
-  ].filter(Boolean).join(' · ');
-  const secondary = editing && renaming.field === 'name'
-    ? `<input class="ws-rename" data-field="name" value="${escapeHtml(ws.name)}" spellcheck="false">`
-    : (notes ? `<span class="ws-secondary">${notes}</span>` : '');
+  const facts = deskFacts(ws, sums);
+  const name = editing && renaming.field === 'name'
+    ? `<input class="ws-rename" data-field="name" value="${escapeHtml(ws.name)}" spellcheck="false" aria-label="Workspace name">`
+    : `<span class="ws-primary">${escapeHtml(ws.name)}</span>`;
+  const branch = editing && renaming.field === 'branch'
+    ? `<input class="ws-rename ws-rename-branch" data-field="branch" value="${escapeHtml(ws.branch)}" spellcheck="false" aria-label="Branch name">`
+    : branchHtml(branchLabel(ws));
+  const activity = facts.activity.text
+    ? `<span class="ws-activity ws-tone-${facts.activity.tone}">${escapeHtml(facts.activity.text)}</span>`
+    : '';
   const trailing = ws.missing
     ? `<button class="ws-act" data-act="restore-missing" type="button" title="Recreate the folder from the branch">Restore</button>
        <button class="ws-act" data-act="remove-record" type="button" title="Forget this workspace">Remove</button>`
     : `<button class="ws-more" data-act="menu" type="button" aria-label="Workspace actions" title="Workspace actions">⋯</button>`;
   return `
     <div class="ws-row${on}${missing}${where}" data-id="${escapeHtml(ws.id)}" tabindex="0" role="menuitemradio" aria-checked="${!!on}">
-      ${dotHtml(rollup.summaryFor(sums, ws.id))}
-      <span class="ws-labels">${primary}${secondary}</span>
+      <span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(ws.name)}" aria-hidden="true"></span>
+      <span class="ws-labels">
+        <span class="ws-line1">${name}${statusWordHtml(facts)}<span class="ws-gap"></span>${machineHtml(ws)}</span>
+        <span class="ws-line2">${activity}${branch}</span>
+      </span>
       ${trailing}
     </div>`;
 }
 
-const PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
-const SERVER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><line x1="7" y1="7.5" x2="7.01" y2="7.5"/><line x1="7" y1="16.5" x2="7.01" y2="16.5"/></svg>';
+/** The project's own checkout: "Project folder", its current branch, always on this Mac. */
+function mainRowHtml({ selectedId, sums }) {
+  const on = selectedId === state.MAIN_WORKSPACE_ID ? ' on' : '';
+  const ws = { id: state.MAIN_WORKSPACE_ID, name: MAIN_NAME, branch: mainLabel(), location: 'local' };
+  const facts = deskFacts(ws, sums);
+  const activity = facts.activity.text
+    ? `<span class="ws-activity ws-tone-${facts.activity.tone}">${escapeHtml(facts.activity.text)}</span>`
+    : '';
+  return `
+    <div class="ws-row main${on}" data-id="main" tabindex="0" role="menuitemradio" aria-checked="${!!on}" title="The project's own checkout on this Mac">
+      ${HOME}
+      <span class="ws-labels">
+        <span class="ws-line1"><span class="ws-primary">${MAIN_NAME}</span>${statusWordHtml(facts)}<span class="ws-gap"></span>${machineHtml(ws)}</span>
+        <span class="ws-line2">${activity}${branchHtml(mainLabel())}</span>
+      </span>
+    </div>`;
+}
 
 /** A saved server as the Remote group reads it: `{ key, host, phase, state }`. */
 function linkView(srv) {
@@ -416,13 +484,19 @@ function mainLabel() {
  */
 function triggerHtml({ selectedId, sums }) {
   const rec = selectedId === state.MAIN_WORKSPACE_ID ? null : workspaces.find((w) => w.id === selectedId);
-  const name = rec ? branchLabel(rec) : mainLabel();
+  // Collapsed, the header names the workspace the way its row does: square
+  // (or the house for the project folder) and name, never the branch.
+  const name = rec ? rec.name : MAIN_NAME;
+  const mark = rec
+    ? `<span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(rec.name)}" aria-hidden="true"></span>`
+    : HOME;
   const remote = rec && rec.location === 'server'
-    ? `<span class="ws-switch-tag${rec.offline ? ' offline' : ''}" title="Runs on ${escapeHtml(rec.host || 'the server')}${rec.offline ? ' — offline' : ''}">${rec.offline ? 'offline' : 'remote'}</span>`
+    ? `<span class="ws-switch-tag${rec.offline ? ' offline' : ''}" title="Runs on ${escapeHtml(rec.host || 'the server')}${rec.offline ? ' — offline' : ''}">${escapeHtml(rec.offline ? 'offline' : (rec.host || 'server'))}</span>`
     : '';
   const current = menuOpen ? '' : `
       <span class="ws-head-current">
         ${dotHtml(rollup.summaryFor(sums, selectedId))}
+        ${mark}
         <span class="ws-head-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
         ${remote}
       </span>`;
@@ -450,7 +524,6 @@ function render() {
   const addTitle = canCreate
     ? 'New workspace — on this Mac or a server (⌘⇧N)'
     : (loadedFor === projectPath ? 'Workspaces need a git repository' : 'Loading…');
-  const mainOn = selectedId === state.MAIN_WORKSPACE_ID ? ' on' : '';
   const local = workspaces.filter((w) => w.location !== 'server');
   const remote = workspaces.filter((w) => w.location === 'server');
 
@@ -461,8 +534,11 @@ function render() {
        </button>
        ${showArchived ? `<div class="ws-archived">${archived.map((ws) => `
          <div class="ws-row archived" data-id="${escapeHtml(ws.id)}">
-           <span class="ws-dot" aria-hidden="true"></span>
-           <span class="ws-labels"><span class="ws-primary" title="${escapeHtml(ws.branch)}">${escapeHtml(ws.branch)}</span><span class="ws-secondary">${escapeHtml(ws.name)}${ws.location === 'server' ? ` · ${escapeHtml(ws.host || 'server')}` : ''}</span></span>
+           <span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(ws.name)}" aria-hidden="true"></span>
+           <span class="ws-labels">
+             <span class="ws-line1"><span class="ws-primary">${escapeHtml(ws.name)}</span><span class="ws-gap"></span>${machineHtml(ws)}</span>
+             <span class="ws-line2">${branchHtml(ws.branch)}</span>
+           </span>
            <button class="ws-act" data-act="restore" type="button">Restore</button>
          </div>`).join('')}</div>` : ''}`
     : '';
@@ -479,10 +555,7 @@ function render() {
       <div class="sidebar-project-menu-sep" role="separator"></div>
       <div class="ws-group" role="group" aria-label="Local">
         <div class="ws-group-head"><span class="ws-group-label">Local</span></div>
-        <div class="ws-row main${mainOn}" data-id="main" tabindex="0" role="menuitemradio" aria-checked="${!!mainOn}">
-          ${dotHtml(rollup.summaryFor(sums, state.MAIN_WORKSPACE_ID))}
-          <span class="ws-labels"><span class="ws-primary" title="${escapeHtml(mainLabel())}">${escapeHtml(mainLabel())}</span><span class="ws-secondary">project checkout</span></span>
-        </div>
+        ${mainRowHtml({ selectedId, sums })}
         ${local.map((ws) => rowHtml(ws, { selectedId, sums })).join('')}
       </div>
       <div class="sidebar-project-menu-sep" role="separator"></div>

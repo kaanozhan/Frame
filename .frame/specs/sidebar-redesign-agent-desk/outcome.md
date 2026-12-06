@@ -12,3 +12,10 @@ Added `title` to `PR_FIELDS` in `src/main/workspaceGitState.js`, and made `mapPr
 _Captured: 2026-12-06 · 3 file change(s)_
 
 ---
+## T03 — Redraw workspace rows; the main checkout reads "Project folder"
+
+Rewrote the row markup in `src/renderer/workspaceSection.js` (`rowHtml`, new `mainRowHtml`, `deskFacts`, `statusWordHtml`, `machineHtml`, `branchHtml`). Each row is now color square + name + status word, with activity or "PR #n · title" plus ⎇ branch on the second line, and the machine (laptop mark, or the server's name) on the right. The collapsed header and archived rows use the same anatomy, and inline rename edits the name in place of the name and the branch in place of the branch. Added the row styles and the shared `ws-tone-*` colors to `workspaces.css`. The per-row status dot gave way to the status word; the collapsed header keeps its dot until the desk list (T09) replaces that header.
+
+_Captured: 2026-12-06 · 2 file change(s)_
+
+---
