@@ -11,6 +11,46 @@
   gap: 2px;
 }
 
+/* ───────── View tabs: Project · Files · Changes ─────────
+   Under the switcher. On Files and Changes the tree or the change list fills
+   the panel; the project rows, workspaces and machines are the Project tab. */
+.sidebar-views {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+.sidebar-view-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.sidebar-view-tab:hover { color: var(--text-primary); }
+.sidebar-view-tab.active { background: var(--selected-bg); color: var(--selected-fg); }
+.sidebar-view-tab:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.sidebar-view-count { padding: 0 5px; border-radius: 999px; background: var(--bg-hover); font-size: 10.5px; line-height: 15px; }
+.sidebar-view-count[hidden] { display: none; }
+
+#sidebar:not([data-sidebar-tab="projects"]) #project-rows,
+#sidebar:not([data-sidebar-tab="projects"]) #workspace-section,
+#sidebar:not([data-sidebar-tab="projects"]) #machines-bar { display: none; }
+.sidebar-panel > [data-sidebar-tab-content="files"],
+.sidebar-panel > [data-sidebar-tab-content="changes"] { margin-top: 8px; }
+
 /* ───────── Project rows ───────── */
 .project-rows {
   display: flex;
@@ -126,6 +166,9 @@
 .desk-tile-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .desk-tile-count { flex: none; font-size: 11px; color: var(--text-tertiary); }
 .desk-tile-count[hidden] { display: none; }
+
+/* Project settings sits under the tiles, a row like the Queue. */
+.desk-settings-row { margin-top: 4px; }
 
 /* The project nav no longer carries its old group margins. */
 .desk-project-nav { margin: 0; }

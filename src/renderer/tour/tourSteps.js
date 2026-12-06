@@ -106,7 +106,7 @@ const STEPS = [
   {
     id: 'settings',
     title: 'Settings',
-    body: 'Settings, at the foot of the sidebar, opens Frame Settings: interface size, privacy and updates. Each project\'s own settings are in its menu, behind the arrows beside its name.',
+    body: 'Settings, at the foot of the sidebar, opens Frame Settings: interface size, privacy and updates. Each project\'s own settings are the Project settings row under its Specs and Tasks.',
     closing: 'That is the tour. Frame keeps the context; your agent does the work, in the terminal.',
     targets: [{ selector: '#frame-settings-btn', placement: 'top' }],
     advance: 'next',

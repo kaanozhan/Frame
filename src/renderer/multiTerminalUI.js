@@ -60,13 +60,6 @@ const PANEL_REGISTRY = {
 // does not fit these modules, hence a registry of its own. `show` runs on
 // every mount, the way a revealed sidebar tab used to refresh.
 const HOSTED_VIEWS = {
-  files: {
-    selector: '[data-sidebar-tab-content="files"]'
-  },
-  changes: {
-    selector: '[data-sidebar-tab-content="changes"]',
-    show: () => ipcRenderer.send(IPC.REFRESH_GIT_STATUS)
-  },
   github: {
     selector: '[data-sidebar-tab-content="github"]',
     show: () => require('./githubPanel').show(),
@@ -761,7 +754,7 @@ class MultiTerminalUI {
    */
   showWorkspaceView(key) {
     if (key === 'checks') this.showChecks();
-    else this.showHostedView(key);
+    else if (HOSTED_VIEWS[key]) this.showHostedView(key);
   }
 
   /** Show a hosted element (Files, Changes, GitHub) as the center view. */

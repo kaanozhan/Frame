@@ -109,7 +109,7 @@ const CHAPTERS = [
             'Clone a repository from GitHub by its URL.',
             'Try the sample project — a small fictional codebase with specs, tasks and notes already filled in.'
           ] },
-          { p: 'The project switcher at the top of the sidebar shows the current project. Its name opens the project\'s Home; the arrows beside it open the menu with “+ Add a project…”, your other projects and Project settings…. The Welcome screen that greets you when Frame starts has all four too.' }
+          { p: 'The project switcher at the top of the sidebar shows the current project. Its name opens the project\'s Home; the arrows beside it open the menu with “+ Add a project…” and your other projects. The Welcome screen that greets you when Frame starts has all four too.' }
         ],
         actions: [
           { id: 'project.add', label: 'Add a project' },
@@ -170,7 +170,7 @@ const CHAPTERS = [
             'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
             'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'
           ] },
-          { p: 'A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: one color square per workspace, with a dot on the ones that need you or are working.' }
+          { p: 'Under the switcher, three tabs: Project (all of the above), Files (the file tree) and Changes (what changed, with its count) — Files and Changes always show the workspace you are in. Project settings is a row under the tiles. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: one color square per workspace, with a dot on the ones that need you or are working.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }
@@ -183,7 +183,7 @@ const CHAPTERS = [
         blocks: [
           { p: 'Settings are split by what they belong to.' },
           { list: [
-            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the project menu — the arrows beside the project\'s name.',
+            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the Project settings row in the sidebar.',
             'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from Settings at the foot of the sidebar.'
           ] }
         ],
@@ -286,7 +286,7 @@ const CHAPTERS = [
             'Workspaces sit under the project\'s rows. The Project folder is the project\'s own checkout; every other row is a workspace: its color square and name, what it is doing, its ⎇ branch and the machine it runs on.',
             'Rows group by status — Needs you, Working, Ready to merge, Idle. Machine groups them by where they run instead: this Mac, then each of your servers.',
             'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.',
-            'Above the center, the workspace\'s header names it, its branch and its machine, and offers the next step as a button — Review changes, Create PR, Merge — with the rest under ⋯. Checks, beside Changes and Files, shows its pull request.'
+            'Above the center, the workspace\'s header names it, its branch and its machine, and offers the next step as a button — Review changes, Create PR, Merge — with the rest under ⋯. Checks, beside its Terminals in the bar above them, shows its pull request.'
           ] },
           { note: 'Archiving a workspace removes its folder and keeps its branch, so it can be restored later.' }
         ],

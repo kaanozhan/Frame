@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 114152,
+      "sizeBytes": 115042,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -14084,7 +14084,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41013,
+      "sizeBytes": 41119,
       "extraction": {
         "status": "parsed"
       },
@@ -15184,34 +15184,34 @@
           "purpose": "Setup button click handlers"
         },
         "setupSidebarMoreMenu": {
-          "line": 509,
+          "line": 524,
           "purpose": "The foot's ⋯ menu (sidebar-redesign-agent-desk): Plugins, Send feedback,"
         },
         "setupProjectSwitcher": {
-          "line": 548,
+          "line": 563,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 698,
+          "line": 713,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 737,
+          "line": 752,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 779,
+          "line": 792,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1356,
+          "line": 1369,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1381,
+          "line": 1394,
           "params": [
             "err"
           ],
@@ -15223,6 +15223,7 @@
           "CLONE_GITHUB_REPO_RESULT",
           "UI_ZOOM_CHANGED",
           "RUN_APP_COMMAND",
+          "GIT_STATUS_DATA",
           "UPDATE_AVAILABLE",
           "UPDATE_DOWNLOADED"
         ],
@@ -15232,7 +15233,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 52435,
+      "sizeBytes": 52920,
       "extraction": {
         "status": "parsed"
       },
@@ -15735,11 +15736,10 @@
       "ipc": {
         "listens": [],
         "emits": [
-          "REFRESH_GIT_STATUS",
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 43124,
+      "sizeBytes": 42951,
       "extraction": {
         "status": "parsed"
       },
@@ -16676,7 +16676,8 @@
         "shared/ipcChannels",
         "terminal",
         "laneStatus",
-        "queueView"
+        "queueView",
+        "commandRegistry"
       ],
       "functions": {
         "init": {
@@ -16802,23 +16803,23 @@
           "purpose": "Snapshot of the registered projects (switcher menu, file panels). Copy so"
         },
         "buildProjectNav": {
-          "line": 335
+          "line": 346
         },
         "revealNavItem": {
-          "line": 381,
+          "line": 396,
           "params": [
             "view"
           ],
           "purpose": "A project row or tile for the guided tour to point at (specs, tasks,"
         },
         "placeProjectNav": {
-          "line": 386
+          "line": 401
         },
         "refreshProjectNav": {
-          "line": 398
+          "line": 413
         },
         "updateProjectNav": {
-          "line": 432,
+          "line": 447,
           "purpose": "Called by multiTerminalUI on every manager state change so the active"
         }
       },
@@ -16836,7 +16837,7 @@
           "REMOVE_PROJECT_FROM_REGISTRY"
         ]
       },
-      "sizeBytes": 17179,
+      "sizeBytes": 18127,
       "extraction": {
         "status": "parsed"
       },
@@ -20843,7 +20844,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 13279,
+      "sizeBytes": 14880,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22258,7 +22259,6 @@
         "tooltip",
         "workspaces/deskModel",
         "state",
-        "gitChangesPanel",
         "workspaceSection"
       ],
       "functions": {
@@ -22282,14 +22282,12 @@
         }
       },
       "ipc": {
-        "listens": [
-          "GIT_STATUS_DATA"
-        ],
+        "listens": [],
         "emits": [
           "THEME_CHANGED"
         ]
       },
-      "sizeBytes": 26243,
+      "sizeBytes": 25084,
       "extraction": {
         "status": "parsed"
       },
@@ -22539,7 +22537,7 @@
           "purpose": "Mistakes in a step list, as readable strings; empty when it is sound."
         }
       },
-      "sizeBytes": 10785,
+      "sizeBytes": 10789,
       "extraction": {
         "status": "parsed"
       },
@@ -23164,48 +23162,48 @@
           "line": 518
         },
         "setGroupBy": {
-          "line": 522,
+          "line": 523,
           "params": [
             "by"
           ]
         },
         "focusList": {
-          "line": 529,
+          "line": 530,
           "purpose": "Put focus on the selected row so arrows and Enter work straight away."
         },
         "moveFocus": {
-          "line": 536,
+          "line": 537,
           "params": [
             "step"
           ],
           "purpose": "Arrow keys walk the list's rows and buttons, top to bottom."
         },
         "findWs": {
-          "line": 544,
+          "line": 545,
           "params": [
             "id"
           ]
         },
         "onClick": {
-          "line": 548,
+          "line": 549,
           "params": [
             "e"
           ]
         },
         "onKeyDown": {
-          "line": 581,
+          "line": 582,
           "params": [
             "e"
           ]
         },
         "onContextMenu": {
-          "line": 598,
+          "line": 599,
           "params": [
             "e"
           ]
         },
         "showMenu": {
-          "line": 611,
+          "line": 612,
           "params": [
             "ws",
             "x",
@@ -23213,10 +23211,10 @@
           ]
         },
         "hideMenu": {
-          "line": 638
+          "line": 639
         },
         "openMenuFor": {
-          "line": 647,
+          "line": 648,
           "params": [
             "id",
             "x",
@@ -23225,45 +23223,45 @@
           "purpose": "Open a workspace's row menu at (x, y) — the center header's ⋯ uses the"
         },
         "onMenuClick": {
-          "line": 653,
+          "line": 654,
           "params": [
             "e"
           ]
         },
         "sendFilesTo": {
-          "line": 665,
+          "line": 666,
           "params": [
             "ws"
           ]
         },
         "openNew": {
-          "line": 675,
+          "line": 676,
           "params": [
             "opts"
           ]
         },
         "startRename": {
-          "line": 683,
+          "line": 684,
           "params": [
             "ws",
             "field"
           ]
         },
         "commitRename": {
-          "line": 688,
+          "line": 689,
           "params": [
             "input"
           ]
         },
         "archiveWorkspace": {
-          "line": 708,
+          "line": 709,
           "params": [
             "ws"
           ],
           "purpose": "Archive a workspace (T09). Clean → archived straight away. Uncommitted"
         },
         "rescueBranchName": {
-          "line": 749,
+          "line": 750,
           "params": [
             "ws",
             "head"
@@ -23271,7 +23269,7 @@
           "purpose": "The branch name archive's rescue creates; the sha may be unknown before a commit is made."
         },
         "askRescue": {
-          "line": 755,
+          "line": 756,
           "params": [
             "ws",
             "head"
@@ -23279,14 +23277,14 @@
           "purpose": "The rescue dialog: keep unreachable commits on a rescue branch, or cancel. Resolves true/false."
         },
         "closeWorkspaceTerminals": {
-          "line": 792,
+          "line": 793,
           "params": [
             "workspaceId"
           ],
           "purpose": "Close every terminal of one workspace of the current project."
         },
         "askArchiveChoice": {
-          "line": 805,
+          "line": 806,
           "params": [
             "ws",
             "count"
@@ -23294,54 +23292,54 @@
           "purpose": "The dirty-archive dialog. Resolves `{ action, message }`, or null on cancel."
         },
         "selectedWorkspace": {
-          "line": 863,
+          "line": 864,
           "purpose": "The selected workspace's record, or null on main."
         },
         "restoreWorkspace": {
-          "line": 869,
+          "line": 870,
           "params": [
             "ws"
           ]
         },
         "removeRecord": {
-          "line": 882,
+          "line": 883,
           "params": [
             "ws"
           ]
         },
         "workspaceChipHtml": {
-          "line": 891,
+          "line": 892,
           "params": [
             "ws"
           ],
           "purpose": "A small chip naming the workspace a spec lives in; '' for main."
         },
         "selectSpecWorkspace": {
-          "line": 904,
+          "line": 905,
           "params": [
             "ws"
           ],
           "purpose": "Select the checkout a spec lives in (its workspace, or main). Returns true"
         },
         "getWorkspaces": {
-          "line": 921,
+          "line": 922,
           "purpose": "Active workspaces of the current project, as last loaded."
         },
         "onListChange": {
-          "line": 929,
+          "line": 930,
           "params": [
             "fn"
           ]
         },
         "emitListChange": {
-          "line": 934
+          "line": 935
         },
         "mainBranchLabel": {
-          "line": 941,
+          "line": 942,
           "purpose": "The branch the project folder is on, as its row shows it."
         },
         "selectById": {
-          "line": 946,
+          "line": 947,
           "params": [
             "id"
           ],
@@ -23355,7 +23353,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 44221,
+      "sizeBytes": 44286,
       "extraction": {
         "status": "parsed"
       },
@@ -41879,6 +41877,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2e9c6d3320d24cc3fe99a90905c77345bd9120f25249305d821fd282bedeb8e5"
+    "revision": "2dccebb1aa5863e974982e12bcb9ea053348f4ad1a18e20b963e7e9fd51c6659"
   }
 }

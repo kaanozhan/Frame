@@ -312,6 +312,7 @@ const ICONS = {
   specs: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
   tasks: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
   sessions: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+  settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
   github: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg>'
 };
 
@@ -329,8 +330,18 @@ const PROJECT_TILES = [
   { view: 'github', label: 'GitHub', open: ui => ui.showHostedView('github'), surfaces: ['github'] }
 ];
 
+// Project settings: a visible row under the tiles. It opens a modal, which
+// is never the active surface, so it never lights. Its id is the anchor the
+// spec-driven hint points at.
+const SETTINGS_ROW = {
+  view: 'project-settings',
+  label: 'Project settings',
+  open: () => require('./commandRegistry').runById('settings.openProject'),
+  surfaces: []
+};
+
 /** Every row and tile, flat. */
-const PROJECT_NAV_ITEMS = [QUEUE_ROW, ...PROJECT_TILES];
+const PROJECT_NAV_ITEMS = [QUEUE_ROW, ...PROJECT_TILES, SETTINGS_ROW];
 
 function buildProjectNav() {
   const nav = document.createElement('div');
@@ -349,6 +360,10 @@ function buildProjectNav() {
           <span class="desk-tile-label">${t.label}</span>
           ${t.count ? `<span class="desk-tile-count project-nav-count" data-count="${t.view}"></span>` : ''}
         </button>`).join('')}
+    </div>
+    <div id="project-settings-btn" class="desk-row project-nav-item desk-queue-row desk-settings-row" data-view="project-settings" tabindex="0" role="button">
+      <span class="desk-row-icon">${ICONS.settings}</span>
+      <span class="desk-row-label">Project settings</span>
     </div>`;
 
   // The Queue row takes dragged task tiles and spec cards (work-queue spec).

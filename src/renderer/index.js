@@ -457,6 +457,21 @@ function setupButtonHandlers() {
   }
   setupSidebarMoreMenu();
 
+  // The sidebar's view tabs: Project · Files · Changes.
+  document.querySelectorAll('.sidebar-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => revealSidebarTab(btn.dataset.sidebarTab));
+  });
+  // The Changes tab carries the number of changed files in the selected
+  // workspace; gitChangesPanel handles the push first, then this reads it.
+  const changesCountEl = document.getElementById('sidebar-changes-count');
+  if (changesCountEl) {
+    ipcRenderer.on(IPC.GIT_STATUS_DATA, () => setTimeout(() => {
+      const n = gitChangesPanel.getOrderedFiles().length;
+      changesCountEl.textContent = String(n);
+      changesCountEl.hidden = !n;
+    }, 0));
+  }
+
   // The collapsed strip's expand button: the same command as ⌘B and the
   // header's layout toggle.
   const stripExpand = document.getElementById('sidebar-strip-expand');
@@ -735,12 +750,10 @@ function setupUpdateDot() {
  * commands so they don't try to focus an element inside a hidden container.
  */
 function revealSidebarTab(tabName) {
-  // Files, Changes and GitHub are center views now
-  // (sidebar-redesign-agent-desk T05): the workspace's Changes and Files sit
-  // beside its Terminals in the top bar, GitHub is a page. Every caller that
-  // still asks for those tabs — the rail, `focus.fileTree`, `sidebar.github`,
-  // View › GitHub — lands there.
-  if (tabName === 'files' || tabName === 'changes' || tabName === 'github') {
+  // GitHub is a page in the center (sidebar-redesign-agent-desk T05):
+  // `sidebar.github`, View › GitHub and its tile land there. Files and
+  // Changes stay sidebar tabs.
+  if (tabName === 'github') {
     const ui = require('./terminal').getMultiTerminalUI();
     if (ui) ui.showHostedView(tabName);
     return;

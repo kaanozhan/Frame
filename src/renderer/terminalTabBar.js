@@ -32,7 +32,7 @@
 const { ipcRenderer } = require('electron');
 const themes = require('./themes');
 const { IPC } = require('../shared/ipcChannels');
-const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot, FolderTree, ListChecks } = require('lucide');
+const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot, ListChecks } = require('lucide');
 const { escapeHtml } = require('./htmlUtils');
 const laneStatus = require('./laneStatus');
 const notify = require('./notify');
@@ -95,7 +95,6 @@ class TerminalTabBar {
     this._createShellMenu();
     this._loadAvailableShells();
     this._watchLaneStatus();
-    this._watchChanges();
   }
 
   _injectStyles() {
@@ -292,11 +291,9 @@ class TerminalTabBar {
   }
 
   /**
-   * The selected workspace's other views, beside its Terminals
-   * (sidebar-redesign-agent-desk D1): Changes with the number of changed
-   * files, Files, and Checks — the last only for a real workspace, since the
-   * project folder has no pull request. Filled chips like Terminals: they
-   * are permanent places, not pages.
+   * The selected workspace's Checks (its pull request), beside its Terminals
+   * — only for a real workspace, since the project folder has no pull
+   * request. Files and Changes are sidebar tabs.
    */
   _workspaceViewChips(state, onSection) {
     const view = onSection ? null : state.viewMode;
@@ -305,43 +302,15 @@ class TerminalTabBar {
       const ws = require('./state').getWorkspace();
       isMain = !ws || ws.id === 'main';
     } catch (_) { /* state not ready */ }
-    const count = this._changesCount();
     const chip = (key, icon, label, extra = '') => `
       <button class="lane-bar-section lane-bar-view ${view === key ? 'current' : ''}" type="button" data-view="${key}" title="${label} — this workspace">
         ${lucideIcon(icon, 13)}
         <span class="lane-bar-section-label">${label}</span>${extra}
       </button>`;
+    if (isMain) return '';
     return `
       <span class="lane-bar-divider"></span>
-      ${chip('changes', FileDiff, 'Changes', `<span class="lane-bar-count"${count ? '' : ' hidden'}>${count}</span>`)}
-      ${chip('files', FolderTree, 'Files')}
-      ${isMain ? '' : chip('checks', ListChecks, 'Checks')}`;
-  }
-
-  /** Changed files in the selected workspace, as the Changes view lists them. */
-  _changesCount() {
-    try {
-      return require('./gitChangesPanel').getOrderedFiles().length;
-    } catch (_) {
-      return 0;
-    }
-  }
-
-  /**
-   * The Changes chip's count follows git status without waiting for a state
-   * change: gitChangesPanel handles the push first (it registered earlier),
-   * then this reads its list on the next tick.
-   */
-  _watchChanges() {
-    ipcRenderer.on(IPC.GIT_STATUS_DATA, () => {
-      setTimeout(() => {
-        const el = this.element && this.element.querySelector('.lane-bar-view[data-view="changes"] .lane-bar-count');
-        if (!el) return;
-        const n = this._changesCount();
-        el.textContent = String(n);
-        el.hidden = !n;
-      }, 0);
-    });
+      ${chip('checks', ListChecks, 'Checks')}`;
   }
 
   /**

@@ -378,7 +378,7 @@ function headHtml() {
       <span class="desk-head-label">Workspaces</span>
       <button class="desk-help-btn" data-act="help" type="button" aria-expanded="${helpOpen}" aria-label="What is a workspace?" title="What is a workspace?">?</button>
       <span class="desk-head-gap"></span>
-      <div class="desk-toggle" role="radiogroup" aria-label="Group workspaces by">${radio('status', 'Status')}${radio('machine', 'Machine')}</div>
+      <div class="desk-toggle" role="radiogroup" aria-label="Group workspaces by">${radio('machine', 'Machine')}${radio('status', 'Status')}</div>
     </div>
     ${helpOpen ? `<div class="desk-help-note" role="note">
       <p>A <b>workspace</b> is a separate copy of this project on its own branch, so agents can work side by side without touching each other's changes. It runs on this Mac or on one of your servers.</p>
@@ -516,11 +516,12 @@ function onStripClick(e) {
 // ─── Grouping ────────────────────────────────────────────────
 
 function readGroupBy() {
-  try { return localStorage.getItem(GROUP_KEY) === 'machine' ? 'machine' : 'status'; } catch (_) { return 'status'; }
+  // Machine is the default; Status only when the user picked it.
+  try { return localStorage.getItem(GROUP_KEY) === 'status' ? 'status' : 'machine'; } catch (_) { return 'machine'; }
 }
 
 function setGroupBy(by) {
-  groupBy = by === 'machine' ? 'machine' : 'status';
+  groupBy = by === 'status' ? 'status' : 'machine';
   try { localStorage.setItem(GROUP_KEY, groupBy); } catch (_) { /* preference only */ }
   render();
 }

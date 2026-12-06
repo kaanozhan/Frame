@@ -111,3 +111,15 @@ The banner runs `SEND_FILES_LIST` → `sendFilesModel.defaultSelection` for a co
 _Captured: 2026-12-06 · 6 file change(s)_
 
 ---
+## Follow-up (user review, 2026-12-06) — Files and Changes back in the sidebar; Project settings visible; Machine by default
+
+The user's review overturned three plan decisions:
+- **Files and Changes (overturns D1/D10):** after the user's "kim files ı orada arar? tree yi niye kocaman ekranda gösteriyoruz, solda kalmalı", they are sidebar tabs again, labelled Project · Files · Changes under the switcher, with the change count on the Changes tab. `HOSTED_VIEWS` keeps only GitHub, and the top bar keeps only the Checks chip.
+- **Project settings (overturns D5):** after "project settingsi asla göremiyorum", it is a visible row under the tiles. It is `#project-settings-btn` again, so the spec-driven hint has its anchor back.
+- **Grouping:** the desk groups by Machine by default; Status only when picked.
+
+The tour's settings copy and the guide's switcher, sidebar, settings and workspaces sentences follow. Still open: the row ⋯ menu stays undiscoverable. The user asked for a principled design rather than more buttons, and it is being proposed before any code.
+
+_Captured: 2026-12-06 · 10 file change(s)_
+
+---

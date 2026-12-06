@@ -182,7 +182,7 @@
   <div id="shell">
 
   <!-- Sidebar -->
-  <div id="sidebar">
+  <div id="sidebar" data-sidebar-tab="projects">
     <div id="sidebar-resize-handle"></div>
 
     <!-- Hover tooltip for Initialize Frame button (fixed position, escapes overflow) -->
@@ -250,6 +250,67 @@
           </button>
           <div id="sidebar-project-menu" class="sidebar-project-menu" role="menu" hidden></div>
         </div>
+        <!-- Sidebar views: labelled tabs under the switcher. Project shows the
+             project's rows, its workspaces and machines; Files and Changes show
+             the selected workspace's file tree and git changes, in the sidebar
+             where people look for them. -->
+        <div class="sidebar-views" role="tablist" aria-label="Sidebar views">
+          <button type="button" class="sidebar-tab-btn sidebar-view-tab active" data-sidebar-tab="projects" role="tab" tabindex="-1">Project</button>
+          <button type="button" class="sidebar-tab-btn sidebar-view-tab" data-sidebar-tab="files" role="tab" tabindex="-1">Files</button>
+          <button type="button" class="sidebar-tab-btn sidebar-view-tab" data-sidebar-tab="changes" role="tab" tabindex="-1">Changes <span id="sidebar-changes-count" class="sidebar-view-count" hidden></span></button>
+        </div>
+        <!-- Files view -->
+        <div class="sidebar-tab-content" data-sidebar-tab-content="files" style="display:none;">
+          <div id="files-empty-state" class="files-empty">Select a project to browse files</div>
+
+          <div id="file-explorer-header" style="display: none;">
+            <div class="file-tree-search">
+              <div class="file-tree-search-field">
+                <input
+                  id="file-tree-search"
+                  type="text"
+                  placeholder="Filter files…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  tabindex="-1"
+                />
+                <button id="file-tree-search-clear" class="file-tree-search-clear" tabindex="-1" title="Clear filter" type="button">&#x2715;</button>
+              </div>
+              <button id="btn-refresh-tree" class="btn-icon" tabindex="-1" title="Refresh">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="file-tree">
+            <!-- File tree will be populated here -->
+          </div>
+        </div>
+
+        <!-- Changes view -->
+        <div class="sidebar-tab-content" data-sidebar-tab-content="changes" style="display:none;">
+          <div id="git-changes-empty" class="git-changes-empty">Select a project to see changes</div>
+
+          <div id="git-changes-body" style="display:none;">
+            <div class="git-changes-section" data-git-changes-group="staged" style="display:none;">
+              <div class="git-changes-section-header">Staged Changes</div>
+              <div class="git-changes-list" data-git-changes-list="staged"></div>
+            </div>
+
+            <div class="git-changes-section" data-git-changes-group="changes" style="display:none;">
+              <div class="git-changes-section-header">Unstaged</div>
+              <div class="git-changes-list" data-git-changes-list="changes"></div>
+            </div>
+
+            <div class="git-changes-section" data-git-changes-group="conflict" style="display:none;">
+              <div class="git-changes-section-header">Merge Conflicts</div>
+              <div class="git-changes-list" data-git-changes-list="conflict"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Project rows (sidebar-redesign-agent-desk): what belongs to the
              whole project — Needs you, the Chief, the Queue, then Specs ·
              Tasks · Sessions · GitHub. -->
@@ -322,63 +383,11 @@
     </div>
   </div>
 
-  <!-- Center parking (sidebar-redesign-agent-desk D11): the Files, Changes
-       and GitHub views, kept in the DOM so their modules bind by id at init.
+  <!-- Center parking (sidebar-redesign-agent-desk D11): the GitHub view,
+       kept in the DOM so its module binds by id at init.
        multiTerminalUI moves one into the center while it is the surface and
        hands it back here after. Never shown in place. -->
   <div id="center-parking" hidden>
-        <!-- Files view -->
-        <div class="sidebar-tab-content" data-sidebar-tab-content="files" style="display:none;">
-          <div id="files-empty-state" class="files-empty">Select a project to browse files</div>
-
-          <div id="file-explorer-header" style="display: none;">
-            <div class="file-tree-search">
-              <div class="file-tree-search-field">
-                <input
-                  id="file-tree-search"
-                  type="text"
-                  placeholder="Filter files…"
-                  autocomplete="off"
-                  spellcheck="false"
-                  tabindex="-1"
-                />
-                <button id="file-tree-search-clear" class="file-tree-search-clear" tabindex="-1" title="Clear filter" type="button">&#x2715;</button>
-              </div>
-              <button id="btn-refresh-tree" class="btn-icon" tabindex="-1" title="Refresh">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div id="file-tree">
-            <!-- File tree will be populated here -->
-          </div>
-        </div>
-
-        <!-- Changes view -->
-        <div class="sidebar-tab-content" data-sidebar-tab-content="changes" style="display:none;">
-          <div id="git-changes-empty" class="git-changes-empty">Select a project to see changes</div>
-
-          <div id="git-changes-body" style="display:none;">
-            <div class="git-changes-section" data-git-changes-group="staged" style="display:none;">
-              <div class="git-changes-section-header">Staged Changes</div>
-              <div class="git-changes-list" data-git-changes-list="staged"></div>
-            </div>
-
-            <div class="git-changes-section" data-git-changes-group="changes" style="display:none;">
-              <div class="git-changes-section-header">Unstaged</div>
-              <div class="git-changes-list" data-git-changes-list="changes"></div>
-            </div>
-
-            <div class="git-changes-section" data-git-changes-group="conflict" style="display:none;">
-              <div class="git-changes-section-header">Merge Conflicts</div>
-              <div class="git-changes-list" data-git-changes-list="conflict"></div>
-            </div>
-          </div>
-        </div>
-
         <!-- GitHub view (github-view-tree-layout spec): VS Code's "GitHub
              Pull Requests" shape inside the sidebar tab — a head with the
              repo name, one filter field, an access-state block (gh missing /
