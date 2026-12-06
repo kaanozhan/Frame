@@ -19,6 +19,171 @@
   margin-top: 8px;
 }
 
+.desk-row-wrap { position: relative; }
+.desk-row-wrap[hidden] { display: none; }
+
+/* A project row: icon, label, a note or badge on the right. Needs you and
+   the Chief draw it as a button; the Queue row is the row itself (it is
+   also a drop target). */
+.desk-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.desk-row-btn,
+.desk-queue-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desk-row-btn:hover,
+.desk-queue-row:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-row-btn:focus-visible,
+.desk-queue-row:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.desk-queue-row.on { background: var(--bg-tertiary); color: var(--text-primary); }
+.desk-queue-row.queue-drop-over { box-shadow: inset 0 0 0 1px var(--accent-primary); }
+
+.desk-row-icon { flex: none; display: inline-flex; color: var(--text-tertiary); }
+.desk-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-row-note { flex: none; font-size: 11.5px; color: var(--text-tertiary); }
+.desk-queue-row .project-nav-review { color: var(--warning-ink); }
+
+.desk-row-more {
+  flex: none;
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.desk-row-more:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-row-more[aria-expanded="true"] { color: var(--text-primary); }
+
+.desk-badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  box-sizing: border-box;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.desk-badge[hidden] { display: none; }
+.desk-badge.approval { background: var(--error); color: var(--bg-deep); }
+.desk-badge.input { background: var(--warning); color: var(--bg-deep); }
+
+/* Specs · Tasks · Sessions · GitHub: two by two. */
+.desk-proj-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.desk-proj-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.desk-proj-tile svg { flex: none; color: var(--text-tertiary); }
+.desk-proj-tile:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-proj-tile:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.desk-proj-tile.on { background: var(--bg-tertiary); border-color: var(--border-strong); color: var(--text-primary); }
+.desk-tile-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.desk-tile-count { flex: none; font-size: 11px; color: var(--text-tertiary); }
+.desk-tile-count[hidden] { display: none; }
+
+/* The project nav no longer carries its old group margins. */
+.desk-project-nav { margin: 0; }
+
+/* ───────── Needs you popover ───────── */
+.needs-you-btn.has-items .desk-row-label { color: var(--text-primary); }
+
+.needs-you-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 60;
+  width: max(100%, 300px);
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--menu-border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+.needs-you-pop[hidden] { display: none; }
+
+.needs-you-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.needs-you-item:hover,
+.needs-you-item:focus-visible { background: var(--menu-hover); outline: none; }
+.needs-you-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: currentColor; }
+.needs-you-text { display: flex; flex-direction: column; min-width: 0; }
+.needs-you-label { font-weight: 600; }
+.needs-you-detail { color: var(--text-secondary); }
+.needs-you-sep {
+  margin: 4px 8px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--menu-separator);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.needs-you-empty { margin: 0; padding: 8px 10px; font-size: 12px; line-height: 18px; color: var(--text-secondary); }
+
 /* ───────── Foot ───────── */
 .sidebar-foot {
   flex: none;

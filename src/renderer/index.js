@@ -344,6 +344,9 @@ function init() {
     onRestored: (ws, result) => newWorkspaceModal.runSetupThenAgent({ setupScript: result && result.setupScript, openAgent: false })
   });
   workspaceSection.init();
+  // The sidebar's Needs you row (sidebar-redesign-agent-desk): reads the
+  // workspace list, the Chief, PR state and the queue, so it starts after them.
+  require('./needsYou').init();
 
   // Setup button handlers
   setupButtonHandlers();

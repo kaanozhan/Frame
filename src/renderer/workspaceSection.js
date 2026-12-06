@@ -160,6 +160,7 @@ async function load({ reselect = false } = {}) {
     } catch (_) { /* terminals not ready yet */ }
   }
 
+  emitListChange();
   const selected = state.getWorkspace();
   if (pendingReselect === projectPath) {
     pendingReselect = null;
@@ -1005,13 +1006,37 @@ function getWorkspaces() {
   return workspaces.slice();
 }
 
+// Other surfaces that list workspaces (Needs you, the header) re-read on
+// every load (sidebar-redesign-agent-desk).
+const listListeners = new Set();
+
+function onListChange(fn) {
+  listListeners.add(fn);
+  return () => listListeners.delete(fn);
+}
+
+function emitListChange() {
+  for (const fn of listListeners) {
+    try { fn(); } catch (err) { console.error('workspaceSection: list listener failed', err); }
+  }
+}
+
+/** Select a workspace by id; `main` (or no id) selects the project folder. */
+function selectById(id) {
+  if (!id || id === state.MAIN_WORKSPACE_ID) return select(null);
+  const ws = workspaces.find((w) => w.id === id);
+  if (ws && !ws.missing) select(ws);
+}
+
 module.exports = {
   init,
   load,
   render,
   select,
+  selectById,
   setActions,
   getWorkspaces,
+  onListChange,
   selectedWorkspace,
   workspaceChipHtml,
   selectSpecWorkspace,

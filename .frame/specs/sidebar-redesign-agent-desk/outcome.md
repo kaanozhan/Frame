@@ -53,3 +53,16 @@ Replaced the switcher markup in `index.html` with a row:
 _Captured: 2026-12-06 · 4 file change(s)_
 
 ---
+## T08 — Project rows: Needs you, Chief, Queue and the Specs · Tasks · Sessions · GitHub tiles
+
+- **projectListUI.js:** the Work/Context groups, the Terminals row and the Project Settings row became the Queue row (still `queueView.acceptDrops`) and four tiles. `revealNavItem` just finds the row or tile now.
+- **chiefLane.js:** draws the Chief as a row that opens it on the remembered machine, with a chevron for the location menu. It emits on every redraw and exports `pendingCount`, `onChange` and `openPending`.
+- **needsYou.js (new):** the row plus a popover jump list, from `deskModel.needsYou`. Items select the workspace (and show its terminals or Checks), open the Chief with pending cards, or open the Queue.
+- **workspaceSection.js:** gained `onListChange` and `selectById` for it.
+- **Tour and guide:** terminals now falls back to the selected desk row, specs and tasks point at their tiles, and the switcher copy was updated (missed in T07). `test/tourSteps.test.js` is updated and gained a test. The guide's sidebar page, Sessions sentence and shell sketch describe the rows.
+
+Followup: `specDrivenHint.js` anchored to `#project-settings-btn`, which this task removed, so the spec-driven hint cannot show until it gets a new anchor (the Specs tile fits). The file is outside plan.md's list, so it was not touched.
+
+_Captured: 2026-12-06 · 13 file change(s)_
+
+---

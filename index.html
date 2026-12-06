@@ -254,18 +254,20 @@
              whole project — Needs you, the Chief, the Queue, then Specs ·
              Tasks · Sessions · GitHub. -->
         <div id="project-rows" class="project-rows">
-          <!-- Chief (lead-agent): the project's lead terminal, the first item
-               under the project — "Chief · <location>" with a menu of where it
-               can run (this Mac, each connected server that holds the project).
+          <!-- Needs you: what waits on the user across the project — agents at
+               a permission prompt or their input box, the Chief's approval
+               cards — with ready PRs and queue reviews listed below them.
+               needsYou.js renders it. -->
+          <div id="needs-you-wrap" class="desk-row-wrap needs-you-wrap" hidden></div>
+          <!-- Chief (lead-agent): the project's lead terminal — a row that opens
+               it, with the machine it runs on and a menu of where else it can
+               run (this Mac, each connected server that holds the project).
                chiefLane.js renders it. -->
-          <div id="chief-nav-wrap" class="sidebar-current-project-wrap chief-nav-wrap" hidden></div>
-          <!-- Projects view (default) — the project panel for the selected
-               project (project-dropdown spec): selection lives in the
-               current-project switcher above, which also carries "+ Add a
-               project…". The pinned "Add new Project" CTA was removed on
-               2026-09-16: with no project the sidebar collapses to its rail and
-               Home carries the three ways in, so the button was a third answer
-               to a question already answered twice. -->
+          <div id="chief-nav-wrap" class="desk-row-wrap chief-nav-wrap" hidden></div>
+          <!-- The Queue row and the Specs · Tasks · Sessions · GitHub tiles
+               (project-dropdown spec's project panel; projectListUI.js builds
+               them). With no project the sidebar shows none of this and Home
+               carries the ways in. -->
           <div class="sidebar-tab-content sidebar-view-projects" data-sidebar-tab-content="projects">
             <div id="project-panel" class="project-panel">
             </div>

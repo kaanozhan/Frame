@@ -162,13 +162,15 @@ const CHAPTERS = [
         title: 'The sidebar',
         sketch: { kind: 'shell', focus: 'sidebar-nav' },
         blocks: [
-          { p: 'The sidebar is one column for the project you are in, top to bottom: the project switcher, the project\'s own navigation, its workspaces, and Settings and Help at the foot.' },
-          { p: 'The project\'s navigation, in two groups:' },
+          { p: 'The sidebar is one column for the project you are in, top to bottom: the project switcher, the project\'s own rows, its workspaces, and Settings and Help at the foot.' },
+          { p: 'The project\'s rows hold what belongs to the whole project:' },
           { list: [
-            'Work — Terminals and the Queue.',
-            'Context — Specs and Tasks with their counts, and Sessions.'
+            'Needs you — every agent waiting for your answer or a yes, in any workspace, and the Chief\'s approvals; ready pull requests and queue reviews are listed below them.',
+            'Chief — the project\'s lead agent, on the machine named beside it.',
+            'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
+            'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'
           ] },
-          { p: 'Project Settings sits at the foot of that list. A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them; GitHub {kbd:sidebar.github} opens as a page there too. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back.' }
+          { p: 'A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }
@@ -444,7 +446,7 @@ const CHAPTERS = [
         sketch: { kind: 'sessions' },
         claudeOnly: true,
         blocks: [
-          { p: 'Sessions {kbd:panel.toggleSessions} lists this project\'s past Claude Code conversations, newest first, read from Claude Code\'s own transcripts. Open it from Context › Sessions in the sidebar.' },
+          { p: 'Sessions {kbd:panel.toggleSessions} lists this project\'s past Claude Code conversations, newest first, read from Claude Code\'s own transcripts. Open it from the Sessions tile under the project in the sidebar.' },
           { p: 'Resume opens a new terminal and continues that conversation with `claude --resume`, so the agent comes back with its whole history. Home\'s Last Sessions card shows the three most recent, one click each.' },
           { note: 'Sessions are read from Claude Code\'s transcripts, so they cover Claude Code conversations only, and Home shows the Last Sessions card only while Claude Code is your agent.' }
         ],

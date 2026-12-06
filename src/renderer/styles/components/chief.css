@@ -207,9 +207,12 @@
   text-align: center;
 }
 
-/* ─── Sidebar item: "Chief · <location>" ─── */
-/* The first item under the project switcher, drawn with the switcher's own
-   box (.sidebar-current-project) so the two read as one family. */
+/* ─── Sidebar row: Chief · on <machine> ─── */
+/* A project row (sidebar-desk.css .desk-row) — a row you open, not a box
+   that looks like the project switcher; the chevron beside it opens the
+   menu of where the Chief runs (sidebar-redesign-agent-desk). The pending
+   badge goes red there: approvals are what Needs you counts. */
+.chief-row .chief-pending-badge { background: var(--error); }
 
 .chief-nav-wrap[hidden] {
   display: none;

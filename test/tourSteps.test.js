@@ -56,10 +56,19 @@ test('only step 1 advances on a project, and only it needs no project', () => {
   }
 });
 
-test('the terminals step falls back to the nav row, which needs the nav revealed', () => {
+test('the terminals step falls back to the selected workspace row (sidebar-redesign-agent-desk)', () => {
   const [primary, fallback] = STEPS[indexOf('terminals')].targets;
   assert.equal(primary.needsNav, undefined);
-  assert.equal(fallback.needsNav, 'terminals');
+  assert.equal(fallback.selector, '#workspace-section .ws-row.on');
+  assert.equal(fallback.needsNav, undefined, 'the desk is always in the sidebar, nothing to reveal');
+});
+
+test('the specs and tasks steps point at their project tiles and reveal the nav', () => {
+  for (const id of ['specs', 'tasks']) {
+    const [target] = STEPS[indexOf(id)].targets;
+    assert.equal(target.selector, `.desk-proj-tile[data-view="${id}"]`);
+    assert.equal(target.needsNav, id);
+  }
 });
 
 // ─── validate ─────────────────────────────────────────────

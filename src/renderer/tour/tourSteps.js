@@ -37,7 +37,7 @@ const STEPS = [
   {
     id: 'switcher',
     title: 'Your projects',
-    body: 'This is the project you are in. Open it to switch to another project or add a new one.',
+    body: 'This is the project you are in. Its name opens the project\'s Home; the arrows beside it switch to another project or add a new one.',
     targets: [{ selector: '#sidebar-current-project-wrap', placement: 'right' }],
     advance: 'next',
     requiresProject: true,
@@ -79,7 +79,7 @@ const STEPS = [
     body: 'Frame is terminal-first: you drive the work by talking to your agent in its terminal, as you would anywhere else. Terminals shows them all, and each terminal gets a chip whose dot tells you when the agent needs you.',
     targets: [
       { selector: '.lane-bar-terminals', placement: 'bottom' },
-      { selector: '.project-nav-item[data-view="terminals"]', placement: 'right', needsNav: 'terminals' }
+      { selector: '#workspace-section .ws-row.on', placement: 'right' }
     ],
     advance: 'next',
     requiresProject: true,
@@ -89,7 +89,7 @@ const STEPS = [
     id: 'specs',
     title: 'Specs for bigger work',
     body: 'Sizable work goes spec, plan, tasks before any code. Each step\'s button hands the prompt to your agent in a terminal, and every step leaves a file in the project.',
-    targets: [{ selector: '.project-nav-item[data-view="specs"]', placement: 'right', needsNav: 'specs' }],
+    targets: [{ selector: '.desk-proj-tile[data-view="specs"]', placement: 'right', needsNav: 'specs' }],
     advance: 'next',
     requiresProject: true,
     requiresNoProject: false
@@ -98,7 +98,7 @@ const STEPS = [
     id: 'tasks',
     title: 'Tasks',
     body: 'Your own tasks, in progress above pending, with what is done one click away. The play button on a pending task sends it to an agent terminal; the tasks a spec generates stay hidden until you show them.',
-    targets: [{ selector: '.project-nav-item[data-view="tasks"]', placement: 'right', needsNav: 'tasks' }],
+    targets: [{ selector: '.desk-proj-tile[data-view="tasks"]', placement: 'right', needsNav: 'tasks' }],
     advance: 'next',
     requiresProject: true,
     requiresNoProject: false
@@ -106,7 +106,7 @@ const STEPS = [
   {
     id: 'settings',
     title: 'Settings',
-    body: 'Settings, at the foot of the sidebar, opens Frame Settings: interface size, privacy and updates. Project Settings sits at the foot of the project\'s navigation.',
+    body: 'Settings, at the foot of the sidebar, opens Frame Settings: interface size, privacy and updates. Each project\'s own settings are in its menu, behind the arrows beside its name.',
     closing: 'That is the tour. Frame keeps the context; your agent does the work, in the terminal.',
     targets: [{ selector: '#frame-settings-btn', placement: 'top' }],
     advance: 'next',

@@ -137,12 +137,10 @@ const KINDS = {
 
     const sidebar = region('sidebar-nav', focused, 'gs-sidebar', `
       ${region('sidebar-switcher', focused, 'gs-switcher', `${label('my-project')}${icon(ChevronDown, 10)}`)}
-      <div class="gs-nav-group">${label('WORK', 'gs-eyebrow')}</div>
-      ${navRow('Terminals')}
-      <div class="gs-nav-group">${label('CONTEXT', 'gs-eyebrow')}</div>
-      ${navRow('Specs')}
-      ${navRow('Tasks')}
-      ${navRow('Sessions')}
+      ${navRow('Needs you', chip('1', { dot: 'warn', cls: 'gs-chip-tiny' }))}
+      ${navRow('Chief')}
+      ${navRow('Queue')}
+      ${navRow('Specs · Tasks · Sessions · GitHub')}
       ${region('sidebar-desk', focused, 'gs-nav-group', `${label('WORKSPACES', 'gs-eyebrow')}${navRow('Project folder')}`)}
       ${region('sidebar-foot', focused, 'gs-nav-foot', `${footBtn(Settings, 'Settings', 'foot-settings')}${footBtn(CircleHelp, 'Help', 'foot-help')}`)}`);
 

@@ -437,12 +437,52 @@ function chiefSummary(id) {
   return { running: !!(c && c.running), pending: c ? c.pending.length : 0 };
 }
 
+// What the sidebar's Needs you reads (sidebar-redesign-agent-desk D13): the
+// approval cards waiting across this project's Chiefs, every machine, and a
+// change signal. renderNav runs on every Chief state change, so it emits.
+const listeners = new Set();
+
+function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function emitChange() {
+  for (const fn of listeners) {
+    try { fn(); } catch (err) { console.error('chiefLane: listener failed', err); }
+  }
+}
+
+/** Approval cards waiting across `projectPath`'s Chiefs, on every machine. */
+function pendingCount(projectPath) {
+  let n = 0;
+  for (const c of chiefs.values()) if (c.projectPath === projectPath) n += c.pending.length;
+  return n;
+}
+
+/** Open the first Chief with approvals waiting, else the one at the remembered machine. */
+function openPending(projectPath) {
+  for (const [id, c] of chiefs) {
+    if (c.projectPath === projectPath && c.pending.length) {
+      return openChief(projectPath, isServerId(id) ? serverKeyOf(id) : 'local');
+    }
+  }
+  return openChief(projectPath, selectedLocation(projectPath));
+}
+
+/**
+ * The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not
+ * a selector — clicking it shows the Chief on its machine; the chevron
+ * beside it is the menu of where it runs (this Mac, then every connected
+ * server that holds the project's workspaces).
+ */
 function renderNav() {
   const wrap = document.getElementById('chief-nav-wrap');
   if (!wrap || !manager) return;
   const projectPath = state.getProjectPath && state.getProjectPath();
   if (!projectPath) {
     wrap.hidden = true;
+    emitChange();
     return;
   }
   wrap.hidden = false;
@@ -453,14 +493,16 @@ function renderNav() {
   const totalPending = locs.reduce((n, l) => n + chiefSummary(chiefAt(projectPath, l.key)).pending, 0);
 
   wrap.innerHTML = `
-    <button type="button" class="sidebar-current-project chief-nav-btn" tabindex="-1" aria-haspopup="true" aria-expanded="${navMenuOpen}" title="Open the Chief — choose where it runs">
-      <span class="chief-nav-icon">${CHIEF_ICON}</span>
-      <span class="sidebar-current-project-label">Chief</span>
-      <span class="sidebar-current-project-name">${escapeHtml(selLoc.label)}</span>
-      <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
-      ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
-      ${CARET}
-    </button>
+    <div class="desk-row chief-row">
+      <button type="button" class="desk-row-btn chief-open-btn" tabindex="-1" title="Open the Chief on ${escapeHtml(selLoc.label)} — it watches this project's terminals and works the Queue">
+        <span class="desk-row-icon chief-nav-icon">${CHIEF_ICON}</span>
+        <span class="desk-row-label">Chief</span>
+        <span class="desk-row-note">on ${escapeHtml(selLoc.label)}</span>
+        <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
+        ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
+      </button>
+      <button type="button" class="desk-row-more chief-loc-btn" tabindex="-1" aria-haspopup="menu" aria-expanded="${navMenuOpen}" aria-label="Where the Chief runs" title="Where the Chief runs">${CARET}</button>
+    </div>
     <div class="sidebar-project-menu chief-nav-menu" role="menu"${navMenuOpen ? '' : ' hidden'}>
       ${locs.map((l) => {
         const ls = chiefSummary(chiefAt(projectPath, l.key));
@@ -474,7 +516,12 @@ function renderNav() {
       ${navTargets.length ? '' : '<div class="chief-nav-hint">Connect a server that holds this project\'s workspaces to run a Chief there.</div>'}
     </div>`;
 
-  wrap.querySelector('.chief-nav-btn').addEventListener('click', (e) => {
+  wrap.querySelector('.chief-open-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    navMenuOpen = false;
+    openChief(projectPath, sel);
+  });
+  wrap.querySelector('.chief-loc-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     navMenuOpen = !navMenuOpen;
     if (navMenuOpen) refreshTargets(projectPath);
@@ -485,6 +532,7 @@ function renderNav() {
     navMenuOpen = false;
     openChief(projectPath, b.dataset.loc);
   }));
+  emitChange();
 }
 
 async function refreshTargets(projectPath) {
@@ -597,4 +645,4 @@ function init(multiTerminalUI) {
   require('./queueView').onChange(() => { for (const id of chiefs.keys()) renderQueueBar(id); });
 }
 
-module.exports = { init, ensure, openChief, startQueue, _chiefs: chiefs };
+module.exports = { init, ensure, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };
