@@ -114,6 +114,11 @@ test('modes: user-guided by default, full auto skips approval, refusals do not d
   assert.equal(R.needsApproval(send, 'full-auto'), false);
   assert.equal(R.needsApproval(read, 'user-guided'), false);
   assert.equal(R.needsApproval({ name: 'future_tool' }, 'user-guided'), true, 'an action that does not opt out asks');
+  // A plain shell runs the text as a command: the user is asked in every mode (chief-single-point-of-contact T02).
+  assert.equal(R.needsApproval(send, 'full-auto', { shellTarget: true }), true);
+  assert.equal(R.needsApproval(send, 'user-guided', { shellTarget: true }), true);
+  assert.equal(R.needsApproval(send, 'full-auto', { shellTarget: false }), false);
+  assert.equal(R.needsApproval(read, 'full-auto', { shellTarget: true }), false, 'a read never asks');
   // sendRefusal takes no mode at all — the same target is refused either way.
   assert.equal(R.sendRefusal.length <= 2, true);
 });

@@ -182,10 +182,16 @@ function deliveryRefusal(item, target, { chiefId = null, inScope = true, orchest
     : { chiefId, inScope, orchestrationIds, text: item.text });
 }
 
-/** Whether `action` needs the user's approval in `mode` (D19: each action declares it). */
-function needsApproval(action, mode = DEFAULT_MODE) {
-  if (mode === MODES.FULL_AUTO) return false;
-  return !(action && action.approval === false);
+/**
+ * Whether `action` needs the user's approval in `mode` (D19: each action
+ * declares it). A send to a plain shell — no agent there, so the text runs as
+ * a command — always asks, full auto included (chief-single-point-of-contact
+ * T02).
+ */
+function needsApproval(action, mode = DEFAULT_MODE, { shellTarget = false } = {}) {
+  if (action && action.approval === false) return false;
+  if (shellTarget) return true;
+  return mode !== MODES.FULL_AUTO;
 }
 
 function normalizeMode(mode) {

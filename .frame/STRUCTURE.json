@@ -4349,7 +4349,7 @@
           ]
         }
       },
-      "sizeBytes": 45852,
+      "sizeBytes": 46188,
       "extraction": {
         "status": "parsed"
       },
@@ -30279,25 +30279,26 @@
           "purpose": "Why a queued item must not be written now, or null when it may"
         },
         "needsApproval": {
-          "line": 186,
+          "line": 191,
           "params": [
             "action",
-            "mode = DEFAULT_MODE"
+            "mode = DEFAULT_MODE",
+            "{ shellTarget = false } = {}"
           ],
-          "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action declares it)."
+          "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action"
         },
         "normalizeMode": {
-          "line": 191,
+          "line": 197,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 203,
+          "line": 209,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 207,
+          "line": 213,
           "params": [
             "state",
             "{ id = null",
@@ -30310,7 +30311,7 @@
           ]
         },
         "decideApproval": {
-          "line": 217,
+          "line": 223,
           "params": [
             "state",
             "id",
@@ -30321,7 +30322,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 230,
+          "line": 236,
           "params": [
             "state",
             "pred",
@@ -30330,13 +30331,13 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 241,
+          "line": 247,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 246,
+          "line": 252,
           "params": [
             "state",
             "keep = 50"
@@ -30344,7 +30345,7 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "deliveryGate": {
-          "line": 258,
+          "line": 264,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30354,7 +30355,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 267,
+          "line": 273,
           "params": [
             "queues",
             "targetId",
@@ -30363,21 +30364,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 273,
+          "line": 279,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 278,
+          "line": 284,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 286,
+          "line": 292,
           "params": [
             "queues",
             "targetId"
@@ -30385,7 +30386,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 13780,
+      "sizeBytes": 13999,
       "extraction": {
         "status": "parsed"
       },
@@ -30401,7 +30402,7 @@
           "dropTarget": "7d18cb71ead93cc8",
           "enqueue": "49bafa7baad59663",
           "mapProgramState": "970d9bb8f743b489",
-          "needsApproval": "87b03064e68d0016",
+          "needsApproval": "8a9f7b8637456438",
           "pruneApprovals": "fa36f60946a0f3b9",
           "scopeFilter": "90ffd7db3c5e12a9",
           "sendRefusal": "b482c90ef73af73e"
@@ -35769,7 +35770,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 12389,
+      "sizeBytes": 12855,
       "extraction": {
         "status": "parsed"
       },
@@ -41938,6 +41939,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2002aefaa089856fc78dbe648f9befaf535e95330defcc442508a9858c8ea730"
+    "revision": "b06df2df816e700acfe70baefa1a78803a790b4ab82ec94fc77f3125b950d0a8"
   }
 }

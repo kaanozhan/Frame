@@ -446,7 +446,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   register('terminal_send', {
     approval: true,
-    description: 'Send one message to a terminal as if the user typed it there. It is delivered when the agent there is ready (queued while it works). In user-guided mode the user approves it first. Refused for a conductor lane, a terminal waiting on the user, an unknown status, or a program that is not waiting for input.',
+    description: 'Send one message to a terminal as if the user typed it there. It is delivered when the agent there is ready (queued while it works). In user-guided mode the user approves it first; a plain shell (no agent: the text runs as a command) always needs the user\'s approval. Refused for a conductor lane, a terminal waiting on the user, an unknown status, or a program that is not waiting for input.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -470,13 +470,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const within = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
 
       let finalText = text;
-      if (rules.needsApproval(registry.get('terminal_send'), getMode(chief.projectPath))) {
+      // No agent there: the text would run as a shell command — always the user's call (T02).
+      const shellTarget = !target.agent;
+      if (rules.needsApproval(registry.get('terminal_send'), getMode(chief.projectPath), { shellTarget })) {
         const label = t.name || t.id;
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_send',
           target: t.id,
-          summary: `Send to ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}`,
-          payload: { text, workspace: t.workspace || 'main', name: t.name || null }
+          summary: `Send to ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}${shellTarget ? ' — runs as a shell command' : ''}`,
+          payload: { text, workspace: t.workspace || 'main', name: t.name || null, ...(shellTarget ? { shell: true } : {}) }
         });
         const rec = await within(decided, timeLeft());
         if (!rec) {

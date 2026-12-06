@@ -8,3 +8,11 @@ _Captured: 2026-12-06 · 3 file changes_
 
 ---
 
+## T02 — Require a card for sends to plain shells in every mode
+
+`leadRules.needsApproval(action, mode, { shellTarget })` now returns true for a shell target in every mode (an action that opts out, such as a read, still never asks). `terminal_send` treats a target with no agent as a shell target, so full auto still raises a card there; the card's summary ends with "— runs as a shell command" and its payload carries `shell: true` for the renderer. Verified with a scratch host in full auto: a send to a ready Claude was delivered at once, a send to a ready shell returned `pending_approval` with one card.
+
+_Captured: 2026-12-06 · 3 file changes_
+
+---
+
