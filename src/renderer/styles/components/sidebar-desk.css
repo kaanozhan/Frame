@@ -184,6 +184,119 @@
 }
 .needs-you-empty { margin: 0; padding: 8px 10px; font-size: 12px; line-height: 18px; color: var(--text-secondary); }
 
+/* ───────── Workspaces (the desk) ─────────
+   The desk takes the panel's free height; its list scrolls inside it, so
+   the machines and the foot below always stay in reach. */
+.workspace-section.desk {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+}
+.workspace-section.desk[hidden] { display: none; }
+
+.desk-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 4px 8px;
+}
+.desk-head-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+.desk-head-gap { flex: 1; }
+
+.desk-help-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.desk-help-btn:hover,
+.desk-help-btn[aria-expanded="true"] { color: var(--text-primary); border-color: var(--text-tertiary); }
+
+.desk-help-note {
+  flex: none;
+  margin: 0 4px 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 17px;
+}
+.desk-help-note p { margin: 0; }
+.desk-help-note p + p { margin-top: 6px; }
+.desk-help-note b { color: var(--text-primary); font-weight: 600; }
+
+.desk-toggle {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+.desk-toggle-btn {
+  padding: 0 7px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.desk-toggle-btn:hover { color: var(--text-primary); }
+.desk-toggle-btn.on { background: var(--selected-bg); color: var(--selected-fg); }
+
+.workspace-section.desk .desk-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.desk-group { display: flex; flex-direction: column; gap: 1px; }
+
+.desk-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  padding: 0 4px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.desk-group-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.desk-group-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-group-count { flex: 1; font-weight: 400; color: var(--text-tertiary); }
+.desk-group-head .ws-group-link { margin-left: auto; }
+
+/* Rows in the desk: the selected one gets the active fill and an accent edge. */
+.workspace-section.desk .ws-row { border-radius: var(--radius-sm); }
+
+.desk-empty { padding: 4px 8px 8px; }
+
 /* ───────── Foot ───────── */
 .sidebar-foot {
   flex: none;

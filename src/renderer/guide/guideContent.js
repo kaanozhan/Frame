@@ -281,11 +281,11 @@ const CHAPTERS = [
         title: 'Workspaces',
         sketch: { kind: 'workspaces', focus: 'local' },
         blocks: [
-          { p: 'A workspace is a branch with its own folder — a git worktree outside the repo — and its own terminals. Several agents can work on the same project at once, each on its branch, without touching each other\'s files.' },
+          { p: 'A workspace is a separate copy of the project on its own branch — a git worktree outside the repo — with its own terminals. Several agents can work on the same project at once, each in its workspace, without touching each other\'s files.' },
           { list: [
-            'The workspace switcher sits under the project. `main` is the project\'s own checkout; every other row is a workspace.',
-            'Picking one points the terminals, the file tree, Changes and sessions at that workspace\'s folder.',
-            'Local workspaces live on this Mac; Remote ones run on your own servers. The dot beside a row tells you when an agent there needs you.'
+            'Workspaces sit under the project\'s rows. The Project folder is the project\'s own checkout; every other row is a workspace: its color square and name, what it is doing, its ⎇ branch and the machine it runs on.',
+            'Rows group by status — Needs you, Working, Ready to merge, Idle. Machine groups them by where they run instead: this Mac, then each of your servers.',
+            'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.'
           ] },
           { note: 'Archiving a workspace removes its folder and keeps its branch, so it can be restored later.' }
         ],
@@ -298,7 +298,7 @@ const CHAPTERS = [
         title: 'New workspace',
         sketch: { kind: 'workspaces', focus: 'new' },
         blocks: [
-          { p: 'Open the workspace switcher and choose New workspace at the top, or press {kbd:workspace.new}.' },
+          { p: 'Press the + beside the project\'s name, or {kbd:workspace.new}.' },
           { list: [
             'Location: this Mac, or one of your connected servers. Frame remembers the last one you used for the project.',
             'New branch: Frame names it for you and creates it from the branch in Branch from, after a fetch.',
@@ -334,7 +334,7 @@ const CHAPTERS = [
         title: 'Remote workspaces',
         sketch: { kind: 'workspaces', focus: 'remote,server' },
         blocks: [
-          { p: 'Under Remote, every server has its own section with its workspaces. A section opens and closes with a click; Frame remembers your choice per server.' },
+          { p: 'A workspace on a server names that server on its row. Group the desk by Machine to see each server\'s workspaces together, with Connect beside a server that is down.' },
           { list: [
             'Create one with New workspace and pick the server as its Location. If the server does not have the project yet, Frame sends its committed history there; uncommitted changes stay on this Mac.',
             'Terminals, the file tree, Changes and pull requests of a remote workspace work through its own server.',

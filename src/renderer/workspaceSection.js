@@ -1,28 +1,25 @@
 /**
- * Workspace Section — the sidebar's workspace switcher (workspaces spec, T07).
+ * Workspace Section — the sidebar's desk of workspaces (workspaces spec, T07;
+ * sidebar-redesign-agent-desk).
  *
- * The second level under the project switcher: a header showing the
- * selected workspace, and under it — in the sidebar itself, not a floating
- * dropdown — the list, which the header collapses and expands (the choice is
- * remembered in this browser). The list is grouped in two, split by a hairline:
- *   - "New workspace…" first, the way the project menu leads with "Add a
- *     project…"; the dialog picks where it runs.
- *   - Local: the main row (the project's own checkout, labelled with the
- *     branch it is on), then this Mac's
- *     workspaces.
- *   - Remote: one sub-header per saved Frame Server (host, Connect while it
- *     is down) with that server's workspaces, then "Add server…"
- *     (multi-server-connections). With no server saved: "Connect a server".
- * Each row: the branch as the primary label, the color name as the
- * secondary one, and a status dot folded from the workspace's terminals
- * (workspaces/rollup.js). Clicking a row selects it (state.setWorkspace),
- * which re-points terminals, file tree, git and sessions at that folder; the
- * list stays as it is.
+ * Under the project rows: a head ("Workspaces", a ? that explains what a
+ * workspace is, and a Status / Machine toggle) and the list. Each row is a
+ * workspace named the way Frame names it everywhere — color square, name,
+ * status word, then what it is doing and its ⎇ branch, and the machine it
+ * runs on; the project's own checkout is the "Project folder" row. Rows
+ * group by status (Needs you / Working / Ready to merge / Idle) or by
+ * machine (this Mac, then each saved server, with Connect while it is down);
+ * the choice is remembered in this browser. The rules — colors, status,
+ * activity, grouping — are workspaces/deskModel.js. Clicking a row selects
+ * it (state.setWorkspace), which re-points terminals, file tree, git and
+ * sessions at that folder.
  *
  * Records come from main (WORKSPACES_LIST) and are re-read on
  * WORKSPACES_UPDATED and project changes. A workspace whose folder vanished
  * shows as missing with Restore / Remove record; archived ones sit behind a
- * toggle with Restore.
+ * toggle with Restore. The row menu (⋯ / right-click) holds the delivery
+ * actions and the workspace's own; the center header opens the same menu
+ * through openMenuFor. The collapsed sidebar's strip is drawn here too.
  *
  * The new-workspace dialog (T08) and the archive dialog (T09) plug in
  * through setActions() so this module does not depend on them.
@@ -52,10 +49,13 @@ let pendingReselect = null; // projectPath whose remembered workspace a load sti
 let showArchived = false;
 let renaming = null;           // { id, field: 'name'|'branch' } while an inline editor is open
 let renderScheduled = false;
-// The list under the header: open unless the user collapsed it. Kept in this
-// browser (localStorage `frame-ws-list-open`), the same for every project.
-const LIST_OPEN_KEY = 'frame-ws-list-open';
-let menuOpen = readListOpen();
+// How the desk groups its rows (sidebar-redesign-agent-desk): by status
+// (Needs you / Working / Ready to merge / Idle) or by machine. A view
+// preference kept in this browser (localStorage `frame-ws-group`), the same
+// for every project.
+const GROUP_KEY = 'frame-ws-group';
+let groupBy = readGroupBy();
+let helpOpen = false;          // the "What is a workspace?" note under the head
 let loadSeq = 0;
 
 const actions = {
@@ -100,7 +100,6 @@ function init() {
   });
 
   state.onProjectChange(() => {
-    lastServerCounts = null; // counts are per project
     workspaces = [];
     archived = [];
     mainBranch = null;
@@ -149,7 +148,6 @@ async function load({ reselect = false } = {}) {
   loadedFor = projectPath;
   isRepo = !!(result && result.isRepo);
   workspaces = (result && result.workspaces) || [];
-  if (!(result && result.error)) openServersThatGrew(workspaces);
   archived = (result && result.archived) || [];
   mainBranch = (result && result.mainBranch) || null;
   // Saved terminal sessions of workspaces that are gone free their slots (R14).
@@ -214,18 +212,6 @@ function summaries() {
     if (ui) states = ui.getManager().getTerminalStates(true);
   } catch (_) { /* terminal system not ready yet */ }
   return rollup.summarize(states, projectPath, (id) => laneStatus.getStatus(id));
-}
-
-const DOT_TITLES = {
-  approval: 'An agent is waiting for permission',
-  input: 'An agent is waiting for your input',
-  working: 'Working',
-  idle: ''
-};
-
-function dotHtml(summary) {
-  if (!summary || summary.dot === 'idle') return '<span class="ws-dot" aria-hidden="true"></span>';
-  return `<span class="ws-dot ${summary.dot}" title="${DOT_TITLES[summary.dot]}"></span>`;
 }
 
 /**
@@ -356,118 +342,19 @@ function serverViews() {
 }
 
 /**
- * One server's sub-header in Remote, drawn as a labelled sub-separator: the
- * host, a hairline, and Connect / Set up while it is down (a down host reads
- * muted). Creating goes through the menu's one "New workspace…" (the server
- * is chosen in the dialog), not a "+" per server.
+ * The machine groups' heads, for grouping by machine: this Mac, then every
+ * saved server in its list order with its state in words when it is not
+ * connected ("devbox-1 · Reconnecting…"). The machines bar under the desk
+ * draws the same list as chips (machinesBar.js).
  */
-function serverHeadHtml(link, { collapsed, count, locked }) {
-  const label = require('./serverConnect').LABELS[link.state] || link.state;
-  let action = '';
-  if (link.phase !== 'up' && link.phase !== 'busy') {
-    action = `<button class="ws-group-link" data-act="connect" data-key="${escapeHtml(link.key)}" type="button">${link.phase === 'setup' ? 'Set up' : 'Connect'}</button>`;
-  }
-  const { Server } = require('lucide');
-  const icon = require('./dock').lucideIcon(Server, 12);
-  // The selected workspace's server stays open: its row must not disappear.
-  const toggle = locked
-    ? ''
-    : ` data-act="toggle-server" data-key="${escapeHtml(link.key)}" tabindex="0" role="button" aria-expanded="${!collapsed}"`;
-  return `<div class="ws-server-head ${link.phase}${collapsed ? ' collapsed' : ''}${locked ? ' locked' : ''}"${toggle} title="${escapeHtml(link.host)} · ${escapeHtml(label)}${locked ? '' : collapsed ? ' — show workspaces' : ' — hide workspaces'}">
-      <span class="ws-server-caret" aria-hidden="true"></span>
-      <span class="ws-server-icon" aria-hidden="true">${icon}</span>
-      <span class="ws-server-name">${escapeHtml(link.host)}</span>
-      <span class="ws-server-rule" aria-hidden="true"></span>
-      ${collapsed && count ? `<span class="ws-server-count" title="${count} workspace${count === 1 ? '' : 's'}">${count}</span>` : ''}
-      ${action}
-    </div>`;
-}
-
-// Open / closed server sections (multi-server-connections), a view
-// preference kept in this browser: localStorage `frame-ws-server-open` =
-// { [serverKey]: true | false } — only servers the user toggled (or that just
-// got a new workspace) have an entry. Without one, a server with no
-// workspaces of the project starts closed and one with workspaces open.
-const OPEN_KEY = 'frame-ws-server-open';
-let serverOpen = (() => {
-  try { return JSON.parse(localStorage.getItem(OPEN_KEY) || '{}') || {}; } catch (_) { return {}; }
-})();
-
-function isServerOpen(key, count) {
-  return typeof serverOpen[key] === 'boolean' ? serverOpen[key] : count > 0;
-}
-
-function setServerOpen(key, open) {
-  serverOpen = { ...serverOpen, [key]: !!open };
-  try { localStorage.setItem(OPEN_KEY, JSON.stringify(serverOpen)); } catch (_) { /* preference only */ }
-}
-
-function toggleServer(key) {
-  const count = workspaces.filter((w) => w.location === 'server' && w.serverKey === key).length;
-  setServerOpen(key, !isServerOpen(key, count));
-  render();
-}
-
-// Workspaces per server at the last load of this project: a server whose
-// count grew (a workspace was just created there, from any path) opens, so
-// the new row is in sight instead of hidden behind a closed header.
-let lastServerCounts = null;
-
-function serverCounts(list) {
-  const out = {};
-  for (const w of list) if (w.location === 'server' && w.serverKey) out[w.serverKey] = (out[w.serverKey] || 0) + 1;
-  return out;
-}
-
-function openServersThatGrew(list) {
-  const now = serverCounts(list);
-  if (lastServerCounts) {
-    for (const [key, n] of Object.entries(now)) if (n > (lastServerCounts[key] || 0)) setServerOpen(key, true);
-  }
-  lastServerCounts = now;
-}
-
-/** What a server with no workspaces of this project offers: the next step for its link. */
-function serverEmptyHtml(link) {
-  if (link.phase === 'up') {
-    return '<div class="ws-empty ws-empty-compact"><p class="ws-empty-text">No workspaces yet</p></div>';
-  }
-  if (link.phase === 'busy') {
-    return `<div class="ws-empty ws-empty-compact"><p class="ws-empty-text">${escapeHtml(require('./serverConnect').LABELS[link.state] || 'Connecting…')}</p></div>`;
-  }
-  const label = link.phase === 'setup' ? `Finish setup on ${escapeHtml(link.host)}` : `Reconnect ${escapeHtml(link.host)}`;
-  return `<div class="ws-empty ws-empty-compact">
-      <button class="ws-cta" data-act="connect" data-key="${escapeHtml(link.key)}" type="button">${SERVER}<span>${label}</span></button>
-    </div>`;
-}
-
-/**
- * The Remote group: one sub-header per saved server with its own rows or its
- * own empty state, then "Add server…". With no server saved yet, the one
- * "Connect a server" offer.
- */
-function remoteGroupHtml(remote, { canCreate, selectedId, sums }) {
-  const links = serverViews();
-  if (!links.length) {
-    return `<div class="ws-group-head"><span class="ws-group-label">Remote</span></div>
-      <div class="ws-empty">
-        <p class="ws-empty-text">Run workspaces on your own machines over SSH — agents keep running while this Mac is away.</p>
-        <button class="ws-cta" data-act="add-server" type="button">${SERVER}<span>Connect a server</span></button>
-      </div>`;
-  }
-  const blocks = links.map((link) => {
-    const rows = remote.filter((w) => w.serverKey === link.key);
-    const locked = rows.some((w) => w.id === selectedId);
-    const collapsed = !locked && !isServerOpen(link.key, rows.length);
-    const body = collapsed ? '' : (rows.length ? rows.map((ws) => rowHtml(ws, { selectedId, sums })).join('') : serverEmptyHtml(link));
-    return `<div class="ws-server" role="group" aria-label="${escapeHtml(link.host)}">
-        ${serverHeadHtml(link, { collapsed, count: rows.length, locked })}
-        ${body}
-      </div>`;
-  }).join('');
-  return `<div class="ws-group-head"><span class="ws-group-label">Remote</span></div>
-    ${blocks}
-    <button class="ws-add-server" data-act="add-server" type="button" title="Add server (⌘⌥N)">${PLUS}<span>Add server…</span><span class="ws-new-key" aria-hidden="true">⌘⌥N</span></button>`;
+function machineGroups() {
+  const LABELS = (() => { try { return require('./serverConnect').LABELS; } catch (_) { return {}; } })();
+  return serverViews().map((l) => ({
+    key: l.key,
+    label: l.phase === 'up' ? l.host : `${l.host} · ${LABELS[l.state] || l.state}`,
+    tone: l.phase === 'up' ? 'working' : l.phase === 'busy' ? 'input' : 'muted',
+    link: l
+  }));
 }
 
 /**
@@ -479,32 +366,48 @@ function mainLabel() {
 }
 
 /**
- * The header: the same section title as the nav's Work and Context — a
- * chevron and "Workspace". Collapsed, it names the selected workspace (and
- * its status dot) so "where am I" stays in sight without the rows.
+ * The desk's head: "Workspaces", a ? that explains what one is (the
+ * question this redesign started from), and the Status / Machine toggle.
  */
-function triggerHtml({ selectedId, sums }) {
-  const rec = selectedId === state.MAIN_WORKSPACE_ID ? null : workspaces.find((w) => w.id === selectedId);
-  // Collapsed, the header names the workspace the way its row does: square
-  // (or the house for the project folder) and name, never the branch.
-  const name = rec ? rec.name : MAIN_NAME;
-  const mark = rec
-    ? `<span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(rec.name)}" aria-hidden="true"></span>`
-    : HOME;
-  const remote = rec && rec.location === 'server'
-    ? `<span class="ws-switch-tag${rec.offline ? ' offline' : ''}" title="Runs on ${escapeHtml(rec.host || 'the server')}${rec.offline ? ' — offline' : ''}">${escapeHtml(rec.offline ? 'offline' : (rec.host || 'server'))}</span>`
-    : '';
-  const current = menuOpen ? '' : `
-      <span class="ws-head-current">
-        ${dotHtml(rollup.summaryFor(sums, selectedId))}
-        ${mark}
-        <span class="ws-head-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-        ${remote}
-      </span>`;
+function headHtml() {
+  const radio = (by, label) => `<button class="desk-toggle-btn${groupBy === by ? ' on' : ''}" data-act="group" data-by="${by}" type="button" role="radio" aria-checked="${groupBy === by}">${label}</button>`;
   return `
-    <div class="project-nav-group-header ws-switch" data-act="toggle" tabindex="0" role="button" aria-controls="ws-list" aria-expanded="${menuOpen}" title="${menuOpen ? 'Hide workspaces' : 'Show workspaces'}">
-      <span class="project-nav-group-chevron" aria-hidden="true"></span>
-      <span class="project-nav-group-label">Workspace</span>${current}
+    <div class="desk-head">
+      <span class="desk-head-label">Workspaces</span>
+      <button class="desk-help-btn" data-act="help" type="button" aria-expanded="${helpOpen}" aria-label="What is a workspace?" title="What is a workspace?">?</button>
+      <span class="desk-head-gap"></span>
+      <div class="desk-toggle" role="radiogroup" aria-label="Group workspaces by">${radio('status', 'Status')}${radio('machine', 'Machine')}</div>
+    </div>
+    ${helpOpen ? `<div class="desk-help-note" role="note">
+      <p>A <b>workspace</b> is a separate copy of this project on its own branch, so agents can work side by side without touching each other's changes. It runs on this Mac or on one of your servers.</p>
+      <p>The <b>Project folder</b> is the project's own checkout; notes and tasks live there. Start new work in a workspace.</p>
+    </div>` : ''}`;
+}
+
+/** The rows grouping sees: the project folder and every active workspace, with status and machine. */
+function deskRows(sums) {
+  const all = [{ id: state.MAIN_WORKSPACE_ID, name: MAIN_NAME, branch: mainLabel(), location: 'local', isMain: true }, ...workspaces];
+  return all.map((ws) => ({
+    id: ws.id,
+    name: ws.name,
+    isMain: !!ws.isMain,
+    ws,
+    status: deskFacts(ws, sums).status,
+    machine: ws.location === 'server' ? (ws.serverKey || ws.host || 'server') : 'local',
+    machineLabel: ws.host || 'server'
+  }));
+}
+
+function groupHeadHtml(group) {
+  const link = group.link;
+  const action = link && link.phase !== 'up' && link.phase !== 'busy'
+    ? `<button class="ws-group-link" data-act="connect" data-key="${escapeHtml(link.key)}" type="button">${link.phase === 'setup' ? 'Set up' : 'Connect'}</button>`
+    : '';
+  return `<div class="desk-group-head ws-tone-${group.tone || 'muted'}">
+      <span class="desk-group-dot" aria-hidden="true"></span>
+      <span class="desk-group-label">${escapeHtml(group.label)}</span>
+      <span class="desk-group-count">${group.rows.length}</span>
+      ${action}
     </div>`;
 }
 
@@ -522,15 +425,27 @@ function render() {
   const selectedId = selected ? selected.id : state.MAIN_WORKSPACE_ID;
   const sums = summaries();
   const canCreate = isRepo && loadedFor === projectPath;
-  const addTitle = canCreate
-    ? 'New workspace — on this Mac or a server (⌘⇧N)'
-    : (loadedFor === projectPath ? 'Workspaces need a git repository' : 'Loading…');
-  const local = workspaces.filter((w) => w.location !== 'server');
-  const remote = workspaces.filter((w) => w.location === 'server');
+  const machines = groupBy === 'machine' ? machineGroups() : [];
+  const groups = desk.groupRows(deskRows(sums), { by: groupBy, machines })
+    .map((g) => ({ ...g, link: (machines.find((m) => m.key === g.key) || {}).link || null }));
+
+  const groupsHtml = groups.map((g) => `
+      <div class="desk-group" role="group" aria-label="${escapeHtml(g.label)}">
+        ${groupHeadHtml(g)}
+        ${g.rows.map((r) => (r.isMain ? mainRowHtml({ selectedId, sums }) : rowHtml(r.ws, { selectedId, sums }))).join('')}
+      </div>`).join('');
+
+  // Only the project folder: say what a workspace is for and offer one.
+  const emptyHtml = workspaces.length ? '' : `
+      <div class="ws-empty desk-empty">
+        <p class="ws-empty-text">${canCreate
+          ? 'No workspaces yet. A workspace is a separate copy of the project on its own branch, so an agent can work there without touching anything else — on this Mac or a server.'
+          : (loadedFor === projectPath ? 'Workspaces need a git repository.' : 'Loading…')}</p>
+        ${canCreate ? `<button class="ws-cta" data-act="new" type="button">${PLUS}<span>New workspace</span><span class="ws-new-key" aria-hidden="true">⌘⇧N</span></button>` : ''}
+      </div>`;
 
   const archivedHtml = archived.length
-    ? `<div class="sidebar-project-menu-sep" role="separator"></div>
-       <button class="ws-archived-toggle${showArchived ? ' open' : ''}" data-act="toggle-archived" type="button">
+    ? `<button class="ws-archived-toggle${showArchived ? ' open' : ''}" data-act="toggle-archived" type="button">
          Archived <span class="ws-count">${archived.length}</span>
        </button>
        ${showArchived ? `<div class="ws-archived">${archived.map((ws) => `
@@ -544,27 +459,12 @@ function render() {
          </div>`).join('')}</div>` : ''}`
     : '';
 
-  rootEl.classList.toggle('collapsed', !menuOpen);
   rootEl.innerHTML = `
-    ${triggerHtml({ selectedId, sums })}
-    <div class="project-nav-group-items">
-    <div class="project-nav-group-rows ws-menu ws-list" id="ws-list" role="menu" aria-label="Workspaces">
-      <button class="sidebar-project-menu-item sidebar-project-menu-add ws-new" data-act="new" type="button" role="menuitem" ${canCreate ? '' : 'disabled'} title="${escapeHtml(addTitle)}">
-        <span class="sidebar-project-menu-item-name">+ New workspace</span>
-        <span class="ws-new-key" aria-hidden="true">⌘⇧N</span>
-      </button>
-      <div class="sidebar-project-menu-sep" role="separator"></div>
-      <div class="ws-group" role="group" aria-label="Local">
-        <div class="ws-group-head"><span class="ws-group-label">Local</span></div>
-        ${mainRowHtml({ selectedId, sums })}
-        ${local.map((ws) => rowHtml(ws, { selectedId, sums })).join('')}
-      </div>
-      <div class="sidebar-project-menu-sep" role="separator"></div>
-      <div class="ws-group" role="group" aria-label="Remote">
-        ${remoteGroupHtml(remote, { canCreate, selectedId, sums })}
-      </div>
+    ${headHtml()}
+    <div class="ws-menu ws-list desk-list" id="ws-list" role="menu" aria-label="Workspaces">
+      ${groupsHtml}
+      ${emptyHtml}
       ${archivedHtml}
-    </div>
     </div>`;
 
   const menu = rootEl.querySelector('.ws-menu');
@@ -577,41 +477,28 @@ function render() {
   }
 }
 
-// ─── Collapsible list ────────────────────────────────────────
+// ─── Grouping ────────────────────────────────────────────────
 
-function readListOpen() {
-  try { return localStorage.getItem(LIST_OPEN_KEY) !== 'false'; } catch (_) { return true; }
+function readGroupBy() {
+  try { return localStorage.getItem(GROUP_KEY) === 'machine' ? 'machine' : 'status'; } catch (_) { return 'status'; }
 }
 
-function setListOpen(open) {
-  menuOpen = !!open;
-  try { localStorage.setItem(LIST_OPEN_KEY, String(menuOpen)); } catch (_) { /* the default (open) applies next time */ }
+function setGroupBy(by) {
+  groupBy = by === 'machine' ? 'machine' : 'status';
+  try { localStorage.setItem(GROUP_KEY, groupBy); } catch (_) { /* preference only */ }
+  render();
 }
 
-/** Expand the list; `focus` lands on the selected row so arrows and Enter work straight away. */
-function openList({ focus = false } = {}) {
+/** Put focus on the selected row so arrows and Enter work straight away. */
+function focusList() {
   if (!rootEl || rootEl.hidden) return;
-  if (!menuOpen) {
-    setListOpen(true);
-    render();
-    if (state.getProjectPath()) load();
-  }
-  if (!focus) return;
   const on = rootEl.querySelector('.ws-menu .ws-row.on') || rootEl.querySelector('.ws-menu .ws-row');
   if (on) on.focus({ preventScroll: true });
 }
 
-function closeList() {
-  if (!menuOpen) return;
-  setListOpen(false);
-  // An open rename is not dropped: hiding the list blurs its field, which commits it.
-  hideMenu();
-  render();
-}
-
 /** Arrow keys walk the list's rows and buttons, top to bottom. */
 function moveFocus(step) {
-  const items = [...rootEl.querySelectorAll('.ws-menu .ws-row[tabindex="0"], .ws-menu .ws-new:not(:disabled), .ws-menu .ws-server-head[tabindex="0"], .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-add-server, .ws-menu .ws-archived-toggle')];
+  const items = [...rootEl.querySelectorAll('.ws-menu .ws-row[tabindex="0"], .ws-menu .ws-group-link, .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-archived-toggle')];
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const next = items[(at + step + items.length) % items.length] || items[0];
@@ -630,13 +517,12 @@ function onClick(e) {
     e.stopPropagation();
     const act = actEl.dataset.act;
     const ws = row ? findWs(row.dataset.id) : null;
-    if (act === 'toggle') return menuOpen ? closeList() : openList();
-    // The one "New workspace…" at the top: the location is chosen in the
-    // dialog (this project's last one by default).
+    if (act === 'group') return setGroupBy(actEl.dataset.by);
+    if (act === 'help') { helpOpen = !helpOpen; return render(); }
+    // "New workspace" in the empty desk (the switcher row's + and ⌘⇧N are
+    // the others): the location is chosen in the dialog.
     if (act === 'new') return openNew();
     if (act === 'connect') return require('./serverConnect').open({ key: actEl.dataset.key || null });
-    if (act === 'add-server') return require('./serverConnect').open({ add: true });
-    if (act === 'toggle-server') return toggleServer(actEl.dataset.key);
     if (act === 'toggle-archived') { showArchived = !showArchived; return render(); }
     if (act === 'menu' && ws) {
       const rect = actEl.getBoundingClientRect();
@@ -662,27 +548,12 @@ function onKeyDown(e) {
     if (e.key === 'Escape') { e.preventDefault(); renaming = null; render(); }
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ws-server-head') && e.target.dataset.key) {
-    e.preventDefault();
-    toggleServer(e.target.dataset.key);
-    return;
-  }
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ws-row')) {
     e.preventDefault();
     e.target.click();
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ws-switch')) {
-    e.preventDefault();
-    return menuOpen ? closeList() : openList();
-  }
-  const onTrigger = e.target.closest && e.target.closest('.ws-switch');
-  if (onTrigger && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-    e.preventDefault();
-    openList({ focus: true });
-    return;
-  }
-  if (menuOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest && e.target.closest('.ws-menu')) {
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest && e.target.closest('.ws-menu')) {
     e.preventDefault();
     moveFocus(e.key === 'ArrowDown' ? 1 : -1);
   }
@@ -732,6 +603,17 @@ function hideMenu() {
   if (menuEl) menuEl.classList.remove('visible');
 }
 
+/**
+ * Open a workspace's row menu at (x, y) — the center header's ⋯ uses the
+ * same menu as the row (sidebar-redesign-agent-desk), so every action has
+ * one home and one implementation.
+ */
+function openMenuFor(id, x, y) {
+  const ws = workspaces.find((w) => w.id === id);
+  if (!ws || ws.missing) return;
+  showMenu(ws, x, y);
+}
+
 function onMenuClick(e) {
   const item = e.target.closest('[data-menu]');
   if (!item || !menuTarget) return;
@@ -764,8 +646,6 @@ function openNew(opts) {
 
 function startRename(ws, field) {
   renaming = { id: ws.id, field };
-  // The row lives in the list: expand it (palette / command path) first.
-  if (!menuOpen) setListOpen(true);
   render();
 }
 
@@ -1037,6 +917,8 @@ module.exports = {
   setActions,
   getWorkspaces,
   onListChange,
+  openMenuFor,
+  focusList,
   selectedWorkspace,
   workspaceChipHtml,
   selectSpecWorkspace,

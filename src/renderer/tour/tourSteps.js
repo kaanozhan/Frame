@@ -46,8 +46,8 @@ const STEPS = [
   {
     id: 'workspaces',
     title: 'Workspaces',
-    body: 'Under the project, pick where you work: main, or a workspace with its own branch and folder, on this Mac or on a server. New workspace at the top of this list creates one.',
-    targets: [{ selector: '#workspace-section .ws-switch', placement: 'right' }],
+    body: 'Your workspaces: the Project folder, and every separate copy of the project on its own branch, on this Mac or on a server. They group by what needs you, and the + beside the project creates one.',
+    targets: [{ selector: '#workspace-section .desk-head', placement: 'right' }],
     advance: 'next',
     requiresProject: true,
     requiresNoProject: false

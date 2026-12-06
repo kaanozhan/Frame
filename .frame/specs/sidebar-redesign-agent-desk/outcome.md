@@ -66,3 +66,17 @@ Followup: `specDrivenHint.js` anchored to `#project-settings-btn`, which this ta
 _Captured: 2026-12-06 · 13 file change(s)_
 
 ---
+## T09 — Group the desk list by status or machine
+
+Rewrote `render()` in `src/renderer/workspaceSection.js` as the desk:
+- **Head:** `headHtml` with "Workspaces", a ? note on what a workspace and the Project folder are, and the Status / Machine toggle (localStorage `frame-ws-group`).
+- **Groups:** from `deskModel.groupRows` over `deskRows`. In machine mode the heads come from `machineGroups`, with Connect / Set up for a server that is down.
+- **Empty and archived:** an empty desk explains workspaces with a New workspace button; Archived stays behind its toggle.
+- **Removed:** the collapsible "Workspace" header (and its stored open state), the Remote group with its per-server sections, the in-list "+ New workspace" / "+ Add server…" rows, and the dot helpers.
+- **Exports:** `openMenuFor(id, x, y)` (the row menu, for the header) and `focusList`.
+
+The tour's workspaces step points at `.desk-head`; its copy had to drop to two sentences (validate's rule). The guide's workspaces, new-workspace and remote pages and the workspaces sketch were rewritten. Divergence: Add server lives only in File ▸ Add Server…, ⌘⌥N and the status bar's server item until T10's machines bar.
+
+_Captured: 2026-12-06 · 6 file change(s)_
+
+---
