@@ -4320,28 +4320,28 @@
         "shared/leadProtocol",
         "shared/programStatus",
         "shared/leadTranscript",
-        "aiToolManager",
         "shared/queueRules",
+        "aiToolManager",
         "gitBranchesManager",
         "queueRunner"
       ],
       "functions": {
         "shellQuote": {
-          "line": 65,
+          "line": 67,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 70,
+          "line": 72,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 94,
+          "line": 96,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -4349,7 +4349,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 107,
+          "line": 109,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4358,7 +4358,7 @@
           ]
         }
       },
-      "sizeBytes": 47954,
+      "sizeBytes": 53444,
       "extraction": {
         "status": "parsed"
       },
@@ -41979,6 +41979,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7b9eb840409f440bc57f84643b932d8003568d9b2d0121d08c336f81c691c69d"
+    "revision": "ea5e0dbd9895840565d160884405add072e2927fc84b5f581fb633071193a95d"
   }
 }

@@ -58,6 +58,8 @@ const TERMINAL_CAP = 9;            // per workspace; the Chief is outside it
 const SHELL_READY_MAX_MS = 6000;   // a new terminal's shell, before the CLI is typed
 const AGENT_READY_MAX_MS = 120000; // the CLI, before the prompt is pasted
 const WAITING_START_MAX_MS = 30 * 60 * 1000; // a start question the user has not answered yet
+const NOTE_POLL_MS = 1000;   // event notes: how often a running Chief's terminals are looked at
+const NOTE_BATCH_MS = 3000;  // changes this close together go out as one note
 
 const TEMPLATE_DIR = path.join(__dirname, '../templates/lead');
 const PROTOCOL_FILE = path.join(__dirname, '../shared/leadProtocol.js');
@@ -124,27 +126,45 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   // ─── modes (D10) ───────────────────────────────────────
 
-  function readModes() {
+  // ~/.frame/lead.json: { modes: { [projectPath]: mode }, notes: { [projectPath]: false } }
+  function readStore() {
     try {
-      const d = JSON.parse(fs.readFileSync(modesFile, 'utf8'));
-      return d && typeof d.modes === 'object' && d.modes ? d.modes : {};
+      const d = JSON.parse(fs.readFileSync(modesFile, 'utf8')) || {};
+      const obj = (v) => (v && typeof v === 'object' ? v : {});
+      return { modes: obj(d.modes), notes: obj(d.notes) };
     } catch (_) {
-      return {};
+      return { modes: {}, notes: {} };
     }
   }
 
+  function writeStore(store) {
+    fs.mkdirSync(frameDir, { recursive: true });
+    const tmp = `${modesFile}.tmp`;
+    fs.writeFileSync(tmp, `${JSON.stringify(store, null, 2)}\n`);
+    fs.renameSync(tmp, modesFile);
+  }
+
   function getMode(projectPath) {
-    return rules.normalizeMode(readModes()[projectPath]);
+    return rules.normalizeMode(readStore().modes[projectPath]);
   }
 
   function setMode(projectPath, mode) {
-    const modes = readModes();
-    modes[projectPath] = rules.normalizeMode(mode);
-    fs.mkdirSync(frameDir, { recursive: true });
-    const tmp = `${modesFile}.tmp`;
-    fs.writeFileSync(tmp, `${JSON.stringify({ modes }, null, 2)}\n`);
-    fs.renameSync(tmp, modesFile);
-    return modes[projectPath];
+    const store = readStore();
+    store.modes[projectPath] = rules.normalizeMode(mode);
+    writeStore(store);
+    return store.modes[projectPath];
+  }
+
+  /** Event notes into the Chief: on unless turned off for the project on this machine (chief-single-point-of-contact T06). */
+  function getNotes(projectPath) {
+    return readStore().notes[projectPath] !== false;
+  }
+
+  function setNotes(projectPath, on) {
+    const store = readStore();
+    if (on) delete store.notes[projectPath]; else store.notes[projectPath] = false;
+    writeStore(store);
+    return !!on;
   }
 
   // ─── socket (D8) ───────────────────────────────────────
@@ -325,6 +345,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           continue;
         }
         try {
+          item.writing = true; // a note may no longer merge into it
           await deliver(item);
           settle(item, { outcome: 'delivered' });
         } catch (e) {
@@ -388,6 +409,117 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   function pending(chiefId = null) {
     return rules.pendingApprovals(approvals).filter((r) => !chiefId || r.chiefId === chiefId);
+  }
+
+  // ─── event notes (chief-single-point-of-contact T06) ─────
+  //
+  // While a Chief is registered, its project's terminals on this machine are
+  // looked at once a second. A change worth hearing about (rules.statusEvents)
+  // is batched for a few seconds and goes into the Chief's session as one
+  // `[Frame]` note through the normal delivery path — so it waits while the
+  // Chief works or the user types there, and never lands in a shell. While a
+  // note is still queued, new changes merge into it: a busy Chief gets one
+  // note, not a backlog. Terminals the Chief is following in terminal_wait are
+  // left out; the wait result already tells it.
+
+  const watchers = new Map(); // chiefId → { timer, snapshot, pending, batchTimer, note, waiting }
+
+  function snapshotOf(chief) {
+    const snap = new Map();
+    for (const t of inScope(chief)) {
+      const s = statusOf(t.id);
+      snap.set(t.id, { status: s.status, agent: s.agent || null, kind: s.kind || null, workspace: t.workspace || 'main' });
+    }
+    return snap;
+  }
+
+  function queueItemOf(projectPath, terminalId) {
+    const rec = queueTerminals.get(terminalId);
+    if (!rec || !adapter.queue) return null;
+    try {
+      const it = require('../shared/queueRules').find(queueOf(projectPath), rec.itemId);
+      return it ? { id: it.id, state: it.state } : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function noteText(w, chief, events) {
+    return rules.formatNote(events, {
+      workspaceOf: (id) => (w.workspaces.get(id) || null),
+      queueItemOf: (id) => queueItemOf(chief.projectPath, id)
+    });
+  }
+
+  function flushNote(chiefId) {
+    const w = watchers.get(chiefId);
+    const chief = byChiefId.get(chiefId);
+    if (!w || !chief) return;
+    w.batchTimer = null;
+    const events = w.pending;
+    w.pending = [];
+    if (!events.length || !getNotes(chief.projectPath)) return;
+    if (w.note && !w.note.settled && !w.note.writing) {
+      // Still waiting for the Chief: one note, brought up to date.
+      w.note.events.push(...events);
+      w.note.text = noteText(w, chief, w.note.events);
+      return;
+    }
+    const text = noteText(w, chief, events);
+    if (!text) return;
+    w.note = enqueueDelivery(chief, chief.chiefId, text, { system: true });
+    w.note.events = events;
+  }
+
+  function watchTick(chiefId) {
+    const w = watchers.get(chiefId);
+    const chief = byChiefId.get(chiefId);
+    if (!w || !chief || stopped) return;
+    let next;
+    try { next = snapshotOf(chief); } catch (e) { log('warn', `note watcher: ${e.message}`); return; }
+    for (const [id, v] of next) w.workspaces.set(id, v.workspace);
+    const events = w.snapshot ? rules.statusEvents(w.snapshot, next).filter((e) => !w.waiting.has(e.id)) : [];
+    w.snapshot = next;
+    if (!events.length || !getNotes(chief.projectPath)) return;
+    w.pending.push(...events);
+    if (!w.batchTimer) {
+      w.batchTimer = setTimeout(() => flushNote(chiefId), NOTE_BATCH_MS);
+      if (w.batchTimer.unref) w.batchTimer.unref();
+    }
+  }
+
+  function startWatcher(chief) {
+    stopWatcher(chief.chiefId);
+    const w = { timer: null, snapshot: null, pending: [], batchTimer: null, note: null, waiting: new Map(), workspaces: new Map() };
+    watchers.set(chief.chiefId, w);
+    watchTick(chief.chiefId); // the starting picture; nothing is news yet
+    w.timer = setInterval(() => watchTick(chief.chiefId), NOTE_POLL_MS);
+    if (w.timer.unref) w.timer.unref();
+  }
+
+  function stopWatcher(chiefId) {
+    const w = watchers.get(chiefId);
+    if (!w) return;
+    clearInterval(w.timer);
+    clearTimeout(w.batchTimer);
+    watchers.delete(chiefId);
+  }
+
+  /** terminal_wait is following these ids: keep them out of notes, then take their state as seen. */
+  function waitBegin(chief, ids) {
+    const w = watchers.get(chief.chiefId);
+    if (!w) return () => {};
+    for (const id of ids) w.waiting.set(id, (w.waiting.get(id) || 0) + 1);
+    return () => {
+      for (const id of ids) {
+        const n = (w.waiting.get(id) || 1) - 1;
+        if (n > 0) w.waiting.set(id, n); else w.waiting.delete(id);
+        if (w.snapshot && w.snapshot.has(id)) {
+          const s = statusOf(id);
+          w.snapshot.set(id, { ...w.snapshot.get(id), status: s.status, agent: s.agent || null, kind: s.kind || null });
+        }
+      }
+    };
   }
 
   // ─── tools ─────────────────────────────────────────────
@@ -530,14 +662,19 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const until = Date.now() + Math.max(1, Math.min(MAX_WAIT_S, Number(args.seconds) || 30)) * 1000;
       const busy = (st) => st === rules.STATUS.WORKING || st === rules.STATUS.BUSY;
       const view = (id, s) => ({ id, status: s.status, ...(s.kind ? { kind: s.kind } : {}) });
-      for (;;) {
-        const now = found.map((id) => [id, statusOf(id)]);
-        const done = now.find(([, s]) => !busy(s.status));
-        if (done) return { ...view(done[0], done[1]), timedOut: false, ...(notFound.length ? { notFound } : {}) };
-        if (Date.now() >= until || stopped) {
-          return { ...view(now[0][0], now[0][1]), timedOut: true, ...(found.length > 1 ? { all: now.map(([id, s]) => view(id, s)) } : {}), ...(notFound.length ? { notFound } : {}) };
+      const waitEnd = waitBegin(chief, found); // no note for what this wait reports (T06)
+      try {
+        for (;;) {
+          const now = found.map((id) => [id, statusOf(id)]);
+          const done = now.find(([, s]) => !busy(s.status));
+          if (done) return { ...view(done[0], done[1]), timedOut: false, ...(notFound.length ? { notFound } : {}) };
+          if (Date.now() >= until || stopped) {
+            return { ...view(now[0][0], now[0][1]), timedOut: true, ...(found.length > 1 ? { all: now.map(([id, s]) => view(id, s)) } : {}), ...(notFound.length ? { notFound } : {}) };
+          }
+          await sleep(POLL_MS);
         }
-        await sleep(POLL_MS);
+      } finally {
+        waitEnd();
       }
     }
   });
@@ -871,6 +1008,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     fs.writeFileSync(configFile, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
     try { fs.chmodSync(configFile, 0o600); } catch (_) { /* Windows */ }
     const command = `claude --mcp-config ${shellQuote(configFile, platform)} --allowedTools ${shellQuote(ALLOWED_TOOLS, platform)}`;
+    startWatcher(chief);
     log('info', `Chief ${chiefId} registered for ${projectPath} on ${machine}`);
     return { command, configFile, mode: getMode(projectPath) };
   }
@@ -881,6 +1019,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     if (!chief) return false;
     chiefs.delete(chief.token);
     byChiefId.delete(chiefId);
+    stopWatcher(chiefId);
     cancelWhere((r) => r.chiefId === chiefId, reason);
     for (const [targetId, items] of queues) {
       const keep = items.filter((it) => it.chiefId !== chiefId);
@@ -924,6 +1063,8 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     pending,
     getMode,
     setMode,
+    getNotes,
+    setNotes,
     register, // the work-queue spec adds tools here (D19)
     startAgent: (chiefId, terminalId, opts) => startAgent(byChiefId.get(chiefId), terminalId, opts),
     queueStart,

@@ -40,3 +40,11 @@ _Captured: 2026-12-06 · 2 file changes_
 
 ---
 
+## T06 — Add the event-note watcher and the notes setting
+
+Each registered Chief now gets a watcher (started in `startChief`, stopped in `stopChief`/`close`) that snapshots its in-scope terminals once a second, runs `rules.statusEvents`, batches 3 s and writes one `[Frame]` note into the Chief as a `system` delivery item; while that item is still queued (and not being written — a new `writing` flag set by the pump) later changes merge into it, so a busy Chief gets one up-to-date note. Terminals in an active `terminal_wait` are left out and their state is taken as seen when the wait ends. `~/.frame/lead.json` now holds `notes` beside `modes` (`getNotes` defaults to on, `setNotes`). Verified with a scratch host: a waited-on terminal produced no note, a permission prompt that turned into an agent exit merged into one note delivered only once the Chief went idle, its status message never appeared, and turning notes off stopped them.
+
+_Captured: 2026-12-06 · 1 file change_
+
+---
+
