@@ -11,6 +11,7 @@ const { FitAddon } = require('xterm-addon-fit');
 const { IPC } = require('../shared/ipcChannels');
 const { isServerTerminalId, adoptPlan, splitDesktopTerminalId } = require('../shared/serverRouting');
 const terminalInput = require('./terminalInput');
+const { bufferLineText } = require('../shared/promptAnswer');
 const themes = require('./themes');
 
 // Terminal theme for the current app theme (themes.js owns the palettes).
@@ -1011,7 +1012,7 @@ class TerminalManager {
    * lines dropped (lead-agent T09: the Chief reads local terminals from the
    * xterm that already holds them, plan D5). null for an unknown terminal.
    */
-  readScreenText(terminalId, lines = 60, { full = false } = {}) {
+  readScreenText(terminalId, lines = 60, { full = false, dropDim = false } = {}) {
     const instance = this.terminals.get(terminalId);
     if (!instance || !instance.terminal) return null;
     try {
@@ -1026,8 +1027,8 @@ class TerminalManager {
       const want = Math.max(1, Math.min(400, Number(lines) || 60));
       const out = [];
       for (let y = Math.max(0, bottom - want + 1); y <= bottom; y++) {
-        const line = buf.getLine(y);
-        out.push(line ? line.translateToString(true) : '');
+        // `dropDim`: without Claude's dim placeholder text, so a real draft shows.
+        out.push(bufferLineText(buf.getLine(y), { dropDim }));
       }
       while (out.length && !out[out.length - 1].trim()) out.pop();
       return out.join('\n');
@@ -1065,8 +1066,8 @@ class TerminalManager {
     });
 
     // The Chief asks for a local terminal's screen (lead-agent T09).
-    ipcRenderer.on(IPC.LEAD_SCREEN_REQUEST, (event, { requestId, terminalId, lines, full = false } = {}) => {
-      ipcRenderer.send(IPC.LEAD_SCREEN_REPLY, { requestId, text: this.readScreenText(terminalId, lines, { full: !!full }) });
+    ipcRenderer.on(IPC.LEAD_SCREEN_REQUEST, (event, { requestId, terminalId, lines, full = false, dropDim = false } = {}) => {
+      ipcRenderer.send(IPC.LEAD_SCREEN_REPLY, { requestId, text: this.readScreenText(terminalId, lines, { full: !!full, dropDim: !!dropDim }) });
     });
 
     // Receive output from specific terminal

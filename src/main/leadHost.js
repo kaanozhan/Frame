@@ -18,7 +18,7 @@
  *   status(id)                  → { status, agent, kind?, msg? }       (ptyManager.agentStatus)
  *   pasteMode(id)               → boolean
  *   lastUserInputAt(id)         → epoch ms | null
- *   readScreen(id, lines, { full }) → Promise<string|null>            (full: the whole screen, not up to the cursor)
+ *   readScreen(id, lines, { full, dropDim }) → Promise<string|null>   (full: the whole screen, not up to the cursor; dropDim: without dim cells)
  *   transcriptFor(id)           → Promise<string|null>                (a .jsonl path)
  *   write(id, data)
  *   orchestrationIds(projectPath) → Iterable<id>                       (conductor lanes, read-only)
@@ -67,6 +67,7 @@ const ANSWER_CONFIRM_MS = 5000; // after the keys: the status leaves approval, o
 const ANSWER_QUIET_MAX_MS = 60000; // how long an answer waits for the user to stop typing there
 const KEY_GAP_MS = 150;            // between arrow keys
 const ENTER_GAP_MS = 300;          // before Enter
+const DRAFT_RECHECK_MS = 1500;     // a note waiting on the user's unsent draft in the Chief looks again this often
 
 const TEMPLATE_DIR = path.join(__dirname, '../templates/lead');
 const PROTOCOL_FILE = path.join(__dirname, '../shared/leadProtocol.js');
@@ -306,6 +307,14 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     return item;
   }
 
+  /** Whether Claude's input box in a terminal holds text the user typed (its dim placeholder does not count). Unreadable → false. */
+  async function hasDraft(id) {
+    let text = null;
+    try { text = await adapter.readScreen(id, 40, { full: true, dropDim: true }); } catch (_) { text = null; }
+    const box = promptAnswer.inputDraft(text);
+    return !!(box && box.draft);
+  }
+
   /** The delivery-time check (rules.deliveryRefusal) with this host's facts. */
   function recheck(item, s = statusOf(item.targetId)) {
     const chief = byChiefId.get(item.chiefId);
@@ -349,6 +358,12 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (refusal) {
           settle(item, { outcome: 'cancelled', code: refusal.code, reason: refusal.reason });
           queues = rules.dequeue(queues, targetId);
+          continue;
+        }
+        // Frame's own items into the Chief (notes, Start queue) never join a
+        // message the user is still writing there, however long they pause.
+        if (item.system && targetId === item.chiefId && await hasDraft(targetId)) {
+          await sleep(DRAFT_RECHECK_MS);
           continue;
         }
         try {

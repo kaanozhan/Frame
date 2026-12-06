@@ -111,3 +111,33 @@ test('samePrompt compares question and option labels only', () => {
   assert.equal(A.samePrompt(p, { ...p, options: p.options.slice(1) }), false);
   assert.equal(A.samePrompt(p, null), false);
 });
+
+// ─── Claude's input box (follow-up: notes never join the user's unsent draft) ───
+
+const RULE_LINE = '─'.repeat(100);
+
+test('inputDraft: an empty box, a typed draft, a wrapped draft, and no box', () => {
+  assert.deepEqual(A.inputDraft(IDLE), { draft: '' }, 'the captured idle screen has an empty box');
+  const typed = ['⏺ Done.', '', RULE_LINE, '❯ tell the agent in blue to', '  also run the tests', RULE_LINE, '  ⏸ manual mode on · ? for shortcuts'].join('\n');
+  assert.deepEqual(A.inputDraft(typed), { draft: 'tell the agent in blue to\nalso run the tests' });
+  assert.equal(A.inputDraft(QUESTION), null, 'a choice prompt is not the input box');
+  assert.equal(A.inputDraft('plain shell $ '), null);
+  assert.equal(A.inputDraft(null), null);
+});
+
+test('bufferLineText drops dim cells: Claude\'s placeholder is dim, typed text is not', () => {
+  // A stand-in for an xterm IBufferLine: "❯ " normal, then the placeholder in dim.
+  const fakeLine = (cells) => ({
+    length: cells.length,
+    getCell: (x) => ({ getChars: () => cells[x][0], getWidth: () => 1, isDim: () => cells[x][1] }),
+    translateToString: () => cells.map((c) => c[0]).join('').replace(/\s+$/, '')
+  });
+  const placeholder = fakeLine([...'❯ '].map((c) => [c, false]).concat([...'Try "write a test"'].map((c) => [c, true])));
+  assert.equal(A.bufferLineText(placeholder), '❯ Try "write a test"');
+  assert.equal(A.bufferLineText(placeholder, { dropDim: true }), '❯');
+  const draft = fakeLine([...'❯ hello'].map((c) => [c, false]));
+  assert.equal(A.bufferLineText(draft, { dropDim: true }), '❯ hello');
+  const box = (line) => [RULE_LINE, A.bufferLineText(line, { dropDim: true }), RULE_LINE].join('\n');
+  assert.deepEqual(A.inputDraft(box(placeholder)), { draft: '' }, 'the placeholder is not a draft');
+  assert.deepEqual(A.inputDraft(box(draft)), { draft: 'hello' });
+});

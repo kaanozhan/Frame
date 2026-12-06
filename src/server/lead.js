@@ -68,9 +68,9 @@ function setup({ registerMethods, broadcast, terminals }) {
     status: (id) => pty.agentStatus(toLocalId(id)),
     pasteMode: (id) => pty.pasteMode(toLocalId(id)),
     lastUserInputAt: (id) => pty.getLastUserInputAt(toLocalId(id)),
-    readScreen: async (id, lines, { full = false } = {}) => {
+    readScreen: async (id, lines, { full = false, dropDim = false } = {}) => {
       const m = terminals.metaOf(id);
-      return m ? m.mirror.text({ lines, full: !!full }) : null;
+      return m ? m.mirror.text({ lines, full: !!full, dropDim: !!dropDim }) : null;
     },
     transcriptFor,
     write: (id, data) => pty.writeToTerminal(toLocalId(id), data),

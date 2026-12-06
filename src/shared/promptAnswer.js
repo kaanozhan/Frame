@@ -191,6 +191,46 @@ function answerKeys(selected, choice) {
   return keys;
 }
 
+/**
+ * One xterm buffer line as text (an IBufferLine from xterm or xterm-headless).
+ * `dropDim` leaves dim cells out: Claude draws the empty input box's
+ * placeholder ("Try \"write a test for <filepath>\"") and its ghost
+ * suggestions dim, while text the user typed is not — that is the only
+ * difference on screen.
+ */
+function bufferLineText(line, { dropDim = false } = {}) {
+  if (!line) return '';
+  if (!dropDim) return line.translateToString(true);
+  let out = '';
+  for (let x = 0; x < line.length; x++) {
+    const cell = line.getCell(x);
+    if (!cell || cell.getWidth() === 0) continue; // the second half of a wide character
+    out += cell.isDim() ? ' ' : (cell.getChars() || ' ');
+  }
+  return out.replace(/\s+$/, '');
+}
+
+/**
+ * What is typed in Claude's input box: the `❯` line between the last two
+ * full-width rules, and its wrapped lines. `{ draft }` ('' when empty), or
+ * null when the screen shows no input box. Read the screen with `dropDim`, or
+ * the placeholder reads as a draft.
+ */
+function inputDraft(screenText) {
+  if (typeof screenText !== 'string') return null;
+  const lines = screenText.split('\n');
+  let bottom = -1;
+  for (let i = lines.length - 1; i >= 0; i--) if (RULE.test(lines[i])) { bottom = i; break; }
+  if (bottom < 2) return null;
+  let top = -1;
+  for (let i = bottom - 1; i >= 0; i--) if (RULE.test(lines[i])) { top = i; break; }
+  if (top < 0 || !lines[top + 1].trimStart().startsWith(SELECTED)) return null;
+  const first = lines[top + 1].trimStart().slice(SELECTED.length);
+  const rest = lines.slice(top + 2, bottom);
+  const draft = [first, ...rest].map((l) => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean).join('\n');
+  return { draft };
+}
+
 /** Whether two reads show the same prompt (question and options; the selection may move). */
 function samePrompt(a, b) {
   if (!a || !b) return false;
@@ -198,4 +238,4 @@ function samePrompt(a, b) {
   return a.options.every((o, i) => o.label === b.options[i].label);
 }
 
-module.exports = { parsePrompt, choiceRefusal, answerKeys, samePrompt, KEY_DOWN, KEY_UP, KEY_ENTER };
+module.exports = { parsePrompt, choiceRefusal, answerKeys, samePrompt, bufferLineText, inputDraft, KEY_DOWN, KEY_UP, KEY_ENTER };

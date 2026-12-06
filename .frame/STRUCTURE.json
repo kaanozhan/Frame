@@ -4330,21 +4330,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 74,
+          "line": 75,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 79,
+          "line": 80,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 103,
+          "line": 104,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -4352,7 +4352,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 116,
+          "line": 117,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4361,7 +4361,7 @@
           ]
         }
       },
-      "sizeBytes": 69455,
+      "sizeBytes": 70294,
       "extraction": {
         "status": "parsed"
       },
@@ -4425,7 +4425,8 @@
           "params": [
             "terminalId",
             "lines",
-            "{ full = false } = {}"
+            "{ full = false",
+            "dropDim = false } = {}"
           ],
           "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
@@ -4527,7 +4528,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 15438,
+      "sizeBytes": 15475,
       "extraction": {
         "status": "parsed"
       },
@@ -22197,6 +22198,7 @@
         "shared/ipcChannels",
         "shared/serverRouting",
         "terminalInput",
+        "shared/promptAnswer",
         "themes",
         "workspaceSection",
         "os",
@@ -22204,31 +22206,31 @@
       ],
       "functions": {
         "getTerminalTheme": {
-          "line": 17,
+          "line": 18,
           "purpose": "Terminal theme for the current app theme (themes.js owns the palettes)."
         },
         "escapePathForShell": {
-          "line": 35,
+          "line": 36,
           "params": [
             "p"
           ]
         },
         "installGlobalDropGuard": {
-          "line": 51
+          "line": 52
         },
         "terminalName": {
-          "line": 66,
+          "line": 67,
           "params": [
             "n"
           ],
           "purpose": "A terminal's default name, number first (\"1st Terminal\", \"2nd Terminal\"):"
         },
         "closeCaller": {
-          "line": 78,
+          "line": 79,
           "purpose": "Where an unlabelled closeTerminal call came from: the first frames past"
         },
         "chiefFirst": {
-          "line": 88,
+          "line": 89,
           "params": [
             "a",
             "b"
@@ -22261,7 +22263,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 48289,
+      "sizeBytes": 48455,
       "extraction": {
         "status": "parsed"
       },
@@ -28693,7 +28695,7 @@
           ]
         }
       },
-      "sizeBytes": 6520,
+      "sizeBytes": 6557,
       "extraction": {
         "status": "parsed"
       },
@@ -28834,7 +28836,8 @@
       ],
       "depends": [
         "xterm-headless",
-        "xterm-addon-serialize"
+        "xterm-addon-serialize",
+        "shared/promptAnswer"
       ],
       "functions": {
         "loadXterm": {
@@ -28842,7 +28845,7 @@
           "purpose": "xterm-headless 5.3 decides it runs in Node from `typeof navigator`, at load."
         },
         "createMirror": {
-          "line": 34,
+          "line": 35,
           "params": [
             "{ cols = 80",
             "rows = 24",
@@ -28850,7 +28853,7 @@
           ]
         }
       },
-      "sizeBytes": 3881,
+      "sizeBytes": 4010,
       "extraction": {
         "status": "parsed"
       },
@@ -30834,6 +30837,8 @@
         "choiceRefusal",
         "answerKeys",
         "samePrompt",
+        "bufferLineText",
+        "inputDraft",
         "KEY_DOWN",
         "KEY_UP",
         "KEY_ENTER"
@@ -30899,8 +30904,23 @@
           ],
           "purpose": "The keys that move the selection from `selected` to `choice` and confirm it, one per write."
         },
+        "bufferLineText": {
+          "line": 201,
+          "params": [
+            "line",
+            "{ dropDim = false } = {}"
+          ],
+          "purpose": "One xterm buffer line as text (an IBufferLine from xterm or xterm-headless)."
+        },
+        "inputDraft": {
+          "line": 219,
+          "params": [
+            "screenText"
+          ],
+          "purpose": "What is typed in Claude's input box: the `❯` line between the last two"
+        },
         "samePrompt": {
-          "line": 195,
+          "line": 235,
           "params": [
             "a",
             "b"
@@ -30908,7 +30928,7 @@
           "purpose": "Whether two reads show the same prompt (question and options; the selection may move)."
         }
       },
-      "sizeBytes": 8702,
+      "sizeBytes": 10443,
       "extraction": {
         "status": "parsed"
       },
@@ -30916,7 +30936,9 @@
         "description": "bb8402388c31f881",
         "purposes": {
           "answerKeys": "947b78c2f50404b4",
+          "bufferLineText": "8998b7c7cfb34b3f",
           "choiceRefusal": "34fc7436bf861e85",
+          "inputDraft": "822646e7bbe931a7",
           "parseNumbered": "142749a498327f21",
           "parsePlain": "92b58499f0c9731b",
           "parsePrompt": "7e68d0ccc72d9766",
@@ -36391,7 +36413,7 @@
         "src/shared/promptAnswer"
       ],
       "functions": {},
-      "sizeBytes": 15044,
+      "sizeBytes": 16933,
       "extraction": {
         "status": "parsed"
       },
@@ -42157,6 +42179,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "fe7750c546b76bc067f4944fbc6a2ada4618d71e2ae201e63064036579d6b92b"
+    "revision": "99746ea96d61adc837995e53b3daf0a81496550b1ca360358d14305794c4e0d5"
   }
 }

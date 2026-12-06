@@ -58,13 +58,13 @@ function send(channel, payload) {
 }
 
 /** Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor. */
-function readScreen(terminalId, lines, { full = false } = {}) {
+function readScreen(terminalId, lines, { full = false, dropDim = false } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(null);
   const requestId = crypto.randomBytes(6).toString('hex');
   return new Promise((resolve) => {
     const timer = setTimeout(() => { screenWaiters.delete(requestId); resolve(null); }, SCREEN_TIMEOUT_MS);
     screenWaiters.set(requestId, (text) => { clearTimeout(timer); resolve(typeof text === 'string' ? text : null); });
-    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines, full: !!full });
+    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines, full: !!full, dropDim: !!dropDim });
   });
 }
 

@@ -96,3 +96,11 @@ _Captured: 2026-12-06 · 2 file changes_
 
 ---
 
+## Follow-up — Notes never join the user's unsent draft in the Chief
+
+The review after T12 found that a `[Frame]` note waited only for the Chief to be ready and the user to pause 4 s, so a long message the user was still writing in the Chief could get the note appended and submitted with it. Frame's own items into the Chief (notes, the Start-queue prompt) now wait until Claude's input box is empty. The box is read from the whole screen with dim cells left out: a capture on Claude Code 2.1.337 showed that the empty box's placeholder (`Try "write a test for <filepath>"`) is drawn dim (SGR 2) and typed text is not. That is the only difference on screen. Added `bufferLineText(line, { dropDim })` and `inputDraft(screen)` to `src/shared/promptAnswer.js` (tested), a `dropDim` read option in `terminalManager.readScreenText` and `screenMirror.text` (checked through a real mirror), and the draft wait in the leadHost pump.
+
+_Captured: 2026-12-07 · 7 file changes_
+
+---
+
