@@ -16,15 +16,20 @@ What changed:
   - A send to a plain shell always asks, full auto included.
   - `queue_start` honours `wait`.
   - The instructions no longer state the mode, and the limit test measures the session block.
+- **Follow-ups after review.**
+  - Notes and the Start-queue prompt wait for an empty Chief input box. Claude's placeholder is drawn dim, so reads use `dropDim`.
+  - An answer that leaves a lasting permission ("always allow", "switch to auto mode") asks the user in every mode.
+  - `test/leadHost.test.js` covers the host's behaviour on captured Claude screens.
 
 Why this path:
 - Reverses lead-agent's "send never answers prompts" by the user's decision, through its own action: text is still never typed into a menu.
 - Rejected: cards in both modes, opening agents in shared checkouts, a wait-only design, and ptyManager events (other specs' footprint).
 
-Result: 12 tasks, `npm test` passes (1,894). Verified against a real Claude Code 2.1.337: a Bash prompt answered "No", a two-question form answered through Submit, and the user's different pick delivered from a card. The renderer UI (chips, cards, notices) was not run in a live window.
+Result: 12 tasks plus 3 follow-ups, `npm test` passes (1,907). Verified against a real Claude Code 2.1.337: a Bash prompt answered "No", a two-question form answered through Submit, and the user's different pick delivered from a card. The renderer UI (chips, cards, notices) was not run in a live window.
 
 Rules for later work:
 - Read prompts with `readScreen(id, lines, { full: true })`: the cursor sits on the selected option.
+- Check Claude's input box with `{ full: true, dropDim: true }` and `inputDraft`.
 - Notes carry only Frame's own facts (`formatNote`), never terminal text.
 - Answering is pinned to Claude's observed TUI. Re-capture the screens (test/promptAnswer.test.js) when Claude's prompts change.
 
