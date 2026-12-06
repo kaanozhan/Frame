@@ -109,7 +109,7 @@ const CHAPTERS = [
             'Clone a repository from GitHub by its URL.',
             'Try the sample project — a small fictional codebase with specs, tasks and notes already filled in.'
           ] },
-          { p: 'The project switcher at the top of the sidebar shows the current project; its menu lists your other projects and ends with “+ Add a project…”. The Welcome screen that greets you when Frame starts has all four too.' }
+          { p: 'The project switcher at the top of the sidebar shows the current project. Its name opens the project\'s Home; the arrows beside it open the menu with “+ Add a project…” and your other projects. The Welcome screen that greets you when Frame starts has all four too.' }
         ],
         actions: [
           { id: 'project.add', label: 'Add a project' },
@@ -160,15 +160,17 @@ const CHAPTERS = [
       {
         id: 'projects.sidebar',
         title: 'The sidebar',
-        sketch: { kind: 'shell', focus: 'rail-views,sidebar-nav' },
+        sketch: { kind: 'shell', focus: 'sidebar-nav' },
         blocks: [
-          { p: 'The thin rail on the far left switches the sidebar between Projects, Files, Changes and GitHub {kbd:sidebar.github}.' },
-          { p: 'Projects is the project\'s own navigation, in two groups:' },
+          { p: 'The sidebar is one column for the project you are in, top to bottom: the project switcher, the project\'s own rows, its workspaces, and Settings and Help at the foot.' },
+          { p: 'The project\'s rows hold what belongs to the whole project:' },
           { list: [
-            'Work — Terminals.',
-            'Context — Specs and Tasks with their counts, and Sessions.'
+            'Needs you — every agent waiting for your answer or a yes, in any workspace, and the Chief\'s approvals; ready pull requests and queue reviews are listed below them.',
+            'Chief — the project\'s lead agent, on the machine named beside it.',
+            'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
+            'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'
           ] },
-          { p: 'Project Settings sits at the foot of that list. {kbd:panel.toggleSidebar} collapses the sidebar to the rail when you want the room back.' }
+          { p: 'Under the switcher, three tabs: Project (all of the above), Files (the file tree) and Changes (what changed, with its count) — Files and Changes always show the workspace you are in. Project settings is a row under the tiles. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: one color square per workspace, with a dot on the ones that need you or are working.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }
@@ -181,8 +183,8 @@ const CHAPTERS = [
         blocks: [
           { p: 'Settings are split by what they belong to.' },
           { list: [
-            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the foot of the sidebar\'s project navigation.',
-            'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from the gear at the foot of the rail.'
+            'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the Project settings row in the sidebar.',
+            'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from Settings at the foot of the sidebar.'
           ] }
         ],
         actions: [
@@ -279,11 +281,13 @@ const CHAPTERS = [
         title: 'Workspaces',
         sketch: { kind: 'workspaces', focus: 'local' },
         blocks: [
-          { p: 'A workspace is a branch with its own folder — a git worktree outside the repo — and its own terminals. Several agents can work on the same project at once, each on its branch, without touching each other\'s files.' },
+          { p: 'A workspace is a separate copy of the project on its own branch — a git worktree outside the repo — with its own terminals. Several agents can work on the same project at once, each in its workspace, without touching each other\'s files.' },
           { list: [
-            'The workspace switcher sits under the project. `main` is the project\'s own checkout; every other row is a workspace.',
-            'Picking one points the terminals, the file tree, Changes and sessions at that workspace\'s folder.',
-            'Local workspaces live on this Mac; Remote ones run on your own servers. The dot beside a row tells you when an agent there needs you.'
+            'Workspaces sit under the project\'s rows. The Project folder is the project\'s own checkout; every other row is a workspace: its color square and name, what it is doing, its ⎇ branch and the machine it runs on.',
+            'Rows group by status — Needs you, Working, Ready to merge, Idle. Machine groups them by where they run instead: this Mac, then each of your servers.',
+            'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.',
+            'The workspace you pick opens its actions under its row: Deliver — Review changes, Push, Create pull request, Merge — and This workspace — Send files to its server, Rename, Archive. Right-click any workspace for the same list.',
+            'Above the center, the workspace\'s header names it, its branch and its machine, and offers the next step as a button — Review changes, Create PR, Merge — with the rest under ⋯. Checks, beside its Terminals in the bar above them, shows its pull request.'
           ] },
           { note: 'Archiving a workspace removes its folder and keeps its branch, so it can be restored later.' }
         ],
@@ -296,7 +300,7 @@ const CHAPTERS = [
         title: 'New workspace',
         sketch: { kind: 'workspaces', focus: 'new' },
         blocks: [
-          { p: 'Open the workspace switcher and choose New workspace at the top, or press {kbd:workspace.new}.' },
+          { p: 'Press the + beside the project\'s name, or {kbd:workspace.new}.' },
           { list: [
             'Location: this Mac, or one of your connected servers. Frame remembers the last one you used for the project.',
             'New branch: Frame names it for you and creates it from the branch in Branch from, after a fetch.',
@@ -316,7 +320,8 @@ const CHAPTERS = [
         blocks: [
           { p: 'A server is a machine of yours — a Linux box, a second dev machine — that runs Frame Server. Workspaces there keep their terminals and agents running while this Mac sleeps or is away.' },
           { list: [
-            'Add server: the server button at the foot of the left rail, Add server… at the bottom of the workspace switcher, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
+            'Add server: + Add under Machines at the foot of the sidebar, File › Add Server…, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
+            'Machines lists this Mac and every server with its state in words — connected, Reconnecting…, Not connected. Click a server for Connect or Disconnect, Settings and updates, and Send files to the workspace you are in.',
             'Frame connects with your own `ssh`, so your keys, agent and `~/.ssh/config` apply. A host that asks for a typed password cannot be used.',
             'If Frame Server is missing or out of date there, the Servers dialog offers to install or update it, then runs a check-up of the agent CLIs, git and gh on that machine.',
             'Add as many servers as you like. Each one connects on its own; one going down never affects the others.'
@@ -332,11 +337,12 @@ const CHAPTERS = [
         title: 'Remote workspaces',
         sketch: { kind: 'workspaces', focus: 'remote,server' },
         blocks: [
-          { p: 'Under Remote, every server has its own section with its workspaces. A section opens and closes with a click; Frame remembers your choice per server.' },
+          { p: 'A workspace on a server names that server on its row. Group the desk by Machine to see each server\'s workspaces together, with Connect beside a server that is down.' },
           { list: [
             'Create one with New workspace and pick the server as its Location. If the server does not have the project yet, Frame sends its committed history there; uncommitted changes stay on this Mac.',
             'Terminals, the file tree, Changes and pull requests of a remote workspace work through its own server.',
-            'While a server is unreachable its workspaces show as offline and its terminals say they are reconnecting. Nothing falls back to this Mac, and the agents keep running there.'
+            'While a server is unreachable its workspaces show as offline and its terminals say they are reconnecting. Nothing falls back to this Mac, and the agents keep running there.',
+            'When files git leaves out — `.env` and the like — are on this Mac but not on the server, a banner under the workspace\'s header names them and Send files copies them. Send Files to Server… is in the Command Palette and in the server\'s menu under Machines too.'
           ] }
         ],
         actions: [
@@ -444,7 +450,7 @@ const CHAPTERS = [
         sketch: { kind: 'sessions' },
         claudeOnly: true,
         blocks: [
-          { p: 'Sessions {kbd:panel.toggleSessions} lists this project\'s past Claude Code conversations, newest first, read from Claude Code\'s own transcripts. Open it from Context › Sessions in the sidebar.' },
+          { p: 'Sessions {kbd:panel.toggleSessions} lists this project\'s past Claude Code conversations, newest first, read from Claude Code\'s own transcripts. Open it from the Sessions tile under the project in the sidebar.' },
           { p: 'Resume opens a new terminal and continues that conversation with `claude --resume`, so the agent comes back with its whole history. Home\'s Last Sessions card shows the three most recent, one click each.' },
           { note: 'Sessions are read from Claude Code\'s transcripts, so they cover Claude Code conversations only, and Home shows the Last Sessions card only while Claude Code is your agent.' }
         ],
@@ -563,7 +569,7 @@ const CHAPTERS = [
         sketch: { kind: 'plugins' },
         claudeOnly: true,
         blocks: [
-          { p: 'Plugins extend Claude Code with skills, commands and agents. The Plugins button at the foot of the rail lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
+          { p: 'Plugins extend Claude Code with skills, commands and agents. Plugins, at the foot of the sidebar, lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
           { list: [
             'Install hands off to the agent: Frame types `/plugin install <name>` into the active terminal, so the install runs — and asks anything it needs to — where you can see it.',
             'Once installed, the switch on a plugin enables or disables it, so a skill you only need sometimes can stay installed and off.'
@@ -638,7 +644,7 @@ const CHAPTERS = [
         title: 'Frame Settings',
         sketch: { kind: 'settings', focus: 'frame' },
         blocks: [
-          { p: 'Frame Settings {kbd:settings.open} — the gear at the foot of the rail — holds what belongs to Frame on this machine rather than to a project:' },
+          { p: 'Frame Settings {kbd:settings.open} — Settings at the foot of the sidebar — holds what belongs to Frame on this machine rather than to a project:' },
           { list: [
             'Appearance — the interface size.',
             'Privacy & Analytics — anonymous usage stats (app version and OS only, never code, paths or prompts) and local crash dumps, each with its own switch.',
@@ -654,7 +660,7 @@ const CHAPTERS = [
         title: 'Send feedback',
         sketch: { kind: 'feedback' },
         blocks: [
-          { p: 'Found a bug or want something changed? Send Feedback — the speech-bubble button at the foot of the rail, or Help › Send Feedback… — offers three kinds:' },
+          { p: 'Found a bug or want something changed? Send Feedback — Feedback at the foot of the sidebar, or Help › Send Feedback… — offers three kinds:' },
           { list: [
             'Bug — a GitHub issue draft, with your Frame version and OS filled in.',
             'Feature idea — a GitHub discussion draft under Ideas.',
@@ -669,9 +675,9 @@ const CHAPTERS = [
       {
         id: 'frame.guide',
         title: 'Open this guide',
-        sketch: { kind: 'shell', focus: 'rail-guide' },
+        sketch: { kind: 'shell', focus: 'foot-help' },
         blocks: [
-          { p: 'This guide is always one click away: the question-mark button at the very bottom of the rail, Help › How to Use Frame, or "How to Use Frame" in the Command Palette.' },
+          { p: 'This guide is always one click away: Help at the foot of the sidebar, Help › How to Use Frame, or "How to Use Frame" in the Command Palette.' },
           { p: 'The start screen with its project shortcuts — the one Frame opens on when you have no projects yet — is under Help › Start with a Project.' }
         ],
         actions: [

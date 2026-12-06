@@ -11,6 +11,15 @@
   overflow: hidden;
 }
 
+/* As a center page (sidebar-redesign-agent-desk T05) the panel fills the
+   hosted slot; its own sections scroll, so the slot itself does not. */
+.terminal-content.hosted-github > [data-sidebar-tab-content="github"] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 8px;
+}
+
 #github-panel {
   flex: 1;
   min-height: 0;

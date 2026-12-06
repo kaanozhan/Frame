@@ -344,6 +344,12 @@ function init() {
     onRestored: (ws, result) => newWorkspaceModal.runSetupThenAgent({ setupScript: result && result.setupScript, openAgent: false })
   });
   workspaceSection.init();
+  // The sidebar's Needs you row (sidebar-redesign-agent-desk): reads the
+  // workspace list, the Chief, PR state and the queue, so it starts after them.
+  require('./needsYou').init();
+  // Machines under the desk: this Mac and every saved server, with its state
+  // in words and a menu (sidebar-redesign-agent-desk T10).
+  require('./machinesBar').init();
 
   // Setup button handlers
   setupButtonHandlers();
@@ -433,50 +439,53 @@ function setupButtonHandlers() {
     fileTreeUI.refreshFileTree();
   });
 
-  // Sidebar activity rail (Projects / Files / Changes / GitHub). Bound to the
-  // button, not e.target — clicks land on the inner SVG/path otherwise.
-  document.querySelectorAll('.sidebar-tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => revealSidebarTab(btn.dataset.sidebarTab));
-  });
-
-  // The foot of the sidebar rail — Plugins, Feedback, then Frame Settings:
-  // each a modal (pluginsPanel, feedbackPanel, frameSettingsModal), not a
-  // view — hence no .sidebar-tab-btn on the buttons. All three toggle.
-  const addServerBtn = document.getElementById('add-server-btn');
-  if (addServerBtn) {
-    addServerBtn.addEventListener('click', () => commandRegistry.runById('server.add'));
-    tooltip.attach(addServerBtn, 'Add Server (Cmd+Alt+N)', { placement: 'right' });
-  }
-  const pluginsBtn = document.getElementById('plugins-btn');
-  if (pluginsBtn) {
-    pluginsBtn.addEventListener('click', () => pluginsPanel.toggle());
-    tooltip.attach(pluginsBtn, 'Plugins', { placement: 'right' });
-  }
-  const feedbackBtn = document.getElementById('feedback-btn');
-  if (feedbackBtn) {
-    feedbackBtn.addEventListener('click', () => feedbackPanel.toggle());
-    // Outboard of the rail, like the spec-driven hint anchors.
-    tooltip.attach(feedbackBtn, 'Send Feedback', { placement: 'right' });
-  }
-
-  // Frame's own settings, from the gear at the foot of the rail (where the
-  // app menu entry and Cmd+, also land); toggles, so a second click closes
-  // it. The project's settings are a row in the project
-  // nav (dock-panel-readonly-views spec), running `settings.openProject`.
+  // The sidebar's foot (sidebar-redesign-agent-desk; the icon rail retired):
+  // Settings is Frame's own settings (the app menu entry and Cmd+, land there
+  // too) and toggles; Help is How to Use Frame, the same registered command
+  // as Help › How to Use Frame and the palette (how-to-use-frame-guide);
+  // Plugins and Feedback open their modals. Add Server lives
+  // with the machines (machinesBar.js), File ▸ Add Server… and ⌘⌥N.
   const frameSettingsBtn = document.getElementById('frame-settings-btn');
   if (frameSettingsBtn) {
     frameSettingsBtn.addEventListener('click', () => frameSettingsModal.toggle());
-    tooltip.attach(frameSettingsBtn, 'Frame Settings (Cmd+,)', { placement: 'right' });
+    tooltip.attach(frameSettingsBtn, 'Frame Settings (Cmd+,)', { placement: 'top' });
   }
-
-  // How to Use Frame, the last button at the rail's foot (under the gear).
-  // Runs the same registered command as Help › How to Use Frame and the
-  // palette (how-to-use-frame-guide spec).
   const guideBtn = document.getElementById('guide-btn');
   if (guideBtn) {
     guideBtn.addEventListener('click', () => commandRegistry.runById('help.guide'));
-    tooltip.attach(guideBtn, 'How to Use Frame', { placement: 'right' });
+    tooltip.attach(guideBtn, 'How to Use Frame', { placement: 'top' });
   }
+  const pluginsBtn = document.getElementById('plugins-btn');
+  if (pluginsBtn) {
+    pluginsBtn.addEventListener('click', () => commandRegistry.runById('plugins.open'));
+    tooltip.attach(pluginsBtn, 'Claude Code plugins', { placement: 'top' });
+  }
+  const feedbackBtn = document.getElementById('feedback-btn');
+  if (feedbackBtn) {
+    feedbackBtn.addEventListener('click', () => commandRegistry.runById('feedback.open'));
+    tooltip.attach(feedbackBtn, 'Send feedback about Frame', { placement: 'top' });
+  }
+  setupSidebarStrip();
+
+  // The sidebar's view tabs: Project · Files · Changes.
+  document.querySelectorAll('.sidebar-tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => revealSidebarTab(btn.dataset.sidebarTab));
+  });
+  // The Changes tab carries the number of changed files in the selected
+  // workspace; gitChangesPanel handles the push first, then this reads it.
+  const changesCountEl = document.getElementById('sidebar-changes-count');
+  if (changesCountEl) {
+    ipcRenderer.on(IPC.GIT_STATUS_DATA, () => setTimeout(() => {
+      const n = gitChangesPanel.getOrderedFiles().length;
+      changesCountEl.textContent = String(n);
+      changesCountEl.hidden = !n;
+    }, 0));
+  }
+
+  // The collapsed strip's expand button: the same command as ⌘B and the
+  // header's layout toggle.
+  const stripExpand = document.getElementById('sidebar-strip-expand');
+  if (stripExpand) stripExpand.addEventListener('click', () => commandRegistry.runById('panel.toggleSidebar'));
 
   // Theme toggle now lives in the top bar and is wired by terminalTabBar,
   // which renders it and already owns the boot-time theme restore
@@ -487,15 +496,56 @@ function setupButtonHandlers() {
   // active project and opens a dropdown to switch project without leaving
   // the view.
   const currentProjectNameEl = document.getElementById('sidebar-current-project-name');
+  const avatarEl = document.getElementById('sidebar-project-avatar');
   const renderCurrentProject = () => {
     if (!currentProjectNameEl) return;
     const path = state.getProjectPath();
     const name = path ? (path.split('/').pop() || path.split('\\').pop()) : null;
     currentProjectNameEl.textContent = name || 'No project';
+    if (avatarEl) avatarEl.textContent = name ? name.charAt(0).toUpperCase() : '·';
   };
   state.onProjectChange(renderCurrentProject);
   renderCurrentProject();
   setupProjectSwitcher();
+
+  // The rest of the switcher row (sidebar-redesign-agent-desk): the
+  // project's name opens its Home (the overview Home always was), search
+  // opens the palette's jump list, + creates a workspace — each a registered
+  // command, so the shortcut, the menu and this button agree.
+  const homeBtn = document.getElementById('sidebar-project-home');
+  if (homeBtn) homeBtn.addEventListener('click', () => commandRegistry.runById('lane.home'));
+  const searchBtn = document.getElementById('sidebar-search-btn');
+  if (searchBtn) {
+    searchBtn.addEventListener('click', () => commandRegistry.runById('palette.open'));
+    tooltip.attach(searchBtn, 'Search projects, terminals, specs and commands (Cmd+P)', { placement: 'bottom' });
+  }
+  const newWsBtn = document.getElementById('sidebar-new-workspace-btn');
+  if (newWsBtn) {
+    newWsBtn.addEventListener('click', () => commandRegistry.runById('workspace.new'));
+    tooltip.attach(newWsBtn, 'New workspace (Cmd+Shift+N)', { placement: 'bottom' });
+  }
+}
+
+/**
+ * The collapsed strip's view and foot buttons (sidebar-redesign-agent-desk
+ * review): `tab:<name>` opens the sidebar on that tab, `frame-settings`
+ * toggles Frame Settings, anything else is a registered command.
+ */
+function setupSidebarStrip() {
+  const strip = document.getElementById('sidebar-strip');
+  if (!strip) return;
+  strip.querySelectorAll('.strip-btn').forEach((btn) => {
+    tooltip.attach(btn, btn.getAttribute('title'), { placement: 'right' });
+    btn.removeAttribute('title');
+  });
+  strip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.strip-btn');
+    if (!btn) return;
+    const what = btn.dataset.strip;
+    if (what.startsWith('tab:')) revealSidebarTab(what.slice(4));
+    else if (what === 'frame-settings') frameSettingsModal.toggle();
+    else commandRegistry.runById(what);
+  });
 }
 
 /**
@@ -598,6 +648,25 @@ function setupProjectSwitcher() {
       });
     }
 
+    // The project's own settings close the menu (sidebar-redesign-agent-desk
+    // D5): they belong to the project, so they sit with it rather than in
+    // the sidebar's foot, which is Frame's.
+    if (active) {
+      const sep2 = document.createElement('div');
+      sep2.className = 'sidebar-project-menu-sep';
+      menu.appendChild(sep2);
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.className = 'sidebar-project-menu-item sidebar-project-menu-settings';
+      settings.setAttribute('role', 'menuitem');
+      settings.innerHTML = '<span class="sidebar-project-menu-item-name">Project settings…</span>';
+      settings.addEventListener('click', () => {
+        close();
+        commandRegistry.runById('settings.openProject');
+      });
+      menu.appendChild(settings);
+    }
+
     menu.hidden = false;
     // Open at the top, where "Add a project" is — a refresh while open keeps
     // the user's scroll.
@@ -674,6 +743,14 @@ function setupUpdateDot() {
  * commands so they don't try to focus an element inside a hidden container.
  */
 function revealSidebarTab(tabName) {
+  // GitHub is a page in the center (sidebar-redesign-agent-desk T05):
+  // `sidebar.github`, View › GitHub and its tile land there. Files and
+  // Changes stay sidebar tabs.
+  if (tabName === 'github') {
+    const ui = require('./terminal').getMultiTerminalUI();
+    if (ui) ui.showHostedView(tabName);
+    return;
+  }
   if (!sidebarResize.isVisible()) {
     sidebarResize.show();
     terminal.fitTerminal();
@@ -682,6 +759,8 @@ function revealSidebarTab(tabName) {
     btn.classList.toggle('active', btn.dataset.sidebarTab === tabName);
   });
   document.querySelectorAll('[data-sidebar-tab-content]').forEach((el) => {
+    // A view hosted in the center is not the sidebar's to hide.
+    if (el.classList.contains('hosted-inline')) return;
     el.style.display = el.dataset.sidebarTabContent === tabName ? '' : 'none';
   });
   // The current-project switcher is THE project selector on every tab
@@ -1058,6 +1137,20 @@ function registerCommands() {
       const ws = require('./workspaceSection').selectedWorkspace();
       if (ws) require('./workspacePr').abortUpdate(ws);
     }
+  });
+  r({
+    // The files git leaves out (.env…), to the selected server workspace —
+    // the action that used to live only in the row's ⋯ menu
+    // (sidebar-redesign-agent-desk). The header's banner and the machine
+    // chips offer it too.
+    id: 'workspace.sendFiles',
+    title: 'Send Files to Server…',
+    category: 'Workspace',
+    when: () => {
+      const ws = require('./workspaceSection').selectedWorkspace();
+      return !!(ws && ws.location === 'server');
+    },
+    run: () => require('./workspaceHeader').sendFilesToSelected()
   });
   r({
     id: 'workspace.push',

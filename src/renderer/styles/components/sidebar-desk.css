@@ -1,0 +1,549 @@
+/* ==================== SIDEBAR — AGENT DESK (sidebar-redesign-agent-desk) ====================
+   One panel card, top to bottom: the project switcher row, the project rows
+   (Needs you, Chief, Queue, Specs · Tasks · Sessions · GitHub), the
+   workspaces, the machines and the foot (Settings, Help, ⋯). While the
+   sidebar is collapsed the panel hides and the strip beside it shows each
+   workspace as its color square. Tokens only, so every theme follows. */
+
+/* The panel scrolls as one column when a long workspace list outgrows it;
+   the foot stays at the bottom. */
+.sidebar-panel {
+  gap: 2px;
+}
+
+/* ───────── View tabs: Project · Files · Changes ─────────
+   Under the switcher. On Files and Changes the tree or the change list fills
+   the panel; the project rows, workspaces and machines are the Project tab. */
+.sidebar-views {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+.sidebar-view-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.sidebar-view-tab:hover { color: var(--text-primary); }
+.sidebar-view-tab.active { background: var(--selected-bg); color: var(--selected-fg); }
+.sidebar-view-tab:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.sidebar-view-count { padding: 0 5px; border-radius: 999px; background: var(--bg-hover); font-size: 10.5px; line-height: 15px; }
+.sidebar-view-count[hidden] { display: none; }
+
+#sidebar:not([data-sidebar-tab="projects"]) #project-rows,
+#sidebar:not([data-sidebar-tab="projects"]) #workspace-section,
+#sidebar:not([data-sidebar-tab="projects"]) #machines-bar { display: none; }
+.sidebar-panel > [data-sidebar-tab-content="files"],
+.sidebar-panel > [data-sidebar-tab-content="changes"] { margin-top: 8px; }
+
+/* ───────── Project rows ───────── */
+.project-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.desk-row-wrap { position: relative; }
+.desk-row-wrap[hidden] { display: none; }
+
+/* A project row: icon, label, a note or badge on the right. Needs you and
+   the Chief draw it as a button; the Queue row is the row itself (it is
+   also a drop target). */
+.desk-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.desk-row-btn,
+.desk-queue-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desk-row-btn:hover,
+.desk-queue-row:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-row-btn:focus-visible,
+.desk-queue-row:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.desk-queue-row.on { background: var(--bg-tertiary); color: var(--text-primary); }
+.desk-queue-row.queue-drop-over { box-shadow: inset 0 0 0 1px var(--accent-primary); }
+
+.desk-row-icon { flex: none; display: inline-flex; color: var(--text-tertiary); }
+.desk-row-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-row-note { flex: none; font-size: 11.5px; color: var(--text-tertiary); }
+.desk-queue-row .project-nav-review { color: var(--warning-ink); }
+
+.desk-row-more {
+  flex: none;
+  width: 24px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+.desk-row-more:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-row-more[aria-expanded="true"] { color: var(--text-primary); }
+
+.desk-badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  box-sizing: border-box;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.desk-badge[hidden] { display: none; }
+.desk-badge.approval { background: var(--error); color: var(--bg-deep); }
+.desk-badge.input { background: var(--warning); color: var(--bg-deep); }
+
+/* Specs · Tasks · Sessions · GitHub: two by two. */
+.desk-proj-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.desk-proj-tile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.desk-proj-tile svg { flex: none; color: var(--text-tertiary); }
+.desk-proj-tile:hover { background: var(--bg-hover); color: var(--text-primary); }
+.desk-proj-tile:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.desk-proj-tile.on { background: var(--bg-tertiary); border-color: var(--border-strong); color: var(--text-primary); }
+.desk-tile-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.desk-tile-count { flex: none; font-size: 11px; color: var(--text-tertiary); }
+.desk-tile-count[hidden] { display: none; }
+
+/* Project settings sits under the tiles, a row like the Queue. */
+.desk-settings-row { margin-top: 4px; }
+
+/* The project nav no longer carries its old group margins. */
+.desk-project-nav { margin: 0; }
+
+/* ───────── Needs you popover ───────── */
+.needs-you-btn.has-items .desk-row-label { color: var(--text-primary); }
+
+.needs-you-pop {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  z-index: 60;
+  width: max(100%, 300px);
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid var(--menu-border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+.needs-you-pop[hidden] { display: none; }
+
+.needs-you-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 17px;
+  text-align: left;
+  cursor: pointer;
+}
+.needs-you-item:hover,
+.needs-you-item:focus-visible { background: var(--menu-hover); outline: none; }
+.needs-you-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: currentColor; }
+.needs-you-text { display: flex; flex-direction: column; min-width: 0; }
+.needs-you-label { font-weight: 600; }
+.needs-you-detail { color: var(--text-secondary); }
+.needs-you-sep {
+  margin: 4px 8px 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--menu-separator);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.needs-you-empty { margin: 0; padding: 8px 10px; font-size: 12px; line-height: 18px; color: var(--text-secondary); }
+
+/* ───────── Workspaces (the desk) ─────────
+   The desk takes the panel's free height; its list scrolls inside it, so
+   the machines and the foot below always stay in reach. */
+.workspace-section.desk {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+}
+.workspace-section.desk[hidden] { display: none; }
+
+.desk-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 4px 8px;
+}
+.desk-head-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+.desk-head-gap { flex: 1; }
+
+.desk-help-btn {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+.desk-help-btn:hover,
+.desk-help-btn[aria-expanded="true"] { color: var(--text-primary); border-color: var(--text-tertiary); }
+
+.desk-help-note {
+  flex: none;
+  margin: 0 4px 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 17px;
+}
+.desk-help-note p { margin: 0; }
+.desk-help-note p + p { margin-top: 6px; }
+.desk-help-note b { color: var(--text-primary); font-weight: 600; }
+
+.desk-toggle {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+}
+.desk-toggle-btn {
+  padding: 0 7px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  font: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.desk-toggle-btn:hover { color: var(--text-primary); }
+.desk-toggle-btn.on { background: var(--selected-bg); color: var(--selected-fg); }
+
+.workspace-section.desk .desk-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.desk-group { display: flex; flex-direction: column; gap: 1px; }
+
+.desk-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+  padding: 0 4px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.desk-group-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.desk-group-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.desk-group-count { flex: 1; font-weight: 400; color: var(--text-tertiary); }
+.desk-group-head .ws-group-link { margin-left: auto; }
+
+/* Rows in the desk: the selected one gets the active fill and an accent edge. */
+.workspace-section.desk .ws-row { border-radius: var(--radius-sm); }
+
+.desk-empty { padding: 4px 8px 8px; }
+
+/* ───────── Machines ───────── */
+.machines-bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.machines-bar[hidden] { display: none; }
+.machines-head { padding: 0 4px 0 8px; }
+
+.machines-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.machine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.machine-chip.local { cursor: default; }
+.machine-chip:not(.local):hover,
+.machine-chip[aria-expanded="true"] { background: var(--bg-hover); color: var(--text-primary); }
+.machine-chip:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.machine-chip svg { flex: none; color: var(--text-tertiary); }
+.machine-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+.machine-chip.up .machine-dot { background: var(--accent-primary); }
+.machine-chip.busy .machine-dot { background: var(--warning); }
+.machine-chip.setup .machine-dot { background: var(--warning); }
+.machine-chip.off { border-style: dashed; }
+.machine-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.machine-state { flex: none; color: var(--text-tertiary); }
+.machine-chip.busy .machine-state,
+.machine-chip.setup .machine-state { color: var(--warning-ink); }
+.machine-add { color: var(--text-tertiary); border-style: dashed; }
+
+.machines-menu { min-width: 220px; }
+.machines-menu-head {
+  padding: 6px 12px 4px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+/* ───────── Foot ───────── */
+.sidebar-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+
+.sidebar-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.sidebar-foot-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-foot-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+
+
+/* The update banner sits above the foot, not under it. */
+.sidebar-panel > .sidebar-update-banner { margin-top: 8px; }
+
+/* ───────── Collapsed strip ───────── */
+.sidebar-strip {
+  display: none;
+}
+
+#sidebar.collapsed .sidebar-strip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 40px;
+  padding: 8px 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.sidebar-strip-expand {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.sidebar-strip-expand:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-strip-expand:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+
+.sidebar-strip-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.sidebar-strip-items:empty { display: none; }
+
+.strip-ws {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.strip-ws:hover { background: var(--bg-hover); }
+.strip-ws:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.strip-ws.on { background: var(--bg-tertiary); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.strip-ws .ws-swatch { width: 12px; height: 12px; margin: 0; }
+.strip-ws .ws-home { margin: 0; }
+.strip-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--bg-secondary);
+}
+
+/* ───────── Folding (sidebar-redesign-agent-desk review) ─────────
+   "Workspaces" folds the whole list; each group heading folds its rows. */
+.desk-fold { cursor: pointer; }
+.desk-chev { flex: none; transition: transform 0.12s ease; color: var(--text-tertiary); }
+.desk-fold.folded .desk-chev { transform: rotate(-90deg); }
+button.desk-head-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+}
+button.desk-head-label:hover { color: var(--text-primary); }
+.desk-fold:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; border-radius: var(--radius-sm); }
+.desk-group-head.desk-fold { padding-left: 2px; border-radius: var(--radius-sm); }
+.desk-group-head.desk-fold:hover { background: var(--bg-hover); }
+
+/* The foot wraps rather than clips when the sidebar is narrow. */
+.sidebar-foot { flex-wrap: wrap; }
+
+/* ───────── Collapsed strip: views and foot ───────── */
+.sidebar-strip-views,
+.sidebar-strip-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.sidebar-strip-foot { margin-top: auto; }
+.strip-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.strip-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.strip-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }

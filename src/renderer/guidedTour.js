@@ -10,7 +10,7 @@
  * It never blocks the app. The overlay takes no clicks except on the card, so
  * a highlighted button still works and nothing else is locked while the tour
  * is open. It never navigates either: every target lives in the header, the
- * rail or the sidebar nav.
+ * sidebar or the center's top bar.
  *
  * Targets are looked up again on every reposition rather than held: the top
  * bar rewrites its chips on each render, so an element kept from the start of
@@ -61,8 +61,9 @@ let loggedMissing = new Set();
 
 /**
  * @param {object} [opts]
- * @param {Function} [opts.revealProjectsTab]  open the sidebar on its Projects
- *   tab (index.js's revealSidebarTab), so a nav row can be measured
+ * @param {Function} [opts.revealProjectsTab]  open the sidebar if it is
+ *   collapsed (index.js's revealSidebarTab('projects')), so a project row
+ *   can be measured
  */
 function init(opts = {}) {
   // Init-once, like every other surface in the renderer: a reload must not
@@ -237,10 +238,10 @@ function isVisible(el) {
 /**
  * The step's first usable target, with its entry.
  *
- * A target on screen always wins. A nav-row target that exists but is hidden
- * — sidebar collapsed, another rail tab showing, its group collapsed — counts
- * as usable too: with `reveal` the nav is opened and the row measured again;
- * without it (the availability check) it is reported without touching the UI.
+ * A target on screen always wins. A project-row target that exists but is
+ * hidden — the sidebar collapsed to its strip — counts as usable too: with
+ * `reveal` the sidebar is opened and the row measured again; without it (the
+ * availability check) it is reported without touching the UI.
  */
 function resolveTarget(step, { reveal = false } = {}) {
   for (const target of step.targets) {

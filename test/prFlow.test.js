@@ -42,6 +42,8 @@ test('mapPrView: state, checks and readiness', () => {
     statusCheckRollup: [{ name: 't', status: 'COMPLETED', conclusion: 'SUCCESS' }], comments: [{}, {}] };
   const pr = mapPrView(green);
   assert.equal(pr.state, 'open');
+  assert.equal(pr.title, '', 'no title from gh reads as empty');
+  assert.equal(mapPrView({ ...green, title: 'Queue: review and PR' }).title, 'Queue: review and PR');
   assert.equal(pr.comments, 2);
   assert.equal(pr.ready, true);
 

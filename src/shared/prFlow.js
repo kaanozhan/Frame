@@ -39,9 +39,11 @@ function checksSummary(rollup) {
 }
 
 /**
- * `gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,
+ * `gh pr view --json number,title,url,state,isDraft,mergeable,mergeStateStatus,
  * reviewDecision,statusCheckRollup,comments,…` → the row's PR state.
  * `ready` means: open, not a draft, mergeable, no failing or pending checks.
+ * `title` is what the sidebar row shows beside the number
+ * (sidebar-redesign-agent-desk D12); '' when gh did not send one.
  */
 function mapPrView(json) {
   if (!json || typeof json !== 'object' || !json.number) return null;
@@ -51,6 +53,7 @@ function mapPrView(json) {
   const mergeable = String(json.mergeable || '').toUpperCase() === 'MERGEABLE';
   return {
     number: json.number,
+    title: typeof json.title === 'string' ? json.title : '',
     url: json.url || null,
     state,
     checks,

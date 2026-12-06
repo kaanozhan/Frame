@@ -28,7 +28,7 @@ const pollGate = require('./pollGate');
 const logger = require('./logger');
 
 const POLL_MS = 3 * 60 * 1000;
-const PR_FIELDS = 'number,url,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,comments,headRefName,baseRefName';
+const PR_FIELDS = 'number,title,url,state,isDraft,mergeable,mergeStateStatus,reviewDecision,statusCheckRollup,comments,headRefName,baseRefName';
 
 let mainWindow = null;
 let watchedProject = null;

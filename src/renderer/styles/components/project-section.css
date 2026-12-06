@@ -133,6 +133,91 @@
   transform: rotate(180deg);
 }
 
+/* ── The switcher row (sidebar-redesign-agent-desk) ──
+   The project's name (avatar letter, name, "Project" under it) opens Home;
+   the arrows beside it open the project menu; search and + New workspace
+   close the row. The arrows keep #sidebar-current-project, the button the
+   menu code binds. */
+.sidebar-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 0;
+}
+
+.sidebar-project-home {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.sidebar-project-home:hover { background: var(--bg-hover); }
+.sidebar-project-home:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+
+.sidebar-project-avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sidebar-project-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 15px;
+}
+.sidebar-project-home .sidebar-current-project-name { font-size: 13px; font-weight: 600; }
+.sidebar-project-home .sidebar-current-project-label { font-size: 9px; }
+
+.sidebar-current-project.sidebar-project-chevron {
+  flex: none;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+  background: transparent;
+  border-color: transparent;
+}
+.sidebar-current-project.sidebar-project-chevron:hover { background: var(--bg-hover); border-color: transparent; }
+.sidebar-current-project.sidebar-project-chevron[aria-expanded="true"] { border-color: var(--accent-primary); }
+.sidebar-project-chevron[aria-expanded="true"] .sidebar-current-project-caret { transform: none; }
+
+.sidebar-row-icon-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.sidebar-row-icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-row-icon-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.sidebar-row-icon-btn.primary { background: var(--accent-primary); color: var(--bg-deep); }
+.sidebar-row-icon-btn.primary:hover { background: var(--accent-secondary); color: var(--bg-deep); }
+
+.sidebar-project-menu-settings { color: var(--text-secondary); }
+
 /* Dropdown menu of projects to switch to. */
 .sidebar-project-menu {
   position: absolute;

@@ -13,7 +13,12 @@
  *   'panel'     — a legacy side panel (Claude) mounted inline in the center;
  *                 which one is in _activePanelKey (retire-rail-and-panels
  *                 spec). Prompts / Activity / Feedback live in the dock
- *                 (dock.js) and GitHub in the sidebar's rail, not here.
+ *                 (dock.js).
+ *   'files' / 'changes' / 'github'
+ *               — elements that used to be sidebar tabs, hosted in the
+ *                 center (HOSTED_VIEWS, sidebar-redesign-agent-desk D10)
+ *   'checks'    — the selected workspace's pull request and checks
+ *                 (workspaceChecks.js)
  */
 
 
@@ -45,6 +50,23 @@ const PANEL_REGISTRY = {
   sessions: { elementId: 'sessions-panel', module: () => require('./sessionsPanel') }
 };
 
+// Workspace views and the GitHub page, hosted in the center
+// (sidebar-redesign-agent-desk D10). Each is an element that already exists
+// in index.html, bound by id at init by its own module (fileTreeUI,
+// gitChangesPanel, githubPanel). While it is the surface it moves into the
+// content area; any other surface hands it back to the slot it came from.
+// Moved, never cloned or rebuilt, so the listeners its module bound survive.
+// PANEL_REGISTRY's contract (route back when the element loses `.visible`)
+// does not fit these modules, hence a registry of its own. `show` runs on
+// every mount, the way a revealed sidebar tab used to refresh.
+const HOSTED_VIEWS = {
+  github: {
+    selector: '[data-sidebar-tab-content="github"]',
+    show: () => require('./githubPanel').show(),
+    hide: () => require('./githubPanel').hide()
+  }
+};
+
 class MultiTerminalUI {
   constructor(containerId) {
     this.container = document.getElementById(containerId);
@@ -65,6 +87,9 @@ class MultiTerminalUI {
     this._mountedPanelKey = null;   // Which panel element currently lives in the center
     this._panelHome = new Map();    // panel key -> original DOM parent
     this._panelObserver = null;     // watches the mounted panel's own close
+    this._mountedHostedKey = null;  // Which HOSTED_VIEWS entry currently lives in the center
+    this._hostedEls = new Map();    // hosted key -> its element
+    this._hostedHome = new Map();   // hosted key -> { parent, display } it returns to
 
     this._setup();
   }
@@ -84,8 +109,16 @@ class MultiTerminalUI {
     this.contentContainer = document.createElement('div');
     this.contentContainer.className = 'terminal-content';
 
+    // The selected workspace's header (sidebar-redesign-agent-desk T12):
+    // above the top bar, shown only while a workspace surface is.
+    const headerContainer = document.createElement('div');
+    headerContainer.className = 'workspace-header-container';
+    headerContainer.hidden = true;
+
+    this.container.appendChild(headerContainer);
     this.container.appendChild(tabBarContainer);
     this.container.appendChild(this.contentContainer);
+    require('./workspaceHeader').mount(headerContainer);
 
     // Lane activity detection needs the manager to read xterm buffers
     laneStatus.init(this.manager);
@@ -117,6 +150,8 @@ class MultiTerminalUI {
     this.tabBar.onDropSpecDrawer = () => this.dropSpecDrawer();
     this.tabBar.onEnterTaskDrawer = () => this.enterTaskDrawer();
     this.tabBar.onDropTaskDrawer = () => this.dropTaskDrawer();
+    // Changes · Files · Checks chips (sidebar-redesign-agent-desk D1).
+    this.tabBar.onShowView = (key) => this.showWorkspaceView(key);
 
     // Detail sections (task / spec) open through us — we own the tab
     // collection and what the content area shows. Several can be open at once.
@@ -511,6 +546,11 @@ class MultiTerminalUI {
     if (surface !== 'tasks') require('./tasksDashboard').notifyDetached();
     if (surface !== 'queue') require('./queueView').notifyDetached();
     if (surface !== 'panel') this._detachPanel();
+    // A hosted view goes home before the render below wipes the container.
+    if (surface !== this._mountedHostedKey) this._detachHosted();
+    // The workspace header shows on workspace surfaces only.
+    require('./workspaceHeader').setSurface(this.getActiveSurface());
+    if (surface !== 'checks') require('./workspaceChecks').notifyDetached();
 
     // Top bar needs the open section tabs (chips) + which one is active
     const active = this.isSectionVisible ? this._activeSection() : null;
@@ -545,6 +585,10 @@ class MultiTerminalUI {
       this._renderQueueView();
     } else if (state.viewMode === 'panel') {
       this._renderPanelView(state);
+    } else if (HOSTED_VIEWS[state.viewMode]) {
+      this._renderHostedView(state.viewMode);
+    } else if (state.viewMode === 'checks') {
+      this._renderChecksView();
     } else {
       // 'terminals', and anything unrecognised — the default surface is the
       // one place it is always safe to land.
@@ -701,11 +745,104 @@ class MultiTerminalUI {
     queueView.mountInline(this.contentContainer);
   }
 
+  // ─── Workspace views and the GitHub page (sidebar-redesign-agent-desk) ───
+
+  /**
+   * The top bar's Changes · Files · Checks chips land here: the selected
+   * workspace's views, beside its Terminals. 'checks' is a view of its own
+   * (workspaceChecks.js); the others are hosted elements (HOSTED_VIEWS).
+   */
+  showWorkspaceView(key) {
+    if (key === 'checks') this.showChecks();
+    else if (HOSTED_VIEWS[key]) this.showHostedView(key);
+  }
+
+  /** Show a hosted element (Files, Changes, GitHub) as the center view. */
+  showHostedView(key) {
+    if (!HOSTED_VIEWS[key]) return;
+    this.isSectionVisible = false;
+    if (this.manager.viewMode === key) this._onStateChange(this._currentState());
+    else this.manager.setViewMode(key);
+  }
+
+  /** Show the selected workspace's pull request and checks. */
+  showChecks() {
+    this.isSectionVisible = false;
+    if (this.manager.viewMode === 'checks') this._onStateChange(this._currentState());
+    else this.manager.setViewMode('checks');
+  }
+
+  /**
+   * Mount a hosted element. Idempotent like the dashboards: an element
+   * already standing in the container is left alone, so a state change does
+   * not re-run its show() (the IPC-storm lesson of 2026-08-20).
+   */
+  _renderHostedView(key) {
+    const def = HOSTED_VIEWS[key];
+    const el = this._hostedEls.get(key) || document.querySelector(def.selector);
+    if (!el) {
+      this.showTerminals();
+      return;
+    }
+    if (this._mountedHostedKey && this._mountedHostedKey !== key) this._detachHosted();
+    this._lastViewMode = key;
+    this._mountedTerminalId = null;
+    if (this._mountedHostedKey === key && this.contentContainer.contains(el)) return;
+
+    this.contentContainer.className = `terminal-content hosted-view hosted-${key}`;
+    this._clearGridInlineStyles();
+    this.contentContainer.innerHTML = '';
+    this._hostedEls.set(key, el);
+    if (el.parentNode && el.parentNode !== this.contentContainer) {
+      this._hostedHome.set(key, { parent: el.parentNode, display: el.style.display });
+    }
+    el.style.display = '';
+    el.classList.add('hosted-inline');
+    this.contentContainer.appendChild(el);
+    this._mountedHostedKey = key;
+    try {
+      if (def.show) def.show();
+    } catch (err) {
+      console.error(`Failed to open the ${key} view:`, err);
+    }
+  }
+
+  /** Hand the mounted hosted element back to its slot, hidden as it was. */
+  _detachHosted() {
+    const key = this._mountedHostedKey;
+    if (!key) return;
+    this._mountedHostedKey = null;
+    const def = HOSTED_VIEWS[key];
+    const el = this._hostedEls.get(key);
+    const home = this._hostedHome.get(key);
+    try {
+      if (def && def.hide) def.hide();
+    } catch (_) { /* already hidden */ }
+    if (!el) return;
+    el.classList.remove('hosted-inline');
+    if (home && home.parent && el.parentNode !== home.parent) home.parent.appendChild(el);
+    el.style.display = home ? home.display : 'none';
+  }
+
+  /** Mount the Checks view; like the queue, never remount a mounted one. */
+  _renderChecksView() {
+    this._lastViewMode = 'checks';
+    this._mountedTerminalId = null;
+    const checks = require('./workspaceChecks');
+    if (checks.isMounted() && this.contentContainer.contains(document.querySelector('.ws-checks-view'))) return;
+    this.contentContainer.className = 'terminal-content checks-dash-view';
+    this._clearGridInlineStyles();
+    this.contentContainer.innerHTML = '';
+    checks.mount(this.contentContainer);
+  }
+
   /**
    * What the center currently shows: 'terminals' | 'board' | 'specs' |
-   * 'tasks' | 'queue' | 'panel:<key>' | 'section:<type>'. Drives the sidebar nav's
-   * active states. The dock is not a surface — it reports its own state
-   * through dock.js (dock-panel-readonly-views spec, C2).
+   * 'tasks' | 'queue' | 'files' | 'changes' | 'checks' | 'github' |
+   * 'panel:<key>' | 'section:<type>'. Drives the sidebar nav's active
+   * states and the workspace header's visibility. The dock is not a
+   * surface — it reports its own state through dock.js
+   * (dock-panel-readonly-views spec, C2).
    */
   getActiveSurface() {
     if (this.isSectionVisible) {

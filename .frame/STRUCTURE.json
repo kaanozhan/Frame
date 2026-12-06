@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-06",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 114670,
+      "sizeBytes": 119482,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -9832,7 +9832,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26354,
+      "sizeBytes": 26360,
       "extraction": {
         "status": "parsed"
       },
@@ -11344,6 +11344,9 @@
         "init",
         "ensure",
         "openChief",
+        "openPending",
+        "pendingCount",
+        "onChange",
         "startQueue",
         "_chiefs"
       ],
@@ -11516,17 +11519,41 @@
             "id"
           ]
         },
+        "onChange": {
+          "line": 445,
+          "params": [
+            "fn"
+          ]
+        },
+        "emitChange": {
+          "line": 450
+        },
+        "pendingCount": {
+          "line": 457,
+          "params": [
+            "projectPath"
+          ],
+          "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
+        },
+        "openPending": {
+          "line": 464,
+          "params": [
+            "projectPath"
+          ],
+          "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
+        },
         "renderNav": {
-          "line": 440
+          "line": 479,
+          "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 490,
+          "line": 538,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 500,
+          "line": 548,
           "params": [
             "projectPath",
             "key"
@@ -11534,13 +11561,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 515,
+          "line": 563,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 526,
+          "line": 574,
           "params": [
             "multiTerminalUI"
           ]
@@ -11564,7 +11591,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 26808,
+      "sizeBytes": 28683,
       "extraction": {
         "status": "parsed"
       },
@@ -11578,8 +11605,11 @@
           "locationsFor": "8f32bec0d5b5aa6f",
           "onApprovals": "5314df977e368d65",
           "openChief": "38c790a95f0f0ddc",
+          "openPending": "a51d6f73a60d0616",
+          "pendingCount": "a6d9dfee0e70af78",
           "queueFor": "7b16f9eca23ec5af",
           "refreshPending": "42dadb6ef3cbe71f",
+          "renderNav": "3755e07c9a2bf58c",
           "startQueue": "d7bd2eb9f33eb845",
           "stopped": "cb481a62921901ba"
         }
@@ -13788,7 +13818,7 @@
           ]
         },
         "loadSection": {
-          "line": 527,
+          "line": 531,
           "params": [
             "id",
             "opts = {}"
@@ -13796,75 +13826,75 @@
           "purpose": "Load one section into its cache and re-render it. A section that is not"
         },
         "visibleRows": {
-          "line": 568,
+          "line": 572,
           "params": [
             "id"
           ]
         },
         "findRow": {
-          "line": 574,
+          "line": 578,
           "params": [
             "id",
             "rowId"
           ]
         },
         "noteHtml": {
-          "line": 580,
+          "line": 584,
           "params": [
             "text",
             "kind = ''"
           ]
         },
         "unavailableNote": {
-          "line": 584
+          "line": 588
         },
         "emptyNote": {
-          "line": 591,
+          "line": 595,
           "params": [
             "id"
           ]
         },
         "renderSection": {
-          "line": 600,
+          "line": 604,
           "params": [
             "id"
           ]
         },
         "rowHtml": {
-          "line": 661,
+          "line": 665,
           "params": [
             "row"
           ]
         },
         "hintLabel": {
-          "line": 695,
+          "line": 699,
           "params": [
             "h"
           ]
         },
         "rowTitle": {
-          "line": 706,
+          "line": 710,
           "params": [
             "row"
           ]
         },
         "selectRow": {
-          "line": 721,
+          "line": 725,
           "params": [
             "row"
           ]
         },
         "clearSearch": {
-          "line": 732
+          "line": 736
         },
         "menusOpen": {
-          "line": 741
+          "line": 745
         },
         "hideMenus": {
-          "line": 746
+          "line": 750
         },
         "placeMenu": {
-          "line": 753,
+          "line": 757,
           "params": [
             "menuEl",
             "x",
@@ -13872,7 +13902,7 @@
           ]
         },
         "showContextMenu": {
-          "line": 764,
+          "line": 768,
           "params": [
             "row",
             "x",
@@ -13880,103 +13910,103 @@
           ]
         },
         "showFilterMenu": {
-          "line": 774,
+          "line": 778,
           "params": [
             "id",
             "anchorBtn"
           ]
         },
         "setFilter": {
-          "line": 786,
+          "line": 790,
           "params": [
             "id",
             "filter"
           ]
         },
         "runAction": {
-          "line": 800,
+          "line": 804,
           "params": [
             "row",
             "action"
           ]
         },
         "openOnGitHub": {
-          "line": 815,
+          "line": 819,
           "params": [
             "row"
           ],
           "purpose": "D2: the browser opens only from the action or the context menu."
         },
         "afterCheckoutChange": {
-          "line": 820,
+          "line": 824,
           "purpose": "D13: after a checkout-changing action the status bar and Changes follow."
         },
         "reportDirty": {
-          "line": 825,
+          "line": 829,
           "params": [
             "result"
           ]
         },
         "switchBranch": {
-          "line": 833,
+          "line": 837,
           "params": [
             "row"
           ]
         },
         "checkoutPullRequest": {
-          "line": 850,
+          "line": 854,
           "params": [
             "row"
           ]
         },
         "startWork": {
-          "line": 868,
+          "line": 872,
           "params": [
             "row"
           ],
           "purpose": "D1: branch only — `issue-<n>-<slug>` from the current branch, checked out."
         },
         "confirmModal": {
-          "line": 897,
+          "line": 901,
           "params": [
             "opts"
           ]
         },
         "deleteBranch": {
-          "line": 909,
+          "line": 913,
           "params": [
             "row"
           ]
         },
         "openTerminalHere": {
-          "line": 942,
+          "line": 946,
           "params": [
             "row"
           ]
         },
         "removeWorktree": {
-          "line": 950,
+          "line": 954,
           "params": [
             "row"
           ]
         },
         "setupModalListeners": {
-          "line": 986
+          "line": 990
         },
         "showCreateBranchModal": {
-          "line": 1014
+          "line": 1018
         },
         "populateBaseBranchSelect": {
-          "line": 1030,
+          "line": 1034,
           "params": [
             "select"
           ]
         },
         "hideCreateBranchModal": {
-          "line": 1058
+          "line": 1062
         },
         "handleCreateBranch": {
-          "line": 1063
+          "line": 1067
         },
         "wsCtx": {
           "line": 35,
@@ -13990,7 +14020,7 @@
           "REFRESH_GIT_STATUS"
         ]
       },
-      "sizeBytes": 37404,
+      "sizeBytes": 37745,
       "extraction": {
         "status": "parsed"
       },
@@ -14026,35 +14056,35 @@
       "depends": [],
       "functions": {
         "flattenPages": {
-          "line": 690,
+          "line": 696,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Every page in tree order — the order Back / Next walk and the \"n / N\""
         },
         "parseInline": {
-          "line": 705,
+          "line": 711,
           "params": [
             "text"
           ],
           "purpose": "Split a text into plain, {kbd:id} and `code` segments. The host escapes"
         },
         "blockTexts": {
-          "line": 721,
+          "line": 727,
           "params": [
             "block"
           ],
           "purpose": "Every string of a block, for token scanning."
         },
         "validate": {
-          "line": 731,
+          "line": 737,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 39483,
+      "sizeBytes": 41355,
       "extraction": {
         "status": "parsed"
       },
@@ -14132,14 +14162,14 @@
           "purpose": "The sketch's outer frame."
         },
         "render": {
-          "line": 671,
+          "line": 656,
           "params": [
             "kind",
             "focus"
           ]
         }
       },
-      "sizeBytes": 37612,
+      "sizeBytes": 37250,
       "extraction": {
         "status": "parsed"
       },
@@ -14304,51 +14334,51 @@
       ],
       "functions": {
         "init": {
-          "line": 67,
+          "line": 68,
           "params": [
             "opts = {}"
           ],
-          "purpose": "tab (index.js's revealSidebarTab), so a nav row can be measured"
+          "purpose": "collapsed (index.js's revealSidebarTab('projects')), so a project row"
         },
         "autoStart": {
-          "line": 94,
+          "line": 95,
           "purpose": "The once-per-user start. The setting is read here rather than at init so"
         },
         "noticesGone": {
-          "line": 120
+          "line": 121
         },
         "finish": {
-          "line": 137,
+          "line": 138,
           "params": [
             "outcome"
           ],
           "purpose": "End the tour and remember it. `outcome` is 'finished' or 'skipped'. A write"
         },
         "hasProject": {
-          "line": 155
+          "line": 156
         },
         "start": {
-          "line": 163,
+          "line": 164,
           "purpose": "Start (or restart) the tour from the first step that applies: step 1 with"
         },
         "close": {
-          "line": 182,
+          "line": 183,
           "purpose": "Leave the tour: remove the layer and every listener it bound."
         },
         "next": {
-          "line": 192
+          "line": 193
         },
         "ensureNodes": {
-          "line": 203
+          "line": 204
         },
         "isVisible": {
-          "line": 231,
+          "line": 232,
           "params": [
             "el"
           ]
         },
         "resolveTarget": {
-          "line": 245,
+          "line": 246,
           "params": [
             "step",
             "{ reveal = false } = {}"
@@ -14356,47 +14386,47 @@
           "purpose": "The step's first usable target, with its entry."
         },
         "isAvailable": {
-          "line": 258,
+          "line": 259,
           "params": [
             "step"
           ]
         },
         "revealNav": {
-          "line": 262,
+          "line": 263,
           "params": [
             "view"
           ]
         },
         "show": {
-          "line": 275,
+          "line": 276,
           "params": [
             "i"
           ]
         },
         "skipMissing": {
-          "line": 296,
+          "line": 297,
           "params": [
             "i"
           ],
           "purpose": "A step whose target is gone: log it once, move on, never end the tour on it."
         },
         "countedSteps": {
-          "line": 315,
+          "line": 316,
           "purpose": "The steps this run of the tour counts: step 1 only if it began without a project."
         },
         "renderCard": {
-          "line": 319,
+          "line": 320,
           "params": [
             "step",
             "i"
           ]
         },
         "focusCard": {
-          "line": 366,
+          "line": 367,
           "purpose": "Put focus on the card's primary control so Enter, → and Escape reach it."
         },
         "el": {
-          "line": 372,
+          "line": 373,
           "params": [
             "tag",
             "className",
@@ -14404,34 +14434,34 @@
           ]
         },
         "onCardClick": {
-          "line": 379,
+          "line": 380,
           "params": [
             "e"
           ]
         },
         "onCardKeydown": {
-          "line": 398,
+          "line": 399,
           "params": [
             "e"
           ],
           "purpose": "Bound on the card, not the document: the keys answer only while focus is in"
         },
         "position": {
-          "line": 415,
+          "line": 416,
           "purpose": "Measure the current target and move the cutout and the card to it."
         },
         "queueReposition": {
-          "line": 452,
+          "line": 453,
           "purpose": "Coalesce bursts (a sidebar drag, a scroll) into one measurement per frame."
         },
         "observeTarget": {
-          "line": 461,
+          "line": 462,
           "params": [
             "target"
           ]
         },
         "bindWhileOpen": {
-          "line": 468
+          "line": 469
         }
       },
       "ipc": {
@@ -14440,7 +14470,7 @@
           "ANALYTICS_TRACK"
         ]
       },
-      "sizeBytes": 17021,
+      "sizeBytes": 17027,
       "extraction": {
         "status": "parsed"
       },
@@ -14452,7 +14482,7 @@
           "countedSteps": "cf7ab778d887bf50",
           "finish": "4500ed8e567cd1da",
           "focusCard": "40860cbb702d63c8",
-          "init": "8c5aa7e713c3291b",
+          "init": "22550285b9910e28",
           "onCardKeydown": "71db7bf27a264a00",
           "position": "3f09151f83b239c5",
           "queueReposition": "9d1914d42efff42d",
@@ -15138,8 +15168,11 @@
         "serverConnect",
         "newWorkspaceModal",
         "workspacePr",
+        "needsYou",
+        "machinesBar",
         "paletteSources",
-        "agentDispatch"
+        "agentDispatch",
+        "workspaceHeader"
       ],
       "functions": {
         "init": {
@@ -15147,34 +15180,38 @@
           "purpose": "Initialize all modules"
         },
         "setupButtonHandlers": {
-          "line": 393,
+          "line": 399,
           "purpose": "Setup button click handlers"
         },
+        "setupSidebarStrip": {
+          "line": 534,
+          "purpose": "The collapsed strip's view and foot buttons (sidebar-redesign-agent-desk"
+        },
         "setupProjectSwitcher": {
-          "line": 506,
+          "line": 556,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 637,
+          "line": 706,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 676,
+          "line": 745,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 706,
+          "line": 785,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1269,
+          "line": 1362,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1294,
+          "line": 1387,
           "params": [
             "err"
           ],
@@ -15186,6 +15223,7 @@
           "CLONE_GITHUB_REPO_RESULT",
           "UI_ZOOM_CHANGED",
           "RUN_APP_COMMAND",
+          "GIT_STATUS_DATA",
           "UPDATE_AVAILABLE",
           "UPDATE_DOWNLOADED"
         ],
@@ -15195,7 +15233,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 48234,
+      "sizeBytes": 52598,
       "extraction": {
         "status": "parsed"
       },
@@ -15208,6 +15246,7 @@
           "revealSidebarTab": "0ebc0110a1121c81",
           "setupButtonHandlers": "1fe349f469c44a4a",
           "setupProjectSwitcher": "a0243bc2cd50b779",
+          "setupSidebarStrip": "172f1d821abc0351",
           "setupUpdateDot": "525fecf50a4668f1",
           "startAiSession": "5b4b437d0a90797a"
         }
@@ -15460,6 +15499,106 @@
         }
       }
     },
+    "renderer/machinesBar": {
+      "file": "src/renderer/machinesBar.js",
+      "description": "Machines bar — where workspaces run (sidebar-redesign-agent-desk T10).",
+      "exports": [
+        "init",
+        "render"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "notify",
+        "htmlUtils",
+        "serverConnect",
+        "workspaceSection",
+        "sendFilesModal",
+        "commandRegistry"
+      ],
+      "functions": {
+        "serverConnect": {
+          "line": 31
+        },
+        "phaseOf": {
+          "line": 36,
+          "params": [
+            "srv"
+          ],
+          "purpose": "'up' | 'busy' | 'setup' | 'off' — the same phases the desk uses for its machine groups."
+        },
+        "words": {
+          "line": 44,
+          "params": [
+            "srv"
+          ]
+        },
+        "selectedOn": {
+          "line": 50,
+          "params": [
+            "key"
+          ],
+          "purpose": "The selected workspace's record when it runs on `key`'s server, else null."
+        },
+        "render": {
+          "line": 61
+        },
+        "scheduleRender": {
+          "line": 86
+        },
+        "hideMenu": {
+          "line": 97
+        },
+        "showMenu": {
+          "line": 106,
+          "params": [
+            "key",
+            "anchor"
+          ]
+        },
+        "disconnectOne": {
+          "line": 136,
+          "params": [
+            "key"
+          ],
+          "purpose": "Disconnect one server. serverConnect's exported `disconnect` drops every"
+        },
+        "sendFiles": {
+          "line": 143,
+          "params": [
+            "key"
+          ]
+        },
+        "onMenuClick": {
+          "line": 152,
+          "params": [
+            "e"
+          ]
+        },
+        "onClick": {
+          "line": 163,
+          "params": [
+            "e"
+          ]
+        },
+        "init": {
+          "line": 175
+        }
+      },
+      "sizeBytes": 8124,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "49f4c1537ddadf0b",
+        "purposes": {
+          "disconnectOne": "c683cf8a0dfa6373",
+          "phaseOf": "5b2684edf7dfd44b",
+          "selectedOn": "d4785dcdd7f9dde9"
+        }
+      }
+    },
     "renderer/migrationModal": {
       "file": "src/renderer/migrationModal.js",
       "description": "Migration Decision Modal",
@@ -15585,10 +15724,13 @@
         "notify",
         "terminalChipNotice",
         "sessionsPanel",
+        "githubPanel",
+        "workspaceHeader",
         "specsDashboard",
         "tasksDashboard",
         "projectListUI",
-        "queueView"
+        "queueView",
+        "workspaceChecks"
       ],
       "functions": {},
       "ipc": {
@@ -15597,12 +15739,90 @@
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 36981,
+      "sizeBytes": 42951,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "c131e8b92939773c"
+      }
+    },
+    "renderer/needsYou": {
+      "file": "src/renderer/needsYou.js",
+      "description": "Needs you — the sidebar's first project row (sidebar-redesign-agent-desk).",
+      "exports": [
+        "init",
+        "render"
+      ],
+      "depends": [
+        "state",
+        "laneStatus",
+        "workspaces/rollup",
+        "workspaces/deskModel",
+        "workspacePr",
+        "htmlUtils",
+        "terminal",
+        "workspaceSection",
+        "chiefLane",
+        "queueView"
+      ],
+      "functions": {
+        "ui": {
+          "line": 28
+        },
+        "workspaceSection": {
+          "line": 32
+        },
+        "compute": {
+          "line": 37,
+          "purpose": "The current project's waiting work, from the live terminal, Chief, PR and queue state."
+        },
+        "itemHtml": {
+          "line": 59,
+          "params": [
+            "item",
+            "index"
+          ]
+        },
+        "render": {
+          "line": 68
+        },
+        "scheduleRender": {
+          "line": 97
+        },
+        "setOpen": {
+          "line": 106,
+          "params": [
+            "next"
+          ]
+        },
+        "go": {
+          "line": 112,
+          "params": [
+            "item"
+          ],
+          "purpose": "Go to what an item names: its workspace (terminals, or Checks for a ready PR), the Chief, the Queue."
+        },
+        "onClick": {
+          "line": 130,
+          "params": [
+            "e"
+          ]
+        },
+        "init": {
+          "line": 145
+        }
+      },
+      "sizeBytes": 6722,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "306a39940f1ab72a",
+        "purposes": {
+          "compute": "6461ee0b5bd754ef",
+          "go": "daa2352331347dbe"
+        }
       }
     },
     "renderer/newWorkspaceModal": {
@@ -16457,7 +16677,6 @@
         "terminal",
         "laneStatus",
         "queueView",
-        "orchestrator",
         "commandRegistry",
         "projectStatusBadges"
       ],
@@ -16584,34 +16803,25 @@
           "line": 288,
           "purpose": "Snapshot of the registered projects (switcher menu, file panels). Copy so"
         },
-        "loadCollapsedGroups": {
+        "buildProjectNav": {
           "line": 357
         },
-        "saveCollapsedGroups": {
-          "line": 366,
-          "params": [
-            "state"
-          ]
-        },
-        "buildProjectNav": {
-          "line": 374
-        },
         "revealNavItem": {
-          "line": 447,
+          "line": 413,
           "params": [
             "view"
           ],
-          "purpose": "Make a nav row reachable without changing the user's saved layout: expand"
+          "purpose": "A project row or tile for the guided tour to point at (specs, tasks,"
         },
         "placeProjectNav": {
-          "line": 460
+          "line": 418
         },
         "refreshProjectNav": {
-          "line": 472
+          "line": 430
         },
         "updateProjectNav": {
-          "line": 558,
-          "purpose": "Called by multiTerminalUI on every manager state change so the Terminals"
+          "line": 493,
+          "purpose": "Called by multiTerminalUI on every manager state change so the active"
         }
       },
       "ipc": {
@@ -16628,7 +16838,7 @@
           "REMOVE_PROJECT_FROM_REGISTRY"
         ]
       },
-      "sizeBytes": 22687,
+      "sizeBytes": 20563,
       "extraction": {
         "status": "parsed"
       },
@@ -16647,7 +16857,7 @@
           "loadProjects": "3928a09f387aa3aa",
           "removeProject": "07716e0ab43897a0",
           "renderProjects": "811bd357982874a1",
-          "revealNavItem": "e08e882c45c25ea2",
+          "revealNavItem": "0116ca84fa300ffc",
           "selectLaunchProject": "92566c058d1b6328",
           "selectNextProject": "05f2261213152608",
           "selectPrevProject": "2f1e10aa3fbb4120",
@@ -16656,7 +16866,7 @@
           "setDefaultProject": "560868b5d2dc60cc",
           "setSwitcherHooks": "1ac18ac47ab5002e",
           "setupIPC": "4c49f7443d20ad7c",
-          "updateProjectNav": "9995f9b2851ff5ff"
+          "updateProjectNav": "3d116eae28e37d78"
         }
       }
     },
@@ -18363,83 +18573,83 @@
       "depends": [],
       "functions": {
         "emitChange": {
-          "line": 46,
+          "line": 47,
           "purpose": "Tell every onChange listener whether the sidebar is now visible."
         },
         "init": {
-          "line": 57,
+          "line": 58,
           "params": [
             "onResize"
           ],
           "purpose": "Initialize sidebar resize functionality"
         },
         "handleMouseDown": {
-          "line": 98,
+          "line": 99,
           "params": [
             "e"
           ],
           "purpose": "Handle mouse down on resize handle"
         },
         "handleMouseMove": {
-          "line": 113,
+          "line": 114,
           "params": [
             "e"
           ],
           "purpose": "Handle mouse move during resize"
         },
         "handleMouseUp": {
-          "line": 143,
+          "line": 144,
           "params": [
             "e"
           ],
           "purpose": "Handle mouse up to finish resize"
         },
         "resetWidth": {
-          "line": 169,
+          "line": 170,
           "purpose": "Reset sidebar width to default"
         },
         "getWidth": {
-          "line": 189,
+          "line": 190,
           "purpose": "Get current sidebar width"
         },
         "setWidth": {
-          "line": 197,
+          "line": 198,
           "params": [
             "width"
           ],
           "purpose": "Set sidebar width programmatically"
         },
         "toggle": {
-          "line": 212,
+          "line": 213,
           "purpose": "Toggle sidebar visibility"
         },
         "hide": {
-          "line": 230,
+          "line": 231,
           "params": [
             "{ persist = true } = {}"
           ],
-          "purpose": "Collapse the sidebar to its rail (the panel goes, the icons stay)."
+          "purpose": "Collapse the sidebar to its strip (the panel goes, the workspace squares stay)."
         },
         "show": {
-          "line": 248,
+          "line": 249,
           "params": [
             "{ persist = true } = {}"
           ],
           "purpose": "Bring the panel back at the width it had before collapsing."
         },
         "isVisible": {
-          "line": 265,
+          "line": 266,
           "purpose": "Check if sidebar is hidden"
         },
         "onChange": {
-          "line": 275,
+          "line": 276,
           "params": [
             "fn"
           ],
           "purpose": "Follow the sidebar: fn(visible) after every hide / show, whichever entry"
         }
       },
-      "sizeBytes": 7927,
+      "sizeBytes": 8023,
       "extraction": {
         "status": "parsed"
       },
@@ -18451,7 +18661,7 @@
           "handleMouseDown": "5d3416768f2c28b9",
           "handleMouseMove": "6ca4822394f38e15",
           "handleMouseUp": "e123d303c5ef0104",
-          "hide": "1f5d6557b9c245d5",
+          "hide": "400abf9b86b458f4",
           "init": "701d6d43183703cb",
           "isVisible": "0f73ccd0f009c44e",
           "onChange": "3feb7992f569fad1",
@@ -20359,7 +20569,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 7028,
+      "sizeBytes": 7234,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20455,7 +20665,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 12167,
+      "sizeBytes": 12472,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20539,7 +20749,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5265,
+      "sizeBytes": 7895,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20624,6 +20834,18 @@
       "depends": [],
       "functions": {},
       "sizeBytes": 8983,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "renderer/styles/components/sidebar-desk.css": {
+      "file": "src/renderer/styles/components/sidebar-desk.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 16505,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20749,13 +20971,25 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/workspace-header.css": {
+      "file": "src/renderer/styles/components/workspace-header.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 7523,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/workspaces.css": {
       "file": "src/renderer/styles/components/workspaces.css",
       "description": "",
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30614,
+      "sizeBytes": 34206,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20767,7 +21001,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 12443,
+      "sizeBytes": 11094,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20779,7 +21013,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3695,
+      "sizeBytes": 4026,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22023,7 +22257,10 @@
         "htmlUtils",
         "laneStatus",
         "notify",
-        "tooltip"
+        "tooltip",
+        "workspaces/deskModel",
+        "state",
+        "workspaceSection"
       ],
       "functions": {
         "lucideIcon": {
@@ -22051,7 +22288,7 @@
           "THEME_CHANGED"
         ]
       },
-      "sizeBytes": 22800,
+      "sizeBytes": 25084,
       "extraction": {
         "status": "parsed"
       },
@@ -22301,7 +22538,7 @@
           "purpose": "Mistakes in a step list, as readable strings; empty when it is sound."
         }
       },
-      "sizeBytes": 10675,
+      "sizeBytes": 10789,
       "extraction": {
         "status": "parsed"
       },
@@ -22314,6 +22551,230 @@
           "placeCard": "386a7972933c7bad",
           "shouldAutoStart": "d99b11e0dd70008c",
           "validate": "306f2461717e652f"
+        }
+      }
+    },
+    "renderer/workspaceChecks": {
+      "file": "src/renderer/workspaceChecks.js",
+      "description": "Workspace Checks — the selected workspace's pull request, as a center view",
+      "exports": [
+        "mount",
+        "isMounted",
+        "notifyDetached",
+        "render"
+      ],
+      "depends": [
+        "state",
+        "workspacePr",
+        "htmlUtils",
+        "workspaceSection",
+        "workspaces/deskModel",
+        "commandRegistry"
+      ],
+      "functions": {
+        "mount": {
+          "line": 23,
+          "params": [
+            "container"
+          ]
+        },
+        "isMounted": {
+          "line": 32
+        },
+        "notifyDetached": {
+          "line": 37,
+          "purpose": "The host wiped or replaced the container: forget the element."
+        },
+        "wire": {
+          "line": 41
+        },
+        "selected": {
+          "line": 49,
+          "purpose": "The selected workspace's record, or null for the project folder."
+        },
+        "swatchHtml": {
+          "line": 57,
+          "params": [
+            "ws"
+          ]
+        },
+        "plural": {
+          "line": 64,
+          "params": [
+            "n",
+            "one",
+            "many"
+          ]
+        },
+        "checksHtml": {
+          "line": 68,
+          "params": [
+            "pr"
+          ]
+        },
+        "readinessHtml": {
+          "line": 77,
+          "params": [
+            "pr"
+          ]
+        },
+        "gitLineHtml": {
+          "line": 89,
+          "params": [
+            "s",
+            "ws"
+          ]
+        },
+        "actionsHtml": {
+          "line": 101,
+          "params": [
+            "ws"
+          ]
+        },
+        "render": {
+          "line": 109
+        },
+        "onClick": {
+          "line": 157,
+          "params": [
+            "e"
+          ]
+        }
+      },
+      "sizeBytes": 7389,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "4f5d4473811e5a61",
+        "purposes": {
+          "notifyDetached": "05a6cda4eb96a740",
+          "selected": "89dee9f02a13d4af"
+        }
+      }
+    },
+    "renderer/workspaceHeader": {
+      "file": "src/renderer/workspaceHeader.js",
+      "description": "Workspace header — the selected workspace, above the center",
+      "exports": [
+        "mount",
+        "setSurface",
+        "render",
+        "sendFilesToSelected"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "notify",
+        "workspacePr",
+        "workspaces/deskModel",
+        "shared/sendFilesModel",
+        "htmlUtils",
+        "workspaceSection",
+        "serverConnect",
+        "sendFilesModal",
+        "commandRegistry"
+      ],
+      "functions": {
+        "workspaceSection": {
+          "line": 45
+        },
+        "serverOf": {
+          "line": 49,
+          "params": [
+            "ws"
+          ]
+        },
+        "connected": {
+          "line": 54,
+          "params": [
+            "ws"
+          ]
+        },
+        "current": {
+          "line": 60,
+          "purpose": "The selected workspace's record, or the project folder as a pseudo-record."
+        },
+        "machineHtml": {
+          "line": 71,
+          "params": [
+            "ws"
+          ]
+        },
+        "secondaryActions": {
+          "line": 86,
+          "params": [
+            "ws",
+            "primaryId"
+          ],
+          "purpose": "Up to two enabled row-menu actions beside the primary, the rest stay under ⋯."
+        },
+        "bannerHtml": {
+          "line": 91,
+          "params": [
+            "ws"
+          ]
+        },
+        "render": {
+          "line": 106
+        },
+        "scheduleRender": {
+          "line": 142
+        },
+        "setSurface": {
+          "line": 152,
+          "params": [
+            "next"
+          ],
+          "purpose": "multiTerminalUI reports every surface change; the header shows only on workspace surfaces."
+        },
+        "checkMissing": {
+          "line": 160,
+          "params": [
+            "ws",
+            "{ force = false } = {}"
+          ]
+        },
+        "sendFilesTo": {
+          "line": 181,
+          "params": [
+            "ws"
+          ],
+          "purpose": "Open the send-files modal for `ws` (a workspace on a connected server), then re-check."
+        },
+        "sendFilesToSelected": {
+          "line": 195,
+          "purpose": "The `workspace.sendFiles` palette command: the selected workspace, if it is on a server."
+        },
+        "onClick": {
+          "line": 206,
+          "params": [
+            "e"
+          ]
+        },
+        "wire": {
+          "line": 229
+        },
+        "mount": {
+          "line": 249,
+          "params": [
+            "container"
+          ]
+        }
+      },
+      "sizeBytes": 11504,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b4691acf64985dac",
+        "purposes": {
+          "current": "b74a6819a46f7926",
+          "secondaryActions": "7338a79a812acb9f",
+          "sendFilesTo": "c87b949aee7cea31",
+          "sendFilesToSelected": "bc3695e1d9c1bbb9",
+          "setSurface": "3bbab4897a5b9c6d"
         }
       }
     },
@@ -22528,14 +22989,19 @@
     },
     "renderer/workspaceSection": {
       "file": "src/renderer/workspaceSection.js",
-      "description": "Workspace Section — the sidebar's workspace switcher (workspaces spec, T07).",
+      "description": "Workspace Section — the sidebar's desk of workspaces (workspaces spec, T07;",
       "exports": [
         "init",
         "load",
         "render",
         "select",
+        "selectById",
         "setActions",
         "getWorkspaces",
+        "onListChange",
+        "openMenuFor",
+        "focusList",
+        "mainBranchLabel",
         "selectedWorkspace",
         "workspaceChipHtml",
         "selectSpecWorkspace",
@@ -22553,201 +23019,237 @@
         "notify",
         "htmlUtils",
         "workspaces/rollup",
+        "workspaces/deskModel",
         "workspacePr",
         "serverConnect",
         "terminal",
-        "lucide",
-        "dock",
         "sendFilesModal"
       ],
       "functions": {
         "setActions": {
-          "line": 67,
+          "line": 76,
           "params": [
             "next"
           ],
           "purpose": "Let the dialogs plug in without this module requiring them."
         },
         "init": {
-          "line": 71
+          "line": 80
         },
         "load": {
-          "line": 134,
+          "line": 144,
           "params": [
             "{ reselect = false } = {}"
           ],
           "purpose": "Re-read the project's workspaces; with `reselect`, restore the remembered selection."
         },
         "select": {
-          "line": 181,
+          "line": 191,
           "params": [
             "ws"
           ]
         },
         "scheduleRender": {
-          "line": 197
-        },
-        "summaries": {
           "line": 207
         },
-        "dotHtml": {
-          "line": 224,
-          "params": [
-            "summary"
-          ]
+        "summaries": {
+          "line": 217
         },
         "branchLabel": {
-          "line": 235,
+          "line": 233,
           "params": [
             "ws"
           ],
           "purpose": "The branch a row is labelled with: the one git reports for its folder now"
         },
+        "deskFacts": {
+          "line": 254,
+          "params": [
+            "ws",
+            "sums"
+          ],
+          "purpose": "What the desk knows about one workspace: its terminals, git and PR state, status and activity."
+        },
+        "statusWordHtml": {
+          "line": 271,
+          "params": [
+            "facts"
+          ],
+          "purpose": "The status word beside the name; nothing for idle (the second line already says it)."
+        },
+        "machineHtml": {
+          "line": 279,
+          "params": [
+            "ws"
+          ],
+          "purpose": "The machine a workspace runs on: the laptop mark here, the server's name over there."
+        },
+        "branchHtml": {
+          "line": 287,
+          "params": [
+            "label"
+          ]
+        },
         "rowHtml": {
-          "line": 239,
+          "line": 291,
           "params": [
             "ws",
             "{ selectedId",
             "sums }"
           ]
         },
+        "actionGroups": {
+          "line": 329,
+          "params": [
+            "ws"
+          ]
+        },
+        "actionsPanelHtml": {
+          "line": 346,
+          "params": [
+            "ws"
+          ]
+        },
+        "runWorkspaceAction": {
+          "line": 359,
+          "params": [
+            "id",
+            "ws"
+          ],
+          "purpose": "Run one of a workspace's actions — from the open panel or the menu."
+        },
+        "mainRowHtml": {
+          "line": 368,
+          "params": [
+            "{ selectedId",
+            "sums }"
+          ],
+          "purpose": "The project's own checkout: \"Project folder\", its current branch, always on this Mac."
+        },
         "linkView": {
-          "line": 275,
+          "line": 386,
           "params": [
             "srv"
           ],
           "purpose": "A saved server as the Remote group reads it: `{ key, host, phase, state }`."
         },
         "serverViews": {
-          "line": 285,
+          "line": 396,
           "purpose": "Every saved server, in list order (multi-server-connections)."
         },
-        "serverHeadHtml": {
-          "line": 295,
+        "machineGroups": {
+          "line": 406,
+          "purpose": "The machine groups' heads, for grouping by machine: this Mac, then every"
+        },
+        "mainLabel": {
+          "line": 420,
+          "purpose": "The main row's label: the branch the project's own checkout is on, like"
+        },
+        "headHtml": {
+          "line": 428,
+          "purpose": "The desk's head: \"Workspaces\", a ? that explains what one is (the"
+        },
+        "deskRows": {
+          "line": 444,
           "params": [
-            "link",
-            "{ collapsed",
-            "count",
-            "locked }"
+            "sums"
           ],
-          "purpose": "One server's sub-header in Remote, drawn as a labelled sub-separator: the"
+          "purpose": "The rows grouping sees: the project folder and every active workspace, with status and machine."
         },
-        "isServerOpen": {
-          "line": 327,
+        "groupHeadHtml": {
+          "line": 457,
           "params": [
-            "key",
-            "count"
+            "group"
           ]
         },
-        "setServerOpen": {
-          "line": 331,
+        "render": {
+          "line": 472
+        },
+        "renderStrip": {
+          "line": 550,
           "params": [
-            "key",
-            "open"
+            "groups",
+            "selectedId",
+            "sums"
           ]
         },
-        "toggleServer": {
-          "line": 336,
+        "onStripClick": {
+          "line": 567,
+          "params": [
+            "e"
+          ]
+        },
+        "readGroupBy": {
+          "line": 574
+        },
+        "setGroupBy": {
+          "line": 579,
+          "params": [
+            "by"
+          ]
+        },
+        "readFolded": {
+          "line": 585
+        },
+        "readFoldedGroups": {
+          "line": 589
+        },
+        "setListFolded": {
+          "line": 593,
+          "params": [
+            "on"
+          ]
+        },
+        "isGroupFolded": {
+          "line": 600,
+          "params": [
+            "key"
+          ],
+          "purpose": "A group folds per grouping: \"This Mac\" folded does not fold \"Idle\"."
+        },
+        "toggleGroupFolded": {
+          "line": 604,
           "params": [
             "key"
           ]
         },
-        "serverCounts": {
-          "line": 347,
-          "params": [
-            "list"
-          ]
-        },
-        "openServersThatGrew": {
-          "line": 353,
-          "params": [
-            "list"
-          ]
-        },
-        "serverEmptyHtml": {
-          "line": 362,
-          "params": [
-            "link"
-          ],
-          "purpose": "What a server with no workspaces of this project offers: the next step for its link."
-        },
-        "remoteGroupHtml": {
-          "line": 380,
-          "params": [
-            "remote",
-            "{ canCreate",
-            "selectedId",
-            "sums }"
-          ],
-          "purpose": "The Remote group: one sub-header per saved server with its own rows or its"
-        },
-        "mainLabel": {
-          "line": 408,
-          "purpose": "The main row's label: the branch the project's own checkout is on, like"
-        },
-        "triggerHtml": {
-          "line": 417,
-          "params": [
-            "{ selectedId",
-            "sums }"
-          ],
-          "purpose": "The header: the same section title as the nav's Work and Context — a"
-        },
-        "render": {
-          "line": 436
-        },
-        "readListOpen": {
-          "line": 508
-        },
-        "setListOpen": {
-          "line": 512,
-          "params": [
-            "open"
-          ]
-        },
-        "openList": {
-          "line": 518,
-          "params": [
-            "{ focus = false } = {}"
-          ],
-          "purpose": "Expand the list; `focus` lands on the selected row so arrows and Enter work straight away."
-        },
-        "closeList": {
-          "line": 530
+        "focusList": {
+          "line": 612,
+          "purpose": "Put focus on the selected row so arrows and Enter work straight away."
         },
         "moveFocus": {
-          "line": 539,
+          "line": 619,
           "params": [
             "step"
           ],
           "purpose": "Arrow keys walk the list's rows and buttons, top to bottom."
         },
         "findWs": {
-          "line": 547,
+          "line": 627,
           "params": [
             "id"
           ]
         },
         "onClick": {
-          "line": 551,
+          "line": 631,
           "params": [
             "e"
           ]
         },
         "onKeyDown": {
-          "line": 585,
+          "line": 673,
           "params": [
             "e"
           ]
         },
         "onContextMenu": {
-          "line": 617,
+          "line": 690,
           "params": [
             "e"
           ]
         },
         "showMenu": {
-          "line": 630,
+          "line": 703,
           "params": [
             "ws",
             "x",
@@ -22755,48 +23257,57 @@
           ]
         },
         "hideMenu": {
-          "line": 657
+          "line": 719
+        },
+        "openMenuFor": {
+          "line": 728,
+          "params": [
+            "id",
+            "x",
+            "y"
+          ],
+          "purpose": "Open a workspace's row menu at (x, y) — the center header's ⋯ uses the"
         },
         "onMenuClick": {
-          "line": 661,
+          "line": 734,
           "params": [
             "e"
           ]
         },
         "sendFilesTo": {
-          "line": 673,
+          "line": 742,
           "params": [
             "ws"
           ]
         },
         "openNew": {
-          "line": 683,
+          "line": 752,
           "params": [
             "opts"
           ]
         },
         "startRename": {
-          "line": 691,
+          "line": 760,
           "params": [
             "ws",
             "field"
           ]
         },
         "commitRename": {
-          "line": 698,
+          "line": 765,
           "params": [
             "input"
           ]
         },
         "archiveWorkspace": {
-          "line": 718,
+          "line": 785,
           "params": [
             "ws"
           ],
           "purpose": "Archive a workspace (T09). Clean → archived straight away. Uncommitted"
         },
         "rescueBranchName": {
-          "line": 759,
+          "line": 826,
           "params": [
             "ws",
             "head"
@@ -22804,7 +23315,7 @@
           "purpose": "The branch name archive's rescue creates; the sha may be unknown before a commit is made."
         },
         "askRescue": {
-          "line": 765,
+          "line": 832,
           "params": [
             "ws",
             "head"
@@ -22812,14 +23323,14 @@
           "purpose": "The rescue dialog: keep unreachable commits on a rescue branch, or cancel. Resolves true/false."
         },
         "closeWorkspaceTerminals": {
-          "line": 802,
+          "line": 869,
           "params": [
             "workspaceId"
           ],
           "purpose": "Close every terminal of one workspace of the current project."
         },
         "askArchiveChoice": {
-          "line": 815,
+          "line": 882,
           "params": [
             "ws",
             "count"
@@ -22827,44 +23338,58 @@
           "purpose": "The dirty-archive dialog. Resolves `{ action, message }`, or null on cancel."
         },
         "selectedWorkspace": {
-          "line": 873,
+          "line": 940,
           "purpose": "The selected workspace's record, or null on main."
         },
         "restoreWorkspace": {
-          "line": 879,
+          "line": 946,
           "params": [
             "ws"
           ]
         },
         "removeRecord": {
-          "line": 892,
+          "line": 959,
           "params": [
             "ws"
           ]
         },
         "workspaceChipHtml": {
-          "line": 901,
+          "line": 968,
           "params": [
             "ws"
           ],
           "purpose": "A small chip naming the workspace a spec lives in; '' for main."
         },
         "selectSpecWorkspace": {
-          "line": 914,
+          "line": 981,
           "params": [
             "ws"
           ],
           "purpose": "Select the checkout a spec lives in (its workspace, or main). Returns true"
         },
         "getWorkspaces": {
-          "line": 931,
+          "line": 998,
           "purpose": "Active workspaces of the current project, as last loaded."
         },
-        "serverOpen": {
-          "line": 323,
+        "onListChange": {
+          "line": 1006,
           "params": [
-            "("
+            "fn"
           ]
+        },
+        "emitListChange": {
+          "line": 1011
+        },
+        "mainBranchLabel": {
+          "line": 1018,
+          "purpose": "The branch the project folder is on, as its row shows it."
+        },
+        "selectById": {
+          "line": 1023,
+          "params": [
+            "id"
+          ],
+          "purpose": "Select a workspace by id; `main` (or no id) selects the project folder."
         }
       },
       "ipc": {
@@ -22874,33 +23399,41 @@
         ],
         "emits": []
       },
-      "sizeBytes": 42800,
+      "sizeBytes": 48198,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "46b54cbdec6cbdf8",
+        "description": "4cf5870dd02e5e67",
         "purposes": {
           "archiveWorkspace": "4363218bb753fb2e",
           "askArchiveChoice": "2981894ae593cf4b",
           "askRescue": "24458e85717df59f",
           "branchLabel": "0bfbf12599febeee",
           "closeWorkspaceTerminals": "22a7c42ea098a240",
+          "deskFacts": "716656f38244d093",
+          "deskRows": "e1ef4d7c21dc351c",
+          "focusList": "f4b6d0015e37fa93",
           "getWorkspaces": "0eab879c07f7a326",
+          "headHtml": "bb1f8bce9b69c8d4",
+          "isGroupFolded": "37d7c72ecb624601",
           "linkView": "aeb38c4ced639f63",
           "load": "e807754c516c9be1",
+          "machineGroups": "810da01b24c1daba",
+          "machineHtml": "e8efff45b880a6ec",
+          "mainBranchLabel": "83f303b52b13b15f",
           "mainLabel": "edac7efb729dd2d6",
+          "mainRowHtml": "30eabd3898444757",
           "moveFocus": "95c1b6649ae48ff8",
-          "openList": "9beebe76e5da95f3",
-          "remoteGroupHtml": "adc0ab63d3466cbd",
+          "openMenuFor": "e49f2e7f24fe7557",
           "rescueBranchName": "9535b434ca8c9ced",
+          "runWorkspaceAction": "5b1211beb04984dc",
+          "selectById": "9feb33b94a60b6a2",
           "selectSpecWorkspace": "7d88cec82ca928f9",
           "selectedWorkspace": "fa1da8f5f604bd70",
-          "serverEmptyHtml": "792b282cf5cdd142",
-          "serverHeadHtml": "c62e3fcf5eb6fe11",
           "serverViews": "7373d424d7bdc9e3",
           "setActions": "4f2a1450120dc24f",
-          "triggerHtml": "4f84e2300fec82be",
+          "statusWordHtml": "69fc2e08a0169269",
           "workspaceChipHtml": "f678cae99043073b"
         }
       }
@@ -22960,6 +23493,138 @@
           "build": "452f5980247d140c",
           "initialHighlight": "d9249c10e1280bab",
           "move": "fa20e82c44161e14"
+        }
+      }
+    },
+    "renderer/workspaces/deskModel": {
+      "file": "src/renderer/workspaces/deskModel.js",
+      "description": "deskModel — the agent desk's rules, pure (sidebar-redesign-agent-desk).",
+      "exports": [
+        "MAIN_ID",
+        "COLOR_HEX",
+        "FALLBACK",
+        "NEUTRAL",
+        "STATUS_GROUPS",
+        "workspaceColor",
+        "statusOf",
+        "activityOf",
+        "groupRows",
+        "nextAction",
+        "needsYou"
+      ],
+      "depends": [
+        "../shared/workspaceNames"
+      ],
+      "functions": {
+        "hashOf": {
+          "line": 66,
+          "params": [
+            "text"
+          ]
+        },
+        "workspaceColor": {
+          "line": 77,
+          "params": [
+            "name"
+          ],
+          "purpose": "The square's hex for a workspace name: its color (a `-2` / `-3` suffix,"
+        },
+        "n": {
+          "line": 84,
+          "params": [
+            "value"
+          ]
+        },
+        "isMain": {
+          "line": 88,
+          "params": [
+            "ws"
+          ]
+        },
+        "openPr": {
+          "line": 92,
+          "params": [
+            "pr"
+          ]
+        },
+        "statusOf": {
+          "line": 102,
+          "params": [
+            "{ summary",
+            "pr",
+            "ws } = {}"
+          ],
+          "purpose": "Which status group a workspace belongs in. Waiting agents first — that is"
+        },
+        "plural": {
+          "line": 111,
+          "params": [
+            "count",
+            "one",
+            "many"
+          ]
+        },
+        "activityOf": {
+          "line": 123,
+          "params": [
+            "{ summary",
+            "pr",
+            "git",
+            "ws } = {}"
+          ],
+          "purpose": "The row's second line, before the ⎇ branch: what the workspace is doing."
+        },
+        "byDeskOrder": {
+          "line": 150,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        "groupRows": {
+          "line": 164,
+          "params": [
+            "rows",
+            "{ by = 'status'",
+            "machines = [] } = {}"
+          ],
+          "purpose": "Group the desk's rows. Each row carries `status` (statusOf) and `machine`"
+        },
+        "nextAction": {
+          "line": 193,
+          "params": [
+            "{ ws",
+            "pr",
+            "git",
+            "missingFiles = 0 } = {}"
+          ],
+          "purpose": "The workspace's next step — the header's primary button. In order: bring"
+        },
+        "needsYou": {
+          "line": 226,
+          "params": [
+            "{ workspaces = []",
+            "summaries = null",
+            "chiefPending = 0",
+            "prs = {}",
+            "queueReview = 0 } = {}"
+          ],
+          "purpose": "What waits on the user across the project, for the sidebar's Needs you"
+        }
+      },
+      "sizeBytes": 13143,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e5260a7e9cf981b5",
+        "purposes": {
+          "activityOf": "8dcda5d49cbfee51",
+          "groupRows": "c235374430b65f55",
+          "needsYou": "476286f61d1a072f",
+          "nextAction": "693851e21d65da60",
+          "statusOf": "cc479a48a7fb8c65",
+          "workspaceColor": "491004dd1e4534d9"
         }
       }
     },
@@ -29858,14 +30523,14 @@
           "purpose": "Fold `statusCheckRollup` into counts. CheckRun entries carry"
         },
         "mapPrView": {
-          "line": 46,
+          "line": 48,
           "params": [
             "json"
           ],
-          "purpose": "`gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,"
+          "purpose": "`gh pr view --json number,title,url,state,isDraft,mergeable,mergeStateStatus,"
         },
         "sectionLead": {
-          "line": 65,
+          "line": 68,
           "params": [
             "markdown",
             "heading"
@@ -29873,7 +30538,7 @@
           "purpose": "The first paragraph under a markdown `## <heading>`, trimmed; '' when absent."
         },
         "composePr": {
-          "line": 90,
+          "line": 93,
           "params": [
             "{ spec = null",
             "task = null",
@@ -29883,7 +30548,7 @@
           "purpose": "Title and body for a workspace's PR."
         },
         "pickMergeMethod": {
-          "line": 124,
+          "line": 127,
           "params": [
             "allowed",
             "setting"
@@ -29891,7 +30556,7 @@
           "purpose": "The merge method to use: the project's setting when the repo allows it,"
         },
         "fixChecksPrompt": {
-          "line": 139,
+          "line": 142,
           "params": [
             "{ branch",
             "number",
@@ -29900,7 +30565,7 @@
           "purpose": "The prompt \"Fix failing checks\" hands the workspace's agent. It names the"
         },
         "offBranchError": {
-          "line": 160,
+          "line": 163,
           "params": [
             "{ branch",
             "headRef",
@@ -29909,14 +30574,14 @@
           "purpose": "Why a push must not run because the workspace's folder left its branch, or"
         },
         "explainPushError": {
-          "line": 178,
+          "line": 181,
           "params": [
             "error"
           ],
           "purpose": "A push error with the user's options appended when git could not reach the"
         },
         "isPushable": {
-          "line": 187,
+          "line": 190,
           "params": [
             "{ branch",
             "base }"
@@ -29924,7 +30589,7 @@
           "purpose": "A workspace branch may be pushed unless it is (or names) its own base."
         },
         "pushArgs": {
-          "line": 202,
+          "line": 205,
           "params": [
             "{ branch",
             "base",
@@ -29933,14 +30598,14 @@
           "purpose": "The argv for pushing a workspace branch (workspace-hardening L1). The push"
         },
         "parseConflicts": {
-          "line": 215,
+          "line": 218,
           "params": [
             "stdout"
           ],
           "purpose": "`git diff --name-only --diff-filter=U -z` → conflicted paths, in order, no duplicates."
         },
         "updateMenuState": {
-          "line": 230,
+          "line": 233,
           "params": [
             "{ behind = 0",
             "merging = false",
@@ -29950,7 +30615,7 @@
           "purpose": "The update items a workspace row offers: `[{ id, label }]`."
         },
         "conflictPrompt": {
-          "line": 243,
+          "line": 246,
           "params": [
             "{ branch",
             "base = 'main'",
@@ -29959,21 +30624,21 @@
           "purpose": "The prompt that hands an update's conflicts to an agent in the workspace."
         },
         "updateMessage": {
-          "line": 256,
+          "line": 259,
           "params": [
             "result"
           ],
           "purpose": "One sentence for the user about an update's result."
         },
         "mergeLanded": {
-          "line": 281,
+          "line": 284,
           "params": [
             "pr"
           ],
           "purpose": "Whether a PR read back after `gh pr merge` has actually merged. On a"
         },
         "baseForBranch": {
-          "line": 291,
+          "line": 294,
           "params": [
             "{ branch",
             "upstream",
@@ -29982,7 +30647,7 @@
           "purpose": "The base a workspace opened from an existing branch should record"
         }
       },
-      "sizeBytes": 14210,
+      "sizeBytes": 14403,
       "extraction": {
         "status": "parsed"
       },
@@ -29996,7 +30661,7 @@
           "explainPushError": "6521edd998c23bdc",
           "fixChecksPrompt": "12c4e5bb6f83be44",
           "isPushable": "20e43c7377899394",
-          "mapPrView": "886ffc419a78fdac",
+          "mapPrView": "5a3893316884bbcf",
           "mergeLanded": "875702301f11b53c",
           "offBranchError": "36bf1ad27d582d4f",
           "parseConflicts": "35eac48b8bf0d2d4",
@@ -35426,7 +36091,7 @@
         "src/shared/prFlow"
       ],
       "functions": {},
-      "sizeBytes": 13766,
+      "sizeBytes": 13933,
       "extraction": {
         "status": "parsed"
       },
@@ -38064,7 +38729,7 @@
         "src/renderer/tour/tourSteps"
       ],
       "functions": {},
-      "sizeBytes": 7992,
+      "sizeBytes": 8430,
       "extraction": {
         "status": "parsed"
       },
@@ -38106,6 +38771,25 @@
       },
       "provenance": {
         "description": "8d14ca0750c74e20"
+      }
+    },
+    "test/workspaceDesk.test": {
+      "file": "test/workspaceDesk.test.js",
+      "description": "Desk rules — the agent desk's pure model (sidebar-redesign-agent-desk T01).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/workspaceNames",
+        "src/renderer/workspaces/deskModel"
+      ],
+      "functions": {},
+      "sizeBytes": 10933,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "12cd97cd73d930ba"
       }
     },
     "test/workspaceGit.test": {
@@ -39676,6 +40360,18 @@
         "description": "Analytics Notice Banner"
       }
     ],
+    "bar": [
+      {
+        "module": "renderer/machinesBar",
+        "file": "src/renderer/machinesBar.js",
+        "description": "Machines bar — where workspaces run (sidebar-redesign-agent-desk T10)."
+      },
+      {
+        "module": "renderer/statusBar",
+        "file": "src/renderer/statusBar.js",
+        "description": "Status Bar Module"
+      }
+    ],
     "branch": [
       {
         "module": "main/gitBranchRefs",
@@ -40032,6 +40728,18 @@
         "description": "How to Use Frame — the guide modal (how-to-use-frame-guide spec)."
       }
     ],
+    "header": [
+      {
+        "module": "renderer/appHeader",
+        "file": "src/renderer/appHeader.js",
+        "description": "App Header — the one row across the top of the window"
+      },
+      {
+        "module": "renderer/workspaceHeader",
+        "file": "src/renderer/workspaceHeader.js",
+        "description": "Workspace header — the selected workspace, above the center"
+      }
+    ],
     "health": [
       {
         "module": "renderer/docsHealthHint",
@@ -40293,6 +41001,11 @@
         "module": "renderer/tasks/listModel",
         "file": "src/renderer/tasks/listModel.js",
         "description": "Tasks screen list model — what the grid lists for a given scope, status,"
+      },
+      {
+        "module": "renderer/workspaces/deskModel",
+        "file": "src/renderer/workspaces/deskModel.js",
+        "description": "deskModel — the agent desk's rules, pure (sidebar-redesign-agent-desk)."
       },
       {
         "module": "shared/reviewModel",
@@ -40640,7 +41353,7 @@
       {
         "module": "renderer/workspaceSection",
         "file": "src/renderer/workspaceSection.js",
-        "description": "Workspace Section — the sidebar's workspace switcher (workspaces spec, T07)."
+        "description": "Workspace Section — the sidebar's desk of workspaces (workspaces spec, T07;"
       }
     ],
     "send": [
@@ -41073,6 +41786,16 @@
         "description": "New Workspace Modal (workspaces spec, T08)."
       },
       {
+        "module": "renderer/workspaceChecks",
+        "file": "src/renderer/workspaceChecks.js",
+        "description": "Workspace Checks — the selected workspace's pull request, as a center view"
+      },
+      {
+        "module": "renderer/workspaceHeader",
+        "file": "src/renderer/workspaceHeader.js",
+        "description": "Workspace header — the selected workspace, above the center"
+      },
+      {
         "module": "renderer/workspacePr",
         "file": "src/renderer/workspacePr.js",
         "description": "Workspace PR — each workspace's way out, in the renderer"
@@ -41080,7 +41803,7 @@
       {
         "module": "renderer/workspaceSection",
         "file": "src/renderer/workspaceSection.js",
-        "description": "Workspace Section — the sidebar's workspace switcher (workspaces spec, T07)."
+        "description": "Workspace Section — the sidebar's desk of workspaces (workspaces spec, T07;"
       },
       {
         "module": "shared/workspaceNames",
@@ -41128,8 +41851,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 450,
-        "unsupported": 94,
+        "parsed": 456,
+        "unsupported": 96,
         "partial": 0
       }
     },
@@ -41175,9 +41898,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 639,
+      "visitedEntries": 647,
       "traversedDirectories": 87,
-      "eligibleFiles": 544,
+      "eligibleFiles": 552,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41194,7 +41917,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 544,
+      "indexedFiles": 552,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41202,6 +41925,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
+    "revision": "ced1017fa6d6a36af3837b10bdf71387dedd4bf910de151fa851288f924fb00c"
   }
 }

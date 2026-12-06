@@ -242,6 +242,95 @@
 .ws-row.missing { opacity: 0.7; cursor: default; }
 .ws-row.archived { cursor: default; }
 
+/* Row anatomy (sidebar-redesign-agent-desk): the workspace's color square
+   and name with a status word, what it is doing and its ⎇ branch on the
+   second line, and the machine on the right of the first. Two lines on
+   every row, so the square sits on the first line's center. */
+.ws-row { align-items: flex-start; }
+
+.ws-swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border-radius: 3px;
+  background: var(--ws-color, var(--text-tertiary));
+  /* A hairline so the palest colors (ivory, pearl, white) still read on a
+     light sidebar. */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+.ws-row .ws-home { flex: none; margin-top: 4px; color: var(--text-secondary); }
+/* On a terminal's top-bar chip: smaller, centered on the label. */
+.lane-bar-terminal .lane-bar-ws-swatch { width: 8px; height: 8px; margin-top: 0; border-radius: 2px; }
+.ws-head-current .ws-swatch,
+.ws-head-current .ws-home { margin-top: 0; }
+
+.ws-line1,
+.ws-line2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ws-line2 {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-tertiary);
+}
+.ws-gap { flex: 1; min-width: 0; }
+
+.ws-status {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 16px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.ws-activity {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-branch {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+}
+.ws-branch-icon { flex: none; }
+.ws-branch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ws-machine {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+.ws-machine.offline { color: var(--warning-ink); }
+.ws-machine-name { max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Status tones, shared by every desk surface: always beside a word, never
+   the meaning on their own. */
+.ws-tone-approval { color: var(--error); }
+.ws-tone-input,
+.ws-tone-warn { color: var(--warning-ink); }
+.ws-tone-working { color: var(--accent-primary); }
+.ws-tone-ready,
+.ws-tone-info { color: var(--info); }
+.ws-tone-muted { color: var(--text-tertiary); }
+
 .ws-labels {
   display: flex;
   flex-direction: column;
@@ -1153,3 +1242,41 @@
 .ws-menu .ws-new { height: 28px; padding: 0 8px; line-height: 28px; font-size: 11px; font-weight: 400; }
 .ws-new:disabled { opacity: 0.45; cursor: default; }
 .ws-new:disabled:hover { background: transparent; color: var(--text-tertiary); }
+
+/* The selected workspace's actions, open in place under its row
+   (sidebar-redesign-agent-desk review): the row menu's list, written out
+   in its two groups. Only the selected row has one. */
+.ws-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 4px 26px;
+  padding: 6px 4px 6px 10px;
+  border-left: 1px solid var(--divider);
+}
+.ws-actions-group { display: flex; flex-direction: column; }
+.ws-actions-label {
+  padding: 0 6px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+.ws-action {
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.ws-action:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+.ws-action:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.ws-action:disabled { opacity: 0.5; cursor: default; }
+.ws-action.danger { color: var(--error); }
