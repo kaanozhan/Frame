@@ -94,6 +94,8 @@ function readTail(file, bytes = TRANSCRIPT_TAIL_BYTES) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Resolves null after `ms` without keeping the process alive — the "at most this long" side of a race. */
+const expire = (ms) => new Promise((r) => { const t = setTimeout(() => r(null), ms); if (t.unref) t.unref(); });
 
 /**
  * The live context appended to CHIEF.md in the Chief's instructions. It names
@@ -113,9 +115,17 @@ function sessionBlock({ projectPath, machineLabel }) {
  * @param {string} [o.homeDir]    where ~/.frame lives (tests, Frame Server's own home)
  * @param {string} [o.nodePath]   binary that runs lead-mcp.js (FRAME_NODE)
  * @param {object} [o.logger]
+ * @param {object} [o.timing]   pacing overrides (tests): pollMs, notePollMs, noteBatchMs, …
  */
-function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.homedir(), nodePath = process.execPath, logger = null } = {}) {
+function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.homedir(), nodePath = process.execPath, logger = null, timing = {} } = {}) {
   if (!adapter) throw new Error('leadHost needs an adapter');
+  // Pacing; tests shorten it (test/leadHost.test.js), Frame uses the defaults.
+  const T = {
+    pasteSettleMs: PASTE_SETTLE_MS, nextSendMaxMs: NEXT_SEND_MAX_MS, pollMs: POLL_MS,
+    notePollMs: NOTE_POLL_MS, noteBatchMs: NOTE_BATCH_MS, answerConfirmMs: ANSWER_CONFIRM_MS,
+    keyGapMs: KEY_GAP_MS, enterGapMs: ENTER_GAP_MS, draftRecheckMs: DRAFT_RECHECK_MS,
+    ...timing
+  };
   const log = (lvl, msg) => { try { logger && logger[lvl] && logger[lvl]('lead', msg); } catch (_) { /* logging is best effort */ } };
 
   const frameDir = path.join(homeDir, '.frame');
@@ -330,7 +340,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   async function deliver(item) {
     const paste = !!adapter.pasteMode(item.targetId);
     adapter.write(item.targetId, paste ? programStatus.bracketedPaste(item.text) : item.text.replace(/[\r\n]+$/, ''));
-    await sleep(PASTE_SETTLE_MS);
+    await sleep(T.pasteSettleMs);
     adapter.write(item.targetId, '\r');
   }
 
@@ -350,7 +360,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         }
         const gate = rules.deliveryGate({ status: s.status, lastUserInputAt: adapter.lastUserInputAt(targetId), now: Date.now() });
         if (!gate.ok) {
-          await sleep(gate.waitMs ? Math.min(gate.waitMs + 50, rules.USER_QUIET_MS) : POLL_MS);
+          await sleep(gate.waitMs ? Math.min(gate.waitMs + 50, rules.USER_QUIET_MS) : T.pollMs);
           continue;
         }
         // The target may have changed since this was asked for (T01).
@@ -363,7 +373,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         // Frame's own items into the Chief (notes, Start queue) never join a
         // message the user is still writing there, however long they pause.
         if (item.system && targetId === item.chiefId && await hasDraft(targetId)) {
-          await sleep(DRAFT_RECHECK_MS);
+          await sleep(T.draftRecheckMs);
           continue;
         }
         try {
@@ -375,7 +385,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         }
         queues = rules.dequeue(queues, targetId);
         // Let the target pick it up before the next one goes in.
-        const until = Date.now() + NEXT_SEND_MAX_MS;
+        const until = Date.now() + T.nextSendMaxMs;
         while (Date.now() < until && statusOf(targetId).status === rules.STATUS.READY) await sleep(100);
       }
     } finally {
@@ -508,7 +518,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     if (!events.length || !getNotes(chief.projectPath)) return;
     w.pending.push(...events);
     if (!w.batchTimer) {
-      w.batchTimer = setTimeout(() => flushNote(chiefId), NOTE_BATCH_MS);
+      w.batchTimer = setTimeout(() => flushNote(chiefId), T.noteBatchMs);
       if (w.batchTimer.unref) w.batchTimer.unref();
     }
   }
@@ -518,7 +528,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     const w = { timer: null, snapshot: null, pending: [], batchTimer: null, note: null, waiting: new Map(), workspaces: new Map() };
     watchers.set(chief.chiefId, w);
     watchTick(chief.chiefId); // the starting picture; nothing is news yet
-    w.timer = setInterval(() => watchTick(chief.chiefId), NOTE_POLL_MS);
+    w.timer = setInterval(() => watchTick(chief.chiefId), T.notePollMs);
     if (w.timer.unref) w.timer.unref();
   }
 
@@ -656,14 +666,14 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const label = now.options[choice - 1].label;
       const keys = promptAnswer.answerKeys(now.selected, choice);
       for (let i = 0; i < keys.length; i++) {
-        if (i > 0) await sleep(keys[i] === promptAnswer.KEY_ENTER ? ENTER_GAP_MS : KEY_GAP_MS);
+        if (i > 0) await sleep(keys[i] === promptAnswer.KEY_ENTER ? T.enterGapMs : T.keyGapMs);
         adapter.write(targetId, keys[i]);
       }
-      const until = Date.now() + ANSWER_CONFIRM_MS;
+      const until = Date.now() + T.answerConfirmMs;
       let after = null;
       let landed = false;
       while (Date.now() < until) {
-        await sleep(POLL_MS);
+        await sleep(T.pollMs);
         if (statusOf(targetId).status !== rules.STATUS.APPROVAL) { landed = true; after = null; break; }
         after = await readPrompt(targetId);
         if (!promptAnswer.samePrompt(prompt, after)) { landed = true; break; }
@@ -714,7 +724,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         });
         const picked = (r) => (r.status === 'edited' ? Number(r.text) : choice);
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
-        const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
+        const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
           decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') answerNow(chief, t.id, prompt, picked(r)).catch(() => {}); });
           return { outcome: 'pending_approval', approval: record.id, reason: 'Waiting for the user to approve in Frame. Do not answer again.' };
@@ -753,7 +763,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const waitMs = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0)) * 1000;
       const deadline = Date.now() + waitMs;
       const timeLeft = () => Math.max(0, deadline - Date.now());
-      const within = (p, ms) => Promise.race([p, sleep(ms).then(() => null)]);
+      const within = (p, ms) => Promise.race([p, expire(ms)]);
 
       let finalText = text;
       // No agent there: the text would run as a shell command — always the user's call (T02).
@@ -816,7 +826,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           if (Date.now() >= until || stopped) {
             return { ...view(now[0][0], now[0][1]), timedOut: true, ...(found.length > 1 ? { all: now.map(([id, s]) => view(id, s)) } : {}), ...(notFound.length ? { notFound } : {}) };
           }
-          await sleep(POLL_MS);
+          await sleep(T.pollMs);
         }
       } finally {
         waitEnd();
@@ -862,7 +872,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     const until = Date.now() + maxMs;
     while (!stopped && Date.now() < until) {
       if (pred()) return true;
-      await sleep(POLL_MS);
+      await sleep(T.pollMs);
     }
     return pred();
   }
@@ -904,7 +914,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       return { ok: false, reason: `The agent asks the user first (${s.msg || s.kind || 'a question'}) — answer it in its terminal; the item's prompt follows on its own.`, waiting: true };
     }
     const item = enqueueDelivery(chief, terminalId, prompt, { expectAgent: true, system: true });
-    const res = await Promise.race([item.done, sleep(AGENT_READY_MAX_MS).then(() => null)]);
+    const res = await Promise.race([item.done, expire(AGENT_READY_MAX_MS)]);
     if (!res) return { ok: false, reason: 'The prompt is still waiting to be delivered.', waiting: true };
     if (res.outcome !== 'delivered') return { ok: false, reason: res.reason || `Prompt ${res.outcome}.` };
     return { ok: true, status: statusOf(terminalId).status };
@@ -990,7 +1000,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
             payload: { kind: it.kind, ref: it.ref, title: it.title, worktree: where, flowMode: it.flowMode || null }
           });
           const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
-          const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
+          const rec = await Promise.race([decided, expire(waitS * 1000)]);
           if (!rec) {
             // Still undecided: start it if approved later, but answer the Chief now.
             decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') launch(chief, it).catch(() => {}); });
@@ -1183,7 +1193,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           payload: { title: work.title, description: work.description, acceptanceCriteria: work.acceptanceCriteria }
         });
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
-        const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
+        const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
           decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') delegate(chief, work).catch(() => {}); });
           return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It is created and started on approval; check queue_list later. Do not delegate it again.' };

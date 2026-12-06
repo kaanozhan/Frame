@@ -4344,7 +4344,7 @@
           ]
         },
         "sessionBlock": {
-          "line": 104,
+          "line": 106,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -4352,7 +4352,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 117,
+          "line": 120,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4361,7 +4361,7 @@
           ]
         }
       },
-      "sizeBytes": 70738,
+      "sizeBytes": 71371,
       "extraction": {
         "status": "parsed"
       },
@@ -34407,6 +34407,29 @@
         "description": "1f35f244df9d4926"
       }
     },
+    "test/fixtures/claudePrompts": {
+      "file": "test/fixtures/claudePrompts.js",
+      "description": "Claude Code's choice prompts, captured from Claude Code 2.1.337 running in a",
+      "exports": [
+        "TRUST",
+        "PERMISSION",
+        "QUESTION",
+        "QUESTION_MOVED",
+        "QUESTION_CURSOR_READ",
+        "MULTI_Q2",
+        "MULTI_SUBMIT",
+        "IDLE"
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 10901,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e8c7062ac00d0674"
+      }
+    },
     "test/fixtures/django-app/manage": {
       "file": "test/fixtures/django-app/manage.py",
       "description": "",
@@ -35895,6 +35918,59 @@
         }
       }
     },
+    "test/leadHost.test": {
+      "file": "test/leadHost.test.js",
+      "description": "leadHost — the Chief's host, driven through its tool calls against stub",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/leadHost",
+        "fixtures/claudePrompts",
+        "src/main/tasksManager",
+        "src/main/queueStore"
+      ],
+      "functions": {
+        "tmpDir": {
+          "line": 26,
+          "params": [
+            "tag"
+          ]
+        },
+        "setup": {
+          "line": 34,
+          "params": [
+            "{ terms",
+            "mode = 'user-guided'",
+            "projectPath = '/p'",
+            "extra = {} } = {}"
+          ],
+          "purpose": "A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }"
+        },
+        "onPrompt": {
+          "line": 152,
+          "params": [
+            "screen",
+            "kind"
+          ],
+          "purpose": "A terminal on a captured prompt that leaves it once Enter arrives."
+        }
+      },
+      "sizeBytes": 13890,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5af29da2809643b9",
+        "purposes": {
+          "onPrompt": "7677eede43e618dc",
+          "setup": "592ffefbf062dd0f"
+        }
+      }
+    },
     "test/leadMcp.test": {
       "file": "test/leadMcp.test.js",
       "description": "lead-mcp.js — the Chief's stdio MCP server (lead-agent spec, T06).",
@@ -36420,10 +36496,11 @@
       "depends": [
         "node:test",
         "node:assert/strict",
-        "src/shared/promptAnswer"
+        "src/shared/promptAnswer",
+        "fixtures/claudePrompts"
       ],
       "functions": {},
-      "sizeBytes": 17426,
+      "sizeBytes": 7132,
       "extraction": {
         "status": "parsed"
       },
@@ -42115,7 +42192,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 458,
+        "parsed": 460,
         "unsupported": 96,
         "partial": 0
       }
@@ -42162,9 +42239,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 649,
+      "visitedEntries": 651,
       "traversedDirectories": 87,
-      "eligibleFiles": 554,
+      "eligibleFiles": 556,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -42181,7 +42258,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 554,
+      "indexedFiles": 556,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -42189,6 +42266,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "1a6913598c8572069e619257ebbe365d0a9765300831289fcbaaae9c3c24275f"
+    "revision": "1fe6d5b0b7c55a8bf548d7ac8ce22fde60d0cc37c129a9f6bf19535c15a1e2a7"
   }
 }

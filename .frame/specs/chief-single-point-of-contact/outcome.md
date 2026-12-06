@@ -112,3 +112,23 @@ _Captured: 2026-12-07 · 6 file changes_
 
 ---
 
+## Follow-up — Host behaviour under test
+
+Added `test/leadHost.test.js` (10 tests, about 3 s). It drives the real `createLeadHost` through tool calls against stub terminals and checks:
+- the delivery-time check (no text reaches a shell an agent left behind) and the shell-target card;
+- `terminal_wait` across several ids;
+- event notes: merged, the waited terminal left out, the off switch, and waiting out an unsent draft;
+- `terminal_answer` on the captured Claude screens: arrow keys + Enter, the notice, lasting permissions asking, refusals for sign-in, free text and no prompt, the user's own pick typed, a moot card cancelled;
+- delegation on a temp project.
+
+To make this possible:
+- `createLeadHost` takes a `timing` override (defaults unchanged).
+- Its "at most this long" race timers no longer keep a process alive (`expire`, unref'd).
+- The captured screens moved to `test/fixtures/claudePrompts.js`, which both test files use.
+
+The scratch checks used during T01–T11 are now these tests.
+
+_Captured: 2026-12-07 · 4 file changes_
+
+---
+
