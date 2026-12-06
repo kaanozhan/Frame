@@ -170,7 +170,7 @@ const CHAPTERS = [
             'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
             'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'
           ] },
-          { p: 'A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back.' }
+          { p: 'A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: one color square per workspace, with a dot on the ones that need you or are working.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }

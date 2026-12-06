@@ -2,17 +2,18 @@
  * Sidebar Resize Module
  * Allows users to drag and resize the sidebar width.
  *
- * Hide / show collapse the sidebar to its rail (2026-09-14, overturning the
- * shell-chrome spec's "fully hidden"): `#sidebar.collapsed` keeps the icon
- * rail (Projects / Files / Changes / GitHub …) and drops the panel beside
- * it, VS Code activity-bar style — a rail click reveals the panel again
- * (index.js revealSidebarTab → show()). The CSS for the collapsed state
- * lives in layout.css; this module only flips the class and the width.
+ * Hide / show collapse the sidebar to a thin strip (2026-09-14 overturned the
+ * shell-chrome spec's "fully hidden" by collapsing to the icon rail; the rail
+ * retired with sidebar-redesign-agent-desk, and the strip took its place):
+ * `#sidebar.collapsed` drops the panel and shows the strip — one color square
+ * per workspace (workspaceSection.js draws them) and an expand button. The
+ * CSS for the collapsed state lives in layout.css and sidebar-desk.css; this
+ * module only flips the class and the width.
  *
  * Drag to collapse (2026-09-16): MIN_WIDTH is a detent, not a wall. The panel
  * stops there while the pointer keeps going; pull COLLAPSE_PULL px past it
- * and the sidebar collapses to the rail mid-drag, as if toggled. Keep dragging back out (or
- * grab the handle beside the rail later) and once the pointer comes back
+ * and the sidebar collapses to the strip mid-drag, as if toggled. Keep dragging back out (or
+ * grab the handle beside the strip later) and once the pointer comes back
  * within REOPEN_PULL of the detent, it reopens at MIN_WIDTH and follows.
  */
 
@@ -22,8 +23,8 @@ const MIN_WIDTH = 231;
 const MAX_WIDTH = 500;
 const DEFAULT_WIDTH = 300;
 // How far past MIN_WIDTH the pointer must go before the sidebar collapses:
-// with MIN_WIDTH 231 that is onto the icon rail, near the most the window
-// leaves room for (~240px to its left edge).
+// with MIN_WIDTH 231 that is about where the collapsed strip sits, near the
+// most the window leaves room for (~240px to its left edge).
 const COLLAPSE_PULL = 190;
 // While collapsed, how close to MIN_WIDTH the pointer must come to reopen.
 // Less than COLLAPSE_PULL, so the two thresholds don't flicker at one spot.
@@ -220,7 +221,7 @@ function toggle() {
 }
 
 /**
- * Collapse the sidebar to its rail (the panel goes, the icons stay).
+ * Collapse the sidebar to its strip (the panel goes, the workspace squares stay).
  *
  * `{ persist: false }` collapses without touching the stored preference — for
  * the automatic collapse while the registry has no projects, where the panel

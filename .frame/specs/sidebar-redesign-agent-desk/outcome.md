@@ -92,3 +92,10 @@ Divergence: serverConnect's exported `disconnect` drops every server, so the men
 _Captured: 2026-12-06 · 5 file change(s)_
 
 ---
+## T11 — The collapsed strip
+
+`workspaceSection.js` gained `renderStrip`, called from `render()` with the desk's groups, and `onStripClick` (`selectById`). The strip has one square per workspace in desk order (the house for the Project folder), with a dot for needs-you (approval or input tone) or working, and the activity in the tooltip. Styles went into `sidebar-desk.css`; the strip's show/hide CSS already landed in T06. `sidebarResize.js` docs and the guide's collapse sentence describe the strip; the module's logic did not change.
+
+_Captured: 2026-12-06 · 4 file change(s)_
+
+---

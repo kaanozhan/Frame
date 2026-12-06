@@ -82,6 +82,8 @@ function init() {
 
   rootEl.addEventListener('click', onClick);
   rootEl.addEventListener('keydown', onKeyDown);
+  const strip = document.getElementById('sidebar-strip-items');
+  if (strip) strip.addEventListener('click', onStripClick);
   rootEl.addEventListener('contextmenu', onContextMenu);
   menuEl.addEventListener('click', onMenuClick);
   document.addEventListener('mousedown', (e) => {
@@ -417,6 +419,7 @@ function render() {
   rootEl.hidden = !projectPath;
   if (!projectPath) {
     rootEl.innerHTML = '';
+    renderStrip([], null, null);
     return;
   }
   const prevMenu = rootEl.querySelector('.ws-menu');
@@ -467,6 +470,8 @@ function render() {
       ${archivedHtml}
     </div>`;
 
+  renderStrip(groups, selectedId, sums);
+
   const menu = rootEl.querySelector('.ws-menu');
   if (menu && scrollTop) menu.scrollTop = scrollTop;
   const input = rootEl.querySelector('.ws-rename');
@@ -475,6 +480,37 @@ function render() {
     input.select();
     input.addEventListener('blur', () => commitRename(input));
   }
+}
+
+// ─── The collapsed strip (sidebar-redesign-agent-desk T11) ───
+// While the sidebar is collapsed (⌘B), its strip shows every workspace as
+// its color square (the house for the project folder), in the desk's order,
+// with a dot when it needs you or is working. Clicking one selects it. It
+// keeps the 2026-09-14 rule — the sidebar collapses to something, not to
+// nothing — now that the icon rail it used to collapse to is gone.
+
+const STRIP_TONE = { needs: null, working: 'working' };
+
+function renderStrip(groups, selectedId, sums) {
+  const el = document.getElementById('sidebar-strip-items');
+  if (!el) return;
+  const rows = (groups || []).flatMap((g) => g.rows);
+  el.innerHTML = rows.map((r) => {
+    const facts = deskFacts(r.ws, sums);
+    const tone = r.status === 'needs' ? (facts.summary.approval ? 'approval' : 'input') : STRIP_TONE[r.status];
+    const activity = facts.activity.text ? ` — ${facts.activity.text}` : '';
+    const mark = r.isMain
+      ? HOME
+      : `<span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(r.name)}" aria-hidden="true"></span>`;
+    return `<button type="button" class="strip-ws${r.id === selectedId ? ' on' : ''}" data-id="${escapeHtml(r.id)}" tabindex="-1" title="${escapeHtml(r.name)}${escapeHtml(activity)}" aria-label="${escapeHtml(r.name)}${escapeHtml(activity)}">
+        ${mark}${tone ? `<span class="strip-dot ws-tone-${tone}" aria-hidden="true"></span>` : ''}
+      </button>`;
+  }).join('');
+}
+
+function onStripClick(e) {
+  const btn = e.target.closest('.strip-ws');
+  if (btn) selectById(btn.dataset.id);
 }
 
 // ─── Grouping ────────────────────────────────────────────────
