@@ -116,8 +116,16 @@ class MultiTerminalUI {
     this.contentContainer = document.createElement('div');
     this.contentContainer.className = 'terminal-content';
 
+    // The selected workspace's header (sidebar-redesign-agent-desk T12):
+    // above the top bar, shown only while a workspace surface is.
+    const headerContainer = document.createElement('div');
+    headerContainer.className = 'workspace-header-container';
+    headerContainer.hidden = true;
+
+    this.container.appendChild(headerContainer);
     this.container.appendChild(tabBarContainer);
     this.container.appendChild(this.contentContainer);
+    require('./workspaceHeader').mount(headerContainer);
 
     // Lane activity detection needs the manager to read xterm buffers
     laneStatus.init(this.manager);
@@ -547,6 +555,8 @@ class MultiTerminalUI {
     if (surface !== 'panel') this._detachPanel();
     // A hosted view goes home before the render below wipes the container.
     if (surface !== this._mountedHostedKey) this._detachHosted();
+    // The workspace header shows on workspace surfaces only.
+    require('./workspaceHeader').setSurface(this.getActiveSurface());
     if (surface !== 'checks') require('./workspaceChecks').notifyDetached();
 
     // Top bar needs the open section tabs (chips) + which one is active

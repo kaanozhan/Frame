@@ -937,6 +937,11 @@ function emitListChange() {
   }
 }
 
+/** The branch the project folder is on, as its row shows it. */
+function mainBranchLabel() {
+  return mainLabel();
+}
+
 /** Select a workspace by id; `main` (or no id) selects the project folder. */
 function selectById(id) {
   if (!id || id === state.MAIN_WORKSPACE_ID) return select(null);
@@ -955,6 +960,7 @@ module.exports = {
   onListChange,
   openMenuFor,
   focusList,
+  mainBranchLabel,
   selectedWorkspace,
   workspaceChipHtml,
   selectSpecWorkspace,

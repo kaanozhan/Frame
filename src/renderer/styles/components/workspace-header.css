@@ -149,3 +149,123 @@
   color: var(--bg-deep);
   font-weight: 600;
 }
+
+/* ───────── Workspace header (T12) ─────────
+   Above the center's top bar while a workspace surface shows: identity on
+   the left, the next step and the rest on the right; the missing-files
+   banner under it for a server workspace. */
+.workspace-header-container { flex: none; }
+.workspace-header-container[hidden] { display: none; }
+
+.ws-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--divider);
+  background: var(--bg-primary);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.ws-header-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ws-header-swatch { width: 12px; height: 12px; margin-top: 0; }
+.ws-header-home { display: inline-flex; color: var(--text-secondary); }
+.ws-header-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.ws-header-branch {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 7px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+.ws-header-machine {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+}
+.ws-header-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); }
+.ws-header-machine.up .ws-header-dot { background: var(--accent-primary); }
+.ws-header-machine.busy .ws-header-dot { background: var(--warning); }
+.ws-header-machine.busy,
+.ws-header-machine.off { color: var(--warning-ink); }
+
+.ws-header-actions {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ws-header-btn {
+  padding: 3px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.ws-header-btn:hover { background: var(--bg-hover); }
+.ws-header-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: 1px; }
+.ws-header-btn.primary {
+  border-color: transparent;
+  background: var(--accent-primary);
+  color: var(--bg-deep);
+  font-weight: 600;
+}
+.ws-header-btn.primary:hover { background: var(--accent-secondary); }
+.ws-header-btn.more { padding: 3px 9px; }
+
+.ws-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--warning) 9%, transparent);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--text-primary);
+}
+.ws-banner-icon { display: inline-flex; color: var(--warning-ink); }
+.ws-banner-text { flex: 1 1 280px; min-width: 0; }
+.ws-banner-text code { font-family: var(--font-mono); font-size: 11.5px; }
+.ws-banner-btn {
+  padding: 3px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.ws-banner-btn:hover { background: var(--bg-hover); }
+.ws-banner-btn.primary { border-color: transparent; background: var(--warning); color: var(--bg-deep); font-weight: 600; }

@@ -14056,35 +14056,35 @@
       "depends": [],
       "functions": {
         "flattenPages": {
-          "line": 693,
+          "line": 695,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Every page in tree order — the order Back / Next walk and the \"n / N\""
         },
         "parseInline": {
-          "line": 708,
+          "line": 710,
           "params": [
             "text"
           ],
           "purpose": "Split a text into plain, {kbd:id} and `code` segments. The host escapes"
         },
         "blockTexts": {
-          "line": 724,
+          "line": 726,
           "params": [
             "block"
           ],
           "purpose": "Every string of a block, for token scanning."
         },
         "validate": {
-          "line": 734,
+          "line": 736,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 40475,
+      "sizeBytes": 41013,
       "extraction": {
         "status": "parsed"
       },
@@ -15171,7 +15171,8 @@
         "needsYou",
         "machinesBar",
         "paletteSources",
-        "agentDispatch"
+        "agentDispatch",
+        "workspaceHeader"
       ],
       "functions": {
         "init": {
@@ -15206,11 +15207,11 @@
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1342,
+          "line": 1356,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1367,
+          "line": 1381,
           "params": [
             "err"
           ],
@@ -15231,7 +15232,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 51875,
+      "sizeBytes": 52435,
       "extraction": {
         "status": "parsed"
       },
@@ -15723,6 +15724,7 @@
         "terminalChipNotice",
         "sessionsPanel",
         "githubPanel",
+        "workspaceHeader",
         "specsDashboard",
         "tasksDashboard",
         "projectListUI",
@@ -15737,7 +15739,7 @@
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 42588,
+      "sizeBytes": 43124,
       "extraction": {
         "status": "parsed"
       },
@@ -20973,7 +20975,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4018,
+      "sizeBytes": 7523,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22652,6 +22654,131 @@
         }
       }
     },
+    "renderer/workspaceHeader": {
+      "file": "src/renderer/workspaceHeader.js",
+      "description": "Workspace header — the selected workspace, above the center",
+      "exports": [
+        "mount",
+        "setSurface",
+        "render",
+        "sendFilesToSelected"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "notify",
+        "workspacePr",
+        "workspaces/deskModel",
+        "shared/sendFilesModel",
+        "htmlUtils",
+        "workspaceSection",
+        "serverConnect",
+        "sendFilesModal",
+        "commandRegistry"
+      ],
+      "functions": {
+        "workspaceSection": {
+          "line": 45
+        },
+        "serverOf": {
+          "line": 49,
+          "params": [
+            "ws"
+          ]
+        },
+        "connected": {
+          "line": 54,
+          "params": [
+            "ws"
+          ]
+        },
+        "current": {
+          "line": 60,
+          "purpose": "The selected workspace's record, or the project folder as a pseudo-record."
+        },
+        "machineHtml": {
+          "line": 71,
+          "params": [
+            "ws"
+          ]
+        },
+        "secondaryActions": {
+          "line": 86,
+          "params": [
+            "ws",
+            "primaryId"
+          ],
+          "purpose": "Up to two enabled row-menu actions beside the primary, the rest stay under ⋯."
+        },
+        "bannerHtml": {
+          "line": 91,
+          "params": [
+            "ws"
+          ]
+        },
+        "render": {
+          "line": 106
+        },
+        "scheduleRender": {
+          "line": 142
+        },
+        "setSurface": {
+          "line": 152,
+          "params": [
+            "next"
+          ],
+          "purpose": "multiTerminalUI reports every surface change; the header shows only on workspace surfaces."
+        },
+        "checkMissing": {
+          "line": 160,
+          "params": [
+            "ws",
+            "{ force = false } = {}"
+          ]
+        },
+        "sendFilesTo": {
+          "line": 181,
+          "params": [
+            "ws"
+          ],
+          "purpose": "Open the send-files modal for `ws` (a workspace on a connected server), then re-check."
+        },
+        "sendFilesToSelected": {
+          "line": 195,
+          "purpose": "The `workspace.sendFiles` palette command: the selected workspace, if it is on a server."
+        },
+        "onClick": {
+          "line": 206,
+          "params": [
+            "e"
+          ]
+        },
+        "wire": {
+          "line": 229
+        },
+        "mount": {
+          "line": 249,
+          "params": [
+            "container"
+          ]
+        }
+      },
+      "sizeBytes": 11504,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b4691acf64985dac",
+        "purposes": {
+          "current": "b74a6819a46f7926",
+          "secondaryActions": "7338a79a812acb9f",
+          "sendFilesTo": "c87b949aee7cea31",
+          "sendFilesToSelected": "bc3695e1d9c1bbb9",
+          "setSurface": "3bbab4897a5b9c6d"
+        }
+      }
+    },
     "renderer/workspacePr": {
       "file": "src/renderer/workspacePr.js",
       "description": "Workspace PR — each workspace's way out, in the renderer",
@@ -22875,6 +23002,7 @@
         "onListChange",
         "openMenuFor",
         "focusList",
+        "mainBranchLabel",
         "selectedWorkspace",
         "workspaceChipHtml",
         "selectSpecWorkspace",
@@ -23208,8 +23336,12 @@
         "emitListChange": {
           "line": 934
         },
-        "selectById": {
+        "mainBranchLabel": {
           "line": 941,
+          "purpose": "The branch the project folder is on, as its row shows it."
+        },
+        "selectById": {
+          "line": 946,
           "params": [
             "id"
           ],
@@ -23223,7 +23355,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 44083,
+      "sizeBytes": 44221,
       "extraction": {
         "status": "parsed"
       },
@@ -23244,6 +23376,7 @@
           "load": "e807754c516c9be1",
           "machineGroups": "810da01b24c1daba",
           "machineHtml": "e8efff45b880a6ec",
+          "mainBranchLabel": "83f303b52b13b15f",
           "mainLabel": "edac7efb729dd2d6",
           "mainRowHtml": "30eabd3898444757",
           "moveFocus": "95c1b6649ae48ff8",
@@ -40549,6 +40682,18 @@
         "description": "How to Use Frame — the guide modal (how-to-use-frame-guide spec)."
       }
     ],
+    "header": [
+      {
+        "module": "renderer/appHeader",
+        "file": "src/renderer/appHeader.js",
+        "description": "App Header — the one row across the top of the window"
+      },
+      {
+        "module": "renderer/workspaceHeader",
+        "file": "src/renderer/workspaceHeader.js",
+        "description": "Workspace header — the selected workspace, above the center"
+      }
+    ],
     "health": [
       {
         "module": "renderer/docsHealthHint",
@@ -41600,6 +41745,11 @@
         "description": "Workspace Checks — the selected workspace's pull request, as a center view"
       },
       {
+        "module": "renderer/workspaceHeader",
+        "file": "src/renderer/workspaceHeader.js",
+        "description": "Workspace header — the selected workspace, above the center"
+      },
+      {
         "module": "renderer/workspacePr",
         "file": "src/renderer/workspacePr.js",
         "description": "Workspace PR — each workspace's way out, in the renderer"
@@ -41655,7 +41805,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 455,
+        "parsed": 456,
         "unsupported": 96,
         "partial": 0
       }
@@ -41702,9 +41852,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 646,
+      "visitedEntries": 647,
       "traversedDirectories": 87,
-      "eligibleFiles": 551,
+      "eligibleFiles": 552,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41721,7 +41871,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 551,
+      "indexedFiles": 552,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41729,6 +41879,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "95c17e1f07daba149d745e92fa6f16da0e7fe0e11dd674e483d7b1de91b7cf88"
+    "revision": "2e9c6d3320d24cc3fe99a90905c77345bd9120f25249305d821fd282bedeb8e5"
   }
 }

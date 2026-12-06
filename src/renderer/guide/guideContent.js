@@ -285,7 +285,8 @@ const CHAPTERS = [
           { list: [
             'Workspaces sit under the project\'s rows. The Project folder is the project\'s own checkout; every other row is a workspace: its color square and name, what it is doing, its ⎇ branch and the machine it runs on.',
             'Rows group by status — Needs you, Working, Ready to merge, Idle. Machine groups them by where they run instead: this Mac, then each of your servers.',
-            'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.'
+            'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.',
+            'Above the center, the workspace\'s header names it, its branch and its machine, and offers the next step as a button — Review changes, Create PR, Merge — with the rest under ⋯. Checks, beside Changes and Files, shows its pull request.'
           ] },
           { note: 'Archiving a workspace removes its folder and keeps its branch, so it can be restored later.' }
         ],
@@ -339,7 +340,8 @@ const CHAPTERS = [
           { list: [
             'Create one with New workspace and pick the server as its Location. If the server does not have the project yet, Frame sends its committed history there; uncommitted changes stay on this Mac.',
             'Terminals, the file tree, Changes and pull requests of a remote workspace work through its own server.',
-            'While a server is unreachable its workspaces show as offline and its terminals say they are reconnecting. Nothing falls back to this Mac, and the agents keep running there.'
+            'While a server is unreachable its workspaces show as offline and its terminals say they are reconnecting. Nothing falls back to this Mac, and the agents keep running there.',
+            'When files git leaves out — `.env` and the like — are on this Mac but not on the server, a banner under the workspace\'s header names them and Send files copies them. Send Files to Server… is in the Command Palette and in the server\'s menu under Machines too.'
           ] }
         ],
         actions: [

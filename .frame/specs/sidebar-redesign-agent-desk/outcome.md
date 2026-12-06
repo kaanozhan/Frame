@@ -99,3 +99,15 @@ _Captured: 2026-12-06 · 5 file change(s)_
 _Captured: 2026-12-06 · 4 file change(s)_
 
 ---
+## T12 — The workspace header, the missing-files banner and `workspace.sendFiles`
+
+Added `src/renderer/workspaceHeader.js`. `multiTerminalUI` mounts it in a new container above the top bar and calls `setSurface(getActiveSurface())` on every state change. It shows only on terminals, files, changes, checks, `section:diff` and `section:review`, with:
+- identity: square and name, ⎇ branch, and machine with its state in words;
+- `deskModel.nextAction` as the primary button (New workspace for the Project folder);
+- up to two enabled `workspacePr.menuItems`, and ⋯ through `workspaceSection.openMenuFor`.
+
+The banner runs `SEND_FILES_LIST` → `sendFilesModel.defaultSelection` for a connected server workspace: on selection, on focus at most once a minute, and forced after a send. It offers Send N files / Not now; Not now lasts for the session. Registered `workspace.sendFiles` in `index.js`, available when the selected workspace is on a server. `workspaceSection.js` exports `mainBranchLabel` for the header. Styles went into `workspace-header.css`; the guide's workspaces and remote pages mention the header and the banner.
+
+_Captured: 2026-12-06 · 6 file change(s)_
+
+---

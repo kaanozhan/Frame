@@ -1133,6 +1133,20 @@ function registerCommands() {
     }
   });
   r({
+    // The files git leaves out (.env…), to the selected server workspace —
+    // the action that used to live only in the row's ⋯ menu
+    // (sidebar-redesign-agent-desk). The header's banner and the machine
+    // chips offer it too.
+    id: 'workspace.sendFiles',
+    title: 'Send Files to Server…',
+    category: 'Workspace',
+    when: () => {
+      const ws = require('./workspaceSection').selectedWorkspace();
+      return !!(ws && ws.location === 'server');
+    },
+    run: () => require('./workspaceHeader').sendFilesToSelected()
+  });
+  r({
     id: 'workspace.push',
     title: 'Push Workspace',
     category: 'Workspace',
