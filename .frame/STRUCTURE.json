@@ -9832,7 +9832,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26354,
+      "sizeBytes": 26360,
       "extraction": {
         "status": "parsed"
       },
@@ -29990,14 +29990,14 @@
           "purpose": "Fold `statusCheckRollup` into counts. CheckRun entries carry"
         },
         "mapPrView": {
-          "line": 46,
+          "line": 48,
           "params": [
             "json"
           ],
-          "purpose": "`gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,"
+          "purpose": "`gh pr view --json number,title,url,state,isDraft,mergeable,mergeStateStatus,"
         },
         "sectionLead": {
-          "line": 65,
+          "line": 68,
           "params": [
             "markdown",
             "heading"
@@ -30005,7 +30005,7 @@
           "purpose": "The first paragraph under a markdown `## <heading>`, trimmed; '' when absent."
         },
         "composePr": {
-          "line": 90,
+          "line": 93,
           "params": [
             "{ spec = null",
             "task = null",
@@ -30015,7 +30015,7 @@
           "purpose": "Title and body for a workspace's PR."
         },
         "pickMergeMethod": {
-          "line": 124,
+          "line": 127,
           "params": [
             "allowed",
             "setting"
@@ -30023,7 +30023,7 @@
           "purpose": "The merge method to use: the project's setting when the repo allows it,"
         },
         "fixChecksPrompt": {
-          "line": 139,
+          "line": 142,
           "params": [
             "{ branch",
             "number",
@@ -30032,7 +30032,7 @@
           "purpose": "The prompt \"Fix failing checks\" hands the workspace's agent. It names the"
         },
         "offBranchError": {
-          "line": 160,
+          "line": 163,
           "params": [
             "{ branch",
             "headRef",
@@ -30041,14 +30041,14 @@
           "purpose": "Why a push must not run because the workspace's folder left its branch, or"
         },
         "explainPushError": {
-          "line": 178,
+          "line": 181,
           "params": [
             "error"
           ],
           "purpose": "A push error with the user's options appended when git could not reach the"
         },
         "isPushable": {
-          "line": 187,
+          "line": 190,
           "params": [
             "{ branch",
             "base }"
@@ -30056,7 +30056,7 @@
           "purpose": "A workspace branch may be pushed unless it is (or names) its own base."
         },
         "pushArgs": {
-          "line": 202,
+          "line": 205,
           "params": [
             "{ branch",
             "base",
@@ -30065,14 +30065,14 @@
           "purpose": "The argv for pushing a workspace branch (workspace-hardening L1). The push"
         },
         "parseConflicts": {
-          "line": 215,
+          "line": 218,
           "params": [
             "stdout"
           ],
           "purpose": "`git diff --name-only --diff-filter=U -z` → conflicted paths, in order, no duplicates."
         },
         "updateMenuState": {
-          "line": 230,
+          "line": 233,
           "params": [
             "{ behind = 0",
             "merging = false",
@@ -30082,7 +30082,7 @@
           "purpose": "The update items a workspace row offers: `[{ id, label }]`."
         },
         "conflictPrompt": {
-          "line": 243,
+          "line": 246,
           "params": [
             "{ branch",
             "base = 'main'",
@@ -30091,21 +30091,21 @@
           "purpose": "The prompt that hands an update's conflicts to an agent in the workspace."
         },
         "updateMessage": {
-          "line": 256,
+          "line": 259,
           "params": [
             "result"
           ],
           "purpose": "One sentence for the user about an update's result."
         },
         "mergeLanded": {
-          "line": 281,
+          "line": 284,
           "params": [
             "pr"
           ],
           "purpose": "Whether a PR read back after `gh pr merge` has actually merged. On a"
         },
         "baseForBranch": {
-          "line": 291,
+          "line": 294,
           "params": [
             "{ branch",
             "upstream",
@@ -30114,7 +30114,7 @@
           "purpose": "The base a workspace opened from an existing branch should record"
         }
       },
-      "sizeBytes": 14210,
+      "sizeBytes": 14403,
       "extraction": {
         "status": "parsed"
       },
@@ -30128,7 +30128,7 @@
           "explainPushError": "6521edd998c23bdc",
           "fixChecksPrompt": "12c4e5bb6f83be44",
           "isPushable": "20e43c7377899394",
-          "mapPrView": "886ffc419a78fdac",
+          "mapPrView": "5a3893316884bbcf",
           "mergeLanded": "875702301f11b53c",
           "offBranchError": "36bf1ad27d582d4f",
           "parseConflicts": "35eac48b8bf0d2d4",
@@ -35558,7 +35558,7 @@
         "src/shared/prFlow"
       ],
       "functions": {},
-      "sizeBytes": 13766,
+      "sizeBytes": 13933,
       "extraction": {
         "status": "parsed"
       },
@@ -41358,6 +41358,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d9b5eb7b122e71ca11cb501fcfbe91a5649252fc3fe094909cc12eb0651881c5"
+    "revision": "f8634a9a0f3dc75585613279c383102420a14a078a61a9de3f924d5b91a21cf4"
   }
 }

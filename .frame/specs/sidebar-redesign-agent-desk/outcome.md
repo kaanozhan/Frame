@@ -5,3 +5,10 @@ Added `deskModel.js`. It has `workspaceColor`, which maps all 72 workspaceNames 
 _Captured: 2026-12-06 · 2 file change(s)_
 
 ---
+## T02 — Read pull request titles
+
+Added `title` to `PR_FIELDS` in `src/main/workspaceGitState.js`, and made `mapPrView` in `src/shared/prFlow.js` return it (`''` when gh sends none). `test/prFlow.test.js` pins both cases. No divergence from plan.md.
+
+_Captured: 2026-12-06 · 3 file change(s)_
+
+---
