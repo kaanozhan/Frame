@@ -302,7 +302,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 114670,
+      "sizeBytes": 114689,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -13788,7 +13788,7 @@
           ]
         },
         "loadSection": {
-          "line": 527,
+          "line": 531,
           "params": [
             "id",
             "opts = {}"
@@ -13796,75 +13796,75 @@
           "purpose": "Load one section into its cache and re-render it. A section that is not"
         },
         "visibleRows": {
-          "line": 568,
+          "line": 572,
           "params": [
             "id"
           ]
         },
         "findRow": {
-          "line": 574,
+          "line": 578,
           "params": [
             "id",
             "rowId"
           ]
         },
         "noteHtml": {
-          "line": 580,
+          "line": 584,
           "params": [
             "text",
             "kind = ''"
           ]
         },
         "unavailableNote": {
-          "line": 584
+          "line": 588
         },
         "emptyNote": {
-          "line": 591,
+          "line": 595,
           "params": [
             "id"
           ]
         },
         "renderSection": {
-          "line": 600,
+          "line": 604,
           "params": [
             "id"
           ]
         },
         "rowHtml": {
-          "line": 661,
+          "line": 665,
           "params": [
             "row"
           ]
         },
         "hintLabel": {
-          "line": 695,
+          "line": 699,
           "params": [
             "h"
           ]
         },
         "rowTitle": {
-          "line": 706,
+          "line": 710,
           "params": [
             "row"
           ]
         },
         "selectRow": {
-          "line": 721,
+          "line": 725,
           "params": [
             "row"
           ]
         },
         "clearSearch": {
-          "line": 732
+          "line": 736
         },
         "menusOpen": {
-          "line": 741
+          "line": 745
         },
         "hideMenus": {
-          "line": 746
+          "line": 750
         },
         "placeMenu": {
-          "line": 753,
+          "line": 757,
           "params": [
             "menuEl",
             "x",
@@ -13872,7 +13872,7 @@
           ]
         },
         "showContextMenu": {
-          "line": 764,
+          "line": 768,
           "params": [
             "row",
             "x",
@@ -13880,103 +13880,103 @@
           ]
         },
         "showFilterMenu": {
-          "line": 774,
+          "line": 778,
           "params": [
             "id",
             "anchorBtn"
           ]
         },
         "setFilter": {
-          "line": 786,
+          "line": 790,
           "params": [
             "id",
             "filter"
           ]
         },
         "runAction": {
-          "line": 800,
+          "line": 804,
           "params": [
             "row",
             "action"
           ]
         },
         "openOnGitHub": {
-          "line": 815,
+          "line": 819,
           "params": [
             "row"
           ],
           "purpose": "D2: the browser opens only from the action or the context menu."
         },
         "afterCheckoutChange": {
-          "line": 820,
+          "line": 824,
           "purpose": "D13: after a checkout-changing action the status bar and Changes follow."
         },
         "reportDirty": {
-          "line": 825,
+          "line": 829,
           "params": [
             "result"
           ]
         },
         "switchBranch": {
-          "line": 833,
+          "line": 837,
           "params": [
             "row"
           ]
         },
         "checkoutPullRequest": {
-          "line": 850,
+          "line": 854,
           "params": [
             "row"
           ]
         },
         "startWork": {
-          "line": 868,
+          "line": 872,
           "params": [
             "row"
           ],
           "purpose": "D1: branch only — `issue-<n>-<slug>` from the current branch, checked out."
         },
         "confirmModal": {
-          "line": 897,
+          "line": 901,
           "params": [
             "opts"
           ]
         },
         "deleteBranch": {
-          "line": 909,
+          "line": 913,
           "params": [
             "row"
           ]
         },
         "openTerminalHere": {
-          "line": 942,
+          "line": 946,
           "params": [
             "row"
           ]
         },
         "removeWorktree": {
-          "line": 950,
+          "line": 954,
           "params": [
             "row"
           ]
         },
         "setupModalListeners": {
-          "line": 986
+          "line": 990
         },
         "showCreateBranchModal": {
-          "line": 1014
+          "line": 1018
         },
         "populateBaseBranchSelect": {
-          "line": 1030,
+          "line": 1034,
           "params": [
             "select"
           ]
         },
         "hideCreateBranchModal": {
-          "line": 1058
+          "line": 1062
         },
         "handleCreateBranch": {
-          "line": 1063
+          "line": 1067
         },
         "wsCtx": {
           "line": 35,
@@ -13990,7 +13990,7 @@
           "REFRESH_GIT_STATUS"
         ]
       },
-      "sizeBytes": 37404,
+      "sizeBytes": 37745,
       "extraction": {
         "status": "parsed"
       },
@@ -15166,15 +15166,15 @@
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 706,
+          "line": 718,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1269,
+          "line": 1281,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1294,
+          "line": 1306,
           "params": [
             "err"
           ],
@@ -15195,7 +15195,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 48234,
+      "sizeBytes": 48875,
       "extraction": {
         "status": "parsed"
       },
@@ -15585,19 +15585,22 @@
         "notify",
         "terminalChipNotice",
         "sessionsPanel",
+        "githubPanel",
         "specsDashboard",
         "tasksDashboard",
         "projectListUI",
-        "queueView"
+        "queueView",
+        "workspaceChecks"
       ],
       "functions": {},
       "ipc": {
         "listens": [],
         "emits": [
+          "REFRESH_GIT_STATUS",
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 36981,
+      "sizeBytes": 42588,
       "extraction": {
         "status": "parsed"
       },
@@ -20455,7 +20458,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 12167,
+      "sizeBytes": 12472,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -20749,6 +20752,18 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/workspace-header.css": {
+      "file": "src/renderer/styles/components/workspace-header.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 4018,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/workspaces.css": {
       "file": "src/renderer/styles/components/workspaces.css",
       "description": "",
@@ -20779,7 +20794,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3695,
+      "sizeBytes": 3876,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22025,6 +22040,8 @@
         "notify",
         "tooltip",
         "workspaces/deskModel",
+        "state",
+        "gitChangesPanel",
         "workspaceSection"
       ],
       "functions": {
@@ -22048,12 +22065,14 @@
         }
       },
       "ipc": {
-        "listens": [],
+        "listens": [
+          "GIT_STATUS_DATA"
+        ],
         "emits": [
           "THEME_CHANGED"
         ]
       },
-      "sizeBytes": 23809,
+      "sizeBytes": 26243,
       "extraction": {
         "status": "parsed"
       },
@@ -22316,6 +22335,105 @@
           "placeCard": "386a7972933c7bad",
           "shouldAutoStart": "d99b11e0dd70008c",
           "validate": "306f2461717e652f"
+        }
+      }
+    },
+    "renderer/workspaceChecks": {
+      "file": "src/renderer/workspaceChecks.js",
+      "description": "Workspace Checks — the selected workspace's pull request, as a center view",
+      "exports": [
+        "mount",
+        "isMounted",
+        "notifyDetached",
+        "render"
+      ],
+      "depends": [
+        "state",
+        "workspacePr",
+        "htmlUtils",
+        "workspaceSection",
+        "workspaces/deskModel",
+        "commandRegistry"
+      ],
+      "functions": {
+        "mount": {
+          "line": 23,
+          "params": [
+            "container"
+          ]
+        },
+        "isMounted": {
+          "line": 32
+        },
+        "notifyDetached": {
+          "line": 37,
+          "purpose": "The host wiped or replaced the container: forget the element."
+        },
+        "wire": {
+          "line": 41
+        },
+        "selected": {
+          "line": 49,
+          "purpose": "The selected workspace's record, or null for the project folder."
+        },
+        "swatchHtml": {
+          "line": 57,
+          "params": [
+            "ws"
+          ]
+        },
+        "plural": {
+          "line": 64,
+          "params": [
+            "n",
+            "one",
+            "many"
+          ]
+        },
+        "checksHtml": {
+          "line": 68,
+          "params": [
+            "pr"
+          ]
+        },
+        "readinessHtml": {
+          "line": 77,
+          "params": [
+            "pr"
+          ]
+        },
+        "gitLineHtml": {
+          "line": 89,
+          "params": [
+            "s",
+            "ws"
+          ]
+        },
+        "actionsHtml": {
+          "line": 101,
+          "params": [
+            "ws"
+          ]
+        },
+        "render": {
+          "line": 109
+        },
+        "onClick": {
+          "line": 157,
+          "params": [
+            "e"
+          ]
+        }
+      },
+      "sizeBytes": 7389,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "4f5d4473811e5a61",
+        "purposes": {
+          "notifyDetached": "05a6cda4eb96a740",
+          "selected": "89dee9f02a13d4af"
         }
       }
     },
@@ -41272,6 +41390,11 @@
         "description": "New Workspace Modal (workspaces spec, T08)."
       },
       {
+        "module": "renderer/workspaceChecks",
+        "file": "src/renderer/workspaceChecks.js",
+        "description": "Workspace Checks — the selected workspace's pull request, as a center view"
+      },
+      {
         "module": "renderer/workspacePr",
         "file": "src/renderer/workspacePr.js",
         "description": "Workspace PR — each workspace's way out, in the renderer"
@@ -41327,8 +41450,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 452,
-        "unsupported": 94,
+        "parsed": 453,
+        "unsupported": 95,
         "partial": 0
       }
     },
@@ -41374,9 +41497,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 641,
+      "visitedEntries": 643,
       "traversedDirectories": 87,
-      "eligibleFiles": 546,
+      "eligibleFiles": 548,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41393,7 +41516,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 546,
+      "indexedFiles": 548,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41401,6 +41524,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ffae7a8f8002e2c4964153a62ff341bb1e47bf9aad4d7e6dea498c62ad2fda71"
+    "revision": "1d44470b31552450f2c9fa1c242be8fdd51405c97cb9ce020ebb1631f443d86a"
   }
 }

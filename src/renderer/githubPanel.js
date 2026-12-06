@@ -510,9 +510,13 @@ async function invokeSection(id, path) {
         ipcRenderer.invoke(IPC.LOAD_GIT_WORKTREES, path, wsCtx()),
         ipcRenderer.invoke(IPC.WORKSPACES_LIST, path).catch(() => null)
       ]);
-      // Worktrees that are workspaces carry their name (workspaces spec).
+      // "Other worktrees" (sidebar-redesign-agent-desk D6): the project
+      // folder and the workspaces are on the sidebar's desk already, so this
+      // section keeps only what nothing else shows — queue worktrees and ones
+      // made by hand. Rows are still built (and named) the same way.
       const workspaces = listed && Array.isArray(listed.workspaces) ? listed.workspaces : [];
-      return { error: result.error, rows: rowModels.worktreeRows(result, path, workspaces) };
+      const rows = rowModels.worktreeRows(result, path, workspaces).filter((row) => !row.current && !row.workspace);
+      return { error: result.error, rows };
     }
     default:
       return { error: null, rows: [] };
@@ -594,7 +598,7 @@ function emptyNote(id) {
   if (q) return `No ${SECTION_LABEL[id]} match “${q}”`;
   if (id === 'prs' || id === 'issues') return `No ${entry.filter === 'all' ? '' : entry.filter + ' '}${SECTION_LABEL[id]}`;
   if (id === 'branches') return 'No branches — not a git repository?';
-  return 'No worktrees';
+  return 'No other worktrees — workspaces are listed in the sidebar';
 }
 
 function renderSection(id) {

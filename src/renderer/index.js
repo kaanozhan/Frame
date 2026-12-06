@@ -674,6 +674,16 @@ function setupUpdateDot() {
  * commands so they don't try to focus an element inside a hidden container.
  */
 function revealSidebarTab(tabName) {
+  // Files, Changes and GitHub are center views now
+  // (sidebar-redesign-agent-desk T05): the workspace's Changes and Files sit
+  // beside its Terminals in the top bar, GitHub is a page. Every caller that
+  // still asks for those tabs — the rail, `focus.fileTree`, `sidebar.github`,
+  // View › GitHub — lands there.
+  if (tabName === 'files' || tabName === 'changes' || tabName === 'github') {
+    const ui = require('./terminal').getMultiTerminalUI();
+    if (ui) ui.showHostedView(tabName);
+    return;
+  }
   if (!sidebarResize.isVisible()) {
     sidebarResize.show();
     terminal.fitTerminal();
@@ -682,6 +692,8 @@ function revealSidebarTab(tabName) {
     btn.classList.toggle('active', btn.dataset.sidebarTab === tabName);
   });
   document.querySelectorAll('[data-sidebar-tab-content]').forEach((el) => {
+    // A view hosted in the center is not the sidebar's to hide.
+    if (el.classList.contains('hosted-inline')) return;
     el.style.display = el.dataset.sidebarTabContent === tabName ? '' : 'none';
   });
   // The current-project switcher is THE project selector on every tab

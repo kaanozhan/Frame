@@ -32,7 +32,7 @@
 const { ipcRenderer } = require('electron');
 const themes = require('./themes');
 const { IPC } = require('../shared/ipcChannels');
-const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot } = require('lucide');
+const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot, FolderTree, ListChecks } = require('lucide');
 const { escapeHtml } = require('./htmlUtils');
 const laneStatus = require('./laneStatus');
 const notify = require('./notify');
@@ -88,12 +88,14 @@ class TerminalTabBar {
     this.onDropSpecDrawer = null;  // Callback: drop the pinned spec chip
     this.onEnterTaskDrawer = null; // Callback: reopen the pinned task in the Tasks board's drawer
     this.onDropTaskDrawer = null;  // Callback: drop the pinned task chip
+    this.onShowView = null;        // Callback: (key) => show the workspace's Changes / Files / Checks
     this._lastState = null;
     this._injectStyles();
     this._render();
     this._createShellMenu();
     this._loadAvailableShells();
     this._watchLaneStatus();
+    this._watchChanges();
   }
 
   _injectStyles() {
@@ -235,6 +237,7 @@ class TerminalTabBar {
       ${pagesDivider}
       ${showTerminals ? terminals.map(t => this._terminalChip(t, onTerminals && shownId === t.id)).join('') : ''}
       <button class="lane-bar-new-terminal" type="button">${lucideIcon(Plus, 14)}</button>
+      ${this._workspaceViewChips(state, onSection)}
       ${specDrawer ? `
         <button class="lane-bar-section lane-bar-page lane-bar-spec-drawer ${state.specDrawerShown ? 'current' : ''}" data-slug="${escapeHtml(specDrawer.slug)}" title="${escapeHtml(specDrawer.title)}">
           ${lucideIcon(FileText, 13)}
@@ -289,6 +292,59 @@ class TerminalTabBar {
   }
 
   /**
+   * The selected workspace's other views, beside its Terminals
+   * (sidebar-redesign-agent-desk D1): Changes with the number of changed
+   * files, Files, and Checks — the last only for a real workspace, since the
+   * project folder has no pull request. Filled chips like Terminals: they
+   * are permanent places, not pages.
+   */
+  _workspaceViewChips(state, onSection) {
+    const view = onSection ? null : state.viewMode;
+    let isMain = true;
+    try {
+      const ws = require('./state').getWorkspace();
+      isMain = !ws || ws.id === 'main';
+    } catch (_) { /* state not ready */ }
+    const count = this._changesCount();
+    const chip = (key, icon, label, extra = '') => `
+      <button class="lane-bar-section lane-bar-view ${view === key ? 'current' : ''}" type="button" data-view="${key}" title="${label} — this workspace">
+        ${lucideIcon(icon, 13)}
+        <span class="lane-bar-section-label">${label}</span>${extra}
+      </button>`;
+    return `
+      <span class="lane-bar-divider"></span>
+      ${chip('changes', FileDiff, 'Changes', `<span class="lane-bar-count"${count ? '' : ' hidden'}>${count}</span>`)}
+      ${chip('files', FolderTree, 'Files')}
+      ${isMain ? '' : chip('checks', ListChecks, 'Checks')}`;
+  }
+
+  /** Changed files in the selected workspace, as the Changes view lists them. */
+  _changesCount() {
+    try {
+      return require('./gitChangesPanel').getOrderedFiles().length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  /**
+   * The Changes chip's count follows git status without waiting for a state
+   * change: gitChangesPanel handles the push first (it registered earlier),
+   * then this reads its list on the next tick.
+   */
+  _watchChanges() {
+    ipcRenderer.on(IPC.GIT_STATUS_DATA, () => {
+      setTimeout(() => {
+        const el = this.element && this.element.querySelector('.lane-bar-view[data-view="changes"] .lane-bar-count');
+        if (!el) return;
+        const n = this._changesCount();
+        el.textContent = String(n);
+        el.hidden = !n;
+      }, 0);
+    });
+  }
+
+  /**
    * The workspace record a terminal belongs to, or null for the project
    * folder (`main`) and before the workspace list has loaded. Required
    * lazily: workspaceSection reaches the terminal UI itself.
@@ -320,6 +376,11 @@ class TerminalTabBar {
     this.element.addEventListener('click', (e) => {
       if (e.target.closest('.lane-bar-new-terminal')) {
         this._createLane();
+        return;
+      }
+      const viewEl = e.target.closest('.lane-bar-view');
+      if (viewEl) {
+        if (this.onShowView) this.onShowView(viewEl.dataset.view);
         return;
       }
       // Terminals wears a section chip but is not one — it has no key, and

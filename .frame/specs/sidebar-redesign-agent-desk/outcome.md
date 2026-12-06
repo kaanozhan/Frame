@@ -26,3 +26,10 @@ _Captured: 2026-12-06 · 2 file change(s)_
 _Captured: 2026-12-06 · 2 file change(s)_
 
 ---
+## T05 — Host Files, Changes and GitHub in the center; add Checks
+
+Added `HOSTED_VIEWS` (files, changes, github) to `src/renderer/multiTerminalUI.js` with `showWorkspaceView`, `showHostedView`, `showChecks`, `_renderHostedView` (idempotent; moves the element in and records its home) and `_detachHosted` (runs before any other render). Added the Checks view `src/renderer/workspaceChecks.js`: PR, checks, mergeability and git line, with `workspacePr.menuItems` as buttons. The top bar gained Changes (live count off `GIT_STATUS_DATA`) · Files · Checks chips; Checks is hidden for the project folder. `revealSidebarTab` routes files, changes and github to the center, so the rail buttons, `focus.fileTree`, `sidebar.github` and View › GitHub land there with no command change, and it no longer hides a hosted element. GitHub's section is now "Other worktrees" (D6): the main worktree and workspace rows are filtered out in `githubPanel.js`, so `rowModels` and its tests are unchanged.
+
+_Captured: 2026-12-06 · 9 file change(s)_
+
+---
