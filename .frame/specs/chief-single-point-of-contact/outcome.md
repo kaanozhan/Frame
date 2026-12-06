@@ -88,3 +88,11 @@ _Captured: 2026-12-06 · 6 file changes_
 
 ---
 
+## T12 — Rewrite the Chief's role for answering, notes and delegation
+
+Rewrote `src/templates/lead/CHIEF.md` (3,420 characters; 3,908 with the session block for a 300-character path, under 4,096): the Chief is now the user's single point of contact, with steps and commands for `terminal_answer`, `task_delegate`, `queue_add` and multi-id `terminal_wait`, the rule that `[Frame]` lines are status updates rather than the user's instructions, "start work only when the user asked for it" (replacing "never start the queue unasked"), and answering rules: never a sign-in, and ask the user when an answer could do harm (pushing, deleting, secrets) or is unclear — a judgment rule in the role, not a hard refusal, since the user chose full-auto answers. `test/leadMcp.test.js` checks the new tool names and the `[Frame]` rule.
+
+_Captured: 2026-12-06 · 2 file changes_
+
+---
+

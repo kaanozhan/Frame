@@ -128,7 +128,8 @@ test('CHIEF.md has the roles-template sections and fits the MCP instructions lim
   assert.ok(full.length <= INSTRUCTIONS_LIMIT, `CHIEF.md plus the session block is ${full.length} characters`);
   assert.doesNotMatch(sessionBlock({ projectPath: '/p', machineLabel: 'this Mac' }), /user-guided|full-auto/, 'the mode can change mid-session, so it is not stated');
   for (const h of ['## Purpose', '## Steps', '## Commands', '## Notes']) assert.ok(text.includes(h), h);
-  for (const tool of ['terminals_list', 'terminal_read', 'terminal_send', 'terminal_wait']) assert.ok(text.includes(tool), tool);
+  for (const tool of ['terminals_list', 'terminal_read', 'terminal_send', 'terminal_wait', 'terminal_answer', 'task_delegate', 'queue_add']) assert.ok(text.includes(tool), tool);
+  assert.match(text, /\[Frame\]/, 'the role says what Frame notes are');
 });
 
 test('lead-mcp.js requires node built-ins and the protocol module only', () => {
