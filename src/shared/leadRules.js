@@ -255,6 +255,98 @@ function pruneApprovals(state, keep = 50) {
   return { ...state, records: [...decided, ...pending].sort((a, b) => a.at - b.at) };
 }
 
+// ─── event notes (chief-single-point-of-contact T05) ───────
+
+const EVENTS = Object.freeze({ FINISHED: 'finished', WAITING: 'waiting', EXITED: 'exited', CLOSED: 'closed' });
+
+/** Prompt kinds Claude reports (OSC 7501 `kind`); anything else is not repeated. */
+const PROMPT_KINDS = ['permission', 'question', 'auth'];
+
+function entriesOf(snapshot) {
+  if (!snapshot) return [];
+  return snapshot instanceof Map ? [...snapshot.entries()] : Object.entries(snapshot);
+}
+
+/**
+ * What changed between two status snapshots (`id → { status, agent, kind? }`)
+ * that the Chief should hear about. Only agent terminals — an agent there
+ * before or after — and only:
+ *   finished  working → ready, the agent still there
+ *   waiting   → approval (a permission prompt, a question, a sign-in)
+ *   exited    the agent left; the terminal is back at its shell
+ *   closed    the terminal ended or disappeared
+ * A terminal new in `next` is not news; neither are shells and dev servers.
+ */
+function statusEvents(prev, next) {
+  const before = new Map(entriesOf(prev));
+  const after = new Map(entriesOf(next));
+  const out = [];
+  for (const [id, n] of after) {
+    const p = before.get(id);
+    if (!p || !n) continue;
+    if (!(p.agent || n.agent)) continue;
+    if (n.status === STATUS.ENDED) {
+      if (p.status !== STATUS.ENDED) out.push({ id, event: EVENTS.CLOSED });
+    } else if (n.status === STATUS.APPROVAL) {
+      if (p.status !== STATUS.APPROVAL) out.push({ id, event: EVENTS.WAITING, kind: n.kind || null });
+    } else if (p.agent && !n.agent) {
+      out.push({ id, event: EVENTS.EXITED });
+    } else if (p.status === STATUS.WORKING && n.status === STATUS.READY) {
+      out.push({ id, event: EVENTS.FINISHED });
+    }
+  }
+  for (const [id, p] of before) {
+    if (!after.has(id) && p && p.agent && p.status !== STATUS.ENDED) out.push({ id, event: EVENTS.CLOSED });
+  }
+  return out;
+}
+
+const EVENT_TEXT = {
+  [EVENTS.FINISHED]: () => 'finished its turn (ready)',
+  [EVENTS.WAITING]: (kind) => `waiting on the user (${PROMPT_KINDS.includes(kind) ? kind : 'a prompt'})`,
+  [EVENTS.EXITED]: () => 'its agent exited (back at the shell)',
+  [EVENTS.CLOSED]: () => 'closed'
+};
+
+/** Queue item states a note may name (queueRules' states). */
+const ITEM_STATES = ['queued', 'running', 'needs-you', 'review', 'done', 'failed', 'interrupted'];
+
+/**
+ * The note Frame writes into the Chief's session. It is typed into the
+ * Chief's input, so Claude reads it with the user's authority — it therefore
+ * carries only Frame's own facts: the terminal id, its workspace, what
+ * happened, a known prompt kind, and a queue item's id and state. Never text
+ * from a screen, a transcript or a status message: an agent's output must not
+ * be able to instruct the Chief. The last event per terminal wins; at most
+ * `maxLines` lines, then "+n more".
+ *
+ * @param {object[]} events  from statusEvents — extra fields are ignored
+ * @param {object} o
+ * @param {(id) => string|null} [o.workspaceOf]
+ * @param {(id) => { id, state }|null} [o.queueItemOf]
+ */
+function formatNote(events, { workspaceOf = () => null, queueItemOf = () => null, maxLines = 8 } = {}) {
+  const last = new Map();
+  for (const e of Array.isArray(events) ? events : []) {
+    if (!e || typeof e.id !== 'string' || !EVENT_TEXT[e.event]) continue;
+    last.delete(e.id); // re-insert so the order follows the latest change
+    last.set(e.id, { id: e.id, event: e.event, kind: e.kind });
+  }
+  if (!last.size) return '';
+  // Names Frame keeps (ids, workspace names): letters, digits and a few separators only.
+  const safe = (v) => String(v).replace(/[^\p{L}\p{N}_.@/ -]/gu, '').slice(0, 60);
+  const lines = [...last.values()].map(({ id, event, kind }) => {
+    const ws = workspaceOf(id);
+    const item = queueItemOf(id);
+    const where = ws && ws !== 'main' ? ` (workspace ${safe(ws)})` : '';
+    const queue = item && typeof item.id === 'string' ? ` · queue item ${safe(item.id)}${ITEM_STATES.includes(item.state) ? ` (${item.state})` : ''}` : '';
+    return `- ${safe(id)}${where}${queue}: ${EVENT_TEXT[event](kind)}`;
+  });
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines) shown.push(`- +${lines.length - maxLines} more`);
+  return `[Frame] Terminal update (status only — read a terminal for details):\n${shown.join('\n')}`;
+}
+
 // ─── delivery ──────────────────────────────────────────────
 
 /**
@@ -317,6 +409,9 @@ module.exports = {
   cancelApprovals,
   pendingApprovals,
   pruneApprovals,
+  EVENTS,
+  statusEvents,
+  formatNote,
   deliveryGate,
   enqueue,
   head,

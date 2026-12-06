@@ -32,3 +32,11 @@ _Captured: 2026-12-06 · 1 file change_
 
 ---
 
+## T05 — Add the event-note rules
+
+Added pure `statusEvents(prev, next)` and `formatNote(events, { workspaceOf, queueItemOf, maxLines })` to `src/shared/leadRules.js`. Events cover agent terminals only: finished (working → ready), waiting (→ approval), closed (ended or gone) and, beyond the plan's three, `exited` — the agent left and the terminal is back at its shell, which the Chief must know because its delegate is gone. `formatNote` uses only the terminal id, workspace, event, a whitelisted prompt kind (permission / question / auth) and a queue item's id and state, strips names to letters, digits and a few separators, keeps the last event per terminal and caps at 8 lines; tests prove injected `msg`/`screen` text and unknown kinds never appear.
+
+_Captured: 2026-12-06 · 2 file changes_
+
+---
+

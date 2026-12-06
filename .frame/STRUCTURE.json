@@ -30215,6 +30215,9 @@
         "cancelApprovals",
         "pendingApprovals",
         "pruneApprovals",
+        "EVENTS",
+        "statusEvents",
+        "formatNote",
         "deliveryGate",
         "enqueue",
         "head",
@@ -30356,8 +30359,30 @@
           ],
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
+        "entriesOf": {
+          "line": 265,
+          "params": [
+            "snapshot"
+          ]
+        },
+        "statusEvents": {
+          "line": 280,
+          "params": [
+            "prev",
+            "next"
+          ],
+          "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
+        },
+        "formatNote": {
+          "line": 328,
+          "params": [
+            "events",
+            "{ workspaceOf = ("
+          ],
+          "purpose": "The note Frame writes into the Chief's session. It is typed into the"
+        },
         "deliveryGate": {
-          "line": 264,
+          "line": 356,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30367,7 +30392,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 273,
+          "line": 365,
           "params": [
             "queues",
             "targetId",
@@ -30376,21 +30401,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 279,
+          "line": 371,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 284,
+          "line": 376,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 292,
+          "line": 384,
           "params": [
             "queues",
             "targetId"
@@ -30398,7 +30423,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 13999,
+      "sizeBytes": 18394,
       "extraction": {
         "status": "parsed"
       },
@@ -30413,11 +30438,13 @@
           "deriveStatus": "be103ca20dd21621",
           "dropTarget": "7d18cb71ead93cc8",
           "enqueue": "49bafa7baad59663",
+          "formatNote": "e271ae092ab7fc72",
           "mapProgramState": "970d9bb8f743b489",
           "needsApproval": "8a9f7b8637456438",
           "pruneApprovals": "fa36f60946a0f3b9",
           "scopeFilter": "90ffd7db3c5e12a9",
-          "sendRefusal": "b482c90ef73af73e"
+          "sendRefusal": "b482c90ef73af73e",
+          "statusEvents": "091242f9db1ce4c2"
         }
       }
     },
@@ -35783,7 +35810,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 12855,
+      "sizeBytes": 16138,
       "extraction": {
         "status": "parsed"
       },
@@ -41952,6 +41979,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "cdc3b3e17c8bed6792d37605984a83352b7d394f55e33fcae6ca987f381d2567"
+    "revision": "7b9eb840409f440bc57f84643b932d8003568d9b2d0121d08c336f81c691c69d"
   }
 }
