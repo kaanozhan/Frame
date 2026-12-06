@@ -61,30 +61,37 @@ IDE-style desktop application for Claude Code. Features a 3-panel layout with pr
 
 ## Testing
 
-- **Runner:** `npm test` → `FRAME_ACTIVITY_HOME=.frame/runtime/test-activity
-  node --test test/*.test.js` (Node's built-in runner; no test framework
-  dependency)
+- **Runner:** `npm test` → `FRAME_STRUCTURE=on FRAME_ACTIVITY_HOME=.frame/runtime/test-activity
+  CODEX_HOME=.frame/runtime/test-codex-home node --test test/*.test.js`
+  (Node's built-in runner; no test framework dependency)
 - **Location & naming:** `test/*.test.js`, flat, one file per module under
-  test. `test/fixtures/` holds sample repos as data — the glob deliberately
-  excludes it, since Node would otherwise execute those files as tests.
-- **Covered:** `src/main/`, `src/shared/`, `scripts/`, `src/templates/`
-  (`build-implement-report.mjs` via dynamic import, `implement-launch.js`),
-  and the **pure** modules under `src/renderer/home/` (`agentRows`,
-  `sessionRows`) — 35 test files. The convention is to target the pure module
-  and skip its Electron-coupled wrapper (`telemetryEvents.js` is tested,
-  `telemetry.js` is not); where a test must load an Electron-coupled module,
-  it stubs the external requires (`specTasksSync.test.js`).
+  test (142 files). `test/fixtures/` holds sample repos and fake servers as
+  data — the glob deliberately excludes it, since Node would otherwise execute
+  those files as tests.
+- **Covered:** `src/main/`, `src/shared/`, `src/server/`, `scripts/`,
+  `src/templates/` (`build-implement-report.mjs` via dynamic import,
+  `implement-launch.js`), and the **pure** renderer modules: `home/` rows,
+  `statusBar/branchPickerModel` and `noticeTrayModel`, `dock/dockState`,
+  `specs/filterModel`, `tasks/listModel` and `runPrompt`, `workspaces/rollup`
+  and `branchOptions`, `github/` row models and section/access state,
+  `tour/tourSteps`, `guide/guideContent`, `serverConnectModel`, `themes`,
+  `scopeGuard`, `modalKeys`, `onboarding/onboardingGate`, `dnd/reorder`. The
+  convention is to target the pure module and skip its Electron-coupled
+  wrapper; where a test must load an Electron-coupled module, it stubs the
+  external requires (`specTasksSync.test.js`).
 - **Not covered:** DOM-coupled renderer code — every `src/renderer/*.js`
   surface that touches the document. No DOM harness is present (`jsdom`,
-  `playwright`, `@testing-library`, `puppeteer` all absent), so a UI surface
-  is testable here only by first extracting its logic into a dependency-free
-  module, which is what `src/renderer/home/` did.
-- **CI:** `.github/workflows/ci.yml` — `npm test` on ubuntu + macos.
-  Deliberately runs **no** `npm ci`: the suite must work from repo-local
-  modules alone, so any test that reaches a package in `node_modules` will
-  pass locally and fail in CI.
+  `@testing-library`, `puppeteer` absent; `node_modules/@playwright` is an
+  empty folder, not an installed package, and package.json does not declare
+  it), so a UI surface is testable only by first extracting its logic into a
+  dependency-free module.
+- **CI:** `.github/workflows/ci.yml` — `npm ci --ignore-scripts`, then
+  `npm test`, on ubuntu + macos with Node 20 and 22 (the Frame Server tests
+  load real packages such as xterm-headless; postinstall and Electron's binary
+  download stay skipped). A second job runs the install script's systemd path
+  on ubuntu-24.04.
 
-- _Recorded 2026-08-29 by /spec.plan (spec-reports-one-shell-two-themes-in-app)_
+- _Recorded 2026-12-06 by /spec.plan (sidebar-redesign-agent-desk)_
 
 ---
 
@@ -3843,3 +3850,18 @@ The user opened Review changes on a queued task ("sort the Tasks screen by date"
 
 ### [2026-12-01] Queue worktrees: Frame's tooling copies and the permissions file never show as the item's changes
 While cleaning up old queue worktrees, each showed three changed `.frame/bin` files. This repository still tracks `.frame/bin` (Frame stages `src/templates/bin` there, so the copies drift from the committed ones — the same three files that have sat as "modified" in the main checkout). I first suggested untracking `.frame/bin` here; the user pushed back: "bin'i çıkarmak pek aklıma yatmadı, ileride orada yapacağım değişiklikleri nasıl commit edeceğiz, bu sanki frame in ürün olarak değil de benim proje geliştirme olarak problemim gibi". Agreed — a project tracking Frame's tooling is a case the product must handle. Fix in the queue: tracked tooling copies are marked skip-worktree in the queue worktree only, and the agent's `--settings` file (`.frame/implement-permissions.json`, which `git add -A` would commit where it is not ignored) moves to the main checkout's `.frame/runtime/queue/`. The repository and its committing flow are unchanged.
+
+### [2026-12-06] Left sidebar redesign — option B "agent desk" chosen (spec: sidebar-redesign-agent-desk)
+User's request (Turkish, verbatim): "sol menüden hoşnut değilim, sol ana menüden. işlevsel olarak bir problem yok. ama ui ve ux açısından iyi değil. bunu sadece bir örnek olarak veriyorum, geliştiricilerden birisi bile remote ta workspace in yanındaki menüden açılan yeri bilmiyor, send files to serverdan haberi yok. bu bir örnek. neyin adı workspace, neyin adı branh adı belli değil. yani bilmiyorum, sadece bunlar değil. genel olarak bak duruma. çok fazla şey sunuyoruz, düzgün anlatamıyoruz. lütfen belki sadece kafana göre de değil, benzer ürünlere bakarak, kendi kafana göre, bana prototipler hazırla".
+
+What was done: an audit of the current sidebar, drawn from the code, with eight problems. Rows are labelled with branches, so it is unclear what is a workspace and what is a branch. "main" is both a row and a branch. Project ▾ / Chief ▾ / Workspace ▾ look alike. Servers sit as headers inside the workspace list, and Add server is in three places. The delivery flow and Send files are only in the row's ⋯ menu. The rail is nine unlabelled icons. No view says whether it follows the workspace, the project or the machine. Agent attention shows in five places. Two research passes looked at similar tools: Conductor, Codex, Claude Code desktop, Cursor, Superset, Warp, Nimbalyst and Antigravity, then VS Code Remote, Zed, JetBrains, GitHub Desktop, Codespaces, Coder and Linear. Three clickable prototypes and a shared vocabulary board went on the design canvas "Frame — Sol menü prototipleri": A "tidy tree" (today's skeleton, clear names), B "agent desk" (workspaces grouped by status, actions in a workspace header) and C "context card" (labelled project/workspace card, menu split by scope).
+
+Decision: the user chose B ("yani bana da b iyi ve mantıklı geldi") and accepted all proposed defaults without changes ("yok, önerilerinle ilerle ya bundan daha iyi olur her türlü zaten"):
+- Collapsed sidebar: a strip of workspace color squares with status dots replaces the rail. This keeps the intent of 2026-09-14 ("collapses to its rail, not to nothing").
+- Files and Changes leave the sidebar and become workspace tabs in the center: Terminals · Changes · Files · Checks.
+- The center shows either a workspace (header + tabs) or a project page. Home stays as the project overview and opens from the project name.
+- Needs you counts only Chief approvals and agents' questions. PRs ready to merge and queue items to review are listed but not counted.
+- Row identity: the color name and square stay fixed and terminal tabs carry the same color. An open PR shows on the row's second line, as Conductor does.
+- GitHub becomes a project row and page instead of a rail tab (overturns dock-panel-readonly-views on that point). Its Worktrees section goes, because the workspace list already shows them.
+- Shipping in three standalone steps: (1) names and rows, (2) sidebar structure, (3) workspace header and tabs.
+Also overturned: sidebar-nav-groups' Work / Context groups. Kept: the project switcher at the top of the sidebar (2026-10-22).
