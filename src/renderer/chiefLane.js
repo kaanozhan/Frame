@@ -359,9 +359,18 @@ function stopped(terminalId) {
 function approvalTitle(rec) {
   const target = rec.target && manager.getTerminal(rec.target);
   const name = target ? (target.state.customName || target.state.name) : null;
-  if (!name || rec.action !== 'terminal_send') return rec.summary || 'Chief wants to act';
+  if (!name || (rec.action !== 'terminal_send' && rec.action !== 'terminal_answer')) return rec.summary || 'Chief wants to act';
   const ws = rec.payload && rec.payload.workspace && rec.payload.workspace !== 'main' ? ` (${rec.payload.workspace})` : '';
-  return `Send to ${name}${ws}`;
+  // An answer to an agent's prompt (chief-single-point-of-contact T10).
+  if (rec.action === 'terminal_answer') return `Answer ${name}${ws}`;
+  // A plain shell runs the text as a command (T02).
+  return `Send to ${name}${ws}${rec.payload && rec.payload.shell ? ' — runs as a shell command' : ''}`;
+}
+
+/** The name the user sees for a terminal, else its id. */
+function terminalLabel(id) {
+  const t = id && manager.getTerminal(id);
+  return t ? (t.state.customName || t.state.name || id) : (id || 'a terminal');
 }
 
 /** One line on what a non-message action will do (a queue start: its worktree and terminal). */
@@ -383,29 +392,50 @@ function renderCards(terminalId) {
     const text = rec.payload && typeof rec.payload.text === 'string' ? rec.payload.text : '';
     const card = document.createElement('div');
     card.className = 'chief-approval';
-    // Only a message can be edited; any other action (a queue start) shows what it will do.
+    // Only a message can be edited; an answer offers the prompt's options with
+    // the Chief's pick selected (T10); any other action (a queue start) shows what it will do.
     const editable = rec.action === 'terminal_send';
+    const answer = rec.action === 'terminal_answer' && rec.payload && Array.isArray(rec.payload.options);
+    const proposed = answer ? Number(rec.payload.choice) : null;
+    const group = `chief-answer-${rec.id}`;
     card.innerHTML = `
       <div class="chief-approval-head">${escapeHtml(approvalTitle(rec))}</div>
       ${editable
         ? `<textarea class="chief-approval-text" rows="${Math.min(8, Math.max(2, text.split('\n').length))}" spellcheck="false">${escapeHtml(text)}</textarea>`
-        : `<div class="chief-approval-detail">${escapeHtml(approvalDetail(rec))}</div>`}
+        : answer
+          ? `<div class="chief-approval-detail chief-answer-question">${escapeHtml(rec.payload.question || '')}</div>
+             <div class="chief-answer-options" role="radiogroup" aria-label="Answer">
+               ${rec.payload.options.map((o) => `<label class="chief-answer-option${o.n === proposed ? ' proposed' : ''}">
+                 <input type="radio" name="${escapeHtml(group)}" value="${o.n}"${o.n === proposed ? ' checked' : ''}${/^Type something\.?$/i.test(o.label) ? ' disabled' : ''}>
+                 <span class="chief-answer-label">${o.n}. ${escapeHtml(o.label)}${o.detail ? ` <span class="chief-answer-detail">${escapeHtml(o.detail)}</span>` : ''}</span>
+                 ${o.n === proposed ? '<span class="chief-answer-tag">Chief</span>' : ''}
+               </label>`).join('')}
+             </div>`
+          : `<div class="chief-approval-detail">${escapeHtml(approvalDetail(rec))}</div>`}
       <div class="chief-approval-actions">
         <button type="button" class="chief-approve">Approve</button>
         <button type="button" class="chief-reject">Reject</button>
       </div>`;
     const area = card.querySelector('textarea');
     const decide = async (decision) => {
-      const edited = !!area && decision === 'approved' && area.value !== text;
+      let edited = !!area && decision === 'approved' && area.value !== text;
+      let editedText = edited ? area.value : null;
+      if (answer && decision === 'approved') {
+        const picked = card.querySelector(`input[name="${group}"]:checked`);
+        const n = picked ? Number(picked.value) : proposed;
+        if (n !== proposed) { edited = true; editedText = String(n); }
+      }
       card.classList.add('deciding');
       try {
-        await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: rec.id, decision: edited ? 'edited' : decision, text: edited ? area.value : null, serverKey: rec.serverKey || null });
+        await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: rec.id, decision: edited ? 'edited' : decision, text: edited ? editedText : null, serverKey: rec.serverKey || null });
       } catch (err) {
         notify.error(`Could not record the decision: ${err.message}`);
         card.classList.remove('deciding');
       }
     };
     if (area) area.addEventListener('keydown', (e) => e.stopPropagation()); // typing here is not typing into the terminal
+    const opts = card.querySelector('.chief-answer-options');
+    if (opts) ['click', 'keydown', 'mousedown'].forEach((ev) => opts.addEventListener(ev, (e) => e.stopPropagation())); // choosing here is not clicking into the terminal
     card.querySelector('.chief-approve').addEventListener('click', (e) => { e.stopPropagation(); decide('approved'); });
     card.querySelector('.chief-reject').addEventListener('click', (e) => { e.stopPropagation(); decide('rejected'); });
     cards.appendChild(card);
@@ -672,6 +702,13 @@ function init(multiTerminalUI) {
   });
 
   ipcRenderer.on(IPC.LEAD_APPROVALS, (event, payload) => onApprovals(payload));
+
+  // A full-auto answer to an agent's prompt: the user sees what was chosen (chief-single-point-of-contact T10).
+  ipcRenderer.on(IPC.LEAD_ANSWERED, (event, p = {}) => {
+    const question = String(p.question || '').split('\n').filter(Boolean).pop() || 'a prompt';
+    const where = p.serverKey ? ` on ${(chiefs.get(p.chiefId) || {}).host || 'a server'}` : '';
+    notify.info(`Chief answered ${terminalLabel(p.target)}${where}: ${question} → ${p.answer}`);
+  });
 
   // The queue bar follows the queue (work-queue T12).
   require('./queueView').onChange(() => { for (const id of chiefs.keys()) renderQueueBar(id); });

@@ -179,6 +179,11 @@ function init(window) {
   if (host) return;
   try {
     server().on('lead.approvals', (payload, key) => forwardServerApprovals(payload, key));
+    // A server Chief answered a prompt in full auto (chief-single-point-of-contact T10): desktop ids, then the notice.
+    server().on('lead.answered', (payload, key) => {
+      if (!payload || !payload.chiefId) return;
+      send(IPC.LEAD_ANSWERED, { ...payload, chiefId: desktopTerminalId(key, payload.chiefId) || payload.chiefId, target: payload.target ? (desktopTerminalId(key, payload.target) || payload.target) : null, machine: 'server', serverKey: key });
+    });
     // A server Chief opened a queue item's terminal (work-queue T11): the
     // window adopts it like the server's other terminals of the project.
     server().on('lead.terminalOpened', (payload, key) => send(IPC.LEAD_TERMINAL_OPENED, { serverKey: key }));

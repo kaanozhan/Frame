@@ -72,3 +72,11 @@ _Captured: 2026-12-06 · 9 file changes_
 
 ---
 
+## T10 — Show answer cards and full-auto answer notices
+
+A `terminal_answer` card now shows the agent's prompt (question block) and its options as a radio list with the Chief's pick selected and tagged "Chief"; "Type something." is disabled, and Approve with another option sends `edited` with that option's number. leadManager forwards a server's `lead.answered` with desktop ids, and chiefLane shows a notice "Chief answered <terminal>: <question> → <answer>" for every full-auto answer. Beyond the plan: a shell-target send card (T02) is titled "… — runs as a shell command", and clicks/keys in the options no longer reach the terminal underneath. `LEAD_ANSWERED` itself landed in T09. Not run in a live Frame window yet.
+
+_Captured: 2026-12-06 · 3 file changes_
+
+---
+
