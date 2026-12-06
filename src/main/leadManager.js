@@ -238,6 +238,18 @@ function setupIPC(ipcMain) {
     return host ? host.setMode(projectPath, mode) : 'user-guided';
   });
 
+  // Event notes on/off (chief-single-point-of-contact T07), per (project, machine) like the mode.
+  ipcMain.handle(IPC.LEAD_NOTES_GET, async (event, { projectPath, terminalId = null } = {}) => {
+    const route = terminalId ? serverRoute(terminalId) : null;
+    if (route) return route.link.call('lead.notes', { projectPath: route.info.serverProjectPath }).catch(() => true);
+    return host ? host.getNotes(projectPath) : true;
+  });
+  ipcMain.handle(IPC.LEAD_NOTES_SET, async (event, { projectPath, on, terminalId = null } = {}) => {
+    const route = terminalId ? serverRoute(terminalId) : null;
+    if (route) return route.link.call('lead.notes', { projectPath: route.info.serverProjectPath, on: !!on }).catch(() => true);
+    return host ? host.setNotes(projectPath, !!on) : true;
+  });
+
   // Start queue (work-queue T12): the Chief of that terminal works its machine's queue.
   ipcMain.handle(IPC.LEAD_QUEUE_START, async (event, { terminalId } = {}) => {
     if (isServerTerminalId(terminalId)) {

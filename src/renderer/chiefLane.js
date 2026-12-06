@@ -126,7 +126,7 @@ function decorate(terminalId, projectPath, host = null) {
   if (chiefs.has(terminalId)) return;
   const instance = manager.getTerminal(terminalId);
   if (!instance) return;
-  const c = { projectPath, host, running: false, seenAgent: false, mode: 'user-guided', pending: [], els: {} };
+  const c = { projectPath, host, running: false, seenAgent: false, mode: 'user-guided', notes: true, pending: [], els: {} };
   chiefs.set(terminalId, c);
 
   const root = instance.element;
@@ -148,11 +148,23 @@ function decorate(terminalId, projectPath, host = null) {
     </div>`;
   root.appendChild(overlay);
 
+  // Top-right row while the session runs: mode chip, notes chip, queue bar.
+  const topbar = document.createElement('div');
+  topbar.className = 'chief-topbar';
+  root.appendChild(topbar);
+
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = 'chief-mode-chip';
   chip.title = 'Send mode — click to switch';
-  root.appendChild(chip);
+  topbar.appendChild(chip);
+
+  // Event notes (chief-single-point-of-contact T07): Frame tells the Chief
+  // when an agent finishes, waits on you, exits or closes.
+  const notesChip = document.createElement('button');
+  notesChip.type = 'button';
+  notesChip.className = 'chief-mode-chip chief-notes-chip';
+  topbar.appendChild(notesChip);
 
   const cards = document.createElement('div');
   cards.className = 'chief-approvals';
@@ -169,9 +181,9 @@ function decorate(terminalId, projectPath, host = null) {
       <span class="chief-queue-n"></span>
       <button type="button" class="chief-queue-step" data-step="1" aria-label="More at once">+</button>
     </span>`;
-  root.appendChild(queueBar);
+  topbar.appendChild(queueBar);
 
-  c.els = { overlay, chip, cards, queueBar };
+  c.els = { overlay, chip, notesChip, cards, queueBar };
   queueBar.querySelector('.chief-queue-start').addEventListener('click', (e) => { e.stopPropagation(); startQueueOn(terminalId); });
   queueBar.querySelector('.chief-queue-review').addEventListener('click', (e) => { e.stopPropagation(); if (ui && ui.showQueue) ui.showQueue(); });
   queueBar.querySelectorAll('.chief-queue-step').forEach((b) => b.addEventListener('click', (e) => {
@@ -187,12 +199,17 @@ function decorate(terminalId, projectPath, host = null) {
     e.stopPropagation();
     setMode(terminalId, c.mode === 'full-auto' ? 'user-guided' : 'full-auto');
   });
+  notesChip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setNotes(terminalId, !c.notes);
+  });
   overlay.querySelector('.chief-start').addEventListener('click', (e) => {
     e.stopPropagation();
     start(terminalId);
   });
 
   ipcRenderer.invoke(IPC.LEAD_MODE_GET, { projectPath, terminalId }).then((mode) => { c.mode = mode || 'user-guided'; render(terminalId); }).catch(() => render(terminalId));
+  ipcRenderer.invoke(IPC.LEAD_NOTES_GET, { projectPath, terminalId }).then((on) => { c.notes = on !== false; render(terminalId); }).catch(() => {});
   render(terminalId);
   refreshPending(projectPath);
 }
@@ -208,9 +225,15 @@ async function refreshPending(projectPath) {
 function render(terminalId) {
   const c = chiefs.get(terminalId);
   if (!c) return;
-  const { overlay, chip } = c.els;
+  const { overlay, chip, notesChip } = c.els;
   overlay.hidden = c.running;
   chip.hidden = !c.running;
+  notesChip.hidden = !c.running;
+  notesChip.textContent = c.notes ? 'Notes on' : 'Notes off';
+  notesChip.classList.toggle('off', !c.notes);
+  notesChip.title = c.notes
+    ? 'Frame tells the Chief when an agent finishes, waits on you, exits or closes — click to turn off'
+    : 'The Chief hears about agents only when it looks — click to turn notes on';
   overlay.querySelectorAll('.chief-mode').forEach((b) => {
     const on = b.dataset.mode === c.mode;
     b.classList.toggle('selected', on);
@@ -280,6 +303,15 @@ function startQueue(projectPath = state.getProjectPath && state.getProjectPath()
   const id = chiefAt(projectPath, selectedLocation(projectPath));
   if (!id) { notify.info('Open the Chief first (sidebar → Chief).'); return; }
   startQueueOn(id);
+}
+
+async function setNotes(terminalId, on) {
+  const c = chiefs.get(terminalId);
+  if (!c) return;
+  try {
+    c.notes = (await ipcRenderer.invoke(IPC.LEAD_NOTES_SET, { projectPath: c.projectPath, on, terminalId })) !== false;
+  } catch (_) { /* keep the old one */ }
+  render(terminalId);
 }
 
 async function setMode(terminalId, mode) {

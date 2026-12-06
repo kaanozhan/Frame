@@ -48,3 +48,11 @@ _Captured: 2026-12-06 · 1 file change_
 
 ---
 
+## T07 — Wire the notes setting end to end
+
+Added `LEAD_NOTES_GET` / `LEAD_NOTES_SET`; leadManager answers them from the desktop host or routes them to a server Chief's `lead.notes` method (new in `src/server/lead.js`), the same way the mode travels. On the Chief terminal a "Notes on / Notes off" chip sits beside the mode chip while the session runs. Deviation: the mode chip, the notes chip and the queue bar now share one absolutely positioned `.chief-topbar` flex row instead of each being placed with a hard-coded right offset (the queue bar's `+104px` would have overlapped a third chip). Not run in a live Frame window; covered by syntax checks and the suite.
+
+_Captured: 2026-12-06 · 5 file changes_
+
+---
+

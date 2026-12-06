@@ -102,11 +102,20 @@
   cursor: default;
 }
 
-.chief-mode-chip {
+/* Top-right row while the session runs (chief-single-point-of-contact T07):
+   the mode chip at the right, then the notes chip, then the queue bar. */
+.chief-topbar {
   position: absolute;
   top: var(--space-xs);
   right: var(--space-md);
   z-index: 4;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chief-mode-chip {
   padding: 2px var(--space-sm);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -120,6 +129,11 @@
 .chief-mode-chip.auto {
   color: var(--warning-ink);
   border-color: var(--warning);
+}
+
+.chief-notes-chip.off {
+  color: var(--text-muted);
+  border-style: dashed;
 }
 
 .chief-approvals {
@@ -254,13 +268,9 @@
 }
 
 /* ─── Queue bar (work-queue spec): Start queue + parallel limit ─── */
-/* Sits left of the mode chip while the Chief's session runs. */
+/* Sits in the top-right row, left of the mode and notes chips. */
 
 .chief-queue {
-  position: absolute;
-  top: var(--space-xs);
-  right: calc(var(--space-md) + 104px);
-  z-index: 4;
   display: flex;
   align-items: center;
   gap: var(--space-xs);

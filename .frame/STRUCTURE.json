@@ -4491,7 +4491,7 @@
           ]
         },
         "decideOnServer": {
-          "line": 289,
+          "line": 301,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -4501,7 +4501,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 299
+          "line": 311
         }
       },
       "ipc": {
@@ -4510,6 +4510,8 @@
           "LEAD_STOP",
           "LEAD_MODE_GET",
           "LEAD_MODE_SET",
+          "LEAD_NOTES_GET",
+          "LEAD_NOTES_SET",
           "LEAD_QUEUE_START",
           "LEAD_SERVER_TARGETS",
           "LEAD_PENDING",
@@ -4521,7 +4523,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 13684,
+      "sizeBytes": 14478,
       "extraction": {
         "status": "parsed"
       },
@@ -11405,114 +11407,121 @@
           ]
         },
         "refreshPending": {
-          "line": 201,
+          "line": 218,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
         "render": {
-          "line": 208,
+          "line": 225,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 231,
+          "line": 254,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 241,
+          "line": 264,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 261,
+          "line": 284,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 271,
+          "line": 294,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 278,
+          "line": 301,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
+        "setNotes": {
+          "line": 308,
+          "params": [
+            "terminalId",
+            "on"
+          ]
+        },
         "setMode": {
-          "line": 285,
+          "line": 317,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 294,
+          "line": 326,
           "params": [
             "terminalId"
           ]
         },
         "stopped": {
-          "line": 317,
+          "line": 349,
           "params": [
             "terminalId"
           ],
           "purpose": "The Chief's session left its terminal (back at the shell): show Start again."
         },
         "approvalTitle": {
-          "line": 327,
+          "line": 359,
           "params": [
             "rec"
           ],
           "purpose": "\"Send to 1st Terminal (blue)\": the target as the user sees it, not its id."
         },
         "approvalDetail": {
-          "line": 336,
+          "line": 368,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a queue start: its worktree and terminal)."
         },
         "renderCards": {
-          "line": 345,
+          "line": 377,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 384,
+          "line": 416,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 402
+          "line": 434
         },
         "rememberLocation": {
-          "line": 406,
+          "line": 438,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 415,
+          "line": 447,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 420,
+          "line": 452,
           "params": [
             "projectPath",
             "key"
@@ -11520,52 +11529,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 426,
+          "line": 458,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 435,
+          "line": 467,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 445,
+          "line": 477,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 450
+          "line": 482
         },
         "pendingCount": {
-          "line": 457,
+          "line": 489,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 464,
+          "line": 496,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 479,
+          "line": 511,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 538,
+          "line": 570,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 548,
+          "line": 580,
           "params": [
             "projectPath",
             "key"
@@ -11573,13 +11582,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 563,
+          "line": 595,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 574,
+          "line": 606,
           "params": [
             "multiTerminalUI"
           ]
@@ -11603,7 +11612,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 28683,
+      "sizeBytes": 30139,
       "extraction": {
         "status": "parsed"
       },
@@ -20581,7 +20590,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 7234,
+      "sizeBytes": 7481,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -28671,7 +28680,7 @@
           ]
         }
       },
-      "sizeBytes": 5709,
+      "sizeBytes": 5947,
       "extraction": {
         "status": "parsed"
       },
@@ -30046,7 +30055,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 22681,
+      "sizeBytes": 23023,
       "extraction": {
         "status": "parsed"
       },
@@ -40307,6 +40316,16 @@
         "name": "lead-queue-start",
         "direction": "",
         "description": ""
+      },
+      "LEAD_NOTES_GET": {
+        "name": "lead-notes-get",
+        "direction": "",
+        "description": ""
+      },
+      "LEAD_NOTES_SET": {
+        "name": "lead-notes-set",
+        "direction": "",
+        "description": ""
       }
     },
     "queue": {
@@ -41979,6 +41998,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ea5e0dbd9895840565d160884405add072e2927fc84b5f581fb633071193a95d"
+    "revision": "2a349786c52c0b751715b56579e94e788713e494154aeea3b6e0a9a008162b1a"
   }
 }
