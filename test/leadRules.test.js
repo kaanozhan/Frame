@@ -136,6 +136,10 @@ test('modes: user-guided by default, full auto skips approval, refusals do not d
   assert.equal(R.needsApproval(send, 'user-guided', { shellTarget: true }), true);
   assert.equal(R.needsApproval(send, 'full-auto', { shellTarget: false }), false);
   assert.equal(R.needsApproval(read, 'full-auto', { shellTarget: true }), false, 'a read never asks');
+  // An answer that leaves a lasting permission (always allow, auto mode) asks in full auto too.
+  const answer = { name: 'terminal_answer', approval: true };
+  assert.equal(R.needsApproval(answer, 'full-auto', { lasting: true }), true);
+  assert.equal(R.needsApproval(answer, 'full-auto', { lasting: false }), false);
   // sendRefusal takes no mode at all — the same target is refused either way.
   assert.equal(R.sendRefusal.length <= 2, true);
 });

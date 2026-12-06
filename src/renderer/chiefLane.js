@@ -362,7 +362,7 @@ function approvalTitle(rec) {
   if (!name || (rec.action !== 'terminal_send' && rec.action !== 'terminal_answer')) return rec.summary || 'Chief wants to act';
   const ws = rec.payload && rec.payload.workspace && rec.payload.workspace !== 'main' ? ` (${rec.payload.workspace})` : '';
   // An answer to an agent's prompt (chief-single-point-of-contact T10).
-  if (rec.action === 'terminal_answer') return `Answer ${name}${ws}`;
+  if (rec.action === 'terminal_answer') return `Answer ${name}${ws}${rec.payload && rec.payload.lasting ? ' — a lasting permission' : ''}`;
   // A plain shell runs the text as a command (T02).
   return `Send to ${name}${ws}${rec.payload && rec.payload.shell ? ' — runs as a shell command' : ''}`;
 }

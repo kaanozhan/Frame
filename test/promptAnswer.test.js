@@ -104,6 +104,14 @@ test('answerKeys: arrows from the selected option to the chosen one, then Enter'
   assert.deepEqual(A.answerKeys(4, 2), ['\x1b[A', '\x1b[A', '\r']);
 });
 
+test('isLastingOption: "always allow" and "switch to auto mode" leave a permission behind (follow-up)', () => {
+  const p = A.parsePrompt(PERMISSION);
+  assert.deepEqual(p.options.map((o) => A.isLastingOption(o)), [false, true, true, false]);
+  assert.equal(A.isLastingOption({ label: "Yes, and don't ask again for npm commands in /tmp/work" }), true);
+  assert.equal(A.isLastingOption({ label: 'Green', detail: 'Choose green.' }), false);
+  assert.equal(A.isLastingOption(null), false);
+});
+
 test('samePrompt compares question and option labels only', () => {
   const p = A.parsePrompt(PERMISSION);
   assert.equal(A.samePrompt(p, { ...p, selected: 3 }), true);

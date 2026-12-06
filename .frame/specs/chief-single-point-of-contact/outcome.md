@@ -104,3 +104,11 @@ _Captured: 2026-12-07 · 7 file changes_
 
 ---
 
+## Follow-up — Lasting permissions always ask the user
+
+Claude's permission prompt also offers "Yes, and always allow access to … from this project" and "Yes, and switch to auto mode" (seen in the T08 capture). In full auto the Chief could pick these, which changes that agent's permissions for the rest of its session. Answering only the one prompt would not. `promptAnswer.isLastingOption` recognises such options (also "don't ask again" from older CLIs), and `leadRules.needsApproval(…, { lasting })` makes an answer that picks one raise a card in every mode, like a send to a plain shell. The card is titled "— a lasting permission". Tested in `test/promptAnswer.test.js` and `test/leadRules.test.js`.
+
+_Captured: 2026-12-07 · 6 file changes_
+
+---
+

@@ -182,6 +182,16 @@ function choiceRefusal(prompt, choice) {
   return null;
 }
 
+// Options that change an agent's permissions beyond the one action asked
+// about: "Yes, and always allow access to … from this project", "Yes, and
+// switch to auto mode", "Yes, and don't ask again for …" (older CLIs).
+const LASTING = /always allow|don'?t ask again|do not ask again|switch to auto|auto mode|auto-accept|accept edits|bypass|allow all/i;
+
+/** Whether picking `option` would leave a lasting permission behind, not just answer this prompt. */
+function isLastingOption(option) {
+  return !!option && LASTING.test(`${option.label || ''} ${option.detail || ''}`);
+}
+
 /** The keys that move the selection from `selected` to `choice` and confirm it, one per write. */
 function answerKeys(selected, choice) {
   const d = Number(choice) - Number(selected);
@@ -238,4 +248,4 @@ function samePrompt(a, b) {
   return a.options.every((o, i) => o.label === b.options[i].label);
 }
 
-module.exports = { parsePrompt, choiceRefusal, answerKeys, samePrompt, bufferLineText, inputDraft, KEY_DOWN, KEY_UP, KEY_ENTER };
+module.exports = { parsePrompt, choiceRefusal, answerKeys, samePrompt, isLastingOption, bufferLineText, inputDraft, KEY_DOWN, KEY_UP, KEY_ENTER };

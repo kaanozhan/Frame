@@ -680,7 +680,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   register('terminal_answer', {
     approval: true,
-    description: 'Answer a prompt an agent is waiting on (a permission prompt, a question menu, a review screen) by picking one of its listed options. terminal_read shows the options of a terminal on a prompt. In user-guided mode the user approves (and may pick another option); in full auto it goes at once and the user gets a notice. Never a sign-in. A form with several questions is answered one screen at a time: the result carries the next one.',
+    description: 'Answer a prompt an agent is waiting on (a permission prompt, a question menu, a review screen) by picking one of its listed options. terminal_read shows the options of a terminal on a prompt. In user-guided mode the user approves (and may pick another option); in full auto it goes at once and the user gets a notice — except an option that leaves a lasting permission (always allow, switch to auto mode), which always asks the user. Never a sign-in. A form with several questions is answered one screen at a time: the result carries the next one.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -700,14 +700,17 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const bad = promptAnswer.choiceRefusal(prompt, args.choice);
       if (bad) return { outcome: 'refused', code: bad.code, reason: bad.reason, ...(prompt ? { prompt: promptView(prompt) } : {}) };
       let choice = Number(args.choice);
+      // "Always allow" / "switch to auto mode" change the agent's permissions
+      // beyond this one prompt: the user's call, full auto included.
+      const lasting = promptAnswer.isLastingOption(prompt.options[choice - 1]);
 
-      if (rules.needsApproval(registry.get('terminal_answer'), getMode(chief.projectPath))) {
+      if (rules.needsApproval(registry.get('terminal_answer'), getMode(chief.projectPath), { lasting })) {
         const label = t.name || t.id;
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_answer',
           target: t.id,
-          summary: `Answer ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}: ${prompt.options[choice - 1].label}`,
-          payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, workspace: t.workspace || 'main', name: t.name || null }
+          summary: `Answer ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}: ${prompt.options[choice - 1].label}${lasting ? ' — a lasting permission' : ''}`,
+          payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, workspace: t.workspace || 'main', name: t.name || null, ...(lasting ? { lasting: true } : {}) }
         });
         const picked = (r) => (r.status === 'edited' ? Number(r.text) : choice);
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));

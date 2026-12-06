@@ -4361,7 +4361,7 @@
           ]
         }
       },
-      "sizeBytes": 70294,
+      "sizeBytes": 70738,
       "extraction": {
         "status": "parsed"
       },
@@ -11625,7 +11625,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 33101,
+      "sizeBytes": 33173,
       "extraction": {
         "status": "parsed"
       },
@@ -30330,26 +30330,27 @@
           "purpose": "Why a queued item must not be written now, or null when it may"
         },
         "needsApproval": {
-          "line": 215,
+          "line": 216,
           "params": [
             "action",
             "mode = DEFAULT_MODE",
-            "{ shellTarget = false } = {}"
+            "{ shellTarget = false",
+            "lasting = false } = {}"
           ],
           "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action"
         },
         "normalizeMode": {
-          "line": 221,
+          "line": 222,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 233,
+          "line": 234,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 237,
+          "line": 238,
           "params": [
             "state",
             "{ id = null",
@@ -30362,7 +30363,7 @@
           ]
         },
         "decideApproval": {
-          "line": 247,
+          "line": 248,
           "params": [
             "state",
             "id",
@@ -30373,7 +30374,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 260,
+          "line": 261,
           "params": [
             "state",
             "pred",
@@ -30382,13 +30383,13 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 271,
+          "line": 272,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 276,
+          "line": 277,
           "params": [
             "state",
             "keep = 50"
@@ -30396,13 +30397,13 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "entriesOf": {
-          "line": 289,
+          "line": 290,
           "params": [
             "snapshot"
           ]
         },
         "statusEvents": {
-          "line": 304,
+          "line": 305,
           "params": [
             "prev",
             "next"
@@ -30410,7 +30411,7 @@
           "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
         },
         "formatNote": {
-          "line": 352,
+          "line": 353,
           "params": [
             "events",
             "{ workspaceOf = ("
@@ -30418,7 +30419,7 @@
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
         "deliveryGate": {
-          "line": 380,
+          "line": 381,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30428,7 +30429,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 389,
+          "line": 390,
           "params": [
             "queues",
             "targetId",
@@ -30437,21 +30438,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 395,
+          "line": 396,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 400,
+          "line": 401,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 408,
+          "line": 409,
           "params": [
             "queues",
             "targetId"
@@ -30459,7 +30460,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 20061,
+      "sizeBytes": 20208,
       "extraction": {
         "status": "parsed"
       },
@@ -30837,6 +30838,7 @@
         "choiceRefusal",
         "answerKeys",
         "samePrompt",
+        "isLastingOption",
         "bufferLineText",
         "inputDraft",
         "KEY_DOWN",
@@ -30896,8 +30898,15 @@
           ],
           "purpose": "Why `choice` cannot be answered on `prompt`, or null."
         },
+        "isLastingOption": {
+          "line": 191,
+          "params": [
+            "option"
+          ],
+          "purpose": "Whether picking `option` would leave a lasting permission behind, not just answer this prompt."
+        },
         "answerKeys": {
-          "line": 186,
+          "line": 196,
           "params": [
             "selected",
             "choice"
@@ -30905,7 +30914,7 @@
           "purpose": "The keys that move the selection from `selected` to `choice` and confirm it, one per write."
         },
         "bufferLineText": {
-          "line": 201,
+          "line": 211,
           "params": [
             "line",
             "{ dropDim = false } = {}"
@@ -30913,14 +30922,14 @@
           "purpose": "One xterm buffer line as text (an IBufferLine from xterm or xterm-headless)."
         },
         "inputDraft": {
-          "line": 219,
+          "line": 229,
           "params": [
             "screenText"
           ],
           "purpose": "What is typed in Claude's input box: the `❯` line between the last two"
         },
         "samePrompt": {
-          "line": 235,
+          "line": 245,
           "params": [
             "a",
             "b"
@@ -30928,7 +30937,7 @@
           "purpose": "Whether two reads show the same prompt (question and options; the selection may move)."
         }
       },
-      "sizeBytes": 10443,
+      "sizeBytes": 11043,
       "extraction": {
         "status": "parsed"
       },
@@ -30939,6 +30948,7 @@
           "bufferLineText": "8998b7c7cfb34b3f",
           "choiceRefusal": "34fc7436bf861e85",
           "inputDraft": "822646e7bbe931a7",
+          "isLastingOption": "5b541de282f14d35",
           "parseNumbered": "142749a498327f21",
           "parsePlain": "92b58499f0c9731b",
           "parsePrompt": "7e68d0ccc72d9766",
@@ -35965,7 +35975,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 17488,
+      "sizeBytes": 17807,
       "extraction": {
         "status": "parsed"
       },
@@ -36413,7 +36423,7 @@
         "src/shared/promptAnswer"
       ],
       "functions": {},
-      "sizeBytes": 16933,
+      "sizeBytes": 17426,
       "extraction": {
         "status": "parsed"
       },
@@ -42179,6 +42189,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "99746ea96d61adc837995e53b3daf0a81496550b1ca360358d14305794c4e0d5"
+    "revision": "1a6913598c8572069e619257ebbe365d0a9765300831289fcbaaae9c3c24275f"
   }
 }

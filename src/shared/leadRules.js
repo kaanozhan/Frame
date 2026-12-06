@@ -208,13 +208,14 @@ function deliveryRefusal(item, target, { chiefId = null, inScope = true, orchest
 
 /**
  * Whether `action` needs the user's approval in `mode` (D19: each action
- * declares it). A send to a plain shell — no agent there, so the text runs as
- * a command — always asks, full auto included (chief-single-point-of-contact
- * T02).
+ * declares it). Two things always ask, full auto included
+ * (chief-single-point-of-contact): a send to a plain shell — no agent there,
+ * so the text runs as a command (T02) — and an answer that leaves a lasting
+ * permission behind, such as "always allow" or "switch to auto mode".
  */
-function needsApproval(action, mode = DEFAULT_MODE, { shellTarget = false } = {}) {
+function needsApproval(action, mode = DEFAULT_MODE, { shellTarget = false, lasting = false } = {}) {
   if (action && action.approval === false) return false;
-  if (shellTarget) return true;
+  if (shellTarget || lasting) return true;
   return mode !== MODES.FULL_AUTO;
 }
 
