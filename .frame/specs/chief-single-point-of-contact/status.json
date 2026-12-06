@@ -1,0 +1,25 @@
+{
+  "slug": "chief-single-point-of-contact",
+  "title": "Chief as the single point of contact",
+  "phase": "implementing",
+  "generated_task_ids": [
+    "task-spec-chief-single-point-of-contact-T01",
+    "task-spec-chief-single-point-of-contact-T02",
+    "task-spec-chief-single-point-of-contact-T03",
+    "task-spec-chief-single-point-of-contact-T04",
+    "task-spec-chief-single-point-of-contact-T05",
+    "task-spec-chief-single-point-of-contact-T06",
+    "task-spec-chief-single-point-of-contact-T07",
+    "task-spec-chief-single-point-of-contact-T08",
+    "task-spec-chief-single-point-of-contact-T09",
+    "task-spec-chief-single-point-of-contact-T10",
+    "task-spec-chief-single-point-of-contact-T11",
+    "task-spec-chief-single-point-of-contact-T12"
+  ],
+  "ai_tool": "claude-code",
+  "created_at": "2026-12-06T17:12:07Z",
+  "updated_at": "2026-12-06T20:12:47.314Z",
+  "last_phase_at": "2026-12-06T20:12:47.314Z",
+  "flow_mode": "step-by-step",
+  "implement_mode": "guided"
+}
