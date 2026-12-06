@@ -100,6 +100,9 @@
 /* 18. Projects Section (pinned project switcher + Open Project modal) */
 @import 'components/project-section.css';
 @import 'components/workspaces.css';
+/* The sidebar as one panel — project rows, desk, machines, foot, strip
+   (sidebar-redesign-agent-desk). */
+@import 'components/sidebar-desk.css';
 /* The workspace's center surfaces: hosted Files / Changes / GitHub, Checks
    and the workspace header (sidebar-redesign-agent-desk). */
 @import 'components/workspace-header.css';

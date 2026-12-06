@@ -433,50 +433,28 @@ function setupButtonHandlers() {
     fileTreeUI.refreshFileTree();
   });
 
-  // Sidebar activity rail (Projects / Files / Changes / GitHub). Bound to the
-  // button, not e.target — clicks land on the inner SVG/path otherwise.
-  document.querySelectorAll('.sidebar-tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => revealSidebarTab(btn.dataset.sidebarTab));
-  });
-
-  // The foot of the sidebar rail — Plugins, Feedback, then Frame Settings:
-  // each a modal (pluginsPanel, feedbackPanel, frameSettingsModal), not a
-  // view — hence no .sidebar-tab-btn on the buttons. All three toggle.
-  const addServerBtn = document.getElementById('add-server-btn');
-  if (addServerBtn) {
-    addServerBtn.addEventListener('click', () => commandRegistry.runById('server.add'));
-    tooltip.attach(addServerBtn, 'Add Server (Cmd+Alt+N)', { placement: 'right' });
-  }
-  const pluginsBtn = document.getElementById('plugins-btn');
-  if (pluginsBtn) {
-    pluginsBtn.addEventListener('click', () => pluginsPanel.toggle());
-    tooltip.attach(pluginsBtn, 'Plugins', { placement: 'right' });
-  }
-  const feedbackBtn = document.getElementById('feedback-btn');
-  if (feedbackBtn) {
-    feedbackBtn.addEventListener('click', () => feedbackPanel.toggle());
-    // Outboard of the rail, like the spec-driven hint anchors.
-    tooltip.attach(feedbackBtn, 'Send Feedback', { placement: 'right' });
-  }
-
-  // Frame's own settings, from the gear at the foot of the rail (where the
-  // app menu entry and Cmd+, also land); toggles, so a second click closes
-  // it. The project's settings are a row in the project
-  // nav (dock-panel-readonly-views spec), running `settings.openProject`.
+  // The sidebar's foot (sidebar-redesign-agent-desk; the icon rail retired):
+  // Settings is Frame's own settings (the app menu entry and Cmd+, land there
+  // too) and toggles; Help is How to Use Frame, the same registered command
+  // as Help › How to Use Frame and the palette (how-to-use-frame-guide);
+  // ⋯ holds Plugins, Send feedback and Keyboard shortcuts. Add Server lives
+  // with the machines (machinesBar.js), File ▸ Add Server… and ⌘⌥N.
   const frameSettingsBtn = document.getElementById('frame-settings-btn');
   if (frameSettingsBtn) {
     frameSettingsBtn.addEventListener('click', () => frameSettingsModal.toggle());
-    tooltip.attach(frameSettingsBtn, 'Frame Settings (Cmd+,)', { placement: 'right' });
+    tooltip.attach(frameSettingsBtn, 'Frame Settings (Cmd+,)', { placement: 'top' });
   }
-
-  // How to Use Frame, the last button at the rail's foot (under the gear).
-  // Runs the same registered command as Help › How to Use Frame and the
-  // palette (how-to-use-frame-guide spec).
   const guideBtn = document.getElementById('guide-btn');
   if (guideBtn) {
     guideBtn.addEventListener('click', () => commandRegistry.runById('help.guide'));
-    tooltip.attach(guideBtn, 'How to Use Frame', { placement: 'right' });
+    tooltip.attach(guideBtn, 'How to Use Frame', { placement: 'top' });
   }
+  setupSidebarMoreMenu();
+
+  // The collapsed strip's expand button: the same command as ⌘B and the
+  // header's layout toggle.
+  const stripExpand = document.getElementById('sidebar-strip-expand');
+  if (stripExpand) stripExpand.addEventListener('click', () => commandRegistry.runById('panel.toggleSidebar'));
 
   // Theme toggle now lives in the top bar and is wired by terminalTabBar,
   // which renders it and already owns the boot-time theme restore
@@ -496,6 +474,45 @@ function setupButtonHandlers() {
   state.onProjectChange(renderCurrentProject);
   renderCurrentProject();
   setupProjectSwitcher();
+}
+
+/**
+ * The foot's ⋯ menu (sidebar-redesign-agent-desk): Plugins, Send feedback,
+ * Keyboard shortcuts — each item names a registered command. Opens above
+ * the button, closes on a pick, an outside click or Escape.
+ */
+function setupSidebarMoreMenu() {
+  const btn = document.getElementById('sidebar-more-btn');
+  const menu = document.getElementById('sidebar-more-menu');
+  if (!btn || !menu) return;
+  const close = () => {
+    if (!menu.classList.contains('visible')) return;
+    menu.classList.remove('visible');
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('mousedown', onDoc, true);
+    document.removeEventListener('keydown', onKey, true);
+  };
+  const onDoc = (e) => { if (!menu.contains(e.target) && !btn.contains(e.target)) close(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  btn.addEventListener('click', () => {
+    if (menu.classList.contains('visible')) { close(); return; }
+    menu.classList.add('visible');
+    menu.style.position = 'fixed';
+    const rect = btn.getBoundingClientRect();
+    const h = menu.offsetHeight || 100;
+    const w = menu.offsetWidth || 180;
+    menu.style.left = `${Math.max(4, Math.min(rect.right - w, window.innerWidth - w - 4))}px`;
+    menu.style.top = `${Math.max(4, rect.top - h - 4)}px`;
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('mousedown', onDoc, true);
+    document.addEventListener('keydown', onKey, true);
+  });
+  menu.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-command]');
+    if (!item) return;
+    close();
+    commandRegistry.runById(item.dataset.command);
+  });
 }
 
 /**

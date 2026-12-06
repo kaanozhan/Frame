@@ -117,12 +117,13 @@ const KINDS = {
 
   /**
    * The whole window. Regions: sidebar-switcher, header-agent, header-start,
-   * header-theme, rail-views, rail-foot, rail-guide, sidebar-nav, center,
-   * dock, statusbar-left, statusbar-right.
+   * header-theme, sidebar-nav, sidebar-desk, sidebar-foot, foot-settings,
+   * foot-help, center, dock, statusbar-left, statusbar-right. The sidebar is
+   * one column with no icon rail (sidebar-redesign-agent-desk).
    */
   shell(focused) {
-    const railBtn = (data, name) => region(name, focused, 'gs-rail-btn', icon(data, 12));
     const navRow = (text, extra = '') => `<div class="gs-nav-row">${bar(0, 'gs-nav-icon')}${label(text)}${extra}</div>`;
+    const footBtn = (data, text, name) => region(name, focused, 'gs-nav-row gs-foot-btn', `${icon(data, 10)}${label(text)}`);
 
     const header = `
       <div class="gs-shell-header">
@@ -134,21 +135,6 @@ const KINDS = {
         </div>
       </div>`;
 
-    const rail = `
-      <div class="gs-rail">
-        ${region('rail-views', focused, 'gs-rail-group', `
-          <span class="gs-rail-icon gs-rail-active">${icon(Package, 12)}</span>
-          <span class="gs-rail-icon">${icon(Files, 12)}</span>
-          <span class="gs-rail-icon">${icon(FilePlus2, 12)}</span>
-          <span class="gs-rail-icon">${icon(Github, 12)}</span>`)}
-        <div class="gs-rail-spacer"></div>
-        ${region('rail-foot', focused, 'gs-rail-group', `
-          ${railBtn(Plug, 'rail-plugins')}
-          ${railBtn(MessageSquarePlus, 'rail-feedback')}
-          ${railBtn(Settings, 'rail-settings')}
-          ${railBtn(CircleHelp, 'rail-guide')}`)}
-      </div>`;
-
     const sidebar = region('sidebar-nav', focused, 'gs-sidebar', `
       ${region('sidebar-switcher', focused, 'gs-switcher', `${label('my-project')}${icon(ChevronDown, 10)}`)}
       <div class="gs-nav-group">${label('WORK', 'gs-eyebrow')}</div>
@@ -157,7 +143,8 @@ const KINDS = {
       ${navRow('Specs')}
       ${navRow('Tasks')}
       ${navRow('Sessions')}
-      <div class="gs-nav-foot">${navRow('Project Settings')}</div>`);
+      ${region('sidebar-desk', focused, 'gs-nav-group', `${label('WORKSPACES', 'gs-eyebrow')}${navRow('Project folder')}`)}
+      ${region('sidebar-foot', focused, 'gs-nav-foot', `${footBtn(Settings, 'Settings', 'foot-settings')}${footBtn(CircleHelp, 'Help', 'foot-help')}`)}`);
 
     const center = region('center', focused, 'gs-center', `
       <div class="gs-grid gs-grid-2">
@@ -178,7 +165,6 @@ const KINDS = {
     return frame('shell', focused, `
       ${header}
       <div class="gs-shell-body">
-        ${rail}
         ${sidebar}
         <div class="gs-shell-main">${center}${dock}</div>
       </div>

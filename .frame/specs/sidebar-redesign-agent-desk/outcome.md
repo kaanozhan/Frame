@@ -33,3 +33,10 @@ Added `HOSTED_VIEWS` (files, changes, github) to `src/renderer/multiTerminalUI.j
 _Captured: 2026-12-06 · 9 file change(s)_
 
 ---
+## T06 — Retire the icon rail: one sidebar panel, the foot, the strip and the parking block
+
+Rebuilt the sidebar body in `index.html` as one panel: switcher, `#project-rows` (the Chief slot and the current project nav), `#workspace-section`, `#machines-bar` (empty until T10), the update banner, then `#sidebar-foot`. The foot has Settings (`#frame-settings-btn`), Help (`#guide-btn`) and ⋯ with Plugins / Send feedback / Keyboard shortcuts. `#sidebar-strip` shows its expand button for now; T11 fills the workspace squares. The Files, Changes and GitHub elements moved to a hidden `#center-parking`. `index.js` dropped the rail and its Add Server / Plugins / Feedback buttons and gained `setupSidebarMoreMenu` and the strip's expand wiring. `sidebar-desk.css` is new, `layout.css` lost the rail rules, and the tour's settings step, six guide pages and the shell sketch were updated to match. Followup: `specDrivenHint.js` anchors to `#project-settings-btn`, which disappears with T08's project rows, so the hint needs a new anchor (the file is outside plan.md's list).
+
+_Captured: 2026-12-06 · 8 file change(s)_
+
+---

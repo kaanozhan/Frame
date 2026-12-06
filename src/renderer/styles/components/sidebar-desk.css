@@ -1,0 +1,97 @@
+/* ==================== SIDEBAR — AGENT DESK (sidebar-redesign-agent-desk) ====================
+   One panel card, top to bottom: the project switcher row, the project rows
+   (Needs you, Chief, Queue, Specs · Tasks · Sessions · GitHub), the
+   workspaces, the machines and the foot (Settings, Help, ⋯). While the
+   sidebar is collapsed the panel hides and the strip beside it shows each
+   workspace as its color square. Tokens only, so every theme follows. */
+
+/* The panel scrolls as one column when a long workspace list outgrows it;
+   the foot stays at the bottom. */
+.sidebar-panel {
+  gap: 2px;
+}
+
+/* ───────── Project rows ───────── */
+.project-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+/* ───────── Foot ───────── */
+.sidebar-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--divider);
+}
+
+.sidebar-foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+}
+.sidebar-foot-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-foot-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.sidebar-foot-gap { flex: 1; }
+.sidebar-foot-more { padding: 3px 6px; }
+
+.sidebar-more-menu { min-width: 180px; }
+
+/* The update banner sits above the foot, not under it. */
+.sidebar-panel > .sidebar-update-banner { margin-top: 8px; }
+
+/* ───────── Collapsed strip ───────── */
+.sidebar-strip {
+  display: none;
+}
+
+#sidebar.collapsed .sidebar-strip {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 40px;
+  padding: 8px 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.sidebar-strip-expand {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.sidebar-strip-expand:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-strip-expand:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+
+.sidebar-strip-items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.sidebar-strip-items:empty { display: none; }

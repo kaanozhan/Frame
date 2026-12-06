@@ -160,15 +160,15 @@ const CHAPTERS = [
       {
         id: 'projects.sidebar',
         title: 'The sidebar',
-        sketch: { kind: 'shell', focus: 'rail-views,sidebar-nav' },
+        sketch: { kind: 'shell', focus: 'sidebar-nav' },
         blocks: [
-          { p: 'The thin rail on the far left switches the sidebar between Projects, Files, Changes and GitHub {kbd:sidebar.github}.' },
-          { p: 'Projects is the project\'s own navigation, in two groups:' },
+          { p: 'The sidebar is one column for the project you are in, top to bottom: the project switcher, the project\'s own navigation, its workspaces, and Settings and Help at the foot.' },
+          { p: 'The project\'s navigation, in two groups:' },
           { list: [
-            'Work — Terminals.',
+            'Work — Terminals and the Queue.',
             'Context — Specs and Tasks with their counts, and Sessions.'
           ] },
-          { p: 'Project Settings sits at the foot of that list. {kbd:panel.toggleSidebar} collapses the sidebar to the rail when you want the room back.' }
+          { p: 'Project Settings sits at the foot of that list. A workspace\'s Changes and Files open in the center, beside its Terminals, from the bar above them; GitHub {kbd:sidebar.github} opens as a page there too. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }
@@ -182,7 +182,7 @@ const CHAPTERS = [
           { p: 'Settings are split by what they belong to.' },
           { list: [
             'Project Settings — this project only: spec-driven development on or off, git sharing, open this project on launch, how many finished tasks and specs the boards show, and removing Frame from the project. Open it from the foot of the sidebar\'s project navigation.',
-            'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from the gear at the foot of the rail.'
+            'Frame Settings {kbd:settings.open} — Frame itself, on this machine: interface size, privacy choices, updates and logs. Open it from Settings at the foot of the sidebar.'
           ] }
         ],
         actions: [
@@ -316,7 +316,7 @@ const CHAPTERS = [
         blocks: [
           { p: 'A server is a machine of yours — a Linux box, a second dev machine — that runs Frame Server. Workspaces there keep their terminals and agents running while this Mac sleeps or is away.' },
           { list: [
-            'Add server: the server button at the foot of the left rail, Add server… at the bottom of the workspace switcher, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
+            'Add server: Add server… at the bottom of the workspace switcher, File › Add Server…, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
             'Frame connects with your own `ssh`, so your keys, agent and `~/.ssh/config` apply. A host that asks for a typed password cannot be used.',
             'If Frame Server is missing or out of date there, the Servers dialog offers to install or update it, then runs a check-up of the agent CLIs, git and gh on that machine.',
             'Add as many servers as you like. Each one connects on its own; one going down never affects the others.'
@@ -563,7 +563,7 @@ const CHAPTERS = [
         sketch: { kind: 'plugins' },
         claudeOnly: true,
         blocks: [
-          { p: 'Plugins extend Claude Code with skills, commands and agents. The Plugins button at the foot of the rail lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
+          { p: 'Plugins extend Claude Code with skills, commands and agents. Plugins, under ⋯ at the foot of the sidebar, lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
           { list: [
             'Install hands off to the agent: Frame types `/plugin install <name>` into the active terminal, so the install runs — and asks anything it needs to — where you can see it.',
             'Once installed, the switch on a plugin enables or disables it, so a skill you only need sometimes can stay installed and off.'
@@ -638,7 +638,7 @@ const CHAPTERS = [
         title: 'Frame Settings',
         sketch: { kind: 'settings', focus: 'frame' },
         blocks: [
-          { p: 'Frame Settings {kbd:settings.open} — the gear at the foot of the rail — holds what belongs to Frame on this machine rather than to a project:' },
+          { p: 'Frame Settings {kbd:settings.open} — Settings at the foot of the sidebar — holds what belongs to Frame on this machine rather than to a project:' },
           { list: [
             'Appearance — the interface size.',
             'Privacy & Analytics — anonymous usage stats (app version and OS only, never code, paths or prompts) and local crash dumps, each with its own switch.',
@@ -654,7 +654,7 @@ const CHAPTERS = [
         title: 'Send feedback',
         sketch: { kind: 'feedback' },
         blocks: [
-          { p: 'Found a bug or want something changed? Send Feedback — the speech-bubble button at the foot of the rail, or Help › Send Feedback… — offers three kinds:' },
+          { p: 'Found a bug or want something changed? Send Feedback — under ⋯ at the foot of the sidebar, or Help › Send Feedback… — offers three kinds:' },
           { list: [
             'Bug — a GitHub issue draft, with your Frame version and OS filled in.',
             'Feature idea — a GitHub discussion draft under Ideas.',
@@ -669,9 +669,9 @@ const CHAPTERS = [
       {
         id: 'frame.guide',
         title: 'Open this guide',
-        sketch: { kind: 'shell', focus: 'rail-guide' },
+        sketch: { kind: 'shell', focus: 'foot-help' },
         blocks: [
-          { p: 'This guide is always one click away: the question-mark button at the very bottom of the rail, Help › How to Use Frame, or "How to Use Frame" in the Command Palette.' },
+          { p: 'This guide is always one click away: Help at the foot of the sidebar, Help › How to Use Frame, or "How to Use Frame" in the Command Palette.' },
           { p: 'The start screen with its project shortcuts — the one Frame opens on when you have no projects yet — is under Help › Start with a Project.' }
         ],
         actions: [

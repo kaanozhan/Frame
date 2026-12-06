@@ -106,9 +106,9 @@ const STEPS = [
   {
     id: 'settings',
     title: 'Settings',
-    body: 'The gear opens Frame Settings: interface size, privacy and updates. Project Settings sits at the foot of the project\'s navigation.',
+    body: 'Settings, at the foot of the sidebar, opens Frame Settings: interface size, privacy and updates. Project Settings sits at the foot of the project\'s navigation.',
     closing: 'That is the tour. Frame keeps the context; your agent does the work, in the terminal.',
-    targets: [{ selector: '#frame-settings-btn', placement: 'right' }],
+    targets: [{ selector: '#frame-settings-btn', placement: 'top' }],
     advance: 'next',
     requiresProject: true,
     requiresNoProject: false
