@@ -443,7 +443,7 @@ function setupButtonHandlers() {
   // Settings is Frame's own settings (the app menu entry and Cmd+, land there
   // too) and toggles; Help is How to Use Frame, the same registered command
   // as Help › How to Use Frame and the palette (how-to-use-frame-guide);
-  // ⋯ holds Plugins, Send feedback and Keyboard shortcuts. Add Server lives
+  // Plugins and Feedback open their modals. Add Server lives
   // with the machines (machinesBar.js), File ▸ Add Server… and ⌘⌥N.
   const frameSettingsBtn = document.getElementById('frame-settings-btn');
   if (frameSettingsBtn) {
@@ -455,7 +455,17 @@ function setupButtonHandlers() {
     guideBtn.addEventListener('click', () => commandRegistry.runById('help.guide'));
     tooltip.attach(guideBtn, 'How to Use Frame', { placement: 'top' });
   }
-  setupSidebarMoreMenu();
+  const pluginsBtn = document.getElementById('plugins-btn');
+  if (pluginsBtn) {
+    pluginsBtn.addEventListener('click', () => commandRegistry.runById('plugins.open'));
+    tooltip.attach(pluginsBtn, 'Claude Code plugins', { placement: 'top' });
+  }
+  const feedbackBtn = document.getElementById('feedback-btn');
+  if (feedbackBtn) {
+    feedbackBtn.addEventListener('click', () => commandRegistry.runById('feedback.open'));
+    tooltip.attach(feedbackBtn, 'Send feedback about Frame', { placement: 'top' });
+  }
+  setupSidebarStrip();
 
   // The sidebar's view tabs: Project · Files · Changes.
   document.querySelectorAll('.sidebar-tab-btn').forEach((btn) => {
@@ -517,41 +527,24 @@ function setupButtonHandlers() {
 }
 
 /**
- * The foot's ⋯ menu (sidebar-redesign-agent-desk): Plugins, Send feedback,
- * Keyboard shortcuts — each item names a registered command. Opens above
- * the button, closes on a pick, an outside click or Escape.
+ * The collapsed strip's view and foot buttons (sidebar-redesign-agent-desk
+ * review): `tab:<name>` opens the sidebar on that tab, `frame-settings`
+ * toggles Frame Settings, anything else is a registered command.
  */
-function setupSidebarMoreMenu() {
-  const btn = document.getElementById('sidebar-more-btn');
-  const menu = document.getElementById('sidebar-more-menu');
-  if (!btn || !menu) return;
-  const close = () => {
-    if (!menu.classList.contains('visible')) return;
-    menu.classList.remove('visible');
-    btn.setAttribute('aria-expanded', 'false');
-    document.removeEventListener('mousedown', onDoc, true);
-    document.removeEventListener('keydown', onKey, true);
-  };
-  const onDoc = (e) => { if (!menu.contains(e.target) && !btn.contains(e.target)) close(); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  btn.addEventListener('click', () => {
-    if (menu.classList.contains('visible')) { close(); return; }
-    menu.classList.add('visible');
-    menu.style.position = 'fixed';
-    const rect = btn.getBoundingClientRect();
-    const h = menu.offsetHeight || 100;
-    const w = menu.offsetWidth || 180;
-    menu.style.left = `${Math.max(4, Math.min(rect.right - w, window.innerWidth - w - 4))}px`;
-    menu.style.top = `${Math.max(4, rect.top - h - 4)}px`;
-    btn.setAttribute('aria-expanded', 'true');
-    document.addEventListener('mousedown', onDoc, true);
-    document.addEventListener('keydown', onKey, true);
+function setupSidebarStrip() {
+  const strip = document.getElementById('sidebar-strip');
+  if (!strip) return;
+  strip.querySelectorAll('.strip-btn').forEach((btn) => {
+    tooltip.attach(btn, btn.getAttribute('title'), { placement: 'right' });
+    btn.removeAttribute('title');
   });
-  menu.addEventListener('click', (e) => {
-    const item = e.target.closest('[data-command]');
-    if (!item) return;
-    close();
-    commandRegistry.runById(item.dataset.command);
+  strip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.strip-btn');
+    if (!btn) return;
+    const what = btn.dataset.strip;
+    if (what.startsWith('tab:')) revealSidebarTab(what.slice(4));
+    else if (what === 'frame-settings') frameSettingsModal.toggle();
+    else commandRegistry.runById(what);
   });
 }
 

@@ -218,7 +218,24 @@
         <button type="button" id="sidebar-strip-expand" class="sidebar-strip-expand" tabindex="-1" title="Show sidebar (⌘B)" aria-label="Show sidebar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
         </button>
+        <!-- The views, reachable while collapsed as on the old rail: Project,
+             Files and Changes open the sidebar on that tab; GitHub opens in
+             the center (sidebar-redesign-agent-desk review). -->
+        <div class="sidebar-strip-views">
+          <button type="button" class="strip-btn" data-strip="tab:projects" data-strip-view="projects" tabindex="-1" title="Project" aria-label="Project"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="tab:files" data-strip-view="files" tabindex="-1" title="Files" aria-label="Files"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="tab:changes" data-strip-view="changes" tabindex="-1" title="Changes" aria-label="Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="sidebar.github" data-strip-view="github" tabindex="-1" title="GitHub" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></button>
+        </div>
         <div id="sidebar-strip-items" class="sidebar-strip-items"></div>
+        <!-- The foot's buttons, as icons. -->
+        <div class="sidebar-strip-foot">
+          <button type="button" class="strip-btn" data-strip="settings.openProject" data-strip-view="project-settings" tabindex="-1" title="Project settings" aria-label="Project settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="frame-settings" data-strip-view="frame-settings" tabindex="-1" title="Frame Settings (Cmd+,)" aria-label="Frame Settings (Cmd+,)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="help.guide" data-strip-view="help" tabindex="-1" title="How to Use Frame" aria-label="How to Use Frame"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="plugins.open" data-strip-view="plugins" tabindex="-1" title="Plugins" aria-label="Plugins"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg></button>
+          <button type="button" class="strip-btn" data-strip="feedback.open" data-strip-view="feedback" tabindex="-1" title="Send Feedback" aria-label="Send Feedback"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg></button>
+        </div>
       </nav>
 
       <div class="sidebar-panel">
@@ -358,7 +375,7 @@
           </span>
           <span class="sidebar-update-banner-arrow">&rarr;</span>
         </button>
-        <!-- Foot: Frame's own settings, the guide, and ⋯ for the rest. The ids
+        <!-- Foot: Frame's own settings, the guide, Plugins and Feedback — all visible. The ids
              stay the ones the tour and index.js bind. -->
         <div id="sidebar-foot" class="sidebar-foot">
           <button type="button" id="frame-settings-btn" class="sidebar-foot-btn" tabindex="-1" aria-label="Frame Settings">
@@ -369,15 +386,14 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             <span>Help</span>
           </button>
-          <span class="sidebar-foot-gap"></span>
-          <button type="button" id="sidebar-more-btn" class="sidebar-foot-btn sidebar-foot-more" tabindex="-1" aria-label="More: plugins, feedback, shortcuts" aria-haspopup="menu" aria-expanded="false">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+          <button type="button" id="plugins-btn" class="sidebar-foot-btn" tabindex="-1" aria-label="Plugins">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+            <span>Plugins</span>
           </button>
-          <div id="sidebar-more-menu" class="context-menu sidebar-more-menu" role="menu">
-            <button type="button" class="context-menu-item" role="menuitem" data-command="plugins.open">Plugins</button>
-            <button type="button" class="context-menu-item" role="menuitem" data-command="feedback.open">Send feedback</button>
-            <button type="button" class="context-menu-item" role="menuitem" data-command="help.shortcuts">Keyboard shortcuts</button>
-          </div>
+          <button type="button" id="feedback-btn" class="sidebar-foot-btn" tabindex="-1" aria-label="Send Feedback">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/></svg>
+            <span>Feedback</span>
+          </button>
         </div>
       </div>
     </div>

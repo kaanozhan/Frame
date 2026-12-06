@@ -424,10 +424,7 @@
 }
 .sidebar-foot-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
 .sidebar-foot-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
-.sidebar-foot-gap { flex: 1; }
-.sidebar-foot-more { padding: 3px 6px; }
 
-.sidebar-more-menu { min-width: 180px; }
 
 /* The update banner sits above the foot, not under it. */
 .sidebar-panel > .sidebar-update-banner { margin-top: 8px; }
@@ -501,3 +498,52 @@
   background: currentColor;
   box-shadow: 0 0 0 2px var(--bg-secondary);
 }
+
+/* ───────── Folding (sidebar-redesign-agent-desk review) ─────────
+   "Workspaces" folds the whole list; each group heading folds its rows. */
+.desk-fold { cursor: pointer; }
+.desk-chev { flex: none; transition: transform 0.12s ease; color: var(--text-tertiary); }
+.desk-fold.folded .desk-chev { transform: rotate(-90deg); }
+button.desk-head-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+}
+button.desk-head-label:hover { color: var(--text-primary); }
+.desk-fold:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; border-radius: var(--radius-sm); }
+.desk-group-head.desk-fold { padding-left: 2px; border-radius: var(--radius-sm); }
+.desk-group-head.desk-fold:hover { background: var(--bg-hover); }
+
+/* The foot wraps rather than clips when the sidebar is narrow. */
+.sidebar-foot { flex-wrap: wrap; }
+
+/* ───────── Collapsed strip: views and foot ───────── */
+.sidebar-strip-views,
+.sidebar-strip-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding-top: 6px;
+  border-top: 1px solid var(--divider);
+}
+.sidebar-strip-foot { margin-top: auto; }
+.strip-btn {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.strip-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.strip-btn:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }

@@ -56,6 +56,14 @@ let renderScheduled = false;
 const GROUP_KEY = 'frame-ws-group';
 let groupBy = readGroupBy();
 let helpOpen = false;          // the "What is a workspace?" note under the head
+// Folding, kept in this browser like the grouping: the whole list
+// (clicking "Workspaces") and each group by its heading (a machine or a
+// status) — what the old list's header and server headings did.
+const FOLD_KEY = 'frame-ws-folded';
+const FOLD_GROUPS_KEY = 'frame-ws-folded-groups';
+let listFolded = readFolded();
+let foldedGroups = readFoldedGroups();
+const CHEV = '<svg class="desk-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 let loadSeq = 0;
 
 const actions = {
@@ -421,7 +429,7 @@ function headHtml() {
   const radio = (by, label) => `<button class="desk-toggle-btn${groupBy === by ? ' on' : ''}" data-act="group" data-by="${by}" type="button" role="radio" aria-checked="${groupBy === by}">${label}</button>`;
   return `
     <div class="desk-head">
-      <span class="desk-head-label">Workspaces</span>
+      <button class="desk-head-label desk-fold${listFolded ? ' folded' : ''}" data-act="fold-list" type="button" aria-expanded="${!listFolded}" aria-controls="ws-list" title="${listFolded ? 'Show workspaces' : 'Hide workspaces'}">${CHEV}<span>Workspaces</span></button>
       <button class="desk-help-btn" data-act="help" type="button" aria-expanded="${helpOpen}" aria-label="What is a workspace?" title="What is a workspace?">?</button>
       <span class="desk-head-gap"></span>
       <div class="desk-toggle" role="radiogroup" aria-label="Group workspaces by">${radio('machine', 'Machine')}${radio('status', 'Status')}</div>
@@ -451,7 +459,9 @@ function groupHeadHtml(group) {
   const action = link && link.phase !== 'up' && link.phase !== 'busy'
     ? `<button class="ws-group-link" data-act="connect" data-key="${escapeHtml(link.key)}" type="button">${link.phase === 'setup' ? 'Set up' : 'Connect'}</button>`
     : '';
-  return `<div class="desk-group-head ws-tone-${group.tone || 'muted'}">
+  const folded = isGroupFolded(group.key);
+  return `<div class="desk-group-head desk-fold${folded ? ' folded' : ''} ws-tone-${group.tone || 'muted'}" data-act="fold-group" data-key="${escapeHtml(group.key)}" tabindex="0" role="button" aria-expanded="${!folded}" title="${folded ? 'Show' : 'Hide'} ${escapeHtml(group.label)}">
+      ${CHEV}
       <span class="desk-group-dot" aria-hidden="true"></span>
       <span class="desk-group-label">${escapeHtml(group.label)}</span>
       <span class="desk-group-count">${group.rows.length}</span>
@@ -481,7 +491,7 @@ function render() {
   const groupsHtml = groups.map((g) => `
       <div class="desk-group" role="group" aria-label="${escapeHtml(g.label)}">
         ${groupHeadHtml(g)}
-        ${g.rows.map((r) => (r.isMain ? mainRowHtml({ selectedId, sums }) : rowHtml(r.ws, { selectedId, sums }))).join('')}
+        ${isGroupFolded(g.key) ? '' : g.rows.map((r) => (r.isMain ? mainRowHtml({ selectedId, sums }) : rowHtml(r.ws, { selectedId, sums }))).join('')}
       </div>`).join('');
 
   // Only the project folder: say what a workspace is for and offer one.
@@ -510,7 +520,7 @@ function render() {
 
   rootEl.innerHTML = `
     ${headHtml()}
-    <div class="ws-menu ws-list desk-list" id="ws-list" role="menu" aria-label="Workspaces">
+    <div class="ws-menu ws-list desk-list" id="ws-list" role="menu" aria-label="Workspaces"${listFolded ? ' hidden' : ''}>
       ${groupsHtml}
       ${emptyHtml}
       ${archivedHtml}
@@ -572,6 +582,32 @@ function setGroupBy(by) {
   render();
 }
 
+function readFolded() {
+  try { return localStorage.getItem(FOLD_KEY) === '1'; } catch (_) { return false; }
+}
+
+function readFoldedGroups() {
+  try { return new Set(JSON.parse(localStorage.getItem(FOLD_GROUPS_KEY) || '[]')); } catch (_) { return new Set(); }
+}
+
+function setListFolded(on) {
+  listFolded = !!on;
+  try { localStorage.setItem(FOLD_KEY, listFolded ? '1' : '0'); } catch (_) { /* preference only */ }
+  render();
+}
+
+/** A group folds per grouping: "This Mac" folded does not fold "Idle". */
+function isGroupFolded(key) {
+  return foldedGroups.has(`${groupBy}:${key}`);
+}
+
+function toggleGroupFolded(key) {
+  const id = `${groupBy}:${key}`;
+  if (foldedGroups.has(id)) foldedGroups.delete(id); else foldedGroups.add(id);
+  try { localStorage.setItem(FOLD_GROUPS_KEY, JSON.stringify([...foldedGroups])); } catch (_) { /* preference only */ }
+  render();
+}
+
 /** Put focus on the selected row so arrows and Enter work straight away. */
 function focusList() {
   if (!rootEl || rootEl.hidden) return;
@@ -581,7 +617,7 @@ function focusList() {
 
 /** Arrow keys walk the list's rows and buttons, top to bottom. */
 function moveFocus(step) {
-  const items = [...rootEl.querySelectorAll('.ws-menu .ws-row[tabindex="0"], .ws-menu .ws-action:not(:disabled), .ws-menu .ws-group-link, .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-archived-toggle')];
+  const items = [...rootEl.querySelectorAll('.ws-menu .desk-group-head, .ws-menu .ws-row[tabindex="0"], .ws-menu .ws-action:not(:disabled), .ws-menu .ws-group-link, .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-archived-toggle')];
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const next = items[(at + step + items.length) % items.length] || items[0];
@@ -609,6 +645,8 @@ function onClick(e) {
     const ws = row ? findWs(row.dataset.id) : null;
     if (act === 'group') return setGroupBy(actEl.dataset.by);
     if (act === 'help') { helpOpen = !helpOpen; return render(); }
+    if (act === 'fold-list') return setListFolded(!listFolded);
+    if (act === 'fold-group') return toggleGroupFolded(actEl.dataset.key);
     // "New workspace" in the empty desk (the switcher row's + and ⌘⇧N are
     // the others): the location is chosen in the dialog.
     if (act === 'new') return openNew();
@@ -638,7 +676,7 @@ function onKeyDown(e) {
     if (e.key === 'Escape') { e.preventDefault(); renaming = null; render(); }
     return;
   }
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('ws-row')) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && (e.target.classList.contains('ws-row') || e.target.classList.contains('desk-group-head'))) {
     e.preventDefault();
     e.target.click();
     return;

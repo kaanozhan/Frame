@@ -130,3 +130,16 @@ The user rejected both the hidden ⋯ menu and one-off buttons: "o açılır men
 _Captured: 2026-12-06 · 3 file change(s)_
 
 ---
+## Follow-up (user review, 2026-12-06): everything the old sidebar had is back
+
+The user asked "is there anything we removed from the old screen that doesn't show here?", then answered the audit with "hepsini geri getir, 6'yı da düzelt" (bring all of it back, and fix 6 too).
+- **Folding:** clicking "Workspaces" folds the whole list, and each group heading (a machine or a status) folds its rows. Both are kept in localStorage (`frame-ws-folded`, `frame-ws-folded-groups`, keyed per grouping); Enter/Space work on headings. (`workspaceSection.js`)
+- **Terminals row:** back as the first project row, with the selected workspace's terminal count and the ◆ running agents chip, marked when one waits. (`projectListUI.js`)
+- **Foot:** Plugins and Feedback are visible buttons next to Settings and Help, and the foot's ⋯ menu is gone. Keyboard shortcuts stays in Help and the palette.
+- **Collapsed strip (⌘B):** Project, Files, Changes and GitHub buttons on top (the first three open the sidebar on that tab, GitHub opens in the center); then the workspace squares; then Project settings, Frame Settings, Help, Plugins and Feedback at the bottom.
+
+The guide no longer says "under ⋯".
+
+_Captured: 2026-12-06 · 6 file change(s)_
+
+---

@@ -293,10 +293,10 @@ function getProjects() {
 // What belongs to the whole project, under the switcher: the Queue row, then
 // Specs · Tasks · Sessions · GitHub as tiles. Needs you and the Chief sit
 // above them in their own slots (needsYou.js, chiefLane.js). The Work /
-// Context groups this replaced (sidebar-nav-groups) and their Terminals row
-// are gone: a workspace's terminals open from its row on the desk and from
-// the Terminals chip in the center's top bar; Project Settings moved into
-// the project menu. Counts ride the existing data pushes.
+// Context groups this replaced (sidebar-nav-groups) are gone; their
+// Terminals row came back as the first row, and Project settings is a
+// visible row under the tiles (user review). Counts ride the existing data
+// pushes.
 //
 // `open` receives the multiTerminalUI instance. `surfaces` are the
 // getActiveSurface() values that light the row.
@@ -308,12 +308,23 @@ let navQueueCount = 0;
 let navQueueReview = 0; // items waiting in review (queue-review-and-pr)
 
 const ICONS = {
+  terminals: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>',
   queue: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h10"/></svg>',
   specs: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
   tasks: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
   sessions: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
   settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
   github: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg>'
+};
+
+// Terminals: the selected workspace's terminals, with how many are open and
+// how many agents run in them — the row the old Work group had, back at the
+// user's request (sidebar-redesign-agent-desk review).
+const TERMINALS_ROW = {
+  view: 'terminals',
+  label: 'Terminals',
+  open: ui => ui.showTerminals(),
+  surfaces: ['terminals']
 };
 
 const QUEUE_ROW = {
@@ -341,12 +352,18 @@ const SETTINGS_ROW = {
 };
 
 /** Every row and tile, flat. */
-const PROJECT_NAV_ITEMS = [QUEUE_ROW, ...PROJECT_TILES, SETTINGS_ROW];
+const PROJECT_NAV_ITEMS = [TERMINALS_ROW, QUEUE_ROW, ...PROJECT_TILES, SETTINGS_ROW];
 
 function buildProjectNav() {
   const nav = document.createElement('div');
   nav.className = 'project-nav desk-project-nav';
   nav.innerHTML = `
+    <div class="desk-row project-nav-item desk-queue-row" data-view="terminals" tabindex="0" role="button" title="The selected workspace's terminals">
+      <span class="desk-row-icon">${ICONS.terminals}</span>
+      <span class="desk-row-label">Terminals</span>
+      <span class="desk-row-note project-nav-agents" style="display:none"></span>
+      <span class="desk-badge project-nav-count" data-count="terminals"></span>
+    </div>
     <div class="desk-row project-nav-item desk-queue-row" data-view="queue" tabindex="0" role="button" title="Tasks and specs waiting for the Chief — drop a task tile or spec card here to queue it">
       <span class="desk-row-icon">${ICONS.queue}</span>
       <span class="desk-row-label">Queue</span>
@@ -413,10 +430,38 @@ function placeProjectNav() {
 function refreshProjectNav() {
   if (!projectNavEl || !projectNavEl.isConnected) return;
   let surface = '';
+  let termCount = 0;
+  let agents = 0;
+  let waiting = { approval: 0, input: 0 };
   try {
     const ui = require('./terminal').getMultiTerminalUI();
     if (ui) surface = ui.getActiveSurface ? ui.getActiveSurface() : ui.getManager().viewMode;
+    const manager = ui && ui.getManager && ui.getManager();
+    if (manager) {
+      const laneStatus = require('./laneStatus');
+      // The selected workspace's terminals — what the Terminals view shows.
+      const terminals = manager.getTerminalStates();
+      termCount = terminals.length;
+      agents = terminals.filter(t => laneStatus.getStatus(t.id).agentName).length;
+      waiting = require('./projectStatusBadges').computeCounts(terminals).get(activeProjectPath) || waiting;
+    }
   } catch (_) { /* terminal UI not initialized yet */ }
+
+  // Agents running, marked when one waits on you (the shared vocabulary).
+  const agentsEl = projectNavEl.querySelector('.project-nav-agents');
+  if (agentsEl) {
+    const laneStatus = require('./laneStatus');
+    const attention = waiting.approval ? 'agent-approval' : waiting.input ? 'agent-input' : null;
+    const mark = attention ? laneStatus.attentionMark(attention) : '';
+    agentsEl.style.display = agents > 0 ? '' : 'none';
+    agentsEl.className = `desk-row-note project-nav-agents${attention ? ` ${attention}` : ''}`;
+    agentsEl.textContent = `◆ ${agents}${mark ? ` ${mark}` : ''}`;
+    agentsEl.title = [
+      `${agents} agent${agents === 1 ? '' : 's'} running`,
+      waiting.approval ? `${waiting.approval} needs approval` : null,
+      waiting.input ? `${waiting.input} awaiting input` : null
+    ].filter(Boolean).join(' · ');
+  }
 
   PROJECT_NAV_ITEMS.forEach((item) => {
     projectNavEl.querySelector(`[data-view="${item.view}"]`)
@@ -429,6 +474,7 @@ function refreshProjectNav() {
     el.textContent = n ? String(n) : '';
     el.hidden = !n;
   };
+  setCount('terminals', termCount);
   setCount('specs', navSpecsCount);
   setCount('tasks', navTasksCount);
   setCount('queue', navQueueCount);

@@ -569,7 +569,7 @@ const CHAPTERS = [
         sketch: { kind: 'plugins' },
         claudeOnly: true,
         blocks: [
-          { p: 'Plugins extend Claude Code with skills, commands and agents. Plugins, under ⋯ at the foot of the sidebar, lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
+          { p: 'Plugins extend Claude Code with skills, commands and agents. Plugins, at the foot of the sidebar, lists the ones in Claude Code\'s official marketplace, with filters for All, Installed and Enabled.' },
           { list: [
             'Install hands off to the agent: Frame types `/plugin install <name>` into the active terminal, so the install runs — and asks anything it needs to — where you can see it.',
             'Once installed, the switch on a plugin enables or disables it, so a skill you only need sometimes can stay installed and off.'
@@ -660,7 +660,7 @@ const CHAPTERS = [
         title: 'Send feedback',
         sketch: { kind: 'feedback' },
         blocks: [
-          { p: 'Found a bug or want something changed? Send Feedback — under ⋯ at the foot of the sidebar, or Help › Send Feedback… — offers three kinds:' },
+          { p: 'Found a bug or want something changed? Send Feedback — Feedback at the foot of the sidebar, or Help › Send Feedback… — offers three kinds:' },
           { list: [
             'Bug — a GitHub issue draft, with your Frame version and OS filled in.',
             'Feature idea — a GitHub discussion draft under Ideas.',
