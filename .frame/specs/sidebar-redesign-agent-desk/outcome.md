@@ -123,3 +123,10 @@ The tour's settings copy and the guide's switcher, sidebar, settings and workspa
 _Captured: 2026-12-06 · 10 file change(s)_
 
 ---
+## Follow-up (user review, 2026-12-06) — the selected workspace opens its actions in place
+
+The user rejected both the hidden ⋯ menu and one-off buttons: "o açılır menünün bir şekilde görünür olması lazım… prensipleri terkedip kafamıza göre oraya buton buraya buton da koymayalım". They picked "the selected row opens", one of three options: the row opens in place, an Overview tab, or an "Actions ▾" button. In `workspaceSection.js`, `actionGroups(ws)` is now the one action list: Deliver (`workspacePr.menuItems`), then This workspace (Send files to <host>…, Rename…, Rename branch…, Archive…). The selected row renders it under itself (`actionsPanelHtml`); right-click and the header's ⋯ show the same list as a menu. `runWorkspaceAction` serves both, and the rows lost their ⋯. Styles went into `workspaces.css`; the guide's workspaces page describes it.
+
+_Captured: 2026-12-06 · 3 file change(s)_
+
+---

@@ -286,6 +286,7 @@ const CHAPTERS = [
             'Workspaces sit under the project\'s rows. The Project folder is the project\'s own checkout; every other row is a workspace: its color square and name, what it is doing, its ⎇ branch and the machine it runs on.',
             'Rows group by status — Needs you, Working, Ready to merge, Idle. Machine groups them by where they run instead: this Mac, then each of your servers.',
             'Picking one points the terminals, Files, Changes and sessions at that workspace\'s folder. Its terminal chips carry the same color square.',
+            'The workspace you pick opens its actions under its row: Deliver — Review changes, Push, Create pull request, Merge — and This workspace — Send files to its server, Rename, Archive. Right-click any workspace for the same list.',
             'Above the center, the workspace\'s header names it, its branch and its machine, and offers the next step as a button — Review changes, Create PR, Merge — with the rest under ⋯. Checks, beside its Terminals in the bar above them, shows its pull request.'
           ] },
           { note: 'Archiving a workspace removes its folder and keeps its branch, so it can be restored later.' }

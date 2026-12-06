@@ -1242,3 +1242,41 @@
 .ws-menu .ws-new { height: 28px; padding: 0 8px; line-height: 28px; font-size: 11px; font-weight: 400; }
 .ws-new:disabled { opacity: 0.45; cursor: default; }
 .ws-new:disabled:hover { background: transparent; color: var(--text-tertiary); }
+
+/* The selected workspace's actions, open in place under its row
+   (sidebar-redesign-agent-desk review): the row menu's list, written out
+   in its two groups. Only the selected row has one. */
+.ws-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 4px 26px;
+  padding: 6px 4px 6px 10px;
+  border-left: 1px solid var(--divider);
+}
+.ws-actions-group { display: flex; flex-direction: column; }
+.ws-actions-label {
+  padding: 0 6px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  user-select: none;
+}
+.ws-action {
+  padding: 2px 6px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+.ws-action:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+.ws-action:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.ws-action:disabled { opacity: 0.5; cursor: default; }
+.ws-action.danger { color: var(--error); }

@@ -298,16 +298,62 @@ function rowHtml(ws, { selectedId, sums }) {
   const trailing = ws.missing
     ? `<button class="ws-act" data-act="restore-missing" type="button" title="Recreate the folder from the branch">Restore</button>
        <button class="ws-act" data-act="remove-record" type="button" title="Forget this workspace">Remove</button>`
-    : `<button class="ws-more" data-act="menu" type="button" aria-label="Workspace actions" title="Workspace actions">⋯</button>`;
+    : '';
   return `
-    <div class="ws-row${on}${missing}${where}" data-id="${escapeHtml(ws.id)}" tabindex="0" role="menuitemradio" aria-checked="${!!on}">
+    <div class="ws-row${on}${missing}${where}" data-id="${escapeHtml(ws.id)}" tabindex="0" role="menuitemradio" aria-checked="${!!on}"${on && !ws.missing ? ' aria-describedby="ws-actions-panel"' : ''}>
       <span class="ws-swatch" style="--ws-color: ${desk.workspaceColor(ws.name)}" aria-hidden="true"></span>
       <span class="ws-labels">
         <span class="ws-line1">${name}${statusWordHtml(facts)}<span class="ws-gap"></span>${machineHtml(ws)}</span>
         <span class="ws-line2">${activity}${branch}</span>
       </span>
       ${trailing}
+    </div>
+    ${on && !ws.missing ? actionsPanelHtml(ws) : ''}`;
+}
+
+// ─── The workspace's actions (sidebar-redesign-agent-desk review) ───
+// One list of what a workspace can do, in two groups: Deliver (the PR
+// flow) and This workspace (send files, rename, archive). The selected
+// row opens it in place — the actions are where the workspace is, written
+// out, and only for the one you picked; right-click and the center
+// header's ⋯ show the same list as a menu. One list, one implementation.
+
+function actionGroups(ws) {
+  // Server workspaces have the same way out, run on the server
+  // (server-workspace-panels); an offline one offers none until it is back.
+  const deliver = workspacePr.menuItems(ws);
+  const own = [
+    // A connected server workspace can be sent the files git leaves out (server-copy-files).
+    ...(ws.location === 'server' && !ws.offline ? [{ id: 'send-files', label: `Send files to ${ws.host || 'the server'}…` }] : []),
+    { id: 'rename', label: 'Rename…' },
+    { id: 'rename-branch', label: 'Rename branch…' },
+    { id: 'archive', label: 'Archive…', danger: true }
+  ];
+  return [
+    ...(deliver.length ? [{ label: 'Deliver', items: deliver }] : []),
+    { label: 'This workspace', items: own }
+  ];
+}
+
+function actionsPanelHtml(ws) {
+  const item = (a) => `<button class="ws-action${a.danger ? ' danger' : ''}" data-menu="${escapeHtml(a.id)}" type="button"${a.disabled ? ' disabled' : ''}${a.title ? ` title="${escapeHtml(a.title)}"` : ''}>${escapeHtml(a.label)}</button>`;
+  return `
+    <div class="ws-actions" id="ws-actions-panel" role="group" aria-label="Actions for ${escapeHtml(ws.name)}" data-id="${escapeHtml(ws.id)}">
+      ${actionGroups(ws).map((g) => `
+        <div class="ws-actions-group">
+          <span class="ws-actions-label">${escapeHtml(g.label)}</span>
+          ${g.items.map(item).join('')}
+        </div>`).join('')}
     </div>`;
+}
+
+/** Run one of a workspace's actions — from the open panel or the menu. */
+function runWorkspaceAction(id, ws) {
+  if (workspacePr.runAction(id, ws)) return;
+  if (id === 'rename') startRename(ws, 'name');
+  else if (id === 'rename-branch') startRename(ws, 'branch');
+  else if (id === 'archive') archiveWorkspace(ws);
+  else if (id === 'send-files') sendFilesTo(ws);
 }
 
 /** The project's own checkout: "Project folder", its current branch, always on this Mac. */
@@ -535,7 +581,7 @@ function focusList() {
 
 /** Arrow keys walk the list's rows and buttons, top to bottom. */
 function moveFocus(step) {
-  const items = [...rootEl.querySelectorAll('.ws-menu .ws-row[tabindex="0"], .ws-menu .ws-group-link, .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-archived-toggle')];
+  const items = [...rootEl.querySelectorAll('.ws-menu .ws-row[tabindex="0"], .ws-menu .ws-action:not(:disabled), .ws-menu .ws-group-link, .ws-menu .ws-cta:not(:disabled), .ws-menu .ws-archived-toggle')];
   if (!items.length) return;
   const at = items.indexOf(document.activeElement);
   const next = items[(at + step + items.length) % items.length] || items[0];
@@ -547,6 +593,13 @@ function findWs(id) {
 }
 
 function onClick(e) {
+  const panelItem = e.target.closest('.ws-actions [data-menu]');
+  if (panelItem) {
+    e.stopPropagation();
+    const ws = findWs(panelItem.closest('.ws-actions').dataset.id);
+    if (ws && !panelItem.disabled) runWorkspaceAction(panelItem.dataset.menu, ws);
+    return;
+  }
   const actEl = e.target.closest('[data-act]');
   const row = e.target.closest('.ws-row');
   if (e.target.closest('.ws-rename')) return;
@@ -611,19 +664,8 @@ let menuTarget = null;
 
 function showMenu(ws, x, y) {
   menuTarget = ws;
-  // The PR flow's actions first (push, PR…), then the workspace's own.
-  // Server workspaces have the same way out, run on the server
-  // (server-workspace-panels); an offline one offers none until it is back.
-  const prItems = workspacePr.menuItems(ws);
-  const items = [
-    ...prItems,
-    ...(prItems.length ? [{ separator: true }] : []),
-    // A connected server workspace can be sent the files git leaves out (server-copy-files).
-    ...(ws.location === 'server' && !ws.offline ? [{ id: 'send-files', label: 'Send files to server…' }, { separator: true }] : []),
-    { id: 'rename', label: 'Rename…' },
-    { id: 'rename-branch', label: 'Rename branch…' },
-    { id: 'archive', label: 'Archive…', danger: true }
-  ];
+  // The same groups the selected row shows in place (actionGroups).
+  const items = actionGroups(ws).flatMap((g, i) => [...(i ? [{ separator: true }] : []), ...g.items]);
   menuEl.innerHTML = items.map((a) => a.separator
     ? '<div class="context-menu-separator"></div>'
     : `<button class="context-menu-item${a.danger ? ' danger' : ''}" data-menu="${escapeHtml(a.id)}" type="button"${a.disabled ? ' disabled' : ''}${a.title ? ` title="${escapeHtml(a.title)}"` : ''}>${escapeHtml(a.label)}</button>`).join('');
@@ -656,11 +698,7 @@ function onMenuClick(e) {
   if (!item || !menuTarget) return;
   const ws = menuTarget;
   hideMenu();
-  if (workspacePr.runAction(item.dataset.menu, ws)) return;
-  if (item.dataset.menu === 'rename') startRename(ws, 'name');
-  else if (item.dataset.menu === 'rename-branch') startRename(ws, 'branch');
-  else if (item.dataset.menu === 'archive') archiveWorkspace(ws);
-  else if (item.dataset.menu === 'send-files') sendFilesTo(ws);
+  runWorkspaceAction(item.dataset.menu, ws);
 }
 
 async function sendFilesTo(ws) {
