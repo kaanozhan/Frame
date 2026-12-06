@@ -4349,7 +4349,7 @@
           ]
         }
       },
-      "sizeBytes": 44289,
+      "sizeBytes": 45852,
       "extraction": {
         "status": "parsed"
       },
@@ -30194,6 +30194,7 @@
         "scopeFilter",
         "isMultiLine",
         "sendRefusal",
+        "deliveryRefusal",
         "needsApproval",
         "normalizeMode",
         "createApprovals",
@@ -30266,8 +30267,19 @@
           ],
           "purpose": "Why a send must not go out, or null when it may (queued or not). Holds in"
         },
+        "deliveryRefusal": {
+          "line": 172,
+          "params": [
+            "item",
+            "target",
+            "{ chiefId = null",
+            "inScope = true",
+            "orchestrationIds = [] } = {}"
+          ],
+          "purpose": "Why a queued item must not be written now, or null when it may"
+        },
         "needsApproval": {
-          "line": 158,
+          "line": 186,
           "params": [
             "action",
             "mode = DEFAULT_MODE"
@@ -30275,17 +30287,17 @@
           "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action declares it)."
         },
         "normalizeMode": {
-          "line": 163,
+          "line": 191,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 175,
+          "line": 203,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 179,
+          "line": 207,
           "params": [
             "state",
             "{ id = null",
@@ -30298,7 +30310,7 @@
           ]
         },
         "decideApproval": {
-          "line": 189,
+          "line": 217,
           "params": [
             "state",
             "id",
@@ -30309,7 +30321,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 202,
+          "line": 230,
           "params": [
             "state",
             "pred",
@@ -30318,13 +30330,13 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 213,
+          "line": 241,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 218,
+          "line": 246,
           "params": [
             "state",
             "keep = 50"
@@ -30332,7 +30344,7 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "deliveryGate": {
-          "line": 230,
+          "line": 258,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30342,7 +30354,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 239,
+          "line": 267,
           "params": [
             "queues",
             "targetId",
@@ -30351,21 +30363,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 245,
+          "line": 273,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 250,
+          "line": 278,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 258,
+          "line": 286,
           "params": [
             "queues",
             "targetId"
@@ -30373,7 +30385,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 12088,
+      "sizeBytes": 13780,
       "extraction": {
         "status": "parsed"
       },
@@ -30384,6 +30396,7 @@
           "createApprovals": "41652f36a07d5f1c",
           "decideApproval": "dcd7a6ec11cd23a4",
           "deliveryGate": "bf20a4b0b7ef9327",
+          "deliveryRefusal": "d2a2845f63e4536a",
           "deriveStatus": "be103ca20dd21621",
           "dropTarget": "7d18cb71ead93cc8",
           "enqueue": "49bafa7baad59663",
@@ -35756,7 +35769,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 10249,
+      "sizeBytes": 12389,
       "extraction": {
         "status": "parsed"
       },
@@ -41925,6 +41938,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ced1017fa6d6a36af3837b10bdf71387dedd4bf910de151fa851288f924fb00c"
+    "revision": "2002aefaa089856fc78dbe648f9befaf535e95330defcc442508a9858c8ea730"
   }
 }

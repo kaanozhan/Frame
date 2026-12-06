@@ -1,7 +1,7 @@
 {
   "slug": "chief-single-point-of-contact",
   "title": "Chief as the single point of contact",
-  "phase": "implementing",
+  "phase": "tasks_generated",
   "generated_task_ids": [
     "task-spec-chief-single-point-of-contact-T01",
     "task-spec-chief-single-point-of-contact-T02",
@@ -18,8 +18,8 @@
   ],
   "ai_tool": "claude-code",
   "created_at": "2026-12-06T17:12:07Z",
-  "updated_at": "2026-12-06T20:12:47.314Z",
-  "last_phase_at": "2026-12-06T20:12:47.314Z",
+  "updated_at": "2026-12-06T20:12:47.626Z",
+  "last_phase_at": "2026-12-06T20:12:47.626Z",
   "flow_mode": "step-by-step",
   "implement_mode": "guided"
 }

@@ -255,12 +255,31 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     item.waiters = [];
   }
 
-  function enqueueDelivery(chief, targetId, text) {
-    const item = { chiefId: chief.chiefId, targetId, text, settled: false, outcome: null, waiters: [] };
+  /**
+   * Queue one write for a target. `expectAgent` says the target ran an agent
+   * when this was asked for — pass it from the request when delivery can come
+   * much later (an approval), so a target whose agent exited meanwhile is
+   * caught at delivery (T01). `system` marks Frame's own items.
+   */
+  function enqueueDelivery(chief, targetId, text, { expectAgent = undefined, system = false } = {}) {
+    const agentNow = expectAgent === undefined ? !!statusOf(targetId).agent : !!expectAgent;
+    const item = { chiefId: chief.chiefId, targetId, text, expectAgent: agentNow, system: !!system, settled: false, outcome: null, waiters: [] };
     item.done = new Promise((resolve) => item.waiters.push(resolve));
     queues = rules.enqueue(queues, targetId, item);
     pump(targetId);
     return item;
+  }
+
+  /** The delivery-time check (rules.deliveryRefusal) with this host's facts. */
+  function recheck(item, s = statusOf(item.targetId)) {
+    const chief = byChiefId.get(item.chiefId);
+    if (!chief) return { code: 'cancelled', reason: 'The Chief that asked for this has stopped.' };
+    const target = { id: item.targetId, ...s, pasteMode: !!adapter.pasteMode(item.targetId) };
+    return rules.deliveryRefusal(item, target, {
+      chiefId: chief.chiefId,
+      inScope: item.system || !!findInScope(chief, item.targetId),
+      orchestrationIds: orchestrationSet(chief.projectPath)
+    });
   }
 
   async function deliver(item) {
@@ -287,6 +306,13 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const gate = rules.deliveryGate({ status: s.status, lastUserInputAt: adapter.lastUserInputAt(targetId), now: Date.now() });
         if (!gate.ok) {
           await sleep(gate.waitMs ? Math.min(gate.waitMs + 50, rules.USER_QUIET_MS) : POLL_MS);
+          continue;
+        }
+        // The target may have changed since this was asked for (T01).
+        const refusal = recheck(item, s);
+        if (refusal) {
+          settle(item, { outcome: 'cancelled', code: refusal.code, reason: refusal.reason });
+          queues = rules.dequeue(queues, targetId);
           continue;
         }
         try {
@@ -455,7 +481,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const rec = await within(decided, timeLeft());
         if (!rec) {
           // Still undecided: deliver later if approved, but tell the Chief now.
-          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') enqueueDelivery(chief, t.id, r.status === 'edited' ? r.text : text); });
+          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') enqueueDelivery(chief, t.id, r.status === 'edited' ? r.text : text, { expectAgent: !!target.agent }); });
           return { outcome: 'pending_approval', approval: record.id, reason: 'Waiting for the user to approve in Frame. Do not resend.' };
         }
         if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this message.' };
@@ -464,7 +490,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (!finalText || !finalText.trim()) return { outcome: 'rejected', reason: 'The user cleared the message.' };
       }
 
-      const item = enqueueDelivery(chief, t.id, finalText);
+      const item = enqueueDelivery(chief, t.id, finalText, { expectAgent: !!target.agent });
       const res = await within(item.done, timeLeft());
       if (!res) return { outcome: 'queued', reason: 'The terminal is busy; it goes out when the agent there is ready.', ...(finalText !== text ? { deliveredText: finalText } : {}) };
       return { ...res, ...(finalText !== text ? { deliveredText: finalText } : {}) };
@@ -572,11 +598,11 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       // Claude asks before it starts (trust this folder, sign in). The user
       // answers in that terminal; the prompt follows as soon as it is ready.
       waitFor(() => { const x = statusOf(terminalId); return (x.status === rules.STATUS.READY && !!x.agent) || x.status === rules.STATUS.ENDED; }, WAITING_START_MAX_MS)
-        .then(() => { if (statusOf(terminalId).status === rules.STATUS.READY) enqueueDelivery(chief, terminalId, prompt); })
+        .then(() => { if (statusOf(terminalId).status === rules.STATUS.READY) enqueueDelivery(chief, terminalId, prompt, { expectAgent: true, system: true }); })
         .catch(() => {});
       return { ok: false, reason: `The agent asks the user first (${s.msg || s.kind || 'a question'}) — answer it in its terminal; the item's prompt follows on its own.`, waiting: true };
     }
-    const item = enqueueDelivery(chief, terminalId, prompt);
+    const item = enqueueDelivery(chief, terminalId, prompt, { expectAgent: true, system: true });
     const res = await Promise.race([item.done, sleep(AGENT_READY_MAX_MS).then(() => null)]);
     if (!res) return { ok: false, reason: 'The prompt is still waiting to be delivered.', waiting: true };
     if (res.outcome !== 'delivered') return { ok: false, reason: res.reason || `Prompt ${res.outcome}.` };
@@ -759,7 +785,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     if (!adapter.queue) return { ok: false, reason: 'This machine has no queue.' };
     const q = queueOf(chief.projectPath);
     if (!q.items.some((it) => ['queued', 'interrupted', 'running'].includes(it.state))) return { ok: false, reason: 'Nothing in this machine\'s queue to start.' };
-    enqueueDelivery(chief, chiefId, QUEUE_START_PROMPT);
+    enqueueDelivery(chief, chiefId, QUEUE_START_PROMPT, { system: true });
     return { ok: true };
   }
 

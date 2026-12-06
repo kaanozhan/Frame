@@ -154,6 +154,34 @@ function sendRefusal(target, { chiefId = null, inScope = true, orchestrationIds 
   return null;
 }
 
+/**
+ * Why a queued item must not be written now, or null when it may
+ * (chief-single-point-of-contact T01). Runs right before every write, because
+ * a target can change between the request and the delivery — a send approved
+ * minutes later, or one queued behind a long turn. Above all: an item meant
+ * for an agent is never typed into the shell that agent left behind.
+ *
+ * @param {object} item    `{ text, expectAgent?, system? }` — `expectAgent`:
+ *                         the target ran an agent when the item was asked for;
+ *                         `system`: Frame's own item into the Chief (a note,
+ *                         the Start-queue prompt) or a queue start's prompt
+ * @param {object|null} target  `{ id, status, agent?, kind?, pasteMode? }` now
+ * @param {object} ctx     as sendRefusal's
+ * @returns {{ code: string, reason: string }|null}
+ */
+function deliveryRefusal(item, target, { chiefId = null, inScope = true, orchestrationIds = [] } = {}) {
+  if (!item) return { code: 'empty', reason: 'Nothing to send.' };
+  if (!target) return { code: 'not-found', reason: 'The terminal is gone.' };
+  if (target.status === STATUS.ENDED) return { code: 'ended', reason: 'That terminal has closed.' };
+  if (item.expectAgent && !target.agent) {
+    return { code: 'agent-gone', reason: 'The agent this was meant for has exited; nothing was typed into the shell it left behind.' };
+  }
+  // Frame's own items may go to the Chief itself, which is outside its scope.
+  return sendRefusal(target, item.system
+    ? { chiefId: null, inScope: true, orchestrationIds: [], text: item.text }
+    : { chiefId, inScope, orchestrationIds, text: item.text });
+}
+
 /** Whether `action` needs the user's approval in `mode` (D19: each action declares it). */
 function needsApproval(action, mode = DEFAULT_MODE) {
   if (mode === MODES.FULL_AUTO) return false;
@@ -274,6 +302,7 @@ module.exports = {
   scopeFilter,
   isMultiLine,
   sendRefusal,
+  deliveryRefusal,
   needsApproval,
   normalizeMode,
   createApprovals,

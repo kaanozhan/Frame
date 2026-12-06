@@ -76,6 +76,32 @@ test('sendRefusal: every hard refusal, in order, and the allowed cases', () => {
   assert.equal(R.sendRefusal({ ...ready, pasteMode: false }, { ...ctx, text: 'one line\n' }), null);
 });
 
+test('deliveryRefusal: the target is checked again right before the write (chief-single-point-of-contact T01)', () => {
+  const ctx = { chiefId: 'chief', inScope: true, orchestrationIds: new Set(['cond']) };
+  const agentReady = { id: 't1', status: STATUS.READY, agent: 'claude', pasteMode: true };
+  const shellReady = { id: 't1', status: STATUS.READY, agent: null, pasteMode: true };
+  const forAgent = { text: 'run the tests', expectAgent: true };
+  // The agent is still there: it goes.
+  assert.equal(R.deliveryRefusal(forAgent, agentReady, ctx), null);
+  // The agent exited while the item waited (an approval, a long turn): never typed into its shell.
+  assert.equal(R.deliveryRefusal(forAgent, shellReady, ctx).code, 'agent-gone');
+  assert.match(R.deliveryRefusal(forAgent, shellReady, ctx).reason, /shell/);
+  // A send that was meant for a shell from the start may still go to that shell.
+  assert.equal(R.deliveryRefusal({ text: 'npm run dev', expectAgent: false }, shellReady, ctx), null);
+  // Gone, closed, or turned into a conductor lane meanwhile.
+  assert.equal(R.deliveryRefusal(forAgent, null, ctx).code, 'not-found');
+  assert.equal(R.deliveryRefusal(forAgent, { ...agentReady, status: STATUS.ENDED }, ctx).code, 'ended');
+  assert.equal(R.deliveryRefusal(forAgent, { ...agentReady, id: 'cond' }, ctx).code, 'conductor-lane');
+  assert.equal(R.deliveryRefusal(forAgent, agentReady, { ...ctx, inScope: false }).code, 'out-of-scope');
+  // Paste mode went off since the request: multi-line text is refused.
+  assert.equal(R.deliveryRefusal({ text: 'a\nb', expectAgent: true }, { ...agentReady, pasteMode: false }, ctx).code, 'multiline-no-paste');
+  // Frame's own items may go to the Chief itself, but not into a shell it left behind.
+  const note = { text: '[Frame] t2 finished', expectAgent: true, system: true };
+  assert.equal(R.deliveryRefusal(note, { ...agentReady, id: 'chief' }, { ...ctx, inScope: false }), null);
+  assert.equal(R.deliveryRefusal(note, { ...shellReady, id: 'chief' }, { ...ctx, inScope: false }).code, 'agent-gone');
+  assert.equal(R.deliveryRefusal(null, agentReady, ctx).code, 'empty');
+});
+
 test('modes: user-guided by default, full auto skips approval, refusals do not depend on mode', () => {
   assert.equal(R.DEFAULT_MODE, 'user-guided');
   assert.equal(R.normalizeMode(undefined), 'user-guided');
