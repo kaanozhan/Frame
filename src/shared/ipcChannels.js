@@ -240,6 +240,7 @@ const IPC = {
   LEAD_QUEUE_START: 'lead-queue-start',                     // renderer → main (invoke): { terminalId } → { ok, reason? } — the Chief's Start queue button (work-queue)
   LEAD_NOTES_GET: 'lead-notes-get',                         // renderer → main (invoke): { projectPath, terminalId? } → boolean — event notes into the Chief (chief-single-point-of-contact)
   LEAD_NOTES_SET: 'lead-notes-set',                         // renderer → main (invoke): { projectPath, on, terminalId? } → the stored boolean
+  LEAD_ANSWERED: 'lead-answered',                           // main → renderer: { chiefId, projectPath, machine, target, question, answer, serverKey? } — the Chief answered a prompt in full auto (chief-single-point-of-contact)
   LEAD_TERMINAL_OPENED: 'lead-terminal-opened',             // main → renderer: { serverKey } — a server Chief opened a queue terminal; re-adopt (work-queue)            // renderer → main: { requestId, text } — the answer
 
   // Work queue (work-queue spec): one queue per machine, merged for the window

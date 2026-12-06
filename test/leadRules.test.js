@@ -76,6 +76,23 @@ test('sendRefusal: every hard refusal, in order, and the allowed cases', () => {
   assert.equal(R.sendRefusal({ ...ready, pasteMode: false }, { ...ctx, text: 'one line\n' }), null);
 });
 
+test('answerRefusal: only a terminal on a prompt, never a sign-in or a conductor lane (chief-single-point-of-contact T09)', () => {
+  const ctx = { chiefId: 'chief', inScope: true, orchestrationIds: new Set(['cond']) };
+  const waiting = { id: 't1', status: STATUS.APPROVAL, kind: 'permission' };
+  assert.equal(R.answerRefusal(waiting, ctx), null);
+  assert.equal(R.answerRefusal({ ...waiting, kind: 'question' }, ctx), null);
+  assert.equal(R.answerRefusal({ ...waiting, kind: null }, ctx), null, 'a prompt of unknown kind can be answered');
+  assert.equal(R.answerRefusal({ ...waiting, kind: 'auth' }, ctx).code, 'sign-in');
+  assert.equal(R.answerRefusal({ ...waiting, status: STATUS.READY }, ctx).code, 'not-waiting');
+  assert.equal(R.answerRefusal({ ...waiting, status: STATUS.WORKING }, ctx).code, 'not-waiting');
+  assert.equal(R.answerRefusal({ ...waiting, id: 'cond' }, ctx).code, 'conductor-lane');
+  assert.equal(R.answerRefusal({ ...waiting, id: 'chief' }, ctx).code, 'self');
+  assert.equal(R.answerRefusal(waiting, { ...ctx, inScope: false }).code, 'out-of-scope');
+  assert.equal(R.answerRefusal(null, ctx).code, 'not-found');
+  // Text is still never typed into a prompt: terminal_send stays refused there, pointing at terminal_answer.
+  assert.match(R.sendRefusal(waiting, { ...ctx, text: 'yes' }).reason, /terminal_answer/);
+});
+
 test('deliveryRefusal: the target is checked again right before the write (chief-single-point-of-contact T01)', () => {
   const ctx = { chiefId: 'chief', inScope: true, orchestrationIds: new Set(['cond']) };
   const agentReady = { id: 't1', status: STATUS.READY, agent: 'claude', pasteMode: true };

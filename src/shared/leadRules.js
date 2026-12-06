@@ -138,7 +138,7 @@ function sendRefusal(target, { chiefId = null, inScope = true, orchestrationIds 
   if (typeof text !== 'string' || !text.trim()) return { code: 'empty', reason: 'Nothing to send.' };
   switch (target.status) {
     case STATUS.APPROVAL:
-      return { code: 'awaiting-user', reason: `The agent there is waiting on the user (${target.kind || 'a prompt'}); the Chief never answers prompts.` };
+      return { code: 'awaiting-user', reason: `The agent there is waiting on a prompt (${target.kind || 'a prompt'}); text is never typed into a prompt — answer it with terminal_answer, or leave it to the user.` };
     case STATUS.UNKNOWN:
       return { code: 'status-unknown', reason: 'That terminal reports no agent status (an older CLI, Codex, or a session started before Frame enabled status reports). Restart the session there or ask the user.' };
     case STATUS.BUSY:
@@ -151,6 +151,30 @@ function sendRefusal(target, { chiefId = null, inScope = true, orchestrationIds 
   if (isMultiLine(text) && !target.pasteMode) {
     return { code: 'multiline-no-paste', reason: 'Multi-line text can only go to a program that accepts pastes; send one line.' };
   }
+  return null;
+}
+
+/**
+ * Why the Chief may not answer the prompt in `target`, or null when it may
+ * (chief-single-point-of-contact T09). This reverses lead-agent's "send never
+ * answers prompts" by the user's decision of 2026-12-06 — through its own
+ * action, with a card in user-guided mode — but a sign-in stays with the user,
+ * and conductor lanes stay read-only.
+ *
+ * @param {object|null} target  `{ id, status, kind? }`
+ * @param {object} ctx          `{ chiefId, inScope, orchestrationIds }`
+ * @returns {{ code: string, reason: string }|null}
+ */
+function answerRefusal(target, { chiefId = null, inScope = true, orchestrationIds = [] } = {}) {
+  if (!target) return { code: 'not-found', reason: 'No such terminal on this machine.' };
+  if (target.id === chiefId) return { code: 'self', reason: 'The Chief cannot answer its own prompts.' };
+  if (!inScope) return { code: 'out-of-scope', reason: 'That terminal is not part of this project on this machine.' };
+  const orch = orchestrationIds instanceof Set ? orchestrationIds : new Set(orchestrationIds || []);
+  if (orch.has(target.id)) return { code: 'conductor-lane', reason: 'That terminal belongs to a running conductor session; the Chief may read it but not write to it.' };
+  if (target.status !== STATUS.APPROVAL) {
+    return { code: 'not-waiting', reason: `That terminal is not waiting on a prompt (it is ${target.status || 'unknown'}). Use terminal_send once it is ready.` };
+  }
+  if (target.kind === 'auth') return { code: 'sign-in', reason: 'The agent there waits on a sign-in; only the user can do that.' };
   return null;
 }
 
@@ -400,6 +424,7 @@ module.exports = {
   scopeFilter,
   isMultiLine,
   sendRefusal,
+  answerRefusal,
   deliveryRefusal,
   needsApproval,
   normalizeMode,

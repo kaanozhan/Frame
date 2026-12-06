@@ -71,6 +71,11 @@ Technical:
 - **T9 · Test posture:** pure logic only. This matches the testing record and lead-agent D6. *(auto-decided — recommended)*
 - **T10 · `ipcChannels.js`** is in the footprint of audit-q3-cross-platform (planned). Changes there are additive constants only, and this spec is not dispatched in parallel with it.
 - **T11 · `terminal_wait`** takes `id` or `ids`. It returns the first terminal that stops working: `{ id, status, kind?, timedOut }`.
+- **T12 · Whole-screen reads** (added during implementation, after T08; user, 2026-12-06: "tamam devam et").
+  - The T08 capture showed that Claude's terminal cursor sits on the selected option. Frame's screen read stops at the cursor's line, so every option below it is cut off.
+  - `readScreenText` (desktop renderer) and `screenMirror.text` (Frame Server) get an additive `full` option that reads the whole screen. The adapter's `readScreen(id, lines, { full })` passes it through.
+  - Both files sit in other specs' footprints (audit-q3-performance-resources, audit-q3-cross-platform), so the change is additive only (lead-agent D12).
+  - A multi-question form sends no status report between its questions. An answer therefore counts as confirmed when the status leaves `approval` **or** the prompt on screen changes.
 
 ### Shape
 
@@ -146,6 +151,8 @@ user ⇄ Chief (Claude) ─ lead-mcp.js ─ leadHost (desktop | Frame Server)
 - `src/renderer/chiefLane.js` — **Modified**. Answer card, delegate card detail, notes chip and the answered notice.
 - `src/renderer/styles/components/chief.css` — **Modified**. Styles for the answer options and the notes chip.
 - `src/shared/ipcChannels.js` — **Modified**. `LEAD_NOTES_GET`, `LEAD_NOTES_SET` and `LEAD_ANSWERED`.
+- `src/renderer/terminalManager.js` — **Modified** (added after T08). `readScreenText(id, lines, { full })`, and the screen request passes `full`.
+- `src/server/screenMirror.js` — **Modified** (added after T08). `text({ lines, full })`.
 - `test/leadRules.test.js` — **Modified**. Tests for answer refusals, the shell-target card, the delivery recheck, status events and note formatting (no terminal text).
 - `test/promptAnswer.test.js` — **New**. Parsing of captured permission and question screens, the selected marker, unreadable screens, key sequences and same-prompt checks.
 - `test/leadMcp.test.js` — **Modified**. The limit is measured with the session block, and the new tool names are checked in `CHIEF.md`.
@@ -163,6 +170,8 @@ user ⇄ Chief (Claude) ─ lead-mcp.js ─ leadHost (desktop | Frame Server)
 - src/renderer/chiefLane.js
 - src/renderer/styles/components/chief.css
 - src/shared/ipcChannels.js
+- src/renderer/terminalManager.js
+- src/server/screenMirror.js
 - test/leadRules.test.js
 - test/promptAnswer.test.js
 - test/leadMcp.test.js
@@ -202,7 +211,8 @@ None.
 9. **`terminal_answer` in the host.**
    - `leadRules.answerRefusal` with tests.
    - The approval record (T5).
-   - Delivery: user quiet gate, read the screen again plus `samePrompt`, `answerKeys`, 5 s confirmation.
+   - Whole-screen reads (T12): `full` in `terminalManager.readScreenText` and `screenMirror.text`, passed through `leadManager` and `src/server/lead.js`.
+   - Delivery: user quiet gate, read the screen again plus `samePrompt`, `answerKeys`, 5 s confirmation (the status leaves `approval` or the prompt changes).
    - `adapter.onAnswered` on both machines (`leadManager`, `src/server/lead.js`).
 10. **Answer card and notice.**
     - chiefLane renders `terminal_answer` cards with radio options; picking another option sends `edited` with its number.

@@ -57,14 +57,14 @@ function send(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 }
 
-/** Plain screen text from the renderer's xterm (D5); null when it cannot answer. */
-function readScreen(terminalId, lines) {
+/** Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor. */
+function readScreen(terminalId, lines, { full = false } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(null);
   const requestId = crypto.randomBytes(6).toString('hex');
   return new Promise((resolve) => {
     const timer = setTimeout(() => { screenWaiters.delete(requestId); resolve(null); }, SCREEN_TIMEOUT_MS);
     screenWaiters.set(requestId, (text) => { clearTimeout(timer); resolve(typeof text === 'string' ? text : null); });
-    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines });
+    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines, full: !!full });
   });
 }
 
@@ -118,7 +118,9 @@ const adapter = {
     change: (projectPath, fn) => require('./queueManager').macChange(projectPath, fn)
   },
   setTaskStatus: (projectPath, taskId, status) => require('./tasksManager').updateTask(projectPath, taskId, { status }),
-  onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending })
+  onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
+  // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
+  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })
 };
 
 // ─── server Chiefs (T12) ───────────────────────────────────

@@ -13,6 +13,7 @@
  *
  * Methods: lead.start · lead.stop · lead.mode · lead.notes · lead.pending · lead.decide · lead.queueStart
  * Event:   lead.approvals { chiefId, projectPath, machine, pending[] }
+ *          lead.answered { chiefId, projectPath, machine, target, question, answer } — a full-auto answer
  *          lead.terminalOpened { projectPath } — the Chief opened a queue
  *          item's terminal; a connected desktop re-adopts the project's terminals
  *
@@ -67,9 +68,9 @@ function setup({ registerMethods, broadcast, terminals }) {
     status: (id) => pty.agentStatus(toLocalId(id)),
     pasteMode: (id) => pty.pasteMode(toLocalId(id)),
     lastUserInputAt: (id) => pty.getLastUserInputAt(toLocalId(id)),
-    readScreen: async (id, lines) => {
+    readScreen: async (id, lines, { full = false } = {}) => {
       const m = terminals.metaOf(id);
-      return m ? m.mirror.text({ lines }) : null;
+      return m ? m.mirror.text({ lines, full: !!full }) : null;
     },
     transcriptFor,
     write: (id, data) => pty.writeToTerminal(toLocalId(id), data),
@@ -84,7 +85,9 @@ function setup({ registerMethods, broadcast, terminals }) {
       change: (projectPath, fn) => queueStore.update(projectPath, fn) // queue.watch tells the desktops
     },
     setTaskStatus: (projectPath, taskId, status) => require('../main/tasksManager').updateTask(projectPath, taskId, { status }),
-    onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending })
+    onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending }),
+    // A full-auto answer to an agent's prompt; connected desktops show a notice (chief-single-point-of-contact T09).
+    onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info })
   };
 
   const host = createLeadHost({ machine: 'server', machineLabel: `server ${os.hostname()}`, adapter, logger });

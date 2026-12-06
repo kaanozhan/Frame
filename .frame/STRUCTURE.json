@@ -4320,6 +4320,7 @@
         "shared/leadProtocol",
         "shared/programStatus",
         "shared/leadTranscript",
+        "shared/promptAnswer",
         "shared/queueRules",
         "aiToolManager",
         "gitBranchesManager",
@@ -4327,21 +4328,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 67,
+          "line": 73,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 72,
+          "line": 78,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 96,
+          "line": 102,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -4349,7 +4350,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 109,
+          "line": 115,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4358,7 +4359,7 @@
           ]
         }
       },
-      "sizeBytes": 53444,
+      "sizeBytes": 61580,
       "extraction": {
         "status": "parsed"
       },
@@ -4421,9 +4422,10 @@
           "line": 61,
           "params": [
             "terminalId",
-            "lines"
+            "lines",
+            "{ full = false } = {}"
           ],
-          "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer."
+          "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
           "line": 71
@@ -4443,17 +4445,17 @@
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "server": {
-          "line": 126
+          "line": 128
         },
         "serverRoute": {
-          "line": 131,
+          "line": 133,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 140,
+          "line": 142,
           "params": [
             "rec",
             "key"
@@ -4461,37 +4463,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 144,
+          "line": 146,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 157,
+          "line": 159,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 175,
+          "line": 177,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 191,
+          "line": 193,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 195,
+          "line": 197,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 301,
+          "line": 303,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -4501,7 +4503,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 311
+          "line": 313
         }
       },
       "ipc": {
@@ -4523,7 +4525,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 14478,
+      "sizeBytes": 14753,
       "extraction": {
         "status": "parsed"
       },
@@ -4534,7 +4536,7 @@
           "getHost": "342291fb849308f9",
           "openTerminal": "cc4b0e760102b4b6",
           "orchestrationIds": "09cf2bc3a3a897fc",
-          "readScreen": "5efcaee08f663c39",
+          "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
           "toDesktopRecord": "b0106d43a6535737",
@@ -22248,7 +22250,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 48002,
+      "sizeBytes": 48289,
       "extraction": {
         "status": "parsed"
       },
@@ -28669,10 +28671,10 @@
       ],
       "functions": {
         "claudeConfigDir": {
-          "line": 34
+          "line": 35
         },
         "setup": {
-          "line": 44,
+          "line": 45,
           "params": [
             "{ registerMethods",
             "broadcast",
@@ -28680,7 +28682,7 @@
           ]
         }
       },
-      "sizeBytes": 5947,
+      "sizeBytes": 6295,
       "extraction": {
         "status": "parsed"
       },
@@ -28837,7 +28839,7 @@
           ]
         }
       },
-      "sizeBytes": 3625,
+      "sizeBytes": 3881,
       "extraction": {
         "status": "parsed"
       },
@@ -30055,7 +30057,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 23023,
+      "sizeBytes": 23254,
       "extraction": {
         "status": "parsed"
       },
@@ -30215,6 +30217,7 @@
         "scopeFilter",
         "isMultiLine",
         "sendRefusal",
+        "answerRefusal",
         "deliveryRefusal",
         "needsApproval",
         "normalizeMode",
@@ -30291,8 +30294,18 @@
           ],
           "purpose": "Why a send must not go out, or null when it may (queued or not). Holds in"
         },
+        "answerRefusal": {
+          "line": 168,
+          "params": [
+            "target",
+            "{ chiefId = null",
+            "inScope = true",
+            "orchestrationIds = [] } = {}"
+          ],
+          "purpose": "Why the Chief may not answer the prompt in `target`, or null when it may"
+        },
         "deliveryRefusal": {
-          "line": 172,
+          "line": 196,
           "params": [
             "item",
             "target",
@@ -30303,7 +30316,7 @@
           "purpose": "Why a queued item must not be written now, or null when it may"
         },
         "needsApproval": {
-          "line": 191,
+          "line": 215,
           "params": [
             "action",
             "mode = DEFAULT_MODE",
@@ -30312,17 +30325,17 @@
           "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action"
         },
         "normalizeMode": {
-          "line": 197,
+          "line": 221,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 209,
+          "line": 233,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 213,
+          "line": 237,
           "params": [
             "state",
             "{ id = null",
@@ -30335,7 +30348,7 @@
           ]
         },
         "decideApproval": {
-          "line": 223,
+          "line": 247,
           "params": [
             "state",
             "id",
@@ -30346,7 +30359,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 236,
+          "line": 260,
           "params": [
             "state",
             "pred",
@@ -30355,13 +30368,13 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 247,
+          "line": 271,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 252,
+          "line": 276,
           "params": [
             "state",
             "keep = 50"
@@ -30369,13 +30382,13 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "entriesOf": {
-          "line": 265,
+          "line": 289,
           "params": [
             "snapshot"
           ]
         },
         "statusEvents": {
-          "line": 280,
+          "line": 304,
           "params": [
             "prev",
             "next"
@@ -30383,7 +30396,7 @@
           "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
         },
         "formatNote": {
-          "line": 328,
+          "line": 352,
           "params": [
             "events",
             "{ workspaceOf = ("
@@ -30391,7 +30404,7 @@
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
         "deliveryGate": {
-          "line": 356,
+          "line": 380,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30401,7 +30414,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 365,
+          "line": 389,
           "params": [
             "queues",
             "targetId",
@@ -30410,21 +30423,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 371,
+          "line": 395,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 376,
+          "line": 400,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 384,
+          "line": 408,
           "params": [
             "queues",
             "targetId"
@@ -30432,13 +30445,14 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 18394,
+      "sizeBytes": 20061,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "a83625fbea567011",
         "purposes": {
+          "answerRefusal": "844a9b70dca82dc2",
           "cancelApprovals": "30a45ad8b0858b7e",
           "createApprovals": "41652f36a07d5f1c",
           "decideApproval": "dcd7a6ec11cd23a4",
@@ -35918,7 +35932,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 16138,
+      "sizeBytes": 17488,
       "extraction": {
         "status": "parsed"
       },
@@ -40443,6 +40457,11 @@
         "name": "lead-notes-set",
         "direction": "",
         "description": ""
+      },
+      "LEAD_ANSWERED": {
+        "name": "lead-answered",
+        "direction": "",
+        "description": ""
       }
     },
     "queue": {
@@ -42127,6 +42146,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "1664f6fcf2fb3b6ce0f247a3547d131060d0b9e2874d48017c1654bba6737786"
+    "revision": "53dd07b7fc2d51dd74768d8e5848dc1da913d4001f2f188825caf9d621b379ab"
   }
 }

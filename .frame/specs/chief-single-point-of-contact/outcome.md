@@ -64,3 +64,11 @@ _Captured: 2026-12-06 · 2 file changes_
 
 ---
 
+## T09 — Add the terminal_answer tool to the host
+
+Added `leadRules.answerRefusal` (only a terminal on a prompt; never a sign-in, a conductor lane or the Chief itself) and the `terminal_answer` tool: it reads the prompt from the whole screen, raises a `terminal_answer` card in user-guided mode (the user may pick another option, sent as `edited` with its number), and `answerNow` waits for the user to stop typing, re-reads and checks `samePrompt`, sends arrows then Enter, and confirms within 5 s when the status leaves approval or the prompt changes, returning the next screen of a multi-question form. `terminal_read` now includes `prompt` for a terminal on a prompt, `terminal_send`'s refusal points at `terminal_answer`, and the watcher cancels answer cards whose prompt was answered in its terminal. Deviations, recorded in plan T12 with the user's go-ahead: whole-screen reads (`full`) in `src/renderer/terminalManager.js` and `src/server/screenMirror.js`; `LEAD_ANSWERED` and the desktop/server `onAnswered` landed here rather than in T10. Verified against a real Claude 2.1.337 driven by the real leadHost: full auto answered a Bash prompt "No" (no file created, notice emitted), a two-question form was answered screen by screen through Submit, and a user-guided card delivered the user's different pick.
+
+_Captured: 2026-12-06 · 9 file changes_
+
+---
+

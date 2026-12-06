@@ -18,7 +18,7 @@
  *   status(id)                  → { status, agent, kind?, msg? }       (ptyManager.agentStatus)
  *   pasteMode(id)               → boolean
  *   lastUserInputAt(id)         → epoch ms | null
- *   readScreen(id, lines)       → Promise<string|null>
+ *   readScreen(id, lines, { full }) → Promise<string|null>            (full: the whole screen, not up to the cursor)
  *   transcriptFor(id)           → Promise<string|null>                (a .jsonl path)
  *   write(id, data)
  *   orchestrationIds(projectPath) → Iterable<id>                       (conductor lanes, read-only)
@@ -26,6 +26,7 @@
  *   onApprovalsChanged?(chief, pending[])                              (UI: show / clear cards)
  *   queue?                      → { load(projectPath), change(projectPath, fn) }  this machine's work queue (work-queue)
  *   setTaskStatus?(projectPath, taskId, status)                        (work-queue: a started task goes in_progress)
+ *   onAnswered?(chief, { target, question, answer })                   (a full-auto answer: tell the user)
  * }
  */
 
@@ -38,6 +39,7 @@ const rules = require('../shared/leadRules');
 const proto = require('../shared/leadProtocol');
 const programStatus = require('../shared/programStatus');
 const transcript = require('../shared/leadTranscript');
+const promptAnswer = require('../shared/promptAnswer');
 
 const SERVER_NAME = 'frame-lead';
 const SERVER_VERSION = '1.0.0';
@@ -60,6 +62,10 @@ const AGENT_READY_MAX_MS = 120000; // the CLI, before the prompt is pasted
 const WAITING_START_MAX_MS = 30 * 60 * 1000; // a start question the user has not answered yet
 const NOTE_POLL_MS = 1000;   // event notes: how often a running Chief's terminals are looked at
 const NOTE_BATCH_MS = 3000;  // changes this close together go out as one note
+const ANSWER_CONFIRM_MS = 5000; // after the keys: the status leaves approval, or the prompt changes
+const ANSWER_QUIET_MAX_MS = 60000; // how long an answer waits for the user to stop typing there
+const KEY_GAP_MS = 150;            // between arrow keys
+const ENTER_GAP_MS = 300;          // before Enter
 
 const TEMPLATE_DIR = path.join(__dirname, '../templates/lead');
 const PROTOCOL_FILE = path.join(__dirname, '../shared/leadProtocol.js');
@@ -478,6 +484,9 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     let next;
     try { next = snapshotOf(chief); } catch (e) { log('warn', `note watcher: ${e.message}`); return; }
     for (const [id, v] of next) w.workspaces.set(id, v.workspace);
+    // An answer card whose prompt was answered or closed in its terminal is moot (T09).
+    const moot = pending(chief.chiefId).filter((r) => r.action === 'terminal_answer' && statusOf(r.target).status !== rules.STATUS.APPROVAL);
+    if (moot.length) cancelWhere((r) => moot.some((m) => m.id === r.id), 'The prompt was answered or closed in its terminal.');
     const events = w.snapshot ? rules.statusEvents(w.snapshot, next).filter((e) => !w.waiting.has(e.id)) : [];
     w.snapshot = next;
     if (!events.length || !getNotes(chief.projectPath)) return;
@@ -581,7 +590,124 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         out.screen = screen;
       }
       if (mode !== 'screen') out.activity = await activityOf(t.id);
+      // On a prompt: its options, read from the whole screen (T09).
+      if (out.status === rules.STATUS.APPROVAL) {
+        const prompt = await readPrompt(t.id);
+        if (prompt) out.prompt = promptView(prompt);
+      }
       return out;
+    }
+  });
+
+  // ─── answering prompts (chief-single-point-of-contact T09) ──
+
+  /** The choice prompt on a terminal's whole screen, or null. */
+  async function readPrompt(id) {
+    let text = null;
+    try { text = await adapter.readScreen(id, 80, { full: true }); } catch (_) { text = null; }
+    return promptAnswer.parsePrompt(text);
+  }
+
+  function promptView(p) {
+    return { question: p.question, options: p.options, selected: p.selected };
+  }
+
+  const answering = new Set(); // targetIds with an answer being typed
+
+  /**
+   * Type the answer once the user is not typing there, after checking the
+   * same prompt is still on screen; then confirm it landed: the status left
+   * approval, or the prompt changed (a multi-question form moves on without a
+   * new status report). `{ outcome: answered|unconfirmed|cancelled, … }`.
+   */
+  async function answerNow(chief, targetId, prompt, choice, { notify = false } = {}) {
+    if (answering.has(targetId)) return { outcome: 'cancelled', reason: 'Another answer is being typed there.' };
+    answering.add(targetId);
+    try {
+      const quietUntil = Date.now() + ANSWER_QUIET_MAX_MS;
+      for (;;) {
+        const last = adapter.lastUserInputAt(targetId);
+        if (!last || Date.now() - last >= rules.USER_QUIET_MS) break;
+        if (Date.now() > quietUntil) return { outcome: 'cancelled', reason: 'The user kept typing in that terminal.' };
+        await sleep(Math.min(rules.USER_QUIET_MS, rules.USER_QUIET_MS - (Date.now() - last) + 50));
+      }
+      if (!byChiefId.has(chief.chiefId)) return { outcome: 'cancelled', reason: 'The Chief stopped.' };
+      if (statusOf(targetId).status !== rules.STATUS.APPROVAL) return { outcome: 'cancelled', reason: 'The prompt is gone — it was answered or closed in its terminal.' };
+      const now = await readPrompt(targetId);
+      if (!promptAnswer.samePrompt(prompt, now)) return { outcome: 'cancelled', reason: 'A different prompt is on screen now; read the terminal again.' };
+      const bad = promptAnswer.choiceRefusal(now, choice);
+      if (bad) return { outcome: 'refused', code: bad.code, reason: bad.reason };
+      const label = now.options[choice - 1].label;
+      const keys = promptAnswer.answerKeys(now.selected, choice);
+      for (let i = 0; i < keys.length; i++) {
+        if (i > 0) await sleep(keys[i] === promptAnswer.KEY_ENTER ? ENTER_GAP_MS : KEY_GAP_MS);
+        adapter.write(targetId, keys[i]);
+      }
+      const until = Date.now() + ANSWER_CONFIRM_MS;
+      let after = null;
+      let landed = false;
+      while (Date.now() < until) {
+        await sleep(POLL_MS);
+        if (statusOf(targetId).status !== rules.STATUS.APPROVAL) { landed = true; after = null; break; }
+        after = await readPrompt(targetId);
+        if (!promptAnswer.samePrompt(prompt, after)) { landed = true; break; }
+      }
+      if (notify && adapter.onAnswered) {
+        try { adapter.onAnswered(publicChief(chief), { target: targetId, question: prompt.question, answer: label }); } catch (e) { log('warn', `answer notice failed: ${e.message}`); }
+      }
+      if (!landed) return { outcome: 'unconfirmed', answer: label, reason: 'The keys went in but the prompt is still on screen; read the terminal.' };
+      return { outcome: 'answered', answer: label, ...(after ? { next: promptView(after) } : {}) };
+    } finally {
+      answering.delete(targetId);
+    }
+  }
+
+  register('terminal_answer', {
+    approval: true,
+    description: 'Answer a prompt an agent is waiting on (a permission prompt, a question menu, a review screen) by picking one of its listed options. terminal_read shows the options of a terminal on a prompt. In user-guided mode the user approves (and may pick another option); in full auto it goes at once and the user gets a notice. Never a sign-in. A form with several questions is answered one screen at a time: the result carries the next one.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Terminal id from terminals_list' },
+        choice: { type: 'integer', minimum: 1, description: 'The option number shown on the prompt' },
+        wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it is still answered if approved later` }
+      },
+      required: ['id', 'choice'],
+      additionalProperties: false
+    },
+    async run(chief, args) {
+      const t = findInScope(chief, args.id);
+      const target = t ? { id: t.id, ...statusOf(t.id) } : (args.id === chief.chiefId ? { id: chief.chiefId } : null);
+      const refusal = rules.answerRefusal(target, { chiefId: chief.chiefId, inScope: !!t, orchestrationIds: orchestrationSet(chief.projectPath) });
+      if (refusal) return { outcome: 'refused', code: refusal.code, reason: refusal.reason };
+      const prompt = await readPrompt(t.id);
+      const bad = promptAnswer.choiceRefusal(prompt, args.choice);
+      if (bad) return { outcome: 'refused', code: bad.code, reason: bad.reason, ...(prompt ? { prompt: promptView(prompt) } : {}) };
+      let choice = Number(args.choice);
+
+      if (rules.needsApproval(registry.get('terminal_answer'), getMode(chief.projectPath))) {
+        const label = t.name || t.id;
+        const { record, decided } = requestApproval(chief, {
+          action: 'terminal_answer',
+          target: t.id,
+          summary: `Answer ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}: ${prompt.options[choice - 1].label}`,
+          payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, workspace: t.workspace || 'main', name: t.name || null }
+        });
+        const picked = (r) => (r.status === 'edited' ? Number(r.text) : choice);
+        const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
+        const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
+        if (!rec) {
+          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') answerNow(chief, t.id, prompt, picked(r)).catch(() => {}); });
+          return { outcome: 'pending_approval', approval: record.id, reason: 'Waiting for the user to approve in Frame. Do not answer again.' };
+        }
+        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this answer.' };
+        if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
+        choice = picked(rec);
+        if (promptAnswer.choiceRefusal(prompt, choice)) return { outcome: 'rejected', reason: 'The user picked no valid option.' };
+        const res = await answerNow(chief, t.id, prompt, choice);
+        return { ...res, ...(rec.status === 'edited' ? { userPicked: choice } : {}) };
+      }
+      return answerNow(chief, t.id, prompt, choice, { notify: true });
     }
   });
 
