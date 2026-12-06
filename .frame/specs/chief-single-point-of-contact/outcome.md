@@ -56,3 +56,11 @@ _Captured: 2026-12-06 · 5 file changes_
 
 ---
 
+## T08 — Capture real Claude prompt screens and add the prompt parser
+
+Drove a real Claude Code 2.1.337 in a scratch node-pty run behind xterm-headless (answering its OSC 7501 probe like Frame) through the folder trust question, a Bash permission prompt, a single AskUserQuestion menu and a two-question form, and added `src/shared/promptAnswer.js` (`parsePrompt`, `choiceRefusal`, `answerKeys`, `samePrompt`) with `test/promptAnswer.test.js` built on those screens (scratch path shortened). Two findings change the plan: the cursor sits on the selected option, so Frame's cursor-bounded screen read (`readScreenText`, `screenMirror.text`) cuts off every option below it — T09 needs a whole-screen read in `src/renderer/terminalManager.js` and `src/server/screenMirror.js`, neither in this plan's Files; and a multi-question form sends no new status report between questions (its `msg` stays on the first), so confirmation must also accept "the prompt on screen changed". Also beyond the plan: the trust question's options are unnumbered, and "Type something." is refused as `needs-text`.
+
+_Captured: 2026-12-06 · 2 file changes_
+
+---
+

@@ -30801,6 +30801,105 @@
         }
       }
     },
+    "shared/promptAnswer": {
+      "file": "src/shared/promptAnswer.js",
+      "description": "promptAnswer — reading and answering Claude Code's choice prompts from the",
+      "exports": [
+        "parsePrompt",
+        "choiceRefusal",
+        "answerKeys",
+        "samePrompt",
+        "KEY_DOWN",
+        "KEY_UP",
+        "KEY_ENTER"
+      ],
+      "depends": [],
+      "functions": {
+        "indentOf": {
+          "line": 50,
+          "params": [
+            "line"
+          ]
+        },
+        "isBlank": {
+          "line": 55,
+          "params": [
+            "line"
+          ]
+        },
+        "questionAbove": {
+          "line": 60,
+          "params": [
+            "lines",
+            "firstOptionIndex"
+          ],
+          "purpose": "The context above the options: up to the nearest full-width rule, blanks and dashed rules dropped."
+        },
+        "parseNumbered": {
+          "line": 74,
+          "params": [
+            "lines",
+            "sel"
+          ],
+          "purpose": "A numbered list around the selected line `sel`."
+        },
+        "parsePlain": {
+          "line": 133,
+          "params": [
+            "lines",
+            "sel"
+          ],
+          "purpose": "An unnumbered list (the folder trust question): sibling lines at the selected option's text column."
+        },
+        "parsePrompt": {
+          "line": 159,
+          "params": [
+            "screenText"
+          ],
+          "purpose": "The choice prompt on a screen, or null when there is none Frame can read"
+        },
+        "choiceRefusal": {
+          "line": 176,
+          "params": [
+            "prompt",
+            "choice"
+          ],
+          "purpose": "Why `choice` cannot be answered on `prompt`, or null."
+        },
+        "answerKeys": {
+          "line": 186,
+          "params": [
+            "selected",
+            "choice"
+          ],
+          "purpose": "The keys that move the selection from `selected` to `choice` and confirm it, one per write."
+        },
+        "samePrompt": {
+          "line": 195,
+          "params": [
+            "a",
+            "b"
+          ],
+          "purpose": "Whether two reads show the same prompt (question and options; the selection may move)."
+        }
+      },
+      "sizeBytes": 8702,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "bb8402388c31f881",
+        "purposes": {
+          "answerKeys": "947b78c2f50404b4",
+          "choiceRefusal": "34fc7436bf861e85",
+          "parseNumbered": "142749a498327f21",
+          "parsePlain": "92b58499f0c9731b",
+          "parsePrompt": "7e68d0ccc72d9766",
+          "questionAbove": "f9a32b7db709ffa1",
+          "samePrompt": "9fbcfbfdb1ef6bd1"
+        }
+      }
+    },
     "shared/queueRules": {
       "file": "src/shared/queueRules.js",
       "description": "queueRules — the rules behind the work queue (work-queue spec, T01).",
@@ -36257,6 +36356,24 @@
         }
       }
     },
+    "test/promptAnswer.test": {
+      "file": "test/promptAnswer.test.js",
+      "description": "promptAnswer — reading and answering Claude Code's choice prompts",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/promptAnswer"
+      ],
+      "functions": {},
+      "sizeBytes": 15044,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "d36991c2266fda72"
+      }
+    },
     "test/ptyTerminals.test": {
       "file": "test/ptyTerminals.test.js",
       "description": "ptyManager terminal create/destroy over IPC (server-hardening T06, T07).",
@@ -41254,6 +41371,18 @@
         "description": "Project Status Badges"
       }
     ],
+    "prompt": [
+      {
+        "module": "renderer/tasks/runPrompt",
+        "file": "src/renderer/tasks/runPrompt.js",
+        "description": "Task run prompt — what Play hands the agent, and whether the task is"
+      },
+      {
+        "module": "shared/promptAnswer",
+        "file": "src/shared/promptAnswer.js",
+        "description": "promptAnswer — reading and answering Claude Code's choice prompts from the"
+      }
+    ],
     "protocol": [
       {
         "module": "shared/leadProtocol",
@@ -41924,7 +42053,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 456,
+        "parsed": 458,
         "unsupported": 96,
         "partial": 0
       }
@@ -41971,9 +42100,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 647,
+      "visitedEntries": 649,
       "traversedDirectories": 87,
-      "eligibleFiles": 552,
+      "eligibleFiles": 554,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41990,7 +42119,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 552,
+      "indexedFiles": 554,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41998,6 +42127,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2a349786c52c0b751715b56579e94e788713e494154aeea3b6e0a9a008162b1a"
+    "revision": "1664f6fcf2fb3b6ce0f247a3547d131060d0b9e2874d48017c1654bba6737786"
   }
 }
