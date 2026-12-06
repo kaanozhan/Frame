@@ -16,3 +16,11 @@ _Captured: 2026-12-06 · 3 file changes_
 
 ---
 
+## T03 — Give queue_start a wait and drop the send mode from the session block
+
+`queue_start` takes `wait` (default 60 s, like `terminal_send`) instead of holding the tool call for a fixed 300 s; undecided after that it returns `pending_approval` and still starts on a later approval. The session block moved into a pure, exported `sessionBlock({ projectPath, machineLabel })` that no longer states the send mode (it points to `terminals_list`), and `test/leadMcp.test.js` now measures `CHIEF.md` plus that block for a 300-character path and a long server label against 4,096. Verified with a scratch host: a user-guided `queue_start` with `wait: 1` returned `pending_approval` after ~1 s.
+
+_Captured: 2026-12-06 · 2 file changes_
+
+---
+

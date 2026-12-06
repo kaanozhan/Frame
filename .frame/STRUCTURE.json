@@ -4305,6 +4305,7 @@
       "exports": [
         "createLeadHost",
         "shellQuote",
+        "sessionBlock",
         "ALLOWED_TOOLS",
         "MCP_SERVER_KEY",
         "INSTRUCTIONS_LIMIT"
@@ -4339,8 +4340,16 @@
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
+        "sessionBlock": {
+          "line": 94,
+          "params": [
+            "{ projectPath",
+            "machineLabel }"
+          ],
+          "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
+        },
         "createLeadHost": {
-          "line": 97,
+          "line": 107,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4349,12 +4358,15 @@
           ]
         }
       },
-      "sizeBytes": 46188,
+      "sizeBytes": 46986,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "0478bbc163c59a70"
+        "description": "0478bbc163c59a70",
+        "purposes": {
+          "sessionBlock": "3188b643895733ad"
+        }
       }
     },
     "main/leadManager": {
@@ -35703,7 +35715,8 @@
         "os",
         "path",
         "child_process",
-        "src/shared/leadProtocol"
+        "src/shared/leadProtocol",
+        "src/main/leadHost"
       ],
       "functions": {
         "sockPath": {
@@ -35728,7 +35741,7 @@
           "purpose": "Run lead-mcp.js, send `requests`, collect one response per request id."
         }
       },
-      "sizeBytes": 6595,
+      "sizeBytes": 7184,
       "extraction": {
         "status": "parsed"
       },
@@ -41939,6 +41952,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "b06df2df816e700acfe70baefa1a78803a790b4ab82ec94fc77f3125b950d0a8"
+    "revision": "28a034205d3c6410c95695203fe3f4005783815b1c7324db188604b967cb2c04"
   }
 }

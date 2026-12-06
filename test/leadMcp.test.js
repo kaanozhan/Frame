@@ -120,7 +120,13 @@ test('an unreachable host is reported, not hung on', async () => {
 
 test('CHIEF.md has the roles-template sections and fits the MCP instructions limit', () => {
   const text = fs.readFileSync(CHIEF, 'utf8');
-  assert.ok(text.length <= 4096, `CHIEF.md is ${text.length} characters`);
+  // Measured with the session block the host appends, for a long project path
+  // and a long server label (chief-single-point-of-contact T03).
+  const { sessionBlock, INSTRUCTIONS_LIMIT } = require('../src/main/leadHost');
+  const full = text + sessionBlock({ projectPath: `/${'p'.repeat(299)}`, machineLabel: `server ${'h'.repeat(64)}` });
+  assert.equal(INSTRUCTIONS_LIMIT, 4096);
+  assert.ok(full.length <= INSTRUCTIONS_LIMIT, `CHIEF.md plus the session block is ${full.length} characters`);
+  assert.doesNotMatch(sessionBlock({ projectPath: '/p', machineLabel: 'this Mac' }), /user-guided|full-auto/, 'the mode can change mid-session, so it is not stated');
   for (const h of ['## Purpose', '## Steps', '## Commands', '## Notes']) assert.ok(text.includes(h), h);
   for (const tool of ['terminals_list', 'terminal_read', 'terminal_send', 'terminal_wait']) assert.ok(text.includes(tool), tool);
 });

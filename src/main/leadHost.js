@@ -86,6 +86,16 @@ function readTail(file, bytes = TRANSCRIPT_TAIL_BYTES) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * The live context appended to CHIEF.md in the Chief's instructions. It names
+ * no send mode: instructions are read once at start, and the mode can change
+ * mid-session — terminals_list reports the current one
+ * (chief-single-point-of-contact T03).
+ */
+function sessionBlock({ projectPath, machineLabel }) {
+  return `\n\n## This session\n\n- Project: ${projectPath}\n- Machine: ${machineLabel}\n- Send mode: terminals_list reports it; it can change during the session.\n`;
+}
+
+/**
  * @param {object} o
  * @param {string} o.machine      this machine's key: 'desktop' or a server key
  * @param {string} [o.machineLabel]
@@ -201,8 +211,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   function instructionsFor(chief) {
     let role = '';
     try { role = fs.readFileSync(path.join(TEMPLATE_DIR, 'CHIEF.md'), 'utf8'); } catch (_) { role = '# Role: Chief\n'; }
-    const ctx = `\n\n## This session\n\n- Project: ${chief.projectPath}\n- Machine: ${machineLabel || machine}\n- Send mode: ${getMode(chief.projectPath)}\n`;
-    const out = role + ctx;
+    const out = role + sessionBlock({ projectPath: chief.projectPath, machineLabel: machineLabel || machine });
     return out.length <= INSTRUCTIONS_LIMIT ? out : out.slice(0, INSTRUCTIONS_LIMIT);
   }
 
@@ -659,7 +668,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       description: 'Start one queued (or interrupted) item: Frame creates its git worktree, opens a terminal there, starts Claude Code and gives it the item (a task prompt, or the spec\'s next phase / full-auto run). In user-guided mode the user approves first. Returns the terminal to follow with terminal_wait / terminal_read.',
       inputSchema: {
         type: 'object',
-        properties: { id: { type: 'string', description: 'Item id from queue_list' } },
+        properties: {
+          id: { type: 'string', description: 'Item id from queue_list' },
+          wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it still starts if approved later` }
+        },
         required: ['id'],
         additionalProperties: false
       },
@@ -687,7 +699,8 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
             summary: `Start ${what} in ${where} — opens a terminal`,
             payload: { kind: it.kind, ref: it.ref, title: it.title, worktree: where, flowMode: it.flowMode || null }
           });
-          const rec = await Promise.race([decided, sleep(MAX_WAIT_S * 1000).then(() => null)]);
+          const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
+          const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
           if (!rec) {
             // Still undecided: start it if approved later, but answer the Chief now.
             decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') launch(chief, it).catch(() => {}); });
@@ -915,4 +928,4 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   };
 }
 
-module.exports = { createLeadHost, shellQuote, ALLOWED_TOOLS, MCP_SERVER_KEY, INSTRUCTIONS_LIMIT };
+module.exports = { createLeadHost, shellQuote, sessionBlock, ALLOWED_TOOLS, MCP_SERVER_KEY, INSTRUCTIONS_LIMIT };
