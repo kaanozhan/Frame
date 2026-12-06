@@ -297,6 +297,63 @@
 
 .desk-empty { padding: 4px 8px 8px; }
 
+/* ───────── Machines ───────── */
+.machines-bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.machines-bar[hidden] { display: none; }
+.machines-head { padding: 0 4px 0 8px; }
+
+.machines-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.machine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 1px 8px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.machine-chip.local { cursor: default; }
+.machine-chip:not(.local):hover,
+.machine-chip[aria-expanded="true"] { background: var(--bg-hover); color: var(--text-primary); }
+.machine-chip:focus-visible { outline: 1px solid var(--accent-primary); outline-offset: -1px; }
+.machine-chip svg { flex: none; color: var(--text-tertiary); }
+.machine-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+.machine-chip.up .machine-dot { background: var(--accent-primary); }
+.machine-chip.busy .machine-dot { background: var(--warning); }
+.machine-chip.setup .machine-dot { background: var(--warning); }
+.machine-chip.off { border-style: dashed; }
+.machine-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.machine-state { flex: none; color: var(--text-tertiary); }
+.machine-chip.busy .machine-state,
+.machine-chip.setup .machine-state { color: var(--warning-ink); }
+.machine-add { color: var(--text-tertiary); border-style: dashed; }
+
+.machines-menu { min-width: 220px; }
+.machines-menu-head {
+  padding: 6px 12px 4px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
 /* ───────── Foot ───────── */
 .sidebar-foot {
   flex: none;

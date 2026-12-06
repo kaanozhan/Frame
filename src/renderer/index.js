@@ -347,6 +347,9 @@ function init() {
   // The sidebar's Needs you row (sidebar-redesign-agent-desk): reads the
   // workspace list, the Chief, PR state and the queue, so it starts after them.
   require('./needsYou').init();
+  // Machines under the desk: this Mac and every saved server, with its state
+  // in words and a menu (sidebar-redesign-agent-desk T10).
+  require('./machinesBar').init();
 
   // Setup button handlers
   setupButtonHandlers();

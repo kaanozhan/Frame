@@ -55,9 +55,9 @@ const STEPS = [
   {
     id: 'servers',
     title: 'Your own servers',
-    body: 'Add a machine of yours over SSH and its workspaces keep running while this Mac is away. Add as many as you like; each gets its own section under Remote.',
+    body: 'Add a machine of yours over SSH and its workspaces keep running while this Mac is away. Each one shows here with its state, and its menu holds the rest — Connect, Settings and Send files.',
     targets: [
-      { selector: '#add-server-btn', placement: 'right' },
+      { selector: '#machines-bar', placement: 'right' },
       { selector: '#status-bar .sb-server', placement: 'top' }
     ],
     advance: 'next',

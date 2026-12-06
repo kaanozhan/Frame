@@ -14056,35 +14056,35 @@
       "depends": [],
       "functions": {
         "flattenPages": {
-          "line": 692,
+          "line": 693,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Every page in tree order — the order Back / Next walk and the \"n / N\""
         },
         "parseInline": {
-          "line": 707,
+          "line": 708,
           "params": [
             "text"
           ],
           "purpose": "Split a text into plain, {kbd:id} and `code` segments. The host escapes"
         },
         "blockTexts": {
-          "line": 723,
+          "line": 724,
           "params": [
             "block"
           ],
           "purpose": "Every string of a block, for token scanning."
         },
         "validate": {
-          "line": 733,
+          "line": 734,
           "params": [
             "chapters = CHAPTERS"
           ],
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 40161,
+      "sizeBytes": 40390,
       "extraction": {
         "status": "parsed"
       },
@@ -15169,6 +15169,7 @@
         "newWorkspaceModal",
         "workspacePr",
         "needsYou",
+        "machinesBar",
         "paletteSources",
         "agentDispatch"
       ],
@@ -15178,38 +15179,38 @@
           "purpose": "Initialize all modules"
         },
         "setupButtonHandlers": {
-          "line": 396,
+          "line": 399,
           "purpose": "Setup button click handlers"
         },
         "setupSidebarMoreMenu": {
-          "line": 506,
+          "line": 509,
           "purpose": "The foot's ⋯ menu (sidebar-redesign-agent-desk): Plugins, Send feedback,"
         },
         "setupProjectSwitcher": {
-          "line": 545,
+          "line": 548,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 695,
+          "line": 698,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 734,
+          "line": 737,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 776,
+          "line": 779,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1339,
+          "line": 1342,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1364,
+          "line": 1367,
           "params": [
             "err"
           ],
@@ -15230,7 +15231,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 51702,
+      "sizeBytes": 51875,
       "extraction": {
         "status": "parsed"
       },
@@ -15493,6 +15494,106 @@
           "onChange": "b465ad0cbd7e4317",
           "remove": "e055f7bc257b5e91",
           "statusLabel": "5bc98a10702d09f5"
+        }
+      }
+    },
+    "renderer/machinesBar": {
+      "file": "src/renderer/machinesBar.js",
+      "description": "Machines bar — where workspaces run (sidebar-redesign-agent-desk T10).",
+      "exports": [
+        "init",
+        "render"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "notify",
+        "htmlUtils",
+        "serverConnect",
+        "workspaceSection",
+        "sendFilesModal",
+        "commandRegistry"
+      ],
+      "functions": {
+        "serverConnect": {
+          "line": 31
+        },
+        "phaseOf": {
+          "line": 36,
+          "params": [
+            "srv"
+          ],
+          "purpose": "'up' | 'busy' | 'setup' | 'off' — the same phases the desk uses for its machine groups."
+        },
+        "words": {
+          "line": 44,
+          "params": [
+            "srv"
+          ]
+        },
+        "selectedOn": {
+          "line": 50,
+          "params": [
+            "key"
+          ],
+          "purpose": "The selected workspace's record when it runs on `key`'s server, else null."
+        },
+        "render": {
+          "line": 61
+        },
+        "scheduleRender": {
+          "line": 86
+        },
+        "hideMenu": {
+          "line": 97
+        },
+        "showMenu": {
+          "line": 106,
+          "params": [
+            "key",
+            "anchor"
+          ]
+        },
+        "disconnectOne": {
+          "line": 136,
+          "params": [
+            "key"
+          ],
+          "purpose": "Disconnect one server. serverConnect's exported `disconnect` drops every"
+        },
+        "sendFiles": {
+          "line": 143,
+          "params": [
+            "key"
+          ]
+        },
+        "onMenuClick": {
+          "line": 152,
+          "params": [
+            "e"
+          ]
+        },
+        "onClick": {
+          "line": 163,
+          "params": [
+            "e"
+          ]
+        },
+        "init": {
+          "line": 175
+        }
+      },
+      "sizeBytes": 8124,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "49f4c1537ddadf0b",
+        "purposes": {
+          "disconnectOne": "c683cf8a0dfa6373",
+          "phaseOf": "5b2684edf7dfd44b",
+          "selectedOn": "d4785dcdd7f9dde9"
         }
       }
     },
@@ -20740,7 +20841,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 10693,
+      "sizeBytes": 12518,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22436,7 +22537,7 @@
           "purpose": "Mistakes in a step list, as readable strings; empty when it is sound."
         }
       },
-      "sizeBytes": 10750,
+      "sizeBytes": 10785,
       "extraction": {
         "status": "parsed"
       },
@@ -40066,6 +40167,18 @@
         "description": "Analytics Notice Banner"
       }
     ],
+    "bar": [
+      {
+        "module": "renderer/machinesBar",
+        "file": "src/renderer/machinesBar.js",
+        "description": "Machines bar — where workspaces run (sidebar-redesign-agent-desk T10)."
+      },
+      {
+        "module": "renderer/statusBar",
+        "file": "src/renderer/statusBar.js",
+        "description": "Status Bar Module"
+      }
+    ],
     "branch": [
       {
         "module": "main/gitBranchRefs",
@@ -41528,7 +41641,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 454,
+        "parsed": 455,
         "unsupported": 96,
         "partial": 0
       }
@@ -41575,9 +41688,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 645,
+      "visitedEntries": 646,
       "traversedDirectories": 87,
-      "eligibleFiles": 550,
+      "eligibleFiles": 551,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41594,7 +41707,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 550,
+      "indexedFiles": 551,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41602,6 +41715,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c3b80d5b51d0a0b516ed84df757c4f96f334865eb5bdcccea45c264ef9b6fabf"
+    "revision": "5a89d67e98fd2639e5a2a336f07d4c3e103edafbf43005a53645fcc016a6656a"
   }
 }

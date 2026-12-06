@@ -318,7 +318,8 @@ const CHAPTERS = [
         blocks: [
           { p: 'A server is a machine of yours — a Linux box, a second dev machine — that runs Frame Server. Workspaces there keep their terminals and agents running while this Mac sleeps or is away.' },
           { list: [
-            'Add server: Add server… at the bottom of the workspace switcher, File › Add Server…, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
+            'Add server: + Add under Machines at the foot of the sidebar, File › Add Server…, or {kbd:server.add}. Type the SSH host as you would for `ssh`.',
+            'Machines lists this Mac and every server with its state in words — connected, Reconnecting…, Not connected. Click a server for Connect or Disconnect, Settings and updates, and Send files to the workspace you are in.',
             'Frame connects with your own `ssh`, so your keys, agent and `~/.ssh/config` apply. A host that asks for a typed password cannot be used.',
             'If Frame Server is missing or out of date there, the Servers dialog offers to install or update it, then runs a check-up of the agent CLIs, git and gh on that machine.',
             'Add as many servers as you like. Each one connects on its own; one going down never affects the others.'

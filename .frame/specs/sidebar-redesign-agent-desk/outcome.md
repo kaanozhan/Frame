@@ -80,3 +80,15 @@ The tour's workspaces step points at `.desk-head`; its copy had to drop to two s
 _Captured: 2026-12-06 · 6 file change(s)_
 
 ---
+## T10 — The machines bar
+
+Added `src/renderer/machinesBar.js`, initialized in `index.js` after Needs you. It draws this Mac plus a chip per saved server (dot; state in words from `serverConnect.LABELS` when not connected) and "+ Add" (`server.add`). A server chip's menu offers:
+- Send files to the selected workspace, when it runs on that server (`sendFilesModal`, as the row menu does);
+- Connect… or Disconnect;
+- Settings and updates… (`serverConnect.open({ key })`).
+
+Divergence: serverConnect's exported `disconnect` drops every server, so the menu sends `SERVER_DISCONNECT { key }` itself, as the dialog's own per-server disconnect does. Styles went into `sidebar-desk.css`; the tour's servers step targets `#machines-bar`, falling back to the status bar's server item, and the guide's servers page gained the Machines line.
+
+_Captured: 2026-12-06 · 5 file change(s)_
+
+---
