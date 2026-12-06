@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-04",
+  "lastUpdated": "2026-12-06",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -22963,6 +22963,138 @@
         }
       }
     },
+    "renderer/workspaces/deskModel": {
+      "file": "src/renderer/workspaces/deskModel.js",
+      "description": "deskModel — the agent desk's rules, pure (sidebar-redesign-agent-desk).",
+      "exports": [
+        "MAIN_ID",
+        "COLOR_HEX",
+        "FALLBACK",
+        "NEUTRAL",
+        "STATUS_GROUPS",
+        "workspaceColor",
+        "statusOf",
+        "activityOf",
+        "groupRows",
+        "nextAction",
+        "needsYou"
+      ],
+      "depends": [
+        "../shared/workspaceNames"
+      ],
+      "functions": {
+        "hashOf": {
+          "line": 66,
+          "params": [
+            "text"
+          ]
+        },
+        "workspaceColor": {
+          "line": 77,
+          "params": [
+            "name"
+          ],
+          "purpose": "The square's hex for a workspace name: its color (a `-2` / `-3` suffix,"
+        },
+        "n": {
+          "line": 84,
+          "params": [
+            "value"
+          ]
+        },
+        "isMain": {
+          "line": 88,
+          "params": [
+            "ws"
+          ]
+        },
+        "openPr": {
+          "line": 92,
+          "params": [
+            "pr"
+          ]
+        },
+        "statusOf": {
+          "line": 102,
+          "params": [
+            "{ summary",
+            "pr",
+            "ws } = {}"
+          ],
+          "purpose": "Which status group a workspace belongs in. Waiting agents first — that is"
+        },
+        "plural": {
+          "line": 111,
+          "params": [
+            "count",
+            "one",
+            "many"
+          ]
+        },
+        "activityOf": {
+          "line": 123,
+          "params": [
+            "{ summary",
+            "pr",
+            "git",
+            "ws } = {}"
+          ],
+          "purpose": "The row's second line, before the ⎇ branch: what the workspace is doing."
+        },
+        "byDeskOrder": {
+          "line": 150,
+          "params": [
+            "a",
+            "b"
+          ]
+        },
+        "groupRows": {
+          "line": 164,
+          "params": [
+            "rows",
+            "{ by = 'status'",
+            "machines = [] } = {}"
+          ],
+          "purpose": "Group the desk's rows. Each row carries `status` (statusOf) and `machine`"
+        },
+        "nextAction": {
+          "line": 193,
+          "params": [
+            "{ ws",
+            "pr",
+            "git",
+            "missingFiles = 0 } = {}"
+          ],
+          "purpose": "The workspace's next step — the header's primary button. In order: bring"
+        },
+        "needsYou": {
+          "line": 226,
+          "params": [
+            "{ workspaces = []",
+            "summaries = null",
+            "chiefPending = 0",
+            "prs = {}",
+            "queueReview = 0 } = {}"
+          ],
+          "purpose": "What waits on the user across the project, for the sidebar's Needs you"
+        }
+      },
+      "sizeBytes": 13143,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e5260a7e9cf981b5",
+        "purposes": {
+          "activityOf": "8dcda5d49cbfee51",
+          "groupRows": "c235374430b65f55",
+          "needsYou": "476286f61d1a072f",
+          "nextAction": "693851e21d65da60",
+          "statusOf": "cc479a48a7fb8c65",
+          "workspaceColor": "491004dd1e4534d9"
+        }
+      }
+    },
     "renderer/workspaces/rollup": {
       "file": "src/renderer/workspaces/rollup.js",
       "description": "Workspace rollup — pure (workspaces spec, T07 / G2 / S5).",
@@ -38108,6 +38240,25 @@
         "description": "8d14ca0750c74e20"
       }
     },
+    "test/workspaceDesk.test": {
+      "file": "test/workspaceDesk.test.js",
+      "description": "Desk rules — the agent desk's pure model (sidebar-redesign-agent-desk T01).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/workspaceNames",
+        "src/renderer/workspaces/deskModel"
+      ],
+      "functions": {},
+      "sizeBytes": 10933,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "12cd97cd73d930ba"
+      }
+    },
     "test/workspaceGit.test": {
       "file": "test/workspaceGit.test.js",
       "description": "Workspace git behaviour against real repositories (workspace-hardening spec).",
@@ -40295,6 +40446,11 @@
         "description": "Tasks screen list model — what the grid lists for a given scope, status,"
       },
       {
+        "module": "renderer/workspaces/deskModel",
+        "file": "src/renderer/workspaces/deskModel.js",
+        "description": "deskModel — the agent desk's rules, pure (sidebar-redesign-agent-desk)."
+      },
+      {
         "module": "shared/reviewModel",
         "file": "src/shared/reviewModel.js",
         "description": "reviewModel — the rules behind a workspace review (workspace-review spec)."
@@ -41128,7 +41284,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 450,
+        "parsed": 452,
         "unsupported": 94,
         "partial": 0
       }
@@ -41175,9 +41331,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 639,
+      "visitedEntries": 641,
       "traversedDirectories": 87,
-      "eligibleFiles": 544,
+      "eligibleFiles": 546,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41194,7 +41350,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 544,
+      "indexedFiles": 546,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41202,6 +41358,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c709172930d271029dbd517ece1dd0ef3db29ef9923f65e76c241b149193ce17"
+    "revision": "d9b5eb7b122e71ca11cb501fcfbe91a5649252fc3fe094909cc12eb0651881c5"
   }
 }
