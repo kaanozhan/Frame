@@ -269,14 +269,38 @@ class TerminalTabBar {
    */
   _terminalChip(state, current) {
     const name = state.customName || state.name;
+    // The workspace's color square (sidebar-redesign-agent-desk): the same
+    // square its sidebar row carries, so a chip says which workspace the
+    // terminal works in. The project folder's terminals carry none.
+    const ws = this._workspaceOf(state);
+    const swatch = ws
+      ? `<span class="ws-swatch lane-bar-ws-swatch" style="--ws-color: ${require('./workspaces/deskModel').workspaceColor(ws.name)}" aria-hidden="true"></span>`
+      : '';
+    const title = ws ? `${name} · ${ws.name}` : name;
     return `
-      <button class="lane-bar-section lane-bar-page lane-bar-terminal ${current ? 'current' : ''}${state.lead ? ' lane-bar-chief' : ''}" data-terminal-id="${escapeHtml(state.id)}" title="${escapeHtml(name)}">
+      <button class="lane-bar-section lane-bar-page lane-bar-terminal ${current ? 'current' : ''}${state.lead ? ' lane-bar-chief' : ''}" data-terminal-id="${escapeHtml(state.id)}" title="${escapeHtml(title)}">
+        ${swatch}
         <span class="lane-status-dot ${laneStatus.getStatus(state.id).status}"></span>
         <span class="lane-bar-section-label">${escapeHtml(name)}</span>
         ${state.leadPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${state.leadPending}</span>` : ''}
         ${state.lead ? '' : `<span class="lane-bar-section-close" title="Close terminal">${lucideIcon(X, 12)}</span>`}
       </button>
     `;
+  }
+
+  /**
+   * The workspace record a terminal belongs to, or null for the project
+   * folder (`main`) and before the workspace list has loaded. Required
+   * lazily: workspaceSection reaches the terminal UI itself.
+   */
+  _workspaceOf(state) {
+    const id = state && state.workspaceId;
+    if (!id || id === 'main') return null;
+    try {
+      return require('./workspaceSection').getWorkspaces().find((w) => w.id === id) || null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /**

@@ -19,3 +19,10 @@ Rewrote the row markup in `src/renderer/workspaceSection.js` (`rowHtml`, new `ma
 _Captured: 2026-12-06 · 2 file change(s)_
 
 ---
+## T04 — Draw each terminal's workspace color square on its top-bar chip
+
+`_terminalChip` in `src/renderer/terminalTabBar.js` prepends the workspace's square from `deskModel.workspaceColor` and puts the workspace name in the chip's title. A new `_workspaceOf` reads `workspaceSection.getWorkspaces()`, required lazily to stay out of a require cycle. The project folder's terminals and the Chief carry no square. The chip-size rule went into `workspaces.css` beside `.ws-swatch` rather than terminal CSS, a small deviation from plan.md's Files list.
+
+_Captured: 2026-12-06 · 2 file change(s)_
+
+---

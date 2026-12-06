@@ -20755,7 +20755,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 32899,
+      "sizeBytes": 33070,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22023,7 +22023,9 @@
         "htmlUtils",
         "laneStatus",
         "notify",
-        "tooltip"
+        "tooltip",
+        "workspaces/deskModel",
+        "workspaceSection"
       ],
       "functions": {
         "lucideIcon": {
@@ -22051,7 +22053,7 @@
           "THEME_CHANGED"
         ]
       },
-      "sizeBytes": 22800,
+      "sizeBytes": 23809,
       "extraction": {
         "status": "parsed"
       },
@@ -41399,6 +41401,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "cce06e77fd3aa15537b9b4d4f2bfcaf461b50511e71c83217701eefb8a47bf31"
+    "revision": "ffae7a8f8002e2c4964153a62ff341bb1e47bf9aad4d7e6dea498c62ad2fda71"
   }
 }
