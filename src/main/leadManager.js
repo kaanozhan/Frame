@@ -118,6 +118,8 @@ const adapter = {
     change: (projectPath, fn) => require('./queueManager').macChange(projectPath, fn)
   },
   setTaskStatus: (projectPath, taskId, status) => require('./tasksManager').updateTask(projectPath, taskId, { status }),
+  // Delegation (chief-single-point-of-contact T11): a task in this Mac's tasks.json; the tasks watcher tells the window.
+  createTask: (projectPath, task) => require('./tasksManager').addTask(projectPath, task),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
   onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })

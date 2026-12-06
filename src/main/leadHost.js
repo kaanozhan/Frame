@@ -27,6 +27,7 @@
  *   queue?                      → { load(projectPath), change(projectPath, fn) }  this machine's work queue (work-queue)
  *   setTaskStatus?(projectPath, taskId, status)                        (work-queue: a started task goes in_progress)
  *   onAnswered?(chief, { target, question, answer })                   (a full-auto answer: tell the user)
+ *   createTask?(projectPath, task) → task | Promise<task>              (delegation: a task in this machine's tasks.json)
  * }
  */
 
@@ -1054,6 +1055,124 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (res.refused) return { outcome: 'refused', reason: qrules.REFUSAL_TEXT[res.refused] || res.refused };
         for (const [tid, rec] of queueTerminals) if (rec.itemId === args.id) queueTerminals.delete(tid);
         return { outcome: 'updated', item: itemView(res.item) };
+      }
+    });
+
+    // ─── delegation (chief-single-point-of-contact T11) ──────
+    //
+    // "Have someone do X" becomes a task with acceptance criteria, an item in
+    // this machine's queue, and — unless asked not to — a start through the
+    // same launch() as queue_start: its own worktree, terminal and agent, then
+    // the usual review flow. The Chief writes words; Frame does the mechanics
+    // (work-queue D10). It starts only work the user asked for (work-queue D7,
+    // extended by the user's decision of 2026-12-06).
+
+    /** What queueRules.add needs to know about a task or a spec, read from this machine's checkout. */
+    function sourceOf(projectPath, kind, ref) {
+      if (kind === 'task') {
+        let task = null;
+        try {
+          const data = require('./tasksManager').loadTasks(projectPath);
+          task = data && Array.isArray(data.tasks) ? data.tasks.find((t) => t && t.id === ref) : null;
+        } catch (_) { task = null; }
+        return task ? { kind: 'task', ref, title: task.title, status: task.status, source: task.source || null } : null;
+      }
+      if (kind === 'spec') {
+        if (!/^[a-z0-9][a-z0-9-]*$/.test(String(ref || ''))) return null;
+        try {
+          const st = JSON.parse(fs.readFileSync(path.join(require('./frameStore').resolveSpecDir(projectPath, ref), 'status.json'), 'utf8'));
+          return { kind: 'spec', ref, title: st.title || ref, phase: st.phase || null, malformed: !st.title || !st.phase };
+        } catch (_) {
+          return null;
+        }
+      }
+      return null;
+    }
+
+    function addToQueue(projectPath, source) {
+      const res = queueChange(projectPath, (cur) => qrules.add(cur, source, { id: `q_${crypto.randomBytes(4).toString('hex')}`, now: new Date().toISOString() }));
+      return res.refused ? { refused: res.refused, reason: qrules.REFUSAL_TEXT[res.refused] || res.refused } : { item: res.item };
+    }
+
+    register('queue_add', {
+      approval: false,
+      description: 'Add an existing task (by id) or spec (by slug) to this machine\'s work queue. Adding never starts it; start it with queue_start when the user asked for it.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['task', 'spec'] },
+          ref: { type: 'string', description: 'The task id or the spec slug' }
+        },
+        required: ['kind', 'ref'],
+        additionalProperties: false
+      },
+      async run(chief, args) {
+        const source = sourceOf(chief.projectPath, args.kind, args.ref);
+        if (!source) return { outcome: 'refused', reason: `No ${args.kind === 'spec' ? 'spec' : 'task'} "${args.ref}" in this project on this machine.` };
+        const res = addToQueue(chief.projectPath, source);
+        if (res.refused) return { outcome: 'refused', code: res.refused, reason: res.reason };
+        return { outcome: 'added', item: itemView(res.item) };
+      }
+    });
+
+    /** Create, queue and (when there is room) start a delegated task. */
+    async function delegate(chief, { title, description, acceptanceCriteria, start }) {
+      if (!adapter.createTask) return { outcome: 'refused', reason: 'This machine cannot create tasks for the Chief.' };
+      let task = null;
+      try {
+        task = await adapter.createTask(chief.projectPath, { title, description, acceptanceCriteria, category: 'feature', context: `Delegated by the Chief (${machineLabel || machine}), ${new Date().toISOString().slice(0, 10)}` });
+      } catch (e) {
+        return { outcome: 'failed', reason: `The task could not be created: ${e.message}` };
+      }
+      if (!task || !task.id) return { outcome: 'failed', reason: 'The task could not be created.' };
+      const added = addToQueue(chief.projectPath, { kind: 'task', ref: task.id, title: task.title, status: task.status, source: null });
+      const taskView = { id: task.id, title: task.title };
+      if (added.refused) return { outcome: 'failed', task: taskView, reason: `The task was created but not queued: ${added.reason}` };
+      const item = added.item;
+      if (!start) return { outcome: 'queued', task: taskView, item: itemView(item), reason: 'Queued, not started (start: false).' };
+      const q = queueOf(chief.projectPath);
+      if (qrules.activeCount(q.items) >= q.parallel || freeSlots(chief) <= 0) {
+        return { outcome: 'queued', task: taskView, item: itemView(item), reason: 'The parallel limit or the terminal slots are used up; it starts with the queue when a slot frees up.' };
+      }
+      const res = await launch(chief, item);
+      return { ...res, task: taskView, item: itemView(qrules.find(queueOf(chief.projectPath), item.id) || item) };
+    }
+
+    register('task_delegate', {
+      approval: true,
+      description: 'Have work done that the user asked for: Frame writes it as a task (title, description, acceptance criteria), adds it to this machine\'s queue and starts it in its own worktree and terminal, like queue_start. In user-guided mode the user approves first. Use start: false to only queue it. Follow a started item with terminal_wait / terminal_read and record its end with queue_update.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'Short, action-oriented title' },
+          description: { type: 'string', description: 'What to do and where, for the agent that will do it' },
+          acceptanceCriteria: { type: 'string', description: 'When it is done: concrete, checkable points' },
+          start: { type: 'boolean', description: 'Start it now (default true); false only queues it' },
+          wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it still starts if approved later` }
+        },
+        required: ['title', 'description', 'acceptanceCriteria'],
+        additionalProperties: false
+      },
+      async run(chief, args, ctx) {
+        const text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+        const work = { title: text(args.title, 120), description: text(args.description, 4000), acceptanceCriteria: text(args.acceptanceCriteria, 2000), start: args.start !== false };
+        if (!work.title || !work.description || !work.acceptanceCriteria) return { outcome: 'refused', reason: 'A delegated task needs a title, a description and acceptance criteria.' };
+        if (!work.start || !ctx.needsApproval('task_delegate')) return delegate(chief, work);
+        const { decided } = ctx.requestApproval({
+          action: 'task_delegate',
+          target: null,
+          summary: `Delegate task "${work.title}" — new worktree and terminal`,
+          payload: { title: work.title, description: work.description, acceptanceCriteria: work.acceptanceCriteria }
+        });
+        const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
+        const rec = await Promise.race([decided, sleep(waitS * 1000).then(() => null)]);
+        if (!rec) {
+          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') delegate(chief, work).catch(() => {}); });
+          return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It is created and started on approval; check queue_list later. Do not delegate it again.' };
+        }
+        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this task.' };
+        if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
+        return delegate(chief, work);
       }
     });
   }

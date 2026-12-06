@@ -210,6 +210,12 @@ function addTask(projectPath, task) {
     ...(typeof task.userRequest === 'string' && task.userRequest.trim()
       ? { userRequest: task.userRequest }
       : {}),
+    // A task the Chief delegates carries its acceptance criteria
+    // (chief-single-point-of-contact T11): the run prompt reads them, and an
+    // agent given none stops to ask for them.
+    ...(typeof task.acceptanceCriteria === 'string' && task.acceptanceCriteria.trim()
+      ? { acceptanceCriteria: task.acceptanceCriteria }
+      : {}),
     status: 'pending',
     priority: task.priority || 'medium',
     category: task.category || 'feature',

@@ -376,6 +376,10 @@ function terminalLabel(id) {
 /** One line on what a non-message action will do (a queue start: its worktree and terminal). */
 function approvalDetail(rec) {
   const p = rec.payload || {};
+  if (rec.action === 'task_delegate') {
+    // The task the Chief wrote, as the agent will get it (chief-single-point-of-contact T11).
+    return `${p.title || ''}\n\n${p.description || ''}\n\nDone when: ${p.acceptanceCriteria || ''}\n\nNew task · own worktree · opens a terminal`;
+  }
   if (rec.action === 'queue_start') {
     const mode = p.kind === 'spec' ? (p.flowMode === 'step-by-step' ? ' · next phase only' : ' · full auto') : '';
     return `${p.kind === 'spec' ? 'Spec' : 'Task'}: ${p.title || p.ref || ''}${mode}\nWorktree: ${p.worktree || 'a new one'} · opens a terminal`;

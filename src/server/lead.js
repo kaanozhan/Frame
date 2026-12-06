@@ -85,6 +85,8 @@ function setup({ registerMethods, broadcast, terminals }) {
       change: (projectPath, fn) => queueStore.update(projectPath, fn) // queue.watch tells the desktops
     },
     setTaskStatus: (projectPath, taskId, status) => require('../main/tasksManager').updateTask(projectPath, taskId, { status }),
+    // Delegation (chief-single-point-of-contact T11): the task lands in this server's clone; tasks.watch tells the desktops.
+    createTask: (projectPath, task) => require('../main/tasksManager').addTask(projectPath, task),
     onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending }),
     // A full-auto answer to an agent's prompt; connected desktops show a notice (chief-single-point-of-contact T09).
     onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info })

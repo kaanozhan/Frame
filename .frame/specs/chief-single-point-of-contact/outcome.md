@@ -80,3 +80,11 @@ _Captured: 2026-12-06 · 3 file changes_
 
 ---
 
+## T11 — Add delegation: task_delegate and queue_add
+
+`tasksManager.addTask` now keeps a non-blank `acceptanceCriteria` (tested). Both adapters gained `createTask` (desktop: the Mac's tasks.json; server: the clone's), and leadHost registers `queue_add` (an existing task by id or spec by slug, read from this machine's checkout through `frameStore.resolveSpecDir`, as the meta-path guard requires — spec slugs are validated so a path cannot escape `.frame/specs/`; never starts) and `task_delegate` (title, description and criteria required; a card in user-guided mode unless `start: false`; then create task → `queueRules.add` → the existing `launch()`, or `queued` when the parallel limit or the slots are used up). chiefLane's card for a delegated task shows the task as the agent will get it. Verified with a scratch host on a temp project: add/duplicate/spec/unknown refusals, a `start: false` delegation creating a task with criteria and a queued item, a user-guided delegation returning `pending_approval` with one card, and a full-auto start outside a git repo failing cleanly with the item marked failed.
+
+_Captured: 2026-12-06 · 6 file changes_
+
+---
+
