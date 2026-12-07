@@ -54,16 +54,22 @@ die() { # code message
   exit "$1"
 }
 
+# A flag given last with no value: `shift 2` would fail without shifting and
+# the loop would spin forever, so it is a usage error instead.
+need_value() { # flag argc
+  [ "$2" -ge 2 ] || { echo "install-frame-server: $1 needs a value" >&2; exit 2; }
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
-    --version) VERSION="${2:-}"; shift 2 ;;
-    --package-file) PACKAGE_FILE="${2:-}"; shift 2 ;;
-    --checksum) CHECKSUM="${2:-}"; shift 2 ;;
-    --from-source) SOURCE_FILE="${2:-}"; shift 2 ;;
+    --version) need_value "$1" $#; VERSION="$2"; shift 2 ;;
+    --package-file) need_value "$1" $#; PACKAGE_FILE="$2"; shift 2 ;;
+    --checksum) need_value "$1" $#; CHECKSUM="$2"; shift 2 ;;
+    --from-source) need_value "$1" $#; SOURCE_FILE="$2"; shift 2 ;;
     --rollback) MODE="rollback"; shift ;;
     --service-only) MODE="service"; shift ;;
-    --service) SERVICE="${2:-auto}"; shift 2 ;;
-    --home) HOME_DIR="${2:-}"; shift 2 ;;
+    --service) need_value "$1" $#; SERVICE="${2:-auto}"; shift 2 ;;
+    --home) need_value "$1" $#; HOME_DIR="$2"; shift 2 ;;
     -h|--help) sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "install-frame-server: unknown option $1" >&2; exit 2 ;;
   esac
