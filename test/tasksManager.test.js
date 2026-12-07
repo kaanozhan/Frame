@@ -120,6 +120,16 @@ test('addTask keeps a non-blank userRequest exactly as typed', () => {
   assert.equal(onDisk.tasks[0].userRequest, request);
 });
 
+test('addTask keeps non-blank acceptance criteria and records none for blank ones (chief-single-point-of-contact T11)', () => {
+  writeTasksFile([]);
+  const criteria = '1) The list loads in under a second. 2) Order is kept.';
+  const added = tasksManager.addTask(projectDir, { title: 'Delegated', description: 'Make it fast.', acceptanceCriteria: criteria });
+  assert.equal(added.acceptanceCriteria, criteria);
+  assert.equal(JSON.parse(fs.readFileSync(tasksPath, 'utf8')).tasks[0].acceptanceCriteria, criteria);
+  const blank = tasksManager.addTask(projectDir, { title: 'Blank', acceptanceCriteria: '   ' });
+  assert.ok(!('acceptanceCriteria' in blank));
+});
+
 test('addTask records no userRequest when none, or a blank one, is given', () => {
   writeTasksFile([]);
   const none = tasksManager.addTask(projectDir, { title: 'A' });

@@ -3865,3 +3865,35 @@ Decision: the user chose B ("yani bana da b iyi ve mantıklı geldi") and accept
 - GitHub becomes a project row and page instead of a rail tab (overturns dock-panel-readonly-views on that point). Its Worktrees section goes, because the workspace list already shows them.
 - Shipping in three standalone steps: (1) names and rows, (2) sidebar structure, (3) workspace header and tabs.
 Also overturned: sidebar-nav-groups' Work / Context groups. Kept: the project switcher at the top of the sidebar (2026-10-22).
+
+### [2026-12-06] Chief as the single point of contact; remote access comes later as its own piece
+The user asked how the Chief works, then stated the end goal (verbatim): "benim nihai isteğim şu aslında, bir sürü agent açıkken ben chiefle muhatap olayım, chief ne yapıldığını görsün bilsin, hatta iş delegate edebilsin … sunucuda çalıştırdığımda sadece chiefle muhatap olurum, bu sayede mobilden veya browserdan bağlantı çıkardığımda bütün terminalleri vs yönetmek zorunda kalmam".
+
+A review of the lead-agent code found four defects, which the user accepted ("senin yazdığın problemler ok"):
+- Refusals are checked at send time, not at delivery. An approved or queued message can be typed into the shell an exited Claude left behind.
+- `queue_start` waits a fixed 300 s for approval.
+- The instructions state the send mode at session start, so they go stale after a switch.
+- The 4,096-character test measures `CHIEF.md` without its session block.
+
+Remote access was researched through the Claude Code docs (2026-12-06):
+- Remote Control (`--remote-control`, or the `remoteControlAtStartup` setting) continues a running session from claude.ai or the mobile app. MCP tools keep running on the machine, and only outbound HTTPS is used.
+- It needs a claude.ai subscription login; API keys don't work. Push notifications to the phone need Remote Control.
+- `claude remote-control` server mode does not carry `--mcp-config`; the interactive flag does.
+- Not documented: whether MCP elicitation dialogs reach the phone in terminal sessions.
+- A server Chief meets the "machine on + TTY" condition noted on 2026-11-09.
+
+The user then chose to treat remote access as a separate, later piece: "uzaktan erişmeyi ayrı bir parça olarak ele almalı ve 3,4,5 e öncelikle odaklanmalıyız … önce istediğimiz yapıyı oturtmaya çalışalım".
+
+Decisions taken with AskUserQuestion:
+- **Agent prompts** (permission prompts and AskUserQuestion menus): in user-guided mode, a card shows the Chief's proposed answer. In full auto, the Chief answers by itself, permission prompts included. This reverses lead-agent's "send never auto-answers prompts". I had recommended cards in both modes.
+- **News:** Frame writes batched `[Frame]` event notes into the Chief's session (finished / waiting on the user / closed).
+- **Delegation:** the Chief writes a task, queues it and starts it in its own worktree.
+- **One spec** covers all of it, including the four fixes: `chief-single-point-of-contact`.
+
+Guardrails written into that spec:
+- Event notes carry only Frame's own facts, never terminal or transcript text, because text typed into the Chief has user authority.
+- Sign-in prompts stay with the user.
+- Deny rules stay denies.
+- Full-auto answers leave a notice.
+
+Open question in the spec: whether the Chief may keep typing into plain shells in full auto.

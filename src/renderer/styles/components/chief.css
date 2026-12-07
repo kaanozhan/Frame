@@ -102,11 +102,20 @@
   cursor: default;
 }
 
-.chief-mode-chip {
+/* Top-right row while the session runs (chief-single-point-of-contact T07):
+   the mode chip at the right, then the notes chip, then the queue bar. */
+.chief-topbar {
   position: absolute;
   top: var(--space-xs);
   right: var(--space-md);
   z-index: 4;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.chief-mode-chip {
   padding: 2px var(--space-sm);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
@@ -120,6 +129,11 @@
 .chief-mode-chip.auto {
   color: var(--warning-ink);
   border-color: var(--warning);
+}
+
+.chief-notes-chip.off {
+  color: var(--text-muted);
+  border-style: dashed;
 }
 
 .chief-approvals {
@@ -254,13 +268,9 @@
 }
 
 /* ─── Queue bar (work-queue spec): Start queue + parallel limit ─── */
-/* Sits left of the mode chip while the Chief's session runs. */
+/* Sits in the top-right row, left of the mode and notes chips. */
 
 .chief-queue {
-  position: absolute;
-  top: var(--space-xs);
-  right: calc(var(--space-md) + 104px);
-  z-index: 4;
   display: flex;
   align-items: center;
   gap: var(--space-xs);
@@ -323,6 +333,70 @@
   font-size: 12px;
   line-height: 1.45;
   color: var(--text-secondary);
+}
+
+/* Answer card (chief-single-point-of-contact T10): the agent's prompt and its
+   options; the Chief's pick is selected and tagged, the user may choose another. */
+.chief-answer-question {
+  max-height: 9em;
+  overflow-y: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 11.5px;
+}
+
+.chief-answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chief-answer-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: 3px var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.chief-answer-option:hover {
+  background: var(--bg-hover);
+}
+
+.chief-answer-option.proposed {
+  border-color: var(--border-default);
+}
+
+.chief-answer-option input {
+  margin: 2px 0 0;
+}
+
+.chief-answer-option input:disabled + .chief-answer-label {
+  color: var(--text-muted);
+}
+
+.chief-answer-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chief-answer-detail {
+  color: var(--text-tertiary);
+}
+
+.chief-answer-tag {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
+  color: var(--accent-primary);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 /* "n review" (queue-review-and-pr): finished items waiting for the user. */

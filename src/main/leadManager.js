@@ -57,14 +57,14 @@ function send(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
 }
 
-/** Plain screen text from the renderer's xterm (D5); null when it cannot answer. */
-function readScreen(terminalId, lines) {
+/** Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor. */
+function readScreen(terminalId, lines, { full = false, dropDim = false } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) return Promise.resolve(null);
   const requestId = crypto.randomBytes(6).toString('hex');
   return new Promise((resolve) => {
     const timer = setTimeout(() => { screenWaiters.delete(requestId); resolve(null); }, SCREEN_TIMEOUT_MS);
     screenWaiters.set(requestId, (text) => { clearTimeout(timer); resolve(typeof text === 'string' ? text : null); });
-    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines });
+    send(IPC.LEAD_SCREEN_REQUEST, { requestId, terminalId, lines, full: !!full, dropDim: !!dropDim });
   });
 }
 
@@ -118,7 +118,11 @@ const adapter = {
     change: (projectPath, fn) => require('./queueManager').macChange(projectPath, fn)
   },
   setTaskStatus: (projectPath, taskId, status) => require('./tasksManager').updateTask(projectPath, taskId, { status }),
-  onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending })
+  // Delegation (chief-single-point-of-contact T11): a task in this Mac's tasks.json; the tasks watcher tells the window.
+  createTask: (projectPath, task) => require('./tasksManager').addTask(projectPath, task),
+  onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
+  // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
+  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })
 };
 
 // ─── server Chiefs (T12) ───────────────────────────────────
@@ -177,6 +181,11 @@ function init(window) {
   if (host) return;
   try {
     server().on('lead.approvals', (payload, key) => forwardServerApprovals(payload, key));
+    // A server Chief answered a prompt in full auto (chief-single-point-of-contact T10): desktop ids, then the notice.
+    server().on('lead.answered', (payload, key) => {
+      if (!payload || !payload.chiefId) return;
+      send(IPC.LEAD_ANSWERED, { ...payload, chiefId: desktopTerminalId(key, payload.chiefId) || payload.chiefId, target: payload.target ? (desktopTerminalId(key, payload.target) || payload.target) : null, machine: 'server', serverKey: key });
+    });
     // A server Chief opened a queue item's terminal (work-queue T11): the
     // window adopts it like the server's other terminals of the project.
     server().on('lead.terminalOpened', (payload, key) => send(IPC.LEAD_TERMINAL_OPENED, { serverKey: key }));
@@ -236,6 +245,18 @@ function setupIPC(ipcMain) {
     const route = terminalId ? serverRoute(terminalId) : null;
     if (route) return route.link.call('lead.mode', { projectPath: route.info.serverProjectPath, mode }).catch(() => 'user-guided');
     return host ? host.setMode(projectPath, mode) : 'user-guided';
+  });
+
+  // Event notes on/off (chief-single-point-of-contact T07), per (project, machine) like the mode.
+  ipcMain.handle(IPC.LEAD_NOTES_GET, async (event, { projectPath, terminalId = null } = {}) => {
+    const route = terminalId ? serverRoute(terminalId) : null;
+    if (route) return route.link.call('lead.notes', { projectPath: route.info.serverProjectPath }).catch(() => true);
+    return host ? host.getNotes(projectPath) : true;
+  });
+  ipcMain.handle(IPC.LEAD_NOTES_SET, async (event, { projectPath, on, terminalId = null } = {}) => {
+    const route = terminalId ? serverRoute(terminalId) : null;
+    if (route) return route.link.call('lead.notes', { projectPath: route.info.serverProjectPath, on: !!on }).catch(() => true);
+    return host ? host.setNotes(projectPath, !!on) : true;
   });
 
   // Start queue (work-queue T12): the Chief of that terminal works its machine's queue.

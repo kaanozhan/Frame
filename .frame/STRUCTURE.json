@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-07",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -4305,6 +4305,7 @@
       "exports": [
         "createLeadHost",
         "shellQuote",
+        "sessionBlock",
         "ALLOWED_TOOLS",
         "MCP_SERVER_KEY",
         "INSTRUCTIONS_LIMIT"
@@ -4319,28 +4320,39 @@
         "shared/leadProtocol",
         "shared/programStatus",
         "shared/leadTranscript",
-        "aiToolManager",
+        "shared/promptAnswer",
         "shared/queueRules",
+        "aiToolManager",
         "gitBranchesManager",
-        "queueRunner"
+        "queueRunner",
+        "tasksManager",
+        "frameStore"
       ],
       "functions": {
         "shellQuote": {
-          "line": 65,
+          "line": 75,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 70,
+          "line": 80,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
+        "sessionBlock": {
+          "line": 106,
+          "params": [
+            "{ projectPath",
+            "machineLabel }"
+          ],
+          "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
+        },
         "createLeadHost": {
-          "line": 97,
+          "line": 120,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -4349,12 +4361,15 @@
           ]
         }
       },
-      "sizeBytes": 44289,
+      "sizeBytes": 71371,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "0478bbc163c59a70"
+        "description": "0478bbc163c59a70",
+        "purposes": {
+          "sessionBlock": "3188b643895733ad"
+        }
       }
     },
     "main/leadManager": {
@@ -4409,9 +4424,11 @@
           "line": 61,
           "params": [
             "terminalId",
-            "lines"
+            "lines",
+            "{ full = false",
+            "dropDim = false } = {}"
           ],
-          "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer."
+          "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
           "line": 71
@@ -4431,17 +4448,17 @@
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "server": {
-          "line": 126
+          "line": 130
         },
         "serverRoute": {
-          "line": 131,
+          "line": 135,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 140,
+          "line": 144,
           "params": [
             "rec",
             "key"
@@ -4449,37 +4466,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 144,
+          "line": 148,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 157,
+          "line": 161,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 175,
+          "line": 179,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 191,
+          "line": 200,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 195,
+          "line": 204,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 289,
+          "line": 310,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -4489,7 +4506,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 299
+          "line": 320
         }
       },
       "ipc": {
@@ -4498,6 +4515,8 @@
           "LEAD_STOP",
           "LEAD_MODE_GET",
           "LEAD_MODE_SET",
+          "LEAD_NOTES_GET",
+          "LEAD_NOTES_SET",
           "LEAD_QUEUE_START",
           "LEAD_SERVER_TARGETS",
           "LEAD_PENDING",
@@ -4509,7 +4528,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 13684,
+      "sizeBytes": 15475,
       "extraction": {
         "status": "parsed"
       },
@@ -4520,7 +4539,7 @@
           "getHost": "342291fb849308f9",
           "openTerminal": "cc4b0e760102b4b6",
           "orchestrationIds": "09cf2bc3a3a897fc",
-          "readScreen": "5efcaee08f663c39",
+          "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
           "toDesktopRecord": "b0106d43a6535737",
@@ -9012,7 +9031,7 @@
           ]
         },
         "updateTask": {
-          "line": 229,
+          "line": 235,
           "params": [
             "projectPath",
             "taskId",
@@ -9020,14 +9039,14 @@
           ]
         },
         "deleteTask": {
-          "line": 258,
+          "line": 264,
           "params": [
             "projectPath",
             "taskId"
           ]
         },
         "reorderTasks": {
-          "line": 279,
+          "line": 285,
           "params": [
             "projectPath",
             "order"
@@ -9035,67 +9054,67 @@
           "purpose": "Reorder tasks. The renderer sends an ordered list of { id, status? }"
         },
         "startWatching": {
-          "line": 337,
+          "line": 343,
           "params": [
             "projectPath"
           ]
         },
         "onMetaFileChange": {
-          "line": 384,
+          "line": 390,
           "params": [
             "listener"
           ]
         },
         "notifyMetaChange": {
-          "line": 388,
+          "line": 394,
           "params": [
             "projectPath",
             "filename"
           ]
         },
         "restartWatching": {
-          "line": 403,
+          "line": 409,
           "params": [
             "projectPath"
           ],
           "purpose": "Re-arm the watcher on the project's current meta directory. Migration moves"
         },
         "stopWatching": {
-          "line": 408
+          "line": 414
         },
         "serverConn": {
-          "line": 439
+          "line": 445
         },
         "linkOf": {
-          "line": 444,
+          "line": 450,
           "params": [
             "serverKey"
           ],
           "purpose": "The connected link of a server key, or null (down, removed, or no key)."
         },
         "serverProjectsOf": {
-          "line": 454,
+          "line": 460,
           "params": [
             "projectPath"
           ],
           "purpose": "The server projects holding `projectPath`: one per server and server project, from the server workspace rows."
         },
         "serverListsOf": {
-          "line": 467,
+          "line": 473,
           "params": [
             "projectPath"
           ],
           "purpose": "The cached server lists of `projectPath`, in the shape mergeTaskLists takes."
         },
         "serverNotesOf": {
-          "line": 477,
+          "line": 483,
           "params": [
             "projectPath"
           ],
           "purpose": "`[{ host, kind: 'offline' | 'update' }]` for the board's notices."
         },
         "tasksPayload": {
-          "line": 493,
+          "line": 499,
           "params": [
             "projectPath",
             "macData"
@@ -9103,21 +9122,21 @@
           "purpose": "What every TASKS_DATA push carries: the Mac's file with its tasks merged"
         },
         "pushTasks": {
-          "line": 504,
+          "line": 510,
           "params": [
             "projectPath"
           ],
           "purpose": "Push the merged list of `projectPath` to the window."
         },
         "markServerTasksOffline": {
-          "line": 510,
+          "line": 516,
           "params": [
             "serverKey = null"
           ],
           "purpose": "Tag one server's entries (or every server's) offline. Returns whether anything changed."
         },
         "refreshServerTasks": {
-          "line": 524,
+          "line": 530,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -9125,38 +9144,38 @@
           "purpose": "Re-read the server tasks of `projectPath` (only `onlyKey`'s server when"
         },
         "refreshOnce": {
-          "line": 574,
+          "line": 580,
           "params": [
             "projectPath",
             "opts"
           ]
         },
         "refreshOnLoad": {
-          "line": 582,
+          "line": 588,
           "params": [
             "projectPath"
           ],
           "purpose": "A surface asked for the tasks: refresh the servers' unless that just happened."
         },
         "wireServerTasks": {
-          "line": 591,
+          "line": 597,
           "purpose": "Follow the servers: their pushes, connects, drops and removal, and the server workspace set."
         },
         "mergedOf": {
-          "line": 634,
+          "line": 640,
           "params": [
             "projectPath"
           ]
         },
         "serverHome": {
-          "line": 640,
+          "line": 646,
           "params": [
             "home"
           ],
           "purpose": "The connected link for a server home, or `{ error }` with the host named."
         },
         "settleServer": {
-          "line": 646,
+          "line": 652,
           "params": [
             "projectPath",
             "serverKey"
@@ -9164,7 +9183,7 @@
           "purpose": "After a server change: re-read that server's list and push, so the board shows it at once."
         },
         "routeUpdate": {
-          "line": 651,
+          "line": 657,
           "params": [
             "projectPath",
             "taskId",
@@ -9173,14 +9192,14 @@
           "purpose": "`{ success, task?, error? }` — an update for whichever home holds `taskId`."
         },
         "routeDelete": {
-          "line": 668,
+          "line": 674,
           "params": [
             "projectPath",
             "taskId"
           ]
         },
         "routeReorder": {
-          "line": 683,
+          "line": 689,
           "params": [
             "projectPath",
             "order"
@@ -9188,7 +9207,7 @@
           "purpose": "Each home gets its part of the order; a down server's part is refused, the rest still applies."
         },
         "routeAdd": {
-          "line": 705,
+          "line": 711,
           "params": [
             "projectPath",
             "task",
@@ -9197,17 +9216,17 @@
           "purpose": "An add lands where the selected workspace lives: its server's clone, or the Mac."
         },
         "resetServerTasksForTests": {
-          "line": 726,
+          "line": 732,
           "purpose": "Test hook: forget every server entry and subscription."
         },
         "setupIPC": {
-          "line": 735,
+          "line": 741,
           "params": [
             "ipcMain"
           ]
         },
         "getLastSelfWriteAt": {
-          "line": 800,
+          "line": 806,
           "purpose": "Timestamp of this module's last tasks.json write — exported so other"
         }
       },
@@ -9225,7 +9244,7 @@
           "TASK_UPDATED"
         ]
       },
-      "sizeBytes": 31433,
+      "sizeBytes": 31779,
       "extraction": {
         "status": "parsed"
       },
@@ -11393,114 +11412,128 @@
           ]
         },
         "refreshPending": {
-          "line": 201,
+          "line": 218,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
         "render": {
-          "line": 208,
+          "line": 225,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 231,
+          "line": 254,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 241,
+          "line": 264,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 261,
+          "line": 284,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 271,
+          "line": 294,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 278,
+          "line": 301,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
+        "setNotes": {
+          "line": 308,
+          "params": [
+            "terminalId",
+            "on"
+          ]
+        },
         "setMode": {
-          "line": 285,
+          "line": 317,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 294,
+          "line": 326,
           "params": [
             "terminalId"
           ]
         },
         "stopped": {
-          "line": 317,
+          "line": 349,
           "params": [
             "terminalId"
           ],
           "purpose": "The Chief's session left its terminal (back at the shell): show Start again."
         },
         "approvalTitle": {
-          "line": 327,
+          "line": 359,
           "params": [
             "rec"
           ],
           "purpose": "\"Send to 1st Terminal (blue)\": the target as the user sees it, not its id."
         },
+        "terminalLabel": {
+          "line": 371,
+          "params": [
+            "id"
+          ],
+          "purpose": "The name the user sees for a terminal, else its id."
+        },
         "approvalDetail": {
-          "line": 336,
+          "line": 377,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a queue start: its worktree and terminal)."
         },
         "renderCards": {
-          "line": 345,
+          "line": 390,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 384,
+          "line": 450,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 402
+          "line": 468
         },
         "rememberLocation": {
-          "line": 406,
+          "line": 472,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 415,
+          "line": 481,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 420,
+          "line": 486,
           "params": [
             "projectPath",
             "key"
@@ -11508,52 +11541,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 426,
+          "line": 492,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 435,
+          "line": 501,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 445,
+          "line": 511,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 450
+          "line": 516
         },
         "pendingCount": {
-          "line": 457,
+          "line": 523,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 464,
+          "line": 530,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 479,
+          "line": 545,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 538,
+          "line": 604,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 548,
+          "line": 614,
           "params": [
             "projectPath",
             "key"
@@ -11561,13 +11594,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 563,
+          "line": 629,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 574,
+          "line": 640,
           "params": [
             "multiTerminalUI"
           ]
@@ -11584,14 +11617,15 @@
           "TERMINAL_PROCESS_DATA",
           "TERMINAL_DESTROYED",
           "SERVER_STATUS_CHANGED",
-          "LEAD_APPROVALS"
+          "LEAD_APPROVALS",
+          "LEAD_ANSWERED"
         ],
         "emits": [
           "LEAD_STOP",
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 28683,
+      "sizeBytes": 33173,
       "extraction": {
         "status": "parsed"
       },
@@ -11611,7 +11645,8 @@
           "refreshPending": "42dadb6ef3cbe71f",
           "renderNav": "3755e07c9a2bf58c",
           "startQueue": "d7bd2eb9f33eb845",
-          "stopped": "cb481a62921901ba"
+          "stopped": "cb481a62921901ba",
+          "terminalLabel": "218507a62d065a1b"
         }
       }
     },
@@ -20569,7 +20604,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 7234,
+      "sizeBytes": 8753,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -22163,6 +22198,7 @@
         "shared/ipcChannels",
         "shared/serverRouting",
         "terminalInput",
+        "shared/promptAnswer",
         "themes",
         "workspaceSection",
         "os",
@@ -22170,31 +22206,31 @@
       ],
       "functions": {
         "getTerminalTheme": {
-          "line": 17,
+          "line": 18,
           "purpose": "Terminal theme for the current app theme (themes.js owns the palettes)."
         },
         "escapePathForShell": {
-          "line": 35,
+          "line": 36,
           "params": [
             "p"
           ]
         },
         "installGlobalDropGuard": {
-          "line": 51
+          "line": 52
         },
         "terminalName": {
-          "line": 66,
+          "line": 67,
           "params": [
             "n"
           ],
           "purpose": "A terminal's default name, number first (\"1st Terminal\", \"2nd Terminal\"):"
         },
         "closeCaller": {
-          "line": 78,
+          "line": 79,
           "purpose": "Where an unlabelled closeTerminal call came from: the first frames past"
         },
         "chiefFirst": {
-          "line": 88,
+          "line": 89,
           "params": [
             "a",
             "b"
@@ -22227,7 +22263,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 48002,
+      "sizeBytes": 48455,
       "extraction": {
         "status": "parsed"
       },
@@ -28648,10 +28684,10 @@
       ],
       "functions": {
         "claudeConfigDir": {
-          "line": 34
+          "line": 35
         },
         "setup": {
-          "line": 44,
+          "line": 45,
           "params": [
             "{ registerMethods",
             "broadcast",
@@ -28659,7 +28695,7 @@
           ]
         }
       },
-      "sizeBytes": 5709,
+      "sizeBytes": 6557,
       "extraction": {
         "status": "parsed"
       },
@@ -28800,7 +28836,8 @@
       ],
       "depends": [
         "xterm-headless",
-        "xterm-addon-serialize"
+        "xterm-addon-serialize",
+        "shared/promptAnswer"
       ],
       "functions": {
         "loadXterm": {
@@ -28808,7 +28845,7 @@
           "purpose": "xterm-headless 5.3 decides it runs in Node from `typeof navigator`, at load."
         },
         "createMirror": {
-          "line": 34,
+          "line": 35,
           "params": [
             "{ cols = 80",
             "rows = 24",
@@ -28816,7 +28853,7 @@
           ]
         }
       },
-      "sizeBytes": 3625,
+      "sizeBytes": 4010,
       "extraction": {
         "status": "parsed"
       },
@@ -30034,7 +30071,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 22681,
+      "sizeBytes": 23254,
       "extraction": {
         "status": "parsed"
       },
@@ -30194,6 +30231,8 @@
         "scopeFilter",
         "isMultiLine",
         "sendRefusal",
+        "answerRefusal",
+        "deliveryRefusal",
         "needsApproval",
         "normalizeMode",
         "createApprovals",
@@ -30202,6 +30241,9 @@
         "cancelApprovals",
         "pendingApprovals",
         "pruneApprovals",
+        "EVENTS",
+        "statusEvents",
+        "formatNote",
         "deliveryGate",
         "enqueue",
         "head",
@@ -30266,26 +30308,49 @@
           ],
           "purpose": "Why a send must not go out, or null when it may (queued or not). Holds in"
         },
+        "answerRefusal": {
+          "line": 168,
+          "params": [
+            "target",
+            "{ chiefId = null",
+            "inScope = true",
+            "orchestrationIds = [] } = {}"
+          ],
+          "purpose": "Why the Chief may not answer the prompt in `target`, or null when it may"
+        },
+        "deliveryRefusal": {
+          "line": 196,
+          "params": [
+            "item",
+            "target",
+            "{ chiefId = null",
+            "inScope = true",
+            "orchestrationIds = [] } = {}"
+          ],
+          "purpose": "Why a queued item must not be written now, or null when it may"
+        },
         "needsApproval": {
-          "line": 158,
+          "line": 216,
           "params": [
             "action",
-            "mode = DEFAULT_MODE"
+            "mode = DEFAULT_MODE",
+            "{ shellTarget = false",
+            "lasting = false } = {}"
           ],
-          "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action declares it)."
+          "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action"
         },
         "normalizeMode": {
-          "line": 163,
+          "line": 222,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 175,
+          "line": 234,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 179,
+          "line": 238,
           "params": [
             "state",
             "{ id = null",
@@ -30298,7 +30363,7 @@
           ]
         },
         "decideApproval": {
-          "line": 189,
+          "line": 248,
           "params": [
             "state",
             "id",
@@ -30309,7 +30374,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 202,
+          "line": 261,
           "params": [
             "state",
             "pred",
@@ -30318,21 +30383,43 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 213,
+          "line": 272,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 218,
+          "line": 277,
           "params": [
             "state",
             "keep = 50"
           ],
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
+        "entriesOf": {
+          "line": 290,
+          "params": [
+            "snapshot"
+          ]
+        },
+        "statusEvents": {
+          "line": 305,
+          "params": [
+            "prev",
+            "next"
+          ],
+          "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
+        },
+        "formatNote": {
+          "line": 353,
+          "params": [
+            "events",
+            "{ workspaceOf = ("
+          ],
+          "purpose": "The note Frame writes into the Chief's session. It is typed into the"
+        },
         "deliveryGate": {
-          "line": 230,
+          "line": 381,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -30342,7 +30429,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 239,
+          "line": 390,
           "params": [
             "queues",
             "targetId",
@@ -30351,21 +30438,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 245,
+          "line": 396,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 250,
+          "line": 401,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 258,
+          "line": 409,
           "params": [
             "queues",
             "targetId"
@@ -30373,25 +30460,29 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 12088,
+      "sizeBytes": 20208,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "a83625fbea567011",
         "purposes": {
+          "answerRefusal": "844a9b70dca82dc2",
           "cancelApprovals": "30a45ad8b0858b7e",
           "createApprovals": "41652f36a07d5f1c",
           "decideApproval": "dcd7a6ec11cd23a4",
           "deliveryGate": "bf20a4b0b7ef9327",
+          "deliveryRefusal": "d2a2845f63e4536a",
           "deriveStatus": "be103ca20dd21621",
           "dropTarget": "7d18cb71ead93cc8",
           "enqueue": "49bafa7baad59663",
+          "formatNote": "e271ae092ab7fc72",
           "mapProgramState": "970d9bb8f743b489",
-          "needsApproval": "87b03064e68d0016",
+          "needsApproval": "8a9f7b8637456438",
           "pruneApprovals": "fa36f60946a0f3b9",
           "scopeFilter": "90ffd7db3c5e12a9",
-          "sendRefusal": "b482c90ef73af73e"
+          "sendRefusal": "b482c90ef73af73e",
+          "statusEvents": "091242f9db1ce4c2"
         }
       }
     },
@@ -30736,6 +30827,133 @@
           "carryStart": "edb91d22259168f2",
           "isTerminalReplyOnly": "ac353bc171f9c4e4",
           "parseReport": "9966dc87b9c1ef66"
+        }
+      }
+    },
+    "shared/promptAnswer": {
+      "file": "src/shared/promptAnswer.js",
+      "description": "promptAnswer — reading and answering Claude Code's choice prompts from the",
+      "exports": [
+        "parsePrompt",
+        "choiceRefusal",
+        "answerKeys",
+        "samePrompt",
+        "isLastingOption",
+        "bufferLineText",
+        "inputDraft",
+        "KEY_DOWN",
+        "KEY_UP",
+        "KEY_ENTER"
+      ],
+      "depends": [],
+      "functions": {
+        "indentOf": {
+          "line": 50,
+          "params": [
+            "line"
+          ]
+        },
+        "isBlank": {
+          "line": 55,
+          "params": [
+            "line"
+          ]
+        },
+        "questionAbove": {
+          "line": 60,
+          "params": [
+            "lines",
+            "firstOptionIndex"
+          ],
+          "purpose": "The context above the options: up to the nearest full-width rule, blanks and dashed rules dropped."
+        },
+        "parseNumbered": {
+          "line": 74,
+          "params": [
+            "lines",
+            "sel"
+          ],
+          "purpose": "A numbered list around the selected line `sel`."
+        },
+        "parsePlain": {
+          "line": 133,
+          "params": [
+            "lines",
+            "sel"
+          ],
+          "purpose": "An unnumbered list (the folder trust question): sibling lines at the selected option's text column."
+        },
+        "parsePrompt": {
+          "line": 159,
+          "params": [
+            "screenText"
+          ],
+          "purpose": "The choice prompt on a screen, or null when there is none Frame can read"
+        },
+        "choiceRefusal": {
+          "line": 176,
+          "params": [
+            "prompt",
+            "choice"
+          ],
+          "purpose": "Why `choice` cannot be answered on `prompt`, or null."
+        },
+        "isLastingOption": {
+          "line": 191,
+          "params": [
+            "option"
+          ],
+          "purpose": "Whether picking `option` would leave a lasting permission behind, not just answer this prompt."
+        },
+        "answerKeys": {
+          "line": 196,
+          "params": [
+            "selected",
+            "choice"
+          ],
+          "purpose": "The keys that move the selection from `selected` to `choice` and confirm it, one per write."
+        },
+        "bufferLineText": {
+          "line": 211,
+          "params": [
+            "line",
+            "{ dropDim = false } = {}"
+          ],
+          "purpose": "One xterm buffer line as text (an IBufferLine from xterm or xterm-headless)."
+        },
+        "inputDraft": {
+          "line": 229,
+          "params": [
+            "screenText"
+          ],
+          "purpose": "What is typed in Claude's input box: the `❯` line between the last two"
+        },
+        "samePrompt": {
+          "line": 245,
+          "params": [
+            "a",
+            "b"
+          ],
+          "purpose": "Whether two reads show the same prompt (question and options; the selection may move)."
+        }
+      },
+      "sizeBytes": 11043,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "bb8402388c31f881",
+        "purposes": {
+          "answerKeys": "947b78c2f50404b4",
+          "bufferLineText": "8998b7c7cfb34b3f",
+          "choiceRefusal": "34fc7436bf861e85",
+          "inputDraft": "822646e7bbe931a7",
+          "isLastingOption": "5b541de282f14d35",
+          "parseNumbered": "142749a498327f21",
+          "parsePlain": "92b58499f0c9731b",
+          "parsePrompt": "7e68d0ccc72d9766",
+          "questionAbove": "f9a32b7db709ffa1",
+          "samePrompt": "9fbcfbfdb1ef6bd1"
         }
       }
     },
@@ -33066,7 +33284,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3281,
+      "sizeBytes": 3442,
       "extraction": {
         "status": "parsed"
       },
@@ -34187,6 +34405,29 @@
       },
       "provenance": {
         "description": "1f35f244df9d4926"
+      }
+    },
+    "test/fixtures/claudePrompts": {
+      "file": "test/fixtures/claudePrompts.js",
+      "description": "Claude Code's choice prompts, captured from Claude Code 2.1.337 running in a",
+      "exports": [
+        "TRUST",
+        "PERMISSION",
+        "QUESTION",
+        "QUESTION_MOVED",
+        "QUESTION_CURSOR_READ",
+        "MULTI_Q2",
+        "MULTI_SUBMIT",
+        "IDLE"
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 10901,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e8c7062ac00d0674"
       }
     },
     "test/fixtures/django-app/manage": {
@@ -35677,6 +35918,59 @@
         }
       }
     },
+    "test/leadHost.test": {
+      "file": "test/leadHost.test.js",
+      "description": "leadHost — the Chief's host, driven through its tool calls against stub",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/leadHost",
+        "fixtures/claudePrompts",
+        "src/main/tasksManager",
+        "src/main/queueStore"
+      ],
+      "functions": {
+        "tmpDir": {
+          "line": 26,
+          "params": [
+            "tag"
+          ]
+        },
+        "setup": {
+          "line": 34,
+          "params": [
+            "{ terms",
+            "mode = 'user-guided'",
+            "projectPath = '/p'",
+            "extra = {} } = {}"
+          ],
+          "purpose": "A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }"
+        },
+        "onPrompt": {
+          "line": 152,
+          "params": [
+            "screen",
+            "kind"
+          ],
+          "purpose": "A terminal on a captured prompt that leaves it once Enter arrives."
+        }
+      },
+      "sizeBytes": 13890,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5af29da2809643b9",
+        "purposes": {
+          "onPrompt": "7677eede43e618dc",
+          "setup": "592ffefbf062dd0f"
+        }
+      }
+    },
     "test/leadMcp.test": {
       "file": "test/leadMcp.test.js",
       "description": "lead-mcp.js — the Chief's stdio MCP server (lead-agent spec, T06).",
@@ -35689,7 +35983,8 @@
         "os",
         "path",
         "child_process",
-        "src/shared/leadProtocol"
+        "src/shared/leadProtocol",
+        "src/main/leadHost"
       ],
       "functions": {
         "sockPath": {
@@ -35714,7 +36009,7 @@
           "purpose": "Run lead-mcp.js, send `requests`, collect one response per request id."
         }
       },
-      "sizeBytes": 6595,
+      "sizeBytes": 7306,
       "extraction": {
         "status": "parsed"
       },
@@ -35756,7 +36051,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 10249,
+      "sizeBytes": 17807,
       "extraction": {
         "status": "parsed"
       },
@@ -36192,6 +36487,25 @@
           "initAndParse": "03ce54eb8587a3f3",
           "treeState": "93fd1e513890fb18"
         }
+      }
+    },
+    "test/promptAnswer.test": {
+      "file": "test/promptAnswer.test.js",
+      "description": "promptAnswer — reading and answering Claude Code's choice prompts",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/promptAnswer",
+        "fixtures/claudePrompts"
+      ],
+      "functions": {},
+      "sizeBytes": 7132,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "d36991c2266fda72"
       }
     },
     "test/ptyTerminals.test": {
@@ -38631,7 +38945,7 @@
           ]
         }
       },
-      "sizeBytes": 6276,
+      "sizeBytes": 6940,
       "extraction": {
         "status": "parsed"
       },
@@ -40253,6 +40567,21 @@
         "name": "lead-queue-start",
         "direction": "",
         "description": ""
+      },
+      "LEAD_NOTES_GET": {
+        "name": "lead-notes-get",
+        "direction": "",
+        "description": ""
+      },
+      "LEAD_NOTES_SET": {
+        "name": "lead-notes-set",
+        "direction": "",
+        "description": ""
+      },
+      "LEAD_ANSWERED": {
+        "name": "lead-answered",
+        "direction": "",
+        "description": ""
       }
     },
     "queue": {
@@ -41181,6 +41510,18 @@
         "description": "Project Status Badges"
       }
     ],
+    "prompt": [
+      {
+        "module": "renderer/tasks/runPrompt",
+        "file": "src/renderer/tasks/runPrompt.js",
+        "description": "Task run prompt — what Play hands the agent, and whether the task is"
+      },
+      {
+        "module": "shared/promptAnswer",
+        "file": "src/shared/promptAnswer.js",
+        "description": "promptAnswer — reading and answering Claude Code's choice prompts from the"
+      }
+    ],
     "protocol": [
       {
         "module": "shared/leadProtocol",
@@ -41851,7 +42192,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 456,
+        "parsed": 460,
         "unsupported": 96,
         "partial": 0
       }
@@ -41898,9 +42239,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 647,
+      "visitedEntries": 651,
       "traversedDirectories": 87,
-      "eligibleFiles": 552,
+      "eligibleFiles": 556,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -41917,7 +42258,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 552,
+      "indexedFiles": 556,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -41925,6 +42266,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "779c3784d7b4cf4bcb9b1524687fca11bd91475137eb9a46055bdb8e4041caad"
+    "revision": "f759d41460dbbf8f270353d7098d2026e17473ebea218910f5e1591f8e24605d"
   }
 }

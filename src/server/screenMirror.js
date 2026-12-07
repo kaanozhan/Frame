@@ -28,6 +28,7 @@ function loadXterm() {
   }
 }
 const { Terminal, SerializeAddon } = loadXterm();
+const { bufferLineText } = require('../shared/promptAnswer');
 
 const DEFAULT_SCROLLBACK = 1000;
 
@@ -63,18 +64,21 @@ function createMirror({ cols = 80, rows = 24, scrollback = DEFAULT_SCROLLBACK } 
      * line, after pending writes are parsed (lead-agent T11: what a server
      * Chief reads).
      */
-    text({ lines = 60 } = {}) {
+    text({ lines = 60, full = false, dropDim = false } = {}) {
       if (disposed) return Promise.resolve('');
       return new Promise((resolve) => {
         term.write('', () => {
           try {
             const buf = term.buffer.active;
-            const bottom = buf.baseY + buf.cursorY;
+            // To the cursor's line by default; `full` reads to the last row —
+            // Claude's choice prompts park the cursor on the selected option
+            // (chief-single-point-of-contact).
+            const bottom = full ? buf.baseY + term.rows - 1 : buf.baseY + buf.cursorY;
             const want = Math.max(1, Math.min(scrollback + term.rows, Number(lines) || 60));
             const out = [];
             for (let y = Math.max(0, bottom - want + 1); y <= bottom; y++) {
-              const line = buf.getLine(y);
-              out.push(line ? line.translateToString(true) : '');
+              // `dropDim`: without Claude's dim placeholder text, so a real draft shows.
+              out.push(bufferLineText(buf.getLine(y), { dropDim }));
             }
             while (out.length && !out[out.length - 1].trim()) out.pop();
             resolve(out.join('\n'));
