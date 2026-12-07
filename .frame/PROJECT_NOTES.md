@@ -61,30 +61,37 @@ IDE-style desktop application for Claude Code. Features a 3-panel layout with pr
 
 ## Testing
 
-- **Runner:** `npm test` → `FRAME_ACTIVITY_HOME=.frame/runtime/test-activity
-  node --test test/*.test.js` (Node's built-in runner; no test framework
-  dependency)
+- **Runner:** `npm test` → `FRAME_STRUCTURE=on FRAME_ACTIVITY_HOME=.frame/runtime/test-activity
+  CODEX_HOME=.frame/runtime/test-codex-home node --test test/*.test.js`
+  (Node's built-in runner; no test framework dependency)
 - **Location & naming:** `test/*.test.js`, flat, one file per module under
-  test. `test/fixtures/` holds sample repos as data — the glob deliberately
-  excludes it, since Node would otherwise execute those files as tests.
-- **Covered:** `src/main/`, `src/shared/`, `scripts/`, `src/templates/`
-  (`build-implement-report.mjs` via dynamic import, `implement-launch.js`),
-  and the **pure** modules under `src/renderer/home/` (`agentRows`,
-  `sessionRows`) — 35 test files. The convention is to target the pure module
-  and skip its Electron-coupled wrapper (`telemetryEvents.js` is tested,
-  `telemetry.js` is not); where a test must load an Electron-coupled module,
-  it stubs the external requires (`specTasksSync.test.js`).
+  test (142 files). `test/fixtures/` holds sample repos and fake servers as
+  data — the glob deliberately excludes it, since Node would otherwise execute
+  those files as tests.
+- **Covered:** `src/main/`, `src/shared/`, `src/server/`, `scripts/`,
+  `src/templates/` (`build-implement-report.mjs` via dynamic import,
+  `implement-launch.js`), and the **pure** renderer modules: `home/` rows,
+  `statusBar/branchPickerModel` and `noticeTrayModel`, `dock/dockState`,
+  `specs/filterModel`, `tasks/listModel` and `runPrompt`, `workspaces/rollup`
+  and `branchOptions`, `github/` row models and section/access state,
+  `tour/tourSteps`, `guide/guideContent`, `serverConnectModel`, `themes`,
+  `scopeGuard`, `modalKeys`, `onboarding/onboardingGate`, `dnd/reorder`. The
+  convention is to target the pure module and skip its Electron-coupled
+  wrapper; where a test must load an Electron-coupled module, it stubs the
+  external requires (`specTasksSync.test.js`).
 - **Not covered:** DOM-coupled renderer code — every `src/renderer/*.js`
   surface that touches the document. No DOM harness is present (`jsdom`,
-  `playwright`, `@testing-library`, `puppeteer` all absent), so a UI surface
-  is testable here only by first extracting its logic into a dependency-free
-  module, which is what `src/renderer/home/` did.
-- **CI:** `.github/workflows/ci.yml` — `npm test` on ubuntu + macos.
-  Deliberately runs **no** `npm ci`: the suite must work from repo-local
-  modules alone, so any test that reaches a package in `node_modules` will
-  pass locally and fail in CI.
+  `@testing-library`, `puppeteer` absent; `node_modules/@playwright` is an
+  empty folder, not an installed package, and package.json does not declare
+  it), so a UI surface is testable only by first extracting its logic into a
+  dependency-free module.
+- **CI:** `.github/workflows/ci.yml` — `npm ci --ignore-scripts`, then
+  `npm test`, on ubuntu + macos with Node 20 and 22 (the Frame Server tests
+  load real packages such as xterm-headless; postinstall and Electron's binary
+  download stay skipped). A second job runs the install script's systemd path
+  on ubuntu-24.04.
 
-- _Recorded 2026-08-29 by /spec.plan (spec-reports-one-shell-two-themes-in-app)_
+- _Recorded 2026-12-06 by /spec.plan (sidebar-redesign-agent-desk)_
 
 ---
 
@@ -4586,3 +4593,84 @@ While implementing the work-queue spec (T10), an end-to-end run with a real Clau
 
 ### [2026-11-27] Work queue: "Before starting — Ask me / Decide" instead of a fixed rule
 After the first real queue run, the user asked why the Chief's agents still asked questions and waited for input although the Chief was in full auto. The transcripts showed two causes, neither a permission prompt: the three tasks had empty description/acceptance criteria, so the queue's prompt (Play's) told each agent to write them, show them and wait for confirmation; and one agent asked a real content question (the site still advertises Gemini CLI, which Frame dropped). The Chief's "Full auto" only means the Chief sends without approval cards; it never answers agents' questions. Offered: let queue agents write criteria and go on, asking only when blocked. The user: "bilemedim ya bir yandan da doğru bir davranış" — so it became a setting on the Queue view: "Before starting: Ask me (default, Play's behaviour) | Decide (write the criteria, carry on, list assumptions at the end)". Asked how I knew two agents looked at the wrong website: from the user's own corrections inside those agents' Claude transcripts (~/.claude/projects/<worktree path>/*.jsonl), not from my own inference — the same source the Chief's terminal_read summarises.
+
+### [2026-11-30] Queue PRs: agents never push — Frame pushes and opens the PR on the user's click
+After a queued task finished, the user asked its agent to open a PR; the agent refused and guessed the cause wrongly ("auto mode's safety check… the project's rules say workers never push"). The real cause: queue agents start with `.frame/implement-permissions.json`, whose deny list holds `git push` (plus reset --hard, rebase, history rewrites) — a deny rule beats every allow, which is why the user's own `! git push …` worked. The user asked whether PRs should be shown in the Chief / elsewhere and done by hand through Frame, or opened automatically. Decision: keep the deny list (an unattended queue must not do outward, irreversible things on its own); the user reviews and ships from the Queue row with Frame's existing workspace review tab and PR flow, Frame doing the push. The user then chose: the agent commits its own work on its branch (Frame keeps "never commit for the agent"), and Merge is offered in the row like for workspaces. Automatic draft PRs stay a possible later setting. Built as the queue-review-and-pr spec.
+
+### [2026-12-01] Queue worktrees start from the project's base branch — never the branch the user is on
+The user opened Review changes on a queued task ("sort the Tasks screen by date") and saw dozens of unrelated files. Cause: work-queue D14 created a queue worktree "from the checkout's current HEAD", and the main checkout was on `feat/work-queue` at the time, so the item's branch carried that branch's 25 commits (and the later history rewrite gave main different hashes, so git could not match them). The user: "o task çok önemli değil, önemli olan bundan sonra sürecin iyi yürümesi … böyle bir şeyle ileride karşılaşılmaması lazım. kurgumuzda bir hata olmadığından emin olmak istiyorum". Fix (overturns work-queue D14's "from HEAD"): a new item starts from the project's base branch, freshly fetched — origin/HEAD, else origin's main/master, else local main/master; the current branch only when none of those exists — mirroring how workspaces pick their start point. A remote added by hand has no origin/HEAD; Frame then asks the remote (read-only `ls-remote --symref`), because the shared `defaultRemoteBranch` falls back to the current branch, which is exactly the trap. Consequence to remember: a queue item never sees unmerged work from the user's current branch; work that depends on such a branch belongs in that branch's workspace, not the queue.
+
+### [2026-12-01] Queue worktrees: Frame's tooling copies and the permissions file never show as the item's changes
+While cleaning up old queue worktrees, each showed three changed `.frame/bin` files. This repository still tracks `.frame/bin` (Frame stages `src/templates/bin` there, so the copies drift from the committed ones — the same three files that have sat as "modified" in the main checkout). I first suggested untracking `.frame/bin` here; the user pushed back: "bin'i çıkarmak pek aklıma yatmadı, ileride orada yapacağım değişiklikleri nasıl commit edeceğiz, bu sanki frame in ürün olarak değil de benim proje geliştirme olarak problemim gibi". Agreed — a project tracking Frame's tooling is a case the product must handle. Fix in the queue: tracked tooling copies are marked skip-worktree in the queue worktree only, and the agent's `--settings` file (`.frame/implement-permissions.json`, which `git add -A` would commit where it is not ignored) moves to the main checkout's `.frame/runtime/queue/`. The repository and its committing flow are unchanged.
+
+### [2026-12-06] Left sidebar redesign — option B "agent desk" chosen (spec: sidebar-redesign-agent-desk)
+User's request (Turkish, verbatim): "sol menüden hoşnut değilim, sol ana menüden. işlevsel olarak bir problem yok. ama ui ve ux açısından iyi değil. bunu sadece bir örnek olarak veriyorum, geliştiricilerden birisi bile remote ta workspace in yanındaki menüden açılan yeri bilmiyor, send files to serverdan haberi yok. bu bir örnek. neyin adı workspace, neyin adı branh adı belli değil. yani bilmiyorum, sadece bunlar değil. genel olarak bak duruma. çok fazla şey sunuyoruz, düzgün anlatamıyoruz. lütfen belki sadece kafana göre de değil, benzer ürünlere bakarak, kendi kafana göre, bana prototipler hazırla".
+
+What was done: an audit of the current sidebar, drawn from the code, with eight problems. Rows are labelled with branches, so it is unclear what is a workspace and what is a branch. "main" is both a row and a branch. Project ▾ / Chief ▾ / Workspace ▾ look alike. Servers sit as headers inside the workspace list, and Add server is in three places. The delivery flow and Send files are only in the row's ⋯ menu. The rail is nine unlabelled icons. No view says whether it follows the workspace, the project or the machine. Agent attention shows in five places. Two research passes looked at similar tools: Conductor, Codex, Claude Code desktop, Cursor, Superset, Warp, Nimbalyst and Antigravity, then VS Code Remote, Zed, JetBrains, GitHub Desktop, Codespaces, Coder and Linear. Three clickable prototypes and a shared vocabulary board went on the design canvas "Frame — Sol menü prototipleri": A "tidy tree" (today's skeleton, clear names), B "agent desk" (workspaces grouped by status, actions in a workspace header) and C "context card" (labelled project/workspace card, menu split by scope).
+
+Decision: the user chose B ("yani bana da b iyi ve mantıklı geldi") and accepted all proposed defaults without changes ("yok, önerilerinle ilerle ya bundan daha iyi olur her türlü zaten"):
+- Collapsed sidebar: a strip of workspace color squares with status dots replaces the rail. This keeps the intent of 2026-09-14 ("collapses to its rail, not to nothing").
+- Files and Changes leave the sidebar and become workspace tabs in the center: Terminals · Changes · Files · Checks.
+- The center shows either a workspace (header + tabs) or a project page. Home stays as the project overview and opens from the project name.
+- Needs you counts only Chief approvals and agents' questions. PRs ready to merge and queue items to review are listed but not counted.
+- Row identity: the color name and square stay fixed and terminal tabs carry the same color. An open PR shows on the row's second line, as Conductor does.
+- GitHub becomes a project row and page instead of a rail tab (overturns dock-panel-readonly-views on that point). Its Worktrees section goes, because the workspace list already shows them.
+- Shipping in three standalone steps: (1) names and rows, (2) sidebar structure, (3) workspace header and tabs.
+Also overturned: sidebar-nav-groups' Work / Context groups. Kept: the project switcher at the top of the sidebar (2026-10-22).
+
+### [2026-12-06] Chief as the single point of contact; remote access comes later as its own piece
+The user asked how the Chief works, then stated the end goal (verbatim): "benim nihai isteğim şu aslında, bir sürü agent açıkken ben chiefle muhatap olayım, chief ne yapıldığını görsün bilsin, hatta iş delegate edebilsin … sunucuda çalıştırdığımda sadece chiefle muhatap olurum, bu sayede mobilden veya browserdan bağlantı çıkardığımda bütün terminalleri vs yönetmek zorunda kalmam".
+
+A review of the lead-agent code found four defects, which the user accepted ("senin yazdığın problemler ok"):
+- Refusals are checked at send time, not at delivery. An approved or queued message can be typed into the shell an exited Claude left behind.
+- `queue_start` waits a fixed 300 s for approval.
+- The instructions state the send mode at session start, so they go stale after a switch.
+- The 4,096-character test measures `CHIEF.md` without its session block.
+
+Remote access was researched through the Claude Code docs (2026-12-06):
+- Remote Control (`--remote-control`, or the `remoteControlAtStartup` setting) continues a running session from claude.ai or the mobile app. MCP tools keep running on the machine, and only outbound HTTPS is used.
+- It needs a claude.ai subscription login; API keys don't work. Push notifications to the phone need Remote Control.
+- `claude remote-control` server mode does not carry `--mcp-config`; the interactive flag does.
+- Not documented: whether MCP elicitation dialogs reach the phone in terminal sessions.
+- A server Chief meets the "machine on + TTY" condition noted on 2026-11-09.
+
+The user then chose to treat remote access as a separate, later piece: "uzaktan erişmeyi ayrı bir parça olarak ele almalı ve 3,4,5 e öncelikle odaklanmalıyız … önce istediğimiz yapıyı oturtmaya çalışalım".
+
+Decisions taken with AskUserQuestion:
+- **Agent prompts** (permission prompts and AskUserQuestion menus): in user-guided mode, a card shows the Chief's proposed answer. In full auto, the Chief answers by itself, permission prompts included. This reverses lead-agent's "send never auto-answers prompts". I had recommended cards in both modes.
+- **News:** Frame writes batched `[Frame]` event notes into the Chief's session (finished / waiting on the user / closed).
+- **Delegation:** the Chief writes a task, queues it and starts it in its own worktree.
+- **One spec** covers all of it, including the four fixes: `chief-single-point-of-contact`.
+
+Guardrails written into that spec:
+- Event notes carry only Frame's own facts, never terminal or transcript text, because text typed into the Chief has user authority.
+- Sign-in prompts stay with the user.
+- Deny rules stay denies.
+- Full-auto answers leave a notice.
+
+Open question in the spec: whether the Chief may keep typing into plain shells in full auto.
+
+### [2026-12-07] README rewritten around one sentence; positioning.md's headline overturned; Windows dropped
+The user (verbatim): "reponun readme si artık iyi gelmiyor gözüme, en azından ilk göze çarpan başlangıcında hiç catchy değil, belki görsellerle farklı bir şekilde frame in yeteneklerini anlatabilmeliyiz … benzer popüler repolara da bakarak bana bir kaç tane tasarım örneği çıkarabilir misin?"
+
+The hero sections of about 25 comparable repos were studied (Warp, Paradev (formerly superset), opencode, uv, GitHub spec-kit, Excalidraw, Ghostty, Bun, crush, vibe-kanban, claude-squad, Xum (formerly mux)…). Common patterns: one large image as the hero, a one-line promise, a row of links instead of a wall of badges, and one picture that proves the claim. The options were drawn on a private design canvas in three rounds:
+- v1: led by spec and context (product banner, spec → outcome loop diagram, "session 1 vs session 40", capability sheet).
+- The user: "bence self hosted kavramını da öne çıkarmalıyız gibi hissediyorum, byok olduğunu da vurgulamalıyız. frame in çok yeteneği var ama sadece spec driven la context yönetimi yapıyoruz gibi oluyor". v2 put ownership first: self-hosted, own keys, a map with no Frame cloud, "close the laptop".
+- The user: "işte bu sefer de self hosted ı çok öne çıkar mışız, bütün yetenekleri anlatabilecek kısa bir cümle, hemen altta vurucu şekilde self hosted gibi özellikler". v3: one sentence, then six features of equal weight.
+- The user chose E2 ("ben de e2 yi beğendim"), then: "chief girsin, cümle kalsın, readme'yi yaz".
+
+Decisions:
+- **Headline:** "Plan, run and ship with a team of coding agents." Sub-line: "Frame is an open-source desktop workspace for Claude Code and Codex." Under it, six features in a 3×2 HTML table with icons (`assets/readme/*.svg`, stroke `#38946e`, the app's green accent (user: "renklerde bizim buradaki yeşil rengi kullanalım"), readable on light and dark; the badges use the same green): Multi-agent, Chief agent, Spec-driven, Self-hosted, Your own keys, Open source. The README body follows the same six sections in the same order.
+- **This overturns `audit-q3-competitive-positioning/positioning.md`** on two points: decision 1 (the headline is spec-driven project memory / the context corpus) and the "Races Frame will not run" line that Frame "stops leading with 'run N agents in parallel' as a headline". The README now leads with a team of agents, and Multi-agent is listed first. The user chose this knowingly, for the reason quoted above ("sadece spec driven la context yönetimi yapıyoruz gibi oluyor"). The context corpus stays as one of six pillars. Its second pillar (conflict guard, approval gate) had already left the README with orchestration, and the conductor is being retired (2026-11-25).
+- **BYOK wording** is what is true today. Frame starts the `claude` and `codex` CLIs with their own login (a Claude plan or Anthropic API key, a ChatGPT plan or OpenAI API key). There is no Frame account, no proxy and no markup. Not claimed: a custom endpoint or router per tool (`custom-api-per-tool` is only specified). Also not claimed: "Frame sees nothing", because opt-out analytics exists.
+- **Chief and the work queue are in the README**, although v3.0.1 does not ship them (the user: "chief girsin").
+- **Windows dropped.** The user (verbatim): "windows sürümü çıkarmayı bıraktım, windowsu bırakalım artık". Releases v2.8.0–v3.0.1 ship the desktop app only as macOS arm64 (dmg/zip), plus Frame Server for linux-x64/arm64. There is no Linux desktop build, so the README badge reads "macOS app | Linux server". Still mentioning Windows, left untouched because it was not asked: `docs/index.html` (frame.cool, 6 places), `package.json` `build.win`, and the planned `audit-q3-cross-platform` spec, whose Windows half may now be moot.
+- **Removed from the README** as outdated or unverified:
+  - Gemini CLI.
+  - The Codex wrapper (`.frame/bin/codex`); rules now reach Codex through the SessionStart hook.
+  - The old shortcut table (e.g. Ctrl+Shift+G "grid", now GitHub). It was replaced by the macOS accelerators from `menu.js`.
+  - The IPC and module counts and the architecture diagram.
+  - "The Problem" list.
+  - The LinkedIn, downloads and stars badges.
+  - Roadmap items with no note behind them. Kept: Chief remote access from a browser or phone (2026-12-06).
+- **Follow-up:** `assets/demo.gif` (2026-09) predates the agent-desk sidebar; a new capture would match the README.

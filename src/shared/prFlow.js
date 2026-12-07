@@ -39,9 +39,11 @@ function checksSummary(rollup) {
 }
 
 /**
- * `gh pr view --json number,url,state,isDraft,mergeable,mergeStateStatus,
+ * `gh pr view --json number,title,url,state,isDraft,mergeable,mergeStateStatus,
  * reviewDecision,statusCheckRollup,comments,…` → the row's PR state.
  * `ready` means: open, not a draft, mergeable, no failing or pending checks.
+ * `title` is what the sidebar row shows beside the number
+ * (sidebar-redesign-agent-desk D12); '' when gh did not send one.
  */
 function mapPrView(json) {
   if (!json || typeof json !== 'object' || !json.number) return null;
@@ -51,6 +53,7 @@ function mapPrView(json) {
   const mergeable = String(json.mergeable || '').toUpperCase() === 'MERGEABLE';
   return {
     number: json.number,
+    title: typeof json.title === 'string' ? json.title : '',
     url: json.url || null,
     state,
     checks,
@@ -82,9 +85,12 @@ function sectionLead(markdown, heading) {
  *     `commits` is `git log --format=%s` order: newest first.
  * The user edits both before the PR is created.
  *
- * @param {{ spec?: { slug, title, spec, outcome }, commits?: string[], branch?: string }} input
+ * A queued task's branch (queue-review-and-pr D10) carries `task`: its title
+ * is the PR title, its description leads the body, the commit subjects follow.
+ *
+ * @param {{ spec?: { slug, title, spec, outcome }, task?: { title, description }, commits?: string[], branch?: string }} input
  */
-function composePr({ spec = null, commits = [], branch = '' } = {}) {
+function composePr({ spec = null, task = null, commits = [], branch = '' } = {}) {
   const subjects = (commits || []).map((s) => String(s || '').trim()).filter(Boolean);
   if (spec && spec.slug) {
     const problem = sectionLead(spec.spec, 'Problem');
@@ -97,6 +103,13 @@ function composePr({ spec = null, commits = [], branch = '' } = {}) {
     if (doneTasks.length) parts.push(`## Done\n\n${doneTasks.map((t) => `- ${t}`).join('\n')}`);
     parts.push(`Spec: \`.frame/specs/${spec.slug}/\``);
     return { title: spec.title || spec.slug, body: parts.join('\n\n') };
+  }
+  if (task && String(task.title || '').trim()) {
+    const parts = [];
+    const desc = String(task.description || '').trim();
+    if (desc) parts.push(desc);
+    if (subjects.length) parts.push(`## Commits\n\n${subjects.slice().reverse().map((s) => `- ${s}`).join('\n')}`);
+    return { title: String(task.title).trim(), body: parts.join('\n\n') };
   }
   const title = subjects.length ? subjects[subjects.length - 1] : (branch || 'Update');
   const body = subjects.length > 1 ? subjects.slice().reverse().map((s) => `- ${s}`).join('\n') : '';

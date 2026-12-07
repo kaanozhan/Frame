@@ -87,7 +87,7 @@ function normalizeItem(raw) {
     title: typeof raw.title === 'string' ? raw.title : raw.ref,
     addedAt: raw.addedAt || null,
     state: STORED_STATES.has(raw.state) ? raw.state : STATES.QUEUED,
-    worktree: raw.worktree && typeof raw.worktree.path === 'string' ? { path: raw.worktree.path, branch: raw.worktree.branch || null } : null,
+    worktree: raw.worktree && typeof raw.worktree.path === 'string' ? { path: raw.worktree.path, branch: raw.worktree.branch || null, base: raw.worktree.base || null } : null,
     terminalId: typeof raw.terminalId === 'string' ? raw.terminalId : null,
     startedAt: raw.startedAt || null,
     finishedAt: raw.finishedAt || null,
@@ -347,6 +347,79 @@ function worktreeRoots(items) {
   return out;
 }
 
+/**
+ * Queue items as review / PR targets (queue-review-and-pr D4): every item
+ * with a worktree, under the id specManager already gives that worktree,
+ * `queue:<key>`. Shaped like a workspace record so the review tab and the PR
+ * flow can take it: `{ id, name, path, branch, base, queue, itemId, … }`.
+ */
+function queueTargets(items) {
+  const out = [];
+  for (const it of list(items)) {
+    if (!it || !it.worktree || !it.worktree.path) continue;
+    const key = (String(it.worktree.path).split(/[\\/]/).pop() || '').replace(/^queue-/, '');
+    if (!key) continue;
+    out.push({
+      id: `queue:${key}`,
+      name: it.worktree.branch || key,
+      path: it.worktree.path,
+      branch: it.worktree.branch || null,
+      base: it.worktree.base || null,
+      queue: true,
+      itemId: it.id,
+      kind: it.kind,
+      ref: it.ref,
+      title: it.title,
+      state: it.state,
+      terminalId: it.terminalId || null
+    });
+  }
+  return out;
+}
+
+/**
+ * Whether cleaning up a queue worktree would lose work (D8), or null.
+ * `facts`: `dirty` (uncommitted files), `unmerged` (commits not in its base),
+ * `unpushed` (of those, commits on no remote branch), `prMerged`.
+ * Pushed or merged work survives the local branch; uncommitted work never does.
+ */
+function cleanupRisk({ dirty = 0, unmerged = 0, unpushed = 0, prMerged = false } = {}) {
+  if (Number(dirty) > 0) return { reason: 'uncommitted', count: Number(dirty) };
+  if (!prMerged && Number(unmerged) > 0 && Number(unpushed) > 0) return { reason: 'unpushed', count: Number(unpushed) };
+  return null;
+}
+
+/** Items waiting for the user's review. */
+function reviewCount(items) {
+  return list(items).filter((it) => it && it.state === STATES.REVIEW).length;
+}
+
+/**
+ * Where a new queue worktree starts, and so its PR's base. Never the branch
+ * the user happens to be on: a queue item started while the main checkout
+ * sits on a feature branch would carry that branch's commits into its own
+ * review and PR (found 2026-12-01: 25 unrelated commits in a one-commit task).
+ *
+ * The project's default branch wins — `origin/HEAD`, else origin's main /
+ * master, else a local main / master; the current branch only when none of
+ * those exists. The start point is `origin/<base>` when that ref exists
+ * (fetched just before), else the local `<base>`.
+ *
+ * facts: { originHead, remote: [branch names under origin/], local: [local branch names], current }
+ * → { base, startPoint } | { base: null, startPoint: null }
+ */
+function pickQueueBase({ originHead = null, remote = [], local = [], current = null } = {}) {
+  const remoteSet = new Set(list(remote));
+  const localSet = new Set(list(local));
+  let base = null;
+  if (originHead && remoteSet.has(originHead)) base = originHead;
+  if (!base) base = ['main', 'master'].find((n) => remoteSet.has(n)) || null;
+  if (!base) base = ['main', 'master'].find((n) => localSet.has(n)) || null;
+  if (!base && current) base = current;
+  if (!base) return { base: null, startPoint: null };
+  return { base, startPoint: remoteSet.has(base) ? `origin/${base}` : base };
+}
+
 /** The next single phase for step-by-step (D20); null when nothing is left. */
 function nextPhaseCommand(phase) {
   switch (phase) {
@@ -407,5 +480,9 @@ module.exports = {
   queueWorktreeRel,
   nextPhaseCommand,
   startCommand,
-  worktreeRoots
+  worktreeRoots,
+  queueTargets,
+  cleanupRisk,
+  reviewCount,
+  pickQueueBase
 };

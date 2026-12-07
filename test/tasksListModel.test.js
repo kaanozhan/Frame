@@ -226,6 +226,22 @@ test('sort by category is stable on file order inside a section', () => {
   assert.deepEqual(ids(section(m, 'pending').tasks), ['none', 'b1', 'f1', 'f2']);
 });
 
+test('sort by date is newest createdAt first, missing dates last, stable on ties', () => {
+  const tasks = [
+    task('old', 'pending', { createdAt: ago(10) }),
+    task('none', 'pending'),
+    task('new', 'pending', { createdAt: ago(1) }),
+    task('bad', 'pending', { createdAt: 'not a date' }),
+    task('tieA', 'pending', { createdAt: ago(5) }),
+    task('tieB', 'pending', { createdAt: ago(5) }),
+    task('done-old', 'completed', { createdAt: ago(3), completedAt: ago(1) }),
+    task('done-new', 'completed', { createdAt: ago(2), completedAt: ago(1) })
+  ];
+  const m = buildListModel({ tasks, scope: 'all', sortMode: 'date', now: NOW });
+  assert.deepEqual(ids(section(m, 'pending').tasks), ['new', 'tieA', 'tieB', 'old', 'none', 'bad']);
+  assert.deepEqual(ids(section(m, 'completed').tasks), ['done-new', 'done-old']);
+});
+
 test('revealed spec tasks sort with the others in their section', () => {
   const tasks = [
     spec('alpha', '01', 'pending', { priority: 'low' }),

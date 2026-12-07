@@ -238,6 +238,9 @@ const IPC = {
   LEAD_OPEN_TERMINAL_REQUEST: 'lead-open-terminal-request', // main → renderer: { requestId, projectPath, cwd, name, assignment } — open a visible terminal (work-queue)
   LEAD_OPEN_TERMINAL_REPLY: 'lead-open-terminal-reply',     // renderer → main: { requestId, terminalId?, error? }
   LEAD_QUEUE_START: 'lead-queue-start',                     // renderer → main (invoke): { terminalId } → { ok, reason? } — the Chief's Start queue button (work-queue)
+  LEAD_NOTES_GET: 'lead-notes-get',                         // renderer → main (invoke): { projectPath, terminalId? } → boolean — event notes into the Chief (chief-single-point-of-contact)
+  LEAD_NOTES_SET: 'lead-notes-set',                         // renderer → main (invoke): { projectPath, on, terminalId? } → the stored boolean
+  LEAD_ANSWERED: 'lead-answered',                           // main → renderer: { chiefId, projectPath, machine, target, question, answer, serverKey? } — the Chief answered a prompt in full auto (chief-single-point-of-contact)
   LEAD_TERMINAL_OPENED: 'lead-terminal-opened',             // main → renderer: { serverKey } — a server Chief opened a queue terminal; re-adopt (work-queue)            // renderer → main: { requestId, text } — the answer
 
   // Work queue (work-queue spec): one queue per machine, merged for the window
@@ -247,6 +250,7 @@ const IPC = {
   QUEUE_REMOVE: 'queue-remove',                      // renderer → main (invoke): { projectPath, itemId } → { ok, error? }
   QUEUE_REORDER: 'queue-reorder',                    // renderer → main (invoke): { projectPath, ids[] } → { ok, error? }
   QUEUE_SET: 'queue-set',                            // renderer → main (invoke): { projectPath, itemId, action: 'done'|'continue'|'reset'|'flowMode', mode? } → { ok, error? }
+  QUEUE_CLEANUP: 'queue-cleanup',                    // renderer → main (invoke): { projectPath, itemId, force? } → { ok } | { ok:false, confirm, reason, count } | { ok:false, error } (queue-review-and-pr)
   QUEUE_CONFIRM: 'queue-confirm',                    // renderer → main (invoke): { projectPath, confirm: 'ask'|'decide' } → { ok, confirm } — "Before starting" (work-queue)
   QUEUE_PARALLEL: 'queue-parallel',                  // renderer → main (invoke): { projectPath, parallel, serverKey? } → { ok, parallel }
 

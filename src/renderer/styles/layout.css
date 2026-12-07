@@ -30,7 +30,7 @@
   /* The module's drag detent (sidebarResize.js MIN_WIDTH). */
   min-width: 231px;
   max-width: 500px;
-  /* Not a card itself: it groups two — the rail and the panel (see
+  /* Not a card itself: it groups the panel and, while collapsed, the strip (see
      #sidebar-body). The resize handle sits in the gutter past its right
      edge. */
   display: flex;
@@ -39,10 +39,12 @@
   flex-shrink: 0;
 }
 
-/* Collapsed to the rail (sidebarResize.hide): the panel goes, the icon rail
-   stays, VS Code activity-bar style. The inline width is cleared by the
-   module, so the sidebar shrinks to the rail's card. The resize handle stays (without its grip dots) so dragging it out reopens
-   the panel. */
+/* Collapsed (sidebarResize.hide): the panel goes and the strip of workspace
+   squares stays (sidebar-redesign-agent-desk; the icon rail it replaced kept
+   the 2026-09-14 rule — collapse to something, not to nothing). The inline
+   width is cleared by the module, so the sidebar shrinks to the strip. The
+   resize handle stays (without its grip dots) so dragging it out reopens the
+   panel. */
 #sidebar.collapsed {
   width: auto;
   min-width: 0;
@@ -237,9 +239,10 @@ body.sidebar-resizing * {
   min-height: 0;
 }
 
-/* ---- Activity rail + panel ----
-   The sidebar body is split into a thin vertical icon rail (Projects / Files /
-   Changes / GitHub) and the active view's panel, editor-style. */
+/* ---- Sidebar body: one panel card, and the strip while collapsed ----
+   The icon rail retired with sidebar-redesign-agent-desk: the panel holds
+   the whole sidebar (switcher, project rows, workspaces, machines, foot);
+   the strip (sidebar-desk.css) shows only under #sidebar.collapsed. */
 #sidebar-body {
   display: flex;
   flex: 1;
@@ -247,69 +250,12 @@ body.sidebar-resizing * {
   gap: 4px;
 }
 
-/* The rail and the panel are two cards side by side (see #shell). */
-.sidebar-rail,
-.sidebar-panel {
+/* Both are cards on the window's ground (see #shell). */
+.sidebar-panel,
+.sidebar-strip {
   background: var(--bg-secondary);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-card);
-}
-
-.sidebar-rail {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-}
-
-/* Rail buttons are square icons in a column (Projects / Files / Changes /
-   GitHub). The shared chrome — transparent background, cursor, transition —
-   lives here rather than on .sidebar-tab-btn, which carries the tab
-   semantics (view switching, the active state). */
-.sidebar-rail-btn {
-  flex: 0 0 auto;
-  /* 32px target with a 4px inset, leaving the icon 24px. */
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  background: transparent;
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  /* Same treatment as the right-panel strip icons (.lane-rail-strip-btn):
-     secondary at rest, primary on hover — readable in both themes. */
-  color: var(--text-secondary);
-}
-
-.sidebar-rail-btn svg {
-  display: block;
-  width: 24px;
-  height: 24px;
-  /* 24-unit viewBox drawn at 24px, so the stroke renders at 2px. */
-  stroke-width: 2;
-}
-
-.sidebar-rail-btn:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-}
-
-.sidebar-rail-btn.active {
-  color: var(--selected-fg);
-  background: var(--selected-bg);
-  border-bottom: none;
-}
-
-/* Foot of the rail (Plugins, Feedback, then Frame Settings): the first of
-   the group carries this and pushes all three to the bottom, set apart from
-   the view tabs above — they open modals rather than switching views. */
-.sidebar-rail-btn-foot {
-  margin-top: auto;
 }
 
 .sidebar-panel {

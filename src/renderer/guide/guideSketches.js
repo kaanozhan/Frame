@@ -117,12 +117,13 @@ const KINDS = {
 
   /**
    * The whole window. Regions: sidebar-switcher, header-agent, header-start,
-   * header-theme, rail-views, rail-foot, rail-guide, sidebar-nav, center,
-   * dock, statusbar-left, statusbar-right.
+   * header-theme, sidebar-nav, sidebar-desk, sidebar-foot, foot-settings,
+   * foot-help, center, dock, statusbar-left, statusbar-right. The sidebar is
+   * one column with no icon rail (sidebar-redesign-agent-desk).
    */
   shell(focused) {
-    const railBtn = (data, name) => region(name, focused, 'gs-rail-btn', icon(data, 12));
     const navRow = (text, extra = '') => `<div class="gs-nav-row">${bar(0, 'gs-nav-icon')}${label(text)}${extra}</div>`;
+    const footBtn = (data, text, name) => region(name, focused, 'gs-nav-row gs-foot-btn', `${icon(data, 10)}${label(text)}`);
 
     const header = `
       <div class="gs-shell-header">
@@ -134,30 +135,14 @@ const KINDS = {
         </div>
       </div>`;
 
-    const rail = `
-      <div class="gs-rail">
-        ${region('rail-views', focused, 'gs-rail-group', `
-          <span class="gs-rail-icon gs-rail-active">${icon(Package, 12)}</span>
-          <span class="gs-rail-icon">${icon(Files, 12)}</span>
-          <span class="gs-rail-icon">${icon(FilePlus2, 12)}</span>
-          <span class="gs-rail-icon">${icon(Github, 12)}</span>`)}
-        <div class="gs-rail-spacer"></div>
-        ${region('rail-foot', focused, 'gs-rail-group', `
-          ${railBtn(Plug, 'rail-plugins')}
-          ${railBtn(MessageSquarePlus, 'rail-feedback')}
-          ${railBtn(Settings, 'rail-settings')}
-          ${railBtn(CircleHelp, 'rail-guide')}`)}
-      </div>`;
-
     const sidebar = region('sidebar-nav', focused, 'gs-sidebar', `
       ${region('sidebar-switcher', focused, 'gs-switcher', `${label('my-project')}${icon(ChevronDown, 10)}`)}
-      <div class="gs-nav-group">${label('WORK', 'gs-eyebrow')}</div>
-      ${navRow('Terminals')}
-      <div class="gs-nav-group">${label('CONTEXT', 'gs-eyebrow')}</div>
-      ${navRow('Specs')}
-      ${navRow('Tasks')}
-      ${navRow('Sessions')}
-      <div class="gs-nav-foot">${navRow('Project Settings')}</div>`);
+      ${navRow('Needs you', chip('1', { dot: 'warn', cls: 'gs-chip-tiny' }))}
+      ${navRow('Chief')}
+      ${navRow('Queue')}
+      ${navRow('Specs · Tasks · Sessions · GitHub')}
+      ${region('sidebar-desk', focused, 'gs-nav-group', `${label('WORKSPACES', 'gs-eyebrow')}${navRow('Project folder')}`)}
+      ${region('sidebar-foot', focused, 'gs-nav-foot', `${footBtn(Settings, 'Settings', 'foot-settings')}${footBtn(CircleHelp, 'Help', 'foot-help')}`)}`);
 
     const center = region('center', focused, 'gs-center', `
       <div class="gs-grid gs-grid-2">
@@ -178,7 +163,6 @@ const KINDS = {
     return frame('shell', focused, `
       ${header}
       <div class="gs-shell-body">
-        ${rail}
         ${sidebar}
         <div class="gs-shell-main">${center}${dock}</div>
       </div>
@@ -516,34 +500,35 @@ const KINDS = {
    * server, add-server, servers.
    */
   workspaces(focused) {
-    const row = (name, { current, dot } = {}) => `<div class="gs-proj-row${current ? ' gs-proj-current' : ''}"><span class="gs-dot gs-dot-${dot || 'idle'}"></span>${label(name)}${current ? icon(Check, 10) : ''}</div>`;
-    const serverHead = (host) => `<div class="gs-ws-server">${icon(Server, 9)}${label(host, 'gs-dim')}<span class="gs-ws-rule"></span></div>`;
+    // The desk (sidebar-redesign-agent-desk): rows are workspaces, named by
+    // their color square and name with the branch under them, grouped by
+    // status. Regions: new, local, remote, server, add-server, servers.
+    const row = (name, branch, { current, dot, host } = {}) => `<div class="gs-proj-row${current ? ' gs-proj-current' : ''}"><span class="gs-dot gs-dot-${dot || 'idle'}"></span>${label(name)}${label(`⎇ ${branch}`, 'gs-dim')}${host ? label(host, 'gs-dim gs-ws-state') : ''}</div>`;
+    const group = (text) => `<div class="gs-ws-server">${label(text, 'gs-dim')}<span class="gs-ws-rule"></span></div>`;
     const serverRow = (host, state, dot) => `<div class="gs-proj-row"><span class="gs-dot gs-dot-${dot}"></span>${label(host)}${label(state, 'gs-dim gs-ws-state')}</div>`;
     return frame('workspaces', focused, `
       <div class="gs-multi">
         <div class="gs-multi-switcher">
-          <div class="gs-switcher gs-switcher-open">${label('Workspace', 'gs-dim')}${label('main')}${icon(ChevronDown, 10)}</div>
+          <div class="gs-switcher">${label('my-project')}${icon(ChevronDown, 10)}${region('new', focused, 'gs-ws-new', label('+'))}</div>
           <div class="gs-proj-menu">
-            ${region('new', focused, 'gs-ws-new', label('+ New workspace'))}
-            <div class="gs-ws-sep"></div>
-            ${region('local', focused, 'gs-ws-group', `
-              ${label('LOCAL', 'gs-eyebrow')}
-              ${row('main', { current: true })}
-              ${row('ws/violet', { dot: 'accent' })}`)}
-            <div class="gs-ws-sep"></div>
+            ${label('WORKSPACES', 'gs-eyebrow')}
             ${region('remote', focused, 'gs-ws-group', `
-              ${label('REMOTE', 'gs-eyebrow')}
-              ${region('server', focused, 'gs-ws-group', `${serverHead('devbox')}${row('ws/teal', { dot: 'err' })}`)}
-              ${serverHead('gpu-box')}`)}
-            ${region('add-server', focused, 'gs-ws-add', label('+ Add server…', 'gs-dim'))}
+              ${group('Needs you')}
+              ${region('server', focused, 'gs-ws-group', row('teal', 'ws/teal', { dot: 'warn', host: 'devbox' }))}`)}
+            ${region('local', focused, 'gs-ws-group', `
+              ${group('Working')}
+              ${row('violet', 'ws/violet', { dot: 'accent' })}
+              ${group('Idle')}
+              ${row('Project folder', 'main', { current: true })}`)}
+            ${region('add-server', focused, 'gs-ws-add', label('+ Add server', 'gs-dim'))}
           </div>
         </div>
         ${region('servers', focused, 'gs-multi-others', `
           <div class="gs-proj-pop">
-            ${label('SERVERS', 'gs-eyebrow')}
+            ${label('MACHINES', 'gs-eyebrow')}
+            ${serverRow('This Mac', '', 'ok')}
             ${serverRow('devbox', 'Connected', 'ok')}
             ${serverRow('gpu-box', 'Reconnecting…', 'warn')}
-            <div class="gs-ws-add-field">${label('myserver or me@host', 'gs-dim')}${chip('Add', { cls: 'gs-chip-tiny' })}</div>
           </div>`)}
       </div>`);
   },

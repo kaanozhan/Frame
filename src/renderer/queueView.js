@@ -54,6 +54,8 @@ function escapeHtml(s) {
 function init() {
   if (initialized) return;
   initialized = true;
+  // The PR flow's row state (dirty, ahead, PR, checks) arrives on its own push.
+  try { require('./workspacePr').onChange(() => { if (mounted) render(); }); } catch (_) { /* not loaded */ }
   ipcRenderer.on(IPC.QUEUE_DATA, (event, data) => {
     if (!data || data.projectPath !== state.getProjectPath()) return;
     apply(data);
@@ -67,7 +69,26 @@ function init() {
   if (state.getProjectPath()) load();
 }
 
+// One notice when an item reaches review (queue-review-and-pr D11). The
+// first payload of a project only sets the baseline: nothing is announced
+// for items that were already in review.
+let lastStates = { projectPath: null, byId: null };
+
+function announceReview(data) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  const prev = lastStates.projectPath === data.projectPath ? lastStates.byId : null;
+  if (prev) {
+    for (const it of items) {
+      if (it.state === 'review' && prev.get(it.id) && prev.get(it.id) !== 'review') {
+        notify.info(`"${it.title || it.ref}" is ready for review — open the Queue to review it or open a PR.`);
+      }
+    }
+  }
+  lastStates = { projectPath: data.projectPath, byId: new Map(items.map((it) => [it.id, it.state])) };
+}
+
 function apply(data) {
+  announceReview(data);
   payload = {
     projectPath: data.projectPath,
     items: Array.isArray(data.items) ? data.items : [],
@@ -101,6 +122,11 @@ function emit() {
 function onChange(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+/** Items waiting in review: the sidebar's and the Chief's "n review". */
+function reviewCount() {
+  return payload.items.filter((it) => it.state === 'review').length;
 }
 
 /** Items not done: the sidebar count. */
@@ -202,6 +228,24 @@ function openSource(item) {
     host.showSpecs();
     setTimeout(() => { try { require('./specsDashboard').openSpec(item.ref); } catch (_) { /* gone */ } }, 0);
   }
+}
+
+/** Remove a finished item's worktree and branch; asks first when work would be lost. */
+async function cleanupItem(item, force = false) {
+  const projectPath = state.getProjectPath();
+  if (!projectPath) return;
+  let res;
+  try { res = await ipcRenderer.invoke(IPC.QUEUE_CLEANUP, { projectPath, itemId: item.id, force }); } catch (err) { res = { ok: false, error: err.message }; }
+  if (res && res.confirm && !force) {
+    const what = res.reason === 'uncommitted'
+      ? `${res.count} uncommitted change${res.count === 1 ? '' : 's'}`
+      : `${res.count} commit${res.count === 1 ? '' : 's'} that ${res.count === 1 ? 'is' : 'are'} neither merged nor pushed`;
+    const branch = item.worktree && item.worktree.branch ? ` (${item.worktree.branch})` : '';
+    if (window.confirm(`"${item.title}"${branch} has ${what}. Clean up deletes its worktree and branch, and that work is lost. Delete anyway?`)) return cleanupItem(item, true);
+    return;
+  }
+  if (res && res.ok) notify.success(`Cleaned up ${item.worktree && item.worktree.branch ? item.worktree.branch : item.title}`);
+  else notify.error((res && res.error) || 'Could not clean it up');
 }
 
 function openTerminal(item) {
@@ -334,6 +378,53 @@ function renderEmpty() {
     </div>`;
 }
 
+// ─── Review and PRs (queue-review-and-pr) ─────────────────────
+// A finished item's worktree is reviewed and shipped with the workspace PR
+// flow (workspacePr), under the queue:<key> id main gives it. Frame — never
+// the agent — pushes and opens the PR, on the user's click.
+
+const PR_ACTIONS = ['pr:review', 'pr:create', 'pr:fix', 'pr:merge', 'pr:open'];
+const SHIP_STATES = new Set(['review', 'done']);
+
+/** The PR-flow target of an item with a worktree, in workspacePr's `ws` shape; null without one. */
+function targetOf(it) {
+  if (!it || !it.worktree || !it.worktree.path) return null;
+  const key = (String(it.worktree.path).split(/[\\/]/).pop() || '').replace(/^queue-/, '');
+  if (!key) return null;
+  return {
+    id: `queue:${key}`,
+    name: it.worktree.branch || key,
+    path: it.worktree.path,
+    branch: it.worktree.branch || null,
+    base: it.worktree.base || null,
+    queue: true,
+    terminalId: it.terminalId || null,
+    location: it.location === 'server' ? 'server' : 'local',
+    ...(it.location === 'server' ? { serverKey: it.serverKey, host: it.host, offline: !!it.offline } : {})
+  };
+}
+
+function workspacePr() {
+  return require('./workspacePr');
+}
+
+/** The PR-flow buttons a finished item offers (review; then the PR's own steps). */
+function prActionsFor(it) {
+  const t = targetOf(it);
+  if (!t || it.state === 'running') return [];
+  let items = [];
+  try { items = workspacePr().menuItems(t); } catch (_) { items = []; }
+  return items
+    .filter((m) => PR_ACTIONS.includes(m.id) && (m.id === 'pr:review' || SHIP_STATES.has(it.state)))
+    .map((m) => ({ ...m, label: m.label.replace(/…$/, '').replace('Create Pull Request', 'Open PR').replace('Review Changes', 'Review changes') }));
+}
+
+function prBadgesHtml(it) {
+  const t = targetOf(it);
+  if (!t) return '';
+  try { return workspacePr().rowBadgesHtml(t); } catch (_) { return ''; }
+}
+
 function actionsFor(it) {
   if (it.offline) return [];
   const a = [];
@@ -341,6 +432,8 @@ function actionsFor(it) {
   if (it.state === 'needs-you') a.push(['continue', 'Continue', true]);
   if (['failed', 'interrupted', 'needs-you', 'review', 'done'].includes(it.state)) a.push(['reset', 'Reset']);
   if (it.terminalId) a.push(['terminal', 'Open terminal']);
+  // Clean up a finished item's worktree and branch (queue-review-and-pr).
+  if (it.worktree && ['done', 'failed'].includes(it.state)) a.push(['cleanup', 'Clean up', it.state === 'done']);
   if (it.state !== 'missing') a.push(['source', it.kind === 'spec' ? 'Open spec' : 'Open task']);
   if (it.state !== 'running') a.push(['remove', 'Remove']);
   return a;
@@ -354,9 +447,12 @@ function renderRow(it, i) {
   const mode = it.kind === 'spec' ? renderMode(it) : '';
   const meta = [];
   if (it.worktree && it.worktree.branch) meta.push(`<span class="queue-meta-branch" title="${escapeHtml(it.worktree.path || '')}">⎇ ${escapeHtml(it.worktree.branch)}</span>`);
+  const badges = prBadgesHtml(it);
+  if (badges) meta.push(badges);
   if (it.note) meta.push(`<span class="queue-meta-note">${escapeHtml(it.note)}</span>`);
   if (st === 'missing') meta.push(`<span class="queue-meta-note">Its ${it.kind} no longer exists.</span>`);
-  const actions = actionsFor(it).map(([act, label, primary]) => `<button type="button" class="queue-act${primary ? ' primary' : ''}" data-act="${act}">${label}</button>`).join('');
+  const prActs = prActionsFor(it).map((m) => `<button type="button" class="queue-act pr" data-pr="${escapeHtml(m.id)}"${m.disabled ? ' disabled' : ''} title="${escapeHtml(m.title || '')}">${escapeHtml(m.label)}</button>`).join('');
+  const actions = prActs + actionsFor(it).map(([act, label, primary]) => `<button type="button" class="queue-act${primary ? ' primary' : ''}" data-act="${act}">${label}</button>`).join('');
   return `
     <li class="queue-row state-${st}${it.offline ? ' offline' : ''}" data-id="${escapeHtml(it.id)}" data-home="${escapeHtml(it.location === 'server' ? it.serverKey : 'mac')}" draggable="${draggable}">
       <span class="queue-grip" aria-hidden="true">${draggable ? '⋮⋮' : ''}</span>
@@ -388,6 +484,14 @@ function itemOf(el) {
 }
 
 function onClick(e) {
+  const prBtn = e.target.closest('[data-pr]');
+  if (prBtn) {
+    if (prBtn.disabled) return;
+    const it = itemOf(prBtn);
+    const t = it && targetOf(it);
+    if (t) workspacePr().runAction(prBtn.dataset.pr, t);
+    return;
+  }
   const conf = e.target.closest('[data-confirm]');
   if (conf) {
     if (conf.dataset.confirm !== payload.confirm) {
@@ -408,6 +512,7 @@ function onClick(e) {
     case 'remove': removeItem(it.id); break;
     case 'source': openSource(it); break;
     case 'terminal': openTerminal(it); break;
+    case 'cleanup': cleanupItem(it); break;
     case 'mode': if (btn.dataset.mode !== it.flowMode) setItem(it.id, 'flowMode', btn.dataset.mode); break;
     default: break;
   }
@@ -479,6 +584,7 @@ module.exports = {
   isInlineMounted: () => mounted,
   onChange,
   count,
+  reviewCount,
   items,
   current,
   isQueued,

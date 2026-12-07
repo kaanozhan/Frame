@@ -126,7 +126,7 @@ function decorate(terminalId, projectPath, host = null) {
   if (chiefs.has(terminalId)) return;
   const instance = manager.getTerminal(terminalId);
   if (!instance) return;
-  const c = { projectPath, host, running: false, seenAgent: false, mode: 'user-guided', pending: [], els: {} };
+  const c = { projectPath, host, running: false, seenAgent: false, mode: 'user-guided', notes: true, pending: [], els: {} };
   chiefs.set(terminalId, c);
 
   const root = instance.element;
@@ -148,11 +148,23 @@ function decorate(terminalId, projectPath, host = null) {
     </div>`;
   root.appendChild(overlay);
 
+  // Top-right row while the session runs: mode chip, notes chip, queue bar.
+  const topbar = document.createElement('div');
+  topbar.className = 'chief-topbar';
+  root.appendChild(topbar);
+
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = 'chief-mode-chip';
   chip.title = 'Send mode — click to switch';
-  root.appendChild(chip);
+  topbar.appendChild(chip);
+
+  // Event notes (chief-single-point-of-contact T07): Frame tells the Chief
+  // when an agent finishes, waits on you, exits or closes.
+  const notesChip = document.createElement('button');
+  notesChip.type = 'button';
+  notesChip.className = 'chief-mode-chip chief-notes-chip';
+  topbar.appendChild(notesChip);
 
   const cards = document.createElement('div');
   cards.className = 'chief-approvals';
@@ -162,16 +174,18 @@ function decorate(terminalId, projectPath, host = null) {
   queueBar.className = 'chief-queue';
   queueBar.hidden = true;
   queueBar.innerHTML = `
+    <button type="button" class="chief-queue-review" title="Finished items waiting for your review — open the Queue"></button>
     <button type="button" class="chief-queue-start" title="Let the Chief work this machine's queue: each item in its own worktree and terminal"></button>
     <span class="chief-queue-par" title="How many items run at once (the terminal limit is 9)">
       <button type="button" class="chief-queue-step" data-step="-1" aria-label="Fewer at once">−</button>
       <span class="chief-queue-n"></span>
       <button type="button" class="chief-queue-step" data-step="1" aria-label="More at once">+</button>
     </span>`;
-  root.appendChild(queueBar);
+  topbar.appendChild(queueBar);
 
-  c.els = { overlay, chip, cards, queueBar };
+  c.els = { overlay, chip, notesChip, cards, queueBar };
   queueBar.querySelector('.chief-queue-start').addEventListener('click', (e) => { e.stopPropagation(); startQueueOn(terminalId); });
+  queueBar.querySelector('.chief-queue-review').addEventListener('click', (e) => { e.stopPropagation(); if (ui && ui.showQueue) ui.showQueue(); });
   queueBar.querySelectorAll('.chief-queue-step').forEach((b) => b.addEventListener('click', (e) => {
     e.stopPropagation();
     stepParallel(terminalId, Number(b.dataset.step));
@@ -185,12 +199,17 @@ function decorate(terminalId, projectPath, host = null) {
     e.stopPropagation();
     setMode(terminalId, c.mode === 'full-auto' ? 'user-guided' : 'full-auto');
   });
+  notesChip.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setNotes(terminalId, !c.notes);
+  });
   overlay.querySelector('.chief-start').addEventListener('click', (e) => {
     e.stopPropagation();
     start(terminalId);
   });
 
   ipcRenderer.invoke(IPC.LEAD_MODE_GET, { projectPath, terminalId }).then((mode) => { c.mode = mode || 'user-guided'; render(terminalId); }).catch(() => render(terminalId));
+  ipcRenderer.invoke(IPC.LEAD_NOTES_GET, { projectPath, terminalId }).then((on) => { c.notes = on !== false; render(terminalId); }).catch(() => {});
   render(terminalId);
   refreshPending(projectPath);
 }
@@ -206,9 +225,15 @@ async function refreshPending(projectPath) {
 function render(terminalId) {
   const c = chiefs.get(terminalId);
   if (!c) return;
-  const { overlay, chip } = c.els;
+  const { overlay, chip, notesChip } = c.els;
   overlay.hidden = c.running;
   chip.hidden = !c.running;
+  notesChip.hidden = !c.running;
+  notesChip.textContent = c.notes ? 'Notes on' : 'Notes off';
+  notesChip.classList.toggle('off', !c.notes);
+  notesChip.title = c.notes
+    ? 'Frame tells the Chief when an agent finishes, waits on you, exits or closes — click to turn off'
+    : 'The Chief hears about agents only when it looks — click to turn notes on';
   overlay.querySelectorAll('.chief-mode').forEach((b) => {
     const on = b.dataset.mode === c.mode;
     b.classList.toggle('selected', on);
@@ -242,9 +267,15 @@ function renderQueueBar(terminalId) {
   const { items, parallel } = queueFor(terminalId);
   const open = items.filter((it) => ['queued', 'interrupted', 'running'].includes(it.state));
   const running = items.filter((it) => it.state === 'running').length;
+  const review = items.filter((it) => it.state === 'review').length;
   const bar = c.els.queueBar;
-  bar.hidden = !c.running || open.length === 0;
+  bar.hidden = !c.running || (open.length === 0 && review === 0);
+  const rev = bar.querySelector('.chief-queue-review');
+  rev.hidden = review === 0;
+  rev.textContent = `${review} review`;
+  bar.querySelector('.chief-queue-par').hidden = open.length === 0;
   const btn = bar.querySelector('.chief-queue-start');
+  btn.hidden = open.length === 0;
   btn.textContent = running ? `Queue running · ${running}/${open.length}` : `Start queue · ${open.length}`;
   btn.classList.toggle('running', running > 0);
   bar.querySelector('.chief-queue-n').textContent = String(parallel);
@@ -272,6 +303,15 @@ function startQueue(projectPath = state.getProjectPath && state.getProjectPath()
   const id = chiefAt(projectPath, selectedLocation(projectPath));
   if (!id) { notify.info('Open the Chief first (sidebar → Chief).'); return; }
   startQueueOn(id);
+}
+
+async function setNotes(terminalId, on) {
+  const c = chiefs.get(terminalId);
+  if (!c) return;
+  try {
+    c.notes = (await ipcRenderer.invoke(IPC.LEAD_NOTES_SET, { projectPath: c.projectPath, on, terminalId })) !== false;
+  } catch (_) { /* keep the old one */ }
+  render(terminalId);
 }
 
 async function setMode(terminalId, mode) {
@@ -319,14 +359,27 @@ function stopped(terminalId) {
 function approvalTitle(rec) {
   const target = rec.target && manager.getTerminal(rec.target);
   const name = target ? (target.state.customName || target.state.name) : null;
-  if (!name || rec.action !== 'terminal_send') return rec.summary || 'Chief wants to act';
+  if (!name || (rec.action !== 'terminal_send' && rec.action !== 'terminal_answer')) return rec.summary || 'Chief wants to act';
   const ws = rec.payload && rec.payload.workspace && rec.payload.workspace !== 'main' ? ` (${rec.payload.workspace})` : '';
-  return `Send to ${name}${ws}`;
+  // An answer to an agent's prompt (chief-single-point-of-contact T10).
+  if (rec.action === 'terminal_answer') return `Answer ${name}${ws}${rec.payload && rec.payload.lasting ? ' — a lasting permission' : ''}`;
+  // A plain shell runs the text as a command (T02).
+  return `Send to ${name}${ws}${rec.payload && rec.payload.shell ? ' — runs as a shell command' : ''}`;
+}
+
+/** The name the user sees for a terminal, else its id. */
+function terminalLabel(id) {
+  const t = id && manager.getTerminal(id);
+  return t ? (t.state.customName || t.state.name || id) : (id || 'a terminal');
 }
 
 /** One line on what a non-message action will do (a queue start: its worktree and terminal). */
 function approvalDetail(rec) {
   const p = rec.payload || {};
+  if (rec.action === 'task_delegate') {
+    // The task the Chief wrote, as the agent will get it (chief-single-point-of-contact T11).
+    return `${p.title || ''}\n\n${p.description || ''}\n\nDone when: ${p.acceptanceCriteria || ''}\n\nNew task · own worktree · opens a terminal`;
+  }
   if (rec.action === 'queue_start') {
     const mode = p.kind === 'spec' ? (p.flowMode === 'step-by-step' ? ' · next phase only' : ' · full auto') : '';
     return `${p.kind === 'spec' ? 'Spec' : 'Task'}: ${p.title || p.ref || ''}${mode}\nWorktree: ${p.worktree || 'a new one'} · opens a terminal`;
@@ -343,29 +396,50 @@ function renderCards(terminalId) {
     const text = rec.payload && typeof rec.payload.text === 'string' ? rec.payload.text : '';
     const card = document.createElement('div');
     card.className = 'chief-approval';
-    // Only a message can be edited; any other action (a queue start) shows what it will do.
+    // Only a message can be edited; an answer offers the prompt's options with
+    // the Chief's pick selected (T10); any other action (a queue start) shows what it will do.
     const editable = rec.action === 'terminal_send';
+    const answer = rec.action === 'terminal_answer' && rec.payload && Array.isArray(rec.payload.options);
+    const proposed = answer ? Number(rec.payload.choice) : null;
+    const group = `chief-answer-${rec.id}`;
     card.innerHTML = `
       <div class="chief-approval-head">${escapeHtml(approvalTitle(rec))}</div>
       ${editable
         ? `<textarea class="chief-approval-text" rows="${Math.min(8, Math.max(2, text.split('\n').length))}" spellcheck="false">${escapeHtml(text)}</textarea>`
-        : `<div class="chief-approval-detail">${escapeHtml(approvalDetail(rec))}</div>`}
+        : answer
+          ? `<div class="chief-approval-detail chief-answer-question">${escapeHtml(rec.payload.question || '')}</div>
+             <div class="chief-answer-options" role="radiogroup" aria-label="Answer">
+               ${rec.payload.options.map((o) => `<label class="chief-answer-option${o.n === proposed ? ' proposed' : ''}">
+                 <input type="radio" name="${escapeHtml(group)}" value="${o.n}"${o.n === proposed ? ' checked' : ''}${/^Type something\.?$/i.test(o.label) ? ' disabled' : ''}>
+                 <span class="chief-answer-label">${o.n}. ${escapeHtml(o.label)}${o.detail ? ` <span class="chief-answer-detail">${escapeHtml(o.detail)}</span>` : ''}</span>
+                 ${o.n === proposed ? '<span class="chief-answer-tag">Chief</span>' : ''}
+               </label>`).join('')}
+             </div>`
+          : `<div class="chief-approval-detail">${escapeHtml(approvalDetail(rec))}</div>`}
       <div class="chief-approval-actions">
         <button type="button" class="chief-approve">Approve</button>
         <button type="button" class="chief-reject">Reject</button>
       </div>`;
     const area = card.querySelector('textarea');
     const decide = async (decision) => {
-      const edited = !!area && decision === 'approved' && area.value !== text;
+      let edited = !!area && decision === 'approved' && area.value !== text;
+      let editedText = edited ? area.value : null;
+      if (answer && decision === 'approved') {
+        const picked = card.querySelector(`input[name="${group}"]:checked`);
+        const n = picked ? Number(picked.value) : proposed;
+        if (n !== proposed) { edited = true; editedText = String(n); }
+      }
       card.classList.add('deciding');
       try {
-        await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: rec.id, decision: edited ? 'edited' : decision, text: edited ? area.value : null, serverKey: rec.serverKey || null });
+        await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: rec.id, decision: edited ? 'edited' : decision, text: edited ? editedText : null, serverKey: rec.serverKey || null });
       } catch (err) {
         notify.error(`Could not record the decision: ${err.message}`);
         card.classList.remove('deciding');
       }
     };
     if (area) area.addEventListener('keydown', (e) => e.stopPropagation()); // typing here is not typing into the terminal
+    const opts = card.querySelector('.chief-answer-options');
+    if (opts) ['click', 'keydown', 'mousedown'].forEach((ev) => opts.addEventListener(ev, (e) => e.stopPropagation())); // choosing here is not clicking into the terminal
     card.querySelector('.chief-approve').addEventListener('click', (e) => { e.stopPropagation(); decide('approved'); });
     card.querySelector('.chief-reject').addEventListener('click', (e) => { e.stopPropagation(); decide('rejected'); });
     cards.appendChild(card);
@@ -429,12 +503,52 @@ function chiefSummary(id) {
   return { running: !!(c && c.running), pending: c ? c.pending.length : 0 };
 }
 
+// What the sidebar's Needs you reads (sidebar-redesign-agent-desk D13): the
+// approval cards waiting across this project's Chiefs, every machine, and a
+// change signal. renderNav runs on every Chief state change, so it emits.
+const listeners = new Set();
+
+function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+function emitChange() {
+  for (const fn of listeners) {
+    try { fn(); } catch (err) { console.error('chiefLane: listener failed', err); }
+  }
+}
+
+/** Approval cards waiting across `projectPath`'s Chiefs, on every machine. */
+function pendingCount(projectPath) {
+  let n = 0;
+  for (const c of chiefs.values()) if (c.projectPath === projectPath) n += c.pending.length;
+  return n;
+}
+
+/** Open the first Chief with approvals waiting, else the one at the remembered machine. */
+function openPending(projectPath) {
+  for (const [id, c] of chiefs) {
+    if (c.projectPath === projectPath && c.pending.length) {
+      return openChief(projectPath, isServerId(id) ? serverKeyOf(id) : 'local');
+    }
+  }
+  return openChief(projectPath, selectedLocation(projectPath));
+}
+
+/**
+ * The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not
+ * a selector — clicking it shows the Chief on its machine; the chevron
+ * beside it is the menu of where it runs (this Mac, then every connected
+ * server that holds the project's workspaces).
+ */
 function renderNav() {
   const wrap = document.getElementById('chief-nav-wrap');
   if (!wrap || !manager) return;
   const projectPath = state.getProjectPath && state.getProjectPath();
   if (!projectPath) {
     wrap.hidden = true;
+    emitChange();
     return;
   }
   wrap.hidden = false;
@@ -445,14 +559,16 @@ function renderNav() {
   const totalPending = locs.reduce((n, l) => n + chiefSummary(chiefAt(projectPath, l.key)).pending, 0);
 
   wrap.innerHTML = `
-    <button type="button" class="sidebar-current-project chief-nav-btn" tabindex="-1" aria-haspopup="true" aria-expanded="${navMenuOpen}" title="Open the Chief — choose where it runs">
-      <span class="chief-nav-icon">${CHIEF_ICON}</span>
-      <span class="sidebar-current-project-label">Chief</span>
-      <span class="sidebar-current-project-name">${escapeHtml(selLoc.label)}</span>
-      <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
-      ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
-      ${CARET}
-    </button>
+    <div class="desk-row chief-row">
+      <button type="button" class="desk-row-btn chief-open-btn" tabindex="-1" title="Open the Chief on ${escapeHtml(selLoc.label)} — it watches this project's terminals and works the Queue">
+        <span class="desk-row-icon chief-nav-icon">${CHIEF_ICON}</span>
+        <span class="desk-row-label">Chief</span>
+        <span class="desk-row-note">on ${escapeHtml(selLoc.label)}</span>
+        <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
+        ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
+      </button>
+      <button type="button" class="desk-row-more chief-loc-btn" tabindex="-1" aria-haspopup="menu" aria-expanded="${navMenuOpen}" aria-label="Where the Chief runs" title="Where the Chief runs">${CARET}</button>
+    </div>
     <div class="sidebar-project-menu chief-nav-menu" role="menu"${navMenuOpen ? '' : ' hidden'}>
       ${locs.map((l) => {
         const ls = chiefSummary(chiefAt(projectPath, l.key));
@@ -466,7 +582,12 @@ function renderNav() {
       ${navTargets.length ? '' : '<div class="chief-nav-hint">Connect a server that holds this project\'s workspaces to run a Chief there.</div>'}
     </div>`;
 
-  wrap.querySelector('.chief-nav-btn').addEventListener('click', (e) => {
+  wrap.querySelector('.chief-open-btn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    navMenuOpen = false;
+    openChief(projectPath, sel);
+  });
+  wrap.querySelector('.chief-loc-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     navMenuOpen = !navMenuOpen;
     if (navMenuOpen) refreshTargets(projectPath);
@@ -477,6 +598,7 @@ function renderNav() {
     navMenuOpen = false;
     openChief(projectPath, b.dataset.loc);
   }));
+  emitChange();
 }
 
 async function refreshTargets(projectPath) {
@@ -585,8 +707,15 @@ function init(multiTerminalUI) {
 
   ipcRenderer.on(IPC.LEAD_APPROVALS, (event, payload) => onApprovals(payload));
 
+  // A full-auto answer to an agent's prompt: the user sees what was chosen (chief-single-point-of-contact T10).
+  ipcRenderer.on(IPC.LEAD_ANSWERED, (event, p = {}) => {
+    const question = String(p.question || '').split('\n').filter(Boolean).pop() || 'a prompt';
+    const where = p.serverKey ? ` on ${(chiefs.get(p.chiefId) || {}).host || 'a server'}` : '';
+    notify.info(`Chief answered ${terminalLabel(p.target)}${where}: ${question} → ${p.answer}`);
+  });
+
   // The queue bar follows the queue (work-queue T12).
   require('./queueView').onChange(() => { for (const id of chiefs.keys()) renderQueueBar(id); });
 }
 
-module.exports = { init, ensure, openChief, startQueue, _chiefs: chiefs };
+module.exports = { init, ensure, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };

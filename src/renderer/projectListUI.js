@@ -230,6 +230,7 @@ function setupIPC() {
   queueView.init();
   queueView.onChange(() => {
     navQueueCount = queueView.count();
+    navQueueReview = queueView.reviewCount();
     refreshProjectNav();
   });
 }
@@ -288,179 +289,147 @@ function getProjects() {
   return [...projects];
 }
 
-// ─── Project nav (terminals-view spec) ─────────────────────
-// A prototype-style nav block under the selected project. One row per
-// project destination; counts ride existing data pushes.
+// ─── Project rows (sidebar-redesign-agent-desk) ─────────────
+// What belongs to the whole project, under the switcher: the Queue row, then
+// Specs · Tasks · Sessions · GitHub as tiles. Needs you and the Chief sit
+// above them in their own slots (needsYou.js, chiefLane.js). The Work /
+// Context groups this replaced (sidebar-nav-groups) are gone; their
+// Terminals row came back as the first row, and Project settings is a
+// visible row under the tiles (user review). Counts ride the existing data
+// pushes.
+//
+// `open` receives the multiTerminalUI instance. `surfaces` are the
+// getActiveSurface() values that light the row.
 
 let projectNavEl = null;
 let navSpecsCount = 0;
 let navTasksCount = 0;
 let navQueueCount = 0;
+let navQueueReview = 0; // items waiting in review (queue-review-and-pr)
 
-// Project destinations, grouped (sidebar-nav-groups spec): Work is where
-// you act, Context is what the project knows about itself. The read-only
-// surfaces — Decisions, Structure, Prompts, Activity — and Feedback left for
-// the dock (status bar, View menu, palette), and GitHub for the icon rail,
-// so the Frame group retired with its rows (dock-panel-readonly-views spec).
-// The Work group's Claude row retired too: its Sessions tab is the Sessions
-// row under Context — a session list is project history, like Specs and
-// Tasks — and its Plugins tab is a modal behind its own button at the foot
-// of the rail, above Feedback.
-// `open` receives the multiTerminalUI instance. `surfaces` are the
-// getActiveSurface() values that light the row.
-const PROJECT_NAV_GROUPS = [
-  {
-    key: 'work',
-    label: 'Work',
-    items: [
-      { view: 'terminals', icon: '›_', label: 'Terminals', open: ui => ui.showTerminals(), surfaces: ['terminals'] },
-      // The work queue (work-queue spec): tasks and specs waiting for the
-      // Chief. Also a drop target for task tiles and spec cards.
-      { view: 'queue', icon: '⇶', label: 'Queue', count: true, open: ui => ui.showQueue(), surfaces: ['queue'] }
-      // Orchestration is hidden from navigation for now — new users landed on
-      // it first, and it is not where Frame's value is. The feature and its
-      // palette command (orchestrator.open) stay; restore this row to re-expose it:
-      // { view: 'orchestrator', icon: '⚙', label: 'Orchestration', beta: true, open: () => require('./orchestrator').open(), surfaces: ['section:orchestrator'] }
-    ]
-  },
-  {
-    key: 'context',
-    label: 'Context',
-    items: [
-      { view: 'specs', icon: '≡', label: 'Specs', count: true, open: ui => ui.showSpecs(), surfaces: ['specs', 'section:spec'] },
-      { view: 'tasks', icon: '✓', label: 'Tasks', count: true, open: ui => ui.showTasksBoard(), surfaces: ['tasks', 'section:task'] },
-      { view: 'sessions', icon: '↺', label: 'Sessions', open: ui => ui.showPanel('sessions'), surfaces: ['panel:sessions'] },
-      // Frame Cloud briefs, read-only (frame-cloud-briefs-read-only spec).
-      // Rendered only while the open folder is connected to a cloud project:
-      // no count, no teaser, no Connect hint. Its key is `cloud-briefs`, not
-      // `briefs` — local briefs (brief-capture-and-shaping) own that one.
-      {
-        view: 'cloud-briefs', icon: '◇', label: 'Briefs',
-        open: ui => ui.showPanel('cloudBriefs'), surfaces: ['panel:cloudBriefs'],
-        available: () => require('./cloudBriefsPanel').isAvailable()
-      }
-    ]
-  }
+const ICONS = {
+  terminals: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>',
+  queue: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h10"/></svg>',
+  briefs: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/></svg>',
+  specs: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+  tasks: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
+  sessions: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+  settings: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>',
+  github: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg>'
+};
+
+// Terminals: the selected workspace's terminals, with how many are open and
+// how many agents run in them — the row the old Work group had, back at the
+// user's request (sidebar-redesign-agent-desk review).
+const TERMINALS_ROW = {
+  view: 'terminals',
+  label: 'Terminals',
+  open: ui => ui.showTerminals(),
+  surfaces: ['terminals']
+};
+
+const QUEUE_ROW = {
+  view: 'queue',
+  label: 'Queue',
+  open: ui => ui.showQueue(),
+  surfaces: ['queue']
+};
+
+// Frame Cloud briefs, read-only (frame-cloud-briefs-read-only spec). The row
+// exists only while the open folder is connected to a cloud project: no
+// count, no teaser, no Connect hint. Its key is `cloud-briefs`, not `briefs`
+// — local briefs (brief-capture-and-shaping) own that one.
+const BRIEFS_ROW = {
+  view: 'cloud-briefs',
+  label: 'Briefs',
+  open: ui => ui.showPanel('cloudBriefs'),
+  surfaces: ['panel:cloudBriefs'],
+  available: () => require('./cloudBriefsPanel').isAvailable()
+};
+
+const PROJECT_TILES = [
+  { view: 'specs', label: 'Specs', count: true, open: ui => ui.showSpecs(), surfaces: ['specs', 'section:spec'] },
+  { view: 'tasks', label: 'Tasks', count: true, open: ui => ui.showTasksBoard(), surfaces: ['tasks', 'section:task'] },
+  { view: 'sessions', label: 'Sessions', open: ui => ui.showPanel('sessions'), surfaces: ['panel:sessions'] },
+  { view: 'github', label: 'GitHub', open: ui => ui.showHostedView('github'), surfaces: ['github'] }
 ];
 
-// Project Settings: one ungrouped row pinned at the foot of the nav, below
-// Context (dock-panel-readonly-views spec, D1 — a group header for one row
-// is furniture). It opens a modal, which is never the active surface, so
-// it never lights. It runs the same registered command the View menu and
-// the palette run.
-const PROJECT_NAV_FOOT = {
+// Project settings: a visible row under the tiles. It opens a modal, which
+// is never the active surface, so it never lights. Its id is the anchor the
+// spec-driven hint points at.
+const SETTINGS_ROW = {
   view: 'project-settings',
-  icon: '⚙',
-  label: 'Project Settings',
+  label: 'Project settings',
   open: () => require('./commandRegistry').runById('settings.openProject'),
   surfaces: []
 };
 
-/** Every row, flat — for the passes that don't care about grouping. */
-const PROJECT_NAV_ITEMS = [...PROJECT_NAV_GROUPS.flatMap(g => g.items), PROJECT_NAV_FOOT];
-
-const NAV_GROUPS_KEY = 'frame-nav-groups';
-
-function loadCollapsedGroups() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(NAV_GROUPS_KEY) || '{}');
-    return raw && typeof raw === 'object' ? raw : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-function saveCollapsedGroups(state) {
-  try {
-    localStorage.setItem(NAV_GROUPS_KEY, JSON.stringify(state));
-  } catch (err) {
-    console.error('Failed to save nav group state:', err);
-  }
-}
+/** Every row and tile, flat. */
+const PROJECT_NAV_ITEMS = [TERMINALS_ROW, QUEUE_ROW, BRIEFS_ROW, ...PROJECT_TILES, SETTINGS_ROW];
 
 function buildProjectNav() {
-  const collapsed = loadCollapsedGroups();
   const nav = document.createElement('div');
-  nav.className = 'project-nav';
-  nav.innerHTML = PROJECT_NAV_GROUPS.map(group => `
-    <div class="project-nav-group${collapsed[group.key] ? ' collapsed' : ''}" data-group="${group.key}">
-      <div class="project-nav-group-header" tabindex="0" role="button" aria-expanded="${!collapsed[group.key]}">
-        <span class="project-nav-group-chevron" aria-hidden="true"></span>
-        <span class="project-nav-group-label">${group.label}</span>
-      </div>
-      <div class="project-nav-group-items">
-        <div class="project-nav-group-rows">
-        ${group.items.map(item => `
-          <div class="project-nav-item" data-view="${item.view}" tabindex="0" role="button">
-            <span class="project-nav-label">${item.label}</span>
-            ${item.beta ? '<span class="project-nav-beta" title="Orchestration is in beta">Beta</span>' : ''}
-            <span class="project-nav-right">
-              ${item.view === 'terminals' ? '<span class="project-nav-agents" style="display:none"></span>' : ''}
-              ${item.view === 'orchestrator' ? '<span class="project-nav-running" style="display:none" title="A conductor session is running">running</span>' : ''}
-              ${item.view === 'terminals' || item.count ? `<span class="project-nav-count" data-count="${item.view}"></span>` : ''}
-            </span>
-          </div>`).join('')}
-        </div>
-      </div>
-    </div>`).join('') + `
-    <div class="project-nav-foot">
-      <div id="project-settings-btn" class="project-nav-item" data-view="${PROJECT_NAV_FOOT.view}" tabindex="0" role="button">
-        <span class="project-nav-label">${PROJECT_NAV_FOOT.label}</span>
-      </div>
+  nav.className = 'project-nav desk-project-nav';
+  nav.innerHTML = `
+    <div class="desk-row project-nav-item desk-queue-row" data-view="terminals" tabindex="0" role="button" title="The selected workspace's terminals">
+      <span class="desk-row-icon">${ICONS.terminals}</span>
+      <span class="desk-row-label">Terminals</span>
+      <span class="desk-row-note project-nav-agents" style="display:none"></span>
+      <span class="desk-badge project-nav-count" data-count="terminals"></span>
+    </div>
+    <div class="desk-row project-nav-item desk-queue-row" data-view="queue" tabindex="0" role="button" title="Tasks and specs waiting for the Chief — drop a task tile or spec card here to queue it">
+      <span class="desk-row-icon">${ICONS.queue}</span>
+      <span class="desk-row-label">Queue</span>
+      <span class="desk-row-note project-nav-review" style="display:none"></span>
+      <span class="desk-badge project-nav-count" data-count="queue"></span>
+    </div>
+    <div class="desk-row project-nav-item desk-queue-row" data-view="cloud-briefs" tabindex="0" role="button" title="This project's Frame Cloud briefs" hidden style="display:none">
+      <span class="desk-row-icon">${ICONS.briefs}</span>
+      <span class="desk-row-label">Briefs</span>
+    </div>
+    <div class="desk-proj-tiles">
+      ${PROJECT_TILES.map(t => `
+        <button type="button" class="desk-proj-tile project-nav-item" data-view="${t.view}" tabindex="0">
+          ${ICONS[t.view]}
+          <span class="desk-tile-label">${t.label}</span>
+          ${t.count ? `<span class="desk-tile-count project-nav-count" data-count="${t.view}"></span>` : ''}
+        </button>`).join('')}
+    </div>
+    <div id="project-settings-btn" class="desk-row project-nav-item desk-queue-row desk-settings-row" data-view="project-settings" tabindex="0" role="button">
+      <span class="desk-row-icon">${ICONS.settings}</span>
+      <span class="desk-row-label">Project settings</span>
     </div>`;
 
   // The Queue row takes dragged task tiles and spec cards (work-queue spec).
   require('./queueView').acceptDrops(nav.querySelector('[data-view="queue"]'));
 
   PROJECT_NAV_ITEMS.forEach((item) => {
-    nav.querySelector(`[data-view="${item.view}"]`).addEventListener('click', () => {
+    const el = nav.querySelector(`[data-view="${item.view}"]`);
+    el.addEventListener('click', () => {
       try {
         item.open(require('./terminal').getMultiTerminalUI());
       } catch (err) {
         console.error(`Failed to open ${item.view} view:`, err);
       }
     });
-  });
-
-  nav.querySelectorAll('.project-nav-group-header').forEach((header) => {
-    const toggle = () => {
-      const group = header.closest('.project-nav-group');
-      const key = group.dataset.group;
-      const nowCollapsed = !group.classList.contains('collapsed');
-      group.classList.toggle('collapsed', nowCollapsed);
-      header.setAttribute('aria-expanded', String(!nowCollapsed));
-      const state = loadCollapsedGroups();
-      state[key] = nowCollapsed;
-      saveCollapsedGroups(state);
-      refreshProjectNav();
-    };
-    header.addEventListener('click', toggle);
-    header.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-    });
+    if (el.tagName !== 'BUTTON') {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+      });
+    }
   });
 
   return nav;
 }
 
 /**
- * Make a nav row reachable without changing the user's saved layout: expand
- * the group that holds it if that group is collapsed, but do not write
- * `frame-nav-groups` — a reload shows the groups as the user left them. Used
- * by the guided tour to point at a row. Returns the row, or null when there
- * is no project nav (or no such row).
+ * A project row or tile for the guided tour to point at (specs, tasks,
+ * queue, sessions, github). There are no folded groups any more, so this
+ * only finds it. Returns the element, or null when there is no project nav.
  */
 function revealNavItem(view) {
   if (!projectNavEl || !projectNavEl.isConnected) return null;
-  const row = projectNavEl.querySelector(`.project-nav-item[data-view="${view}"]`);
-  if (!row) return null;
-  const group = row.closest('.project-nav-group');
-  if (group && group.classList.contains('collapsed')) {
-    group.classList.remove('collapsed');
-    const header = group.querySelector('.project-nav-group-header');
-    if (header) header.setAttribute('aria-expanded', 'true');
-  }
-  return row;
+  return projectNavEl.querySelector(`.project-nav-item[data-view="${view}"]`);
 }
 
 function placeProjectNav() {
@@ -477,31 +446,40 @@ function placeProjectNav() {
 
 function refreshProjectNav() {
   if (!projectNavEl || !projectNavEl.isConnected) return;
-  let count = 0;
+  let surface = '';
+  let termCount = 0;
   let agents = 0;
   let waiting = { approval: 0, input: 0 };
-  let surface = '';
   try {
     const ui = require('./terminal').getMultiTerminalUI();
+    if (ui) surface = ui.getActiveSurface ? ui.getActiveSurface() : ui.getManager().viewMode;
     const manager = ui && ui.getManager && ui.getManager();
     if (manager) {
       const laneStatus = require('./laneStatus');
-      // The selected workspace's terminals — what the Terminals view shows
-      // (workspaces spec); other workspaces have their own row dots.
+      // The selected workspace's terminals — what the Terminals view shows.
       const terminals = manager.getTerminalStates();
-      count = terminals.length;
+      termCount = terminals.length;
       agents = terminals.filter(t => laneStatus.getStatus(t.id).agentName).length;
-      // Same tally the project badges and the status bar slot use (D8) —
-      // computed here rather than read from agentStatusMap so the chip is
-      // never a frame behind its own laneStatus.onChange.
-      waiting = require('./projectStatusBadges').computeCounts(terminals)
-        .get(activeProjectPath) || waiting;
-      surface = ui.getActiveSurface ? ui.getActiveSurface() : manager.viewMode;
+      waiting = require('./projectStatusBadges').computeCounts(terminals).get(activeProjectPath) || waiting;
     }
   } catch (_) { /* terminal UI not initialized yet */ }
 
-  const termItem = projectNavEl.querySelector('[data-view="terminals"]');
-  termItem.querySelector('.project-nav-count').textContent = String(count);
+  // Agents running, marked when one waits on you (the shared vocabulary).
+  const agentsEl = projectNavEl.querySelector('.project-nav-agents');
+  if (agentsEl) {
+    const laneStatus = require('./laneStatus');
+    const attention = waiting.approval ? 'agent-approval' : waiting.input ? 'agent-input' : null;
+    const mark = attention ? laneStatus.attentionMark(attention) : '';
+    agentsEl.style.display = agents > 0 ? '' : 'none';
+    agentsEl.className = `desk-row-note project-nav-agents${attention ? ` ${attention}` : ''}`;
+    agentsEl.textContent = `◆ ${agents}${mark ? ` ${mark}` : ''}`;
+    agentsEl.title = [
+      `${agents} agent${agents === 1 ? '' : 's'} running`,
+      waiting.approval ? `${waiting.approval} needs approval` : null,
+      waiting.input ? `${waiting.input} awaiting input` : null
+    ].filter(Boolean).join(' · ');
+  }
+
   PROJECT_NAV_ITEMS.forEach((item) => {
     const row = projectNavEl.querySelector(`[data-view="${item.view}"]`);
     row.classList.toggle('on', item.surfaces.includes(surface));
@@ -516,53 +494,27 @@ function refreshProjectNav() {
     }
   });
 
-  // A collapsed group hides its rows, and with them the active-surface
-  // highlight. The header carries it instead, so "where am I" survives
-  // collapsing (sidebar-nav-groups spec).
-  PROJECT_NAV_GROUPS.forEach((group) => {
-    const el = projectNavEl.querySelector(`[data-group="${group.key}"]`);
+  const setCount = (view, n) => {
+    const el = projectNavEl.querySelector(`[data-count="${view}"]`);
     if (!el) return;
-    const holdsActive = group.items.some(item => item.surfaces.includes(surface));
-    el.querySelector('.project-nav-group-header')
-      .classList.toggle('on', holdsActive && el.classList.contains('collapsed'));
-  });
-  // The ◆ chip counts this project's running agents and, from here on, says
-  // when one of them is waiting — the gap it closes is an agent blocked on
-  // approval while you are off on Specs, Tasks, Decisions or a panel. Colour
-  // and symbol come from the shared vocabulary, so the sidebar and the status
-  // bar say the same thing at two different scopes (§5c, §7).
-  const laneStatus = require('./laneStatus');
-  const attention = waiting.approval ? 'agent-approval' : waiting.input ? 'agent-input' : null;
-  const mark = attention ? laneStatus.attentionMark(attention) : '';
-  const agentsEl = termItem.querySelector('.project-nav-agents');
-  agentsEl.style.display = agents > 0 ? '' : 'none';
-  agentsEl.className = `project-nav-agents${attention ? ` ${attention}` : ''}`;
-  agentsEl.textContent = `◆ ${agents}${mark ? ` ${mark}` : ''}`;
-  agentsEl.title = [
-    `${agents} agent${agents === 1 ? '' : 's'} running`,
-    waiting.approval ? `${waiting.approval} needs approval` : null,
-    waiting.input ? `${waiting.input} awaiting input` : null
-  ].filter(Boolean).join(' · ');
-
-  const orchEl = projectNavEl.querySelector('.project-nav-running');
-  if (orchEl) {
-    let orchActive = false;
-    try {
-      const orchestrator = require('./orchestrator');
-      orchActive = !!(orchestrator.isActive && orchestrator.isActive());
-    } catch (_) { /* orchestrator not loaded yet */ }
-    orchEl.style.display = orchActive ? '' : 'none';
+    el.textContent = n ? String(n) : '';
+    el.hidden = !n;
+  };
+  setCount('terminals', termCount);
+  setCount('specs', navSpecsCount);
+  setCount('tasks', navTasksCount);
+  setCount('queue', navQueueCount);
+  const reviewEl = projectNavEl.querySelector('.project-nav-review');
+  if (reviewEl) {
+    reviewEl.style.display = navQueueReview ? '' : 'none';
+    reviewEl.textContent = `${navQueueReview} to review`;
+    reviewEl.title = `${navQueueReview} item${navQueueReview === 1 ? '' : 's'} finished and waiting for your review`;
   }
-
-  projectNavEl.querySelector('[data-count="specs"]').textContent = String(navSpecsCount);
-  projectNavEl.querySelector('[data-count="tasks"]').textContent = String(navTasksCount);
-  const queueCountEl = projectNavEl.querySelector('[data-count="queue"]');
-  if (queueCountEl) queueCountEl.textContent = String(navQueueCount);
 }
 
 /**
- * Called by multiTerminalUI on every manager state change so the Terminals
- * count and active highlight track reality without polling.
+ * Called by multiTerminalUI on every manager state change so the active
+ * highlight tracks the center without polling.
  */
 function updateProjectNav() {
   if (!projectNavEl || !projectNavEl.isConnected) {

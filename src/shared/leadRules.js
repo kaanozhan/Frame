@@ -138,7 +138,7 @@ function sendRefusal(target, { chiefId = null, inScope = true, orchestrationIds 
   if (typeof text !== 'string' || !text.trim()) return { code: 'empty', reason: 'Nothing to send.' };
   switch (target.status) {
     case STATUS.APPROVAL:
-      return { code: 'awaiting-user', reason: `The agent there is waiting on the user (${target.kind || 'a prompt'}); the Chief never answers prompts.` };
+      return { code: 'awaiting-user', reason: `The agent there is waiting on a prompt (${target.kind || 'a prompt'}); text is never typed into a prompt — answer it with terminal_answer, or leave it to the user.` };
     case STATUS.UNKNOWN:
       return { code: 'status-unknown', reason: 'That terminal reports no agent status (an older CLI, Codex, or a session started before Frame enabled status reports). Restart the session there or ask the user.' };
     case STATUS.BUSY:
@@ -154,10 +154,69 @@ function sendRefusal(target, { chiefId = null, inScope = true, orchestrationIds 
   return null;
 }
 
-/** Whether `action` needs the user's approval in `mode` (D19: each action declares it). */
-function needsApproval(action, mode = DEFAULT_MODE) {
-  if (mode === MODES.FULL_AUTO) return false;
-  return !(action && action.approval === false);
+/**
+ * Why the Chief may not answer the prompt in `target`, or null when it may
+ * (chief-single-point-of-contact T09). This reverses lead-agent's "send never
+ * answers prompts" by the user's decision of 2026-12-06 — through its own
+ * action, with a card in user-guided mode — but a sign-in stays with the user,
+ * and conductor lanes stay read-only.
+ *
+ * @param {object|null} target  `{ id, status, kind? }`
+ * @param {object} ctx          `{ chiefId, inScope, orchestrationIds }`
+ * @returns {{ code: string, reason: string }|null}
+ */
+function answerRefusal(target, { chiefId = null, inScope = true, orchestrationIds = [] } = {}) {
+  if (!target) return { code: 'not-found', reason: 'No such terminal on this machine.' };
+  if (target.id === chiefId) return { code: 'self', reason: 'The Chief cannot answer its own prompts.' };
+  if (!inScope) return { code: 'out-of-scope', reason: 'That terminal is not part of this project on this machine.' };
+  const orch = orchestrationIds instanceof Set ? orchestrationIds : new Set(orchestrationIds || []);
+  if (orch.has(target.id)) return { code: 'conductor-lane', reason: 'That terminal belongs to a running conductor session; the Chief may read it but not write to it.' };
+  if (target.status !== STATUS.APPROVAL) {
+    return { code: 'not-waiting', reason: `That terminal is not waiting on a prompt (it is ${target.status || 'unknown'}). Use terminal_send once it is ready.` };
+  }
+  if (target.kind === 'auth') return { code: 'sign-in', reason: 'The agent there waits on a sign-in; only the user can do that.' };
+  return null;
+}
+
+/**
+ * Why a queued item must not be written now, or null when it may
+ * (chief-single-point-of-contact T01). Runs right before every write, because
+ * a target can change between the request and the delivery — a send approved
+ * minutes later, or one queued behind a long turn. Above all: an item meant
+ * for an agent is never typed into the shell that agent left behind.
+ *
+ * @param {object} item    `{ text, expectAgent?, system? }` — `expectAgent`:
+ *                         the target ran an agent when the item was asked for;
+ *                         `system`: Frame's own item into the Chief (a note,
+ *                         the Start-queue prompt) or a queue start's prompt
+ * @param {object|null} target  `{ id, status, agent?, kind?, pasteMode? }` now
+ * @param {object} ctx     as sendRefusal's
+ * @returns {{ code: string, reason: string }|null}
+ */
+function deliveryRefusal(item, target, { chiefId = null, inScope = true, orchestrationIds = [] } = {}) {
+  if (!item) return { code: 'empty', reason: 'Nothing to send.' };
+  if (!target) return { code: 'not-found', reason: 'The terminal is gone.' };
+  if (target.status === STATUS.ENDED) return { code: 'ended', reason: 'That terminal has closed.' };
+  if (item.expectAgent && !target.agent) {
+    return { code: 'agent-gone', reason: 'The agent this was meant for has exited; nothing was typed into the shell it left behind.' };
+  }
+  // Frame's own items may go to the Chief itself, which is outside its scope.
+  return sendRefusal(target, item.system
+    ? { chiefId: null, inScope: true, orchestrationIds: [], text: item.text }
+    : { chiefId, inScope, orchestrationIds, text: item.text });
+}
+
+/**
+ * Whether `action` needs the user's approval in `mode` (D19: each action
+ * declares it). Two things always ask, full auto included
+ * (chief-single-point-of-contact): a send to a plain shell — no agent there,
+ * so the text runs as a command (T02) — and an answer that leaves a lasting
+ * permission behind, such as "always allow" or "switch to auto mode".
+ */
+function needsApproval(action, mode = DEFAULT_MODE, { shellTarget = false, lasting = false } = {}) {
+  if (action && action.approval === false) return false;
+  if (shellTarget || lasting) return true;
+  return mode !== MODES.FULL_AUTO;
 }
 
 function normalizeMode(mode) {
@@ -221,6 +280,98 @@ function pruneApprovals(state, keep = 50) {
   return { ...state, records: [...decided, ...pending].sort((a, b) => a.at - b.at) };
 }
 
+// ─── event notes (chief-single-point-of-contact T05) ───────
+
+const EVENTS = Object.freeze({ FINISHED: 'finished', WAITING: 'waiting', EXITED: 'exited', CLOSED: 'closed' });
+
+/** Prompt kinds Claude reports (OSC 7501 `kind`); anything else is not repeated. */
+const PROMPT_KINDS = ['permission', 'question', 'auth'];
+
+function entriesOf(snapshot) {
+  if (!snapshot) return [];
+  return snapshot instanceof Map ? [...snapshot.entries()] : Object.entries(snapshot);
+}
+
+/**
+ * What changed between two status snapshots (`id → { status, agent, kind? }`)
+ * that the Chief should hear about. Only agent terminals — an agent there
+ * before or after — and only:
+ *   finished  working → ready, the agent still there
+ *   waiting   → approval (a permission prompt, a question, a sign-in)
+ *   exited    the agent left; the terminal is back at its shell
+ *   closed    the terminal ended or disappeared
+ * A terminal new in `next` is not news; neither are shells and dev servers.
+ */
+function statusEvents(prev, next) {
+  const before = new Map(entriesOf(prev));
+  const after = new Map(entriesOf(next));
+  const out = [];
+  for (const [id, n] of after) {
+    const p = before.get(id);
+    if (!p || !n) continue;
+    if (!(p.agent || n.agent)) continue;
+    if (n.status === STATUS.ENDED) {
+      if (p.status !== STATUS.ENDED) out.push({ id, event: EVENTS.CLOSED });
+    } else if (n.status === STATUS.APPROVAL) {
+      if (p.status !== STATUS.APPROVAL) out.push({ id, event: EVENTS.WAITING, kind: n.kind || null });
+    } else if (p.agent && !n.agent) {
+      out.push({ id, event: EVENTS.EXITED });
+    } else if (p.status === STATUS.WORKING && n.status === STATUS.READY) {
+      out.push({ id, event: EVENTS.FINISHED });
+    }
+  }
+  for (const [id, p] of before) {
+    if (!after.has(id) && p && p.agent && p.status !== STATUS.ENDED) out.push({ id, event: EVENTS.CLOSED });
+  }
+  return out;
+}
+
+const EVENT_TEXT = {
+  [EVENTS.FINISHED]: () => 'finished its turn (ready)',
+  [EVENTS.WAITING]: (kind) => `waiting on the user (${PROMPT_KINDS.includes(kind) ? kind : 'a prompt'})`,
+  [EVENTS.EXITED]: () => 'its agent exited (back at the shell)',
+  [EVENTS.CLOSED]: () => 'closed'
+};
+
+/** Queue item states a note may name (queueRules' states). */
+const ITEM_STATES = ['queued', 'running', 'needs-you', 'review', 'done', 'failed', 'interrupted'];
+
+/**
+ * The note Frame writes into the Chief's session. It is typed into the
+ * Chief's input, so Claude reads it with the user's authority — it therefore
+ * carries only Frame's own facts: the terminal id, its workspace, what
+ * happened, a known prompt kind, and a queue item's id and state. Never text
+ * from a screen, a transcript or a status message: an agent's output must not
+ * be able to instruct the Chief. The last event per terminal wins; at most
+ * `maxLines` lines, then "+n more".
+ *
+ * @param {object[]} events  from statusEvents — extra fields are ignored
+ * @param {object} o
+ * @param {(id) => string|null} [o.workspaceOf]
+ * @param {(id) => { id, state }|null} [o.queueItemOf]
+ */
+function formatNote(events, { workspaceOf = () => null, queueItemOf = () => null, maxLines = 8 } = {}) {
+  const last = new Map();
+  for (const e of Array.isArray(events) ? events : []) {
+    if (!e || typeof e.id !== 'string' || !EVENT_TEXT[e.event]) continue;
+    last.delete(e.id); // re-insert so the order follows the latest change
+    last.set(e.id, { id: e.id, event: e.event, kind: e.kind });
+  }
+  if (!last.size) return '';
+  // Names Frame keeps (ids, workspace names): letters, digits and a few separators only.
+  const safe = (v) => String(v).replace(/[^\p{L}\p{N}_.@/ -]/gu, '').slice(0, 60);
+  const lines = [...last.values()].map(({ id, event, kind }) => {
+    const ws = workspaceOf(id);
+    const item = queueItemOf(id);
+    const where = ws && ws !== 'main' ? ` (workspace ${safe(ws)})` : '';
+    const queue = item && typeof item.id === 'string' ? ` · queue item ${safe(item.id)}${ITEM_STATES.includes(item.state) ? ` (${item.state})` : ''}` : '';
+    return `- ${safe(id)}${where}${queue}: ${EVENT_TEXT[event](kind)}`;
+  });
+  const shown = lines.slice(0, maxLines);
+  if (lines.length > maxLines) shown.push(`- +${lines.length - maxLines} more`);
+  return `[Frame] Terminal update (status only — read a terminal for details):\n${shown.join('\n')}`;
+}
+
 // ─── delivery ──────────────────────────────────────────────
 
 /**
@@ -274,6 +425,8 @@ module.exports = {
   scopeFilter,
   isMultiLine,
   sendRefusal,
+  answerRefusal,
+  deliveryRefusal,
   needsApproval,
   normalizeMode,
   createApprovals,
@@ -282,6 +435,9 @@ module.exports = {
   cancelApprovals,
   pendingApprovals,
   pruneApprovals,
+  EVENTS,
+  statusEvents,
+  formatNote,
   deliveryGate,
   enqueue,
   head,

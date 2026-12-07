@@ -1,0 +1,247 @@
+/**
+ * leadHost — the Chief's host, driven through its tool calls against stub
+ * terminals (chief-single-point-of-contact follow-up). Node built-ins and
+ * Frame's own modules only; pacing is shortened through the `timing` option.
+ *
+ * Pinned: a delivery is checked again right before the write; a send to a
+ * plain shell always asks; terminal_wait follows several terminals; event
+ * notes (merged, skipping waited terminals, off switch, never into the user's
+ * draft); answering prompts from captured Claude screens (full auto, lasting
+ * permissions, sign-in, the user's own pick, moot cards); delegation.
+ */
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { createLeadHost } = require('../src/main/leadHost');
+const { PERMISSION, QUESTION } = require('./fixtures/claudePrompts');
+
+const FAST = { pollMs: 10, notePollMs: 20, noteBatchMs: 60, pasteSettleMs: 1, nextSendMaxMs: 20, answerConfirmMs: 300, keyGapMs: 1, enterGapMs: 1, draftRecheckMs: 20 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const RULE = '─'.repeat(60);
+const EMPTY_BOX = [RULE, '❯\u00a0', RULE].join('\n');
+
+function tmpDir(tag) {
+  return fs.mkdtempSync(path.join(os.tmpdir(), `lead-${tag}-`));
+}
+
+/**
+ * A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }
+ * (mutate it to move a terminal on). Every write is recorded.
+ */
+async function setup({ terms, mode = 'user-guided', projectPath = '/p', extra = {} } = {}) {
+  const writes = [];
+  const answered = [];
+  const adapter = {
+    listTerminals: () => [{ id: 'chief', projectPath, lead: true }, ...Object.entries(terms).filter(([id]) => id !== 'chief').map(([id, t]) => ({ id, projectPath, workspace: t.workspace || 'main', cwd: projectPath }))],
+    status: (id) => (terms[id] ? { status: terms[id].status, agent: terms[id].agent || null, kind: terms[id].kind || null } : { status: 'ended', agent: null }),
+    pasteMode: () => true,
+    lastUserInputAt: () => null,
+    readScreen: async (id) => (terms[id] && terms[id].screen) || '',
+    transcriptFor: async () => null,
+    write: (id, data) => { writes.push([id, data]); if (terms[id] && terms[id].onWrite) terms[id].onWrite(data); },
+    orchestrationIds: () => [],
+    onAnswered: (chief, info) => answered.push(info),
+    ...extra
+  };
+  const host = createLeadHost({ machine: 'desktop', adapter, homeDir: tmpDir('home'), timing: FAST });
+  host.setMode(projectPath, mode);
+  if (!terms.chief) terms.chief = { status: 'ready', agent: 'claude', screen: EMPTY_BOX };
+  await host.startChief({ chiefId: 'chief', projectPath });
+  const chief = { chiefId: 'chief', projectPath };
+  const call = async (tool, args) => (await host._handle(chief, { id: 1, type: 'call', tool, args })).result;
+  const textTo = (id) => writes.filter(([t, d]) => t === id && d !== '\r').map(([, d]) => d.replace(/\x1b\[20[01]~/g, ''));
+  return { host, call, writes, answered, textTo };
+}
+
+test('a send queued for a working agent is cancelled if the agent exits — never typed into its shell', async () => {
+  const terms = { t1: { status: 'working', agent: 'claude' } };
+  const { host, call, textTo } = await setup({ terms, mode: 'full-auto' });
+  try {
+    assert.equal((await call('terminal_send', { id: 't1', text: 'run the tests', wait: 0 })).outcome, 'queued');
+    terms.t1 = { status: 'ready', agent: null }; // Claude exited; the shell is back
+    await sleep(100);
+    assert.deepEqual(textTo('t1'), []);
+    terms.t1 = { status: 'ready', agent: 'claude' };
+    assert.equal((await call('terminal_send', { id: 't1', text: 'hello', wait: 2 })).outcome, 'delivered');
+    assert.deepEqual(textTo('t1'), ['hello']);
+  } finally { host.close(); }
+});
+
+test('a send to a plain shell asks even in full auto; an agent gets it at once', async () => {
+  const terms = { sh: { status: 'ready', agent: null }, ag: { status: 'ready', agent: 'claude' } };
+  const { host, call } = await setup({ terms, mode: 'full-auto' });
+  try {
+    assert.equal((await call('terminal_send', { id: 'ag', text: 'hi', wait: 2 })).outcome, 'delivered');
+    assert.equal((await call('terminal_send', { id: 'sh', text: 'npm run dev', wait: 0 })).outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.equal(card.payload.shell, true);
+    assert.match(card.summary, /shell command/);
+  } finally { host.close(); }
+});
+
+test('terminal_wait follows several terminals and returns the first that stops', async () => {
+  const terms = { a: { status: 'working', agent: 'claude' }, b: { status: 'working', agent: 'claude' } };
+  const { host, call } = await setup({ terms });
+  try {
+    setTimeout(() => { terms.b = { status: 'approval', agent: 'claude', kind: 'permission' }; }, 60);
+    const r = await call('terminal_wait', { ids: ['a', 'b', 'nope'], seconds: 5 });
+    assert.deepEqual(r, { id: 'b', status: 'approval', kind: 'permission', timedOut: false, notFound: ['nope'] });
+    const t = await call('terminal_wait', { ids: ['a'], seconds: 1 });
+    assert.equal(t.timedOut, true);
+  } finally { host.close(); }
+});
+
+test('event notes: one merged note once the Chief is idle, a waited terminal left out, nothing when off', async () => {
+  const terms = {
+    chief: { status: 'working', agent: 'claude', screen: EMPTY_BOX },
+    a: { status: 'working', agent: 'claude' },
+    b: { status: 'working', agent: 'claude', workspace: 'blue' },
+    c: { status: 'working', agent: 'claude' }
+  };
+  const { host, call, textTo } = await setup({ terms });
+  try {
+    assert.equal(host.getNotes('/p'), true, 'on by default');
+    await sleep(60);
+    const waiting = call('terminal_wait', { id: 'c', seconds: 5 });
+    await sleep(40);
+    terms.a = { status: 'ready', agent: 'claude' };
+    terms.c = { status: 'ready', agent: 'claude' };
+    await waiting;
+    await sleep(50);
+    terms.b = { status: 'approval', agent: 'claude', kind: 'permission', workspace: 'blue' };
+    await sleep(200); // past the batch window: the Chief still works, so nothing is written
+    assert.deepEqual(textTo('chief'), []);
+    terms.b = { status: 'ready', agent: null, workspace: 'blue' }; // its agent exits: merges into the waiting note
+    await sleep(200);
+    terms.chief.status = 'ready';
+    await sleep(150);
+    const notes = textTo('chief');
+    assert.equal(notes.length, 1);
+    assert.match(notes[0], /^\[Frame\] Terminal update/);
+    assert.match(notes[0], /- a: finished its turn/);
+    assert.match(notes[0], /- b \(workspace blue\): its agent exited/);
+    assert.doesNotMatch(notes[0], /- c:/, 'terminal_wait already reported c');
+    host.setNotes('/p', false);
+    terms.a = { status: 'working', agent: 'claude' };
+    await sleep(60);
+    terms.a = { status: 'ready', agent: 'claude' };
+    await sleep(200);
+    assert.equal(textTo('chief').length, 1, 'no notes while they are off');
+  } finally { host.close(); }
+});
+
+test('a note waits while the user has an unsent draft in the Chief', async () => {
+  const draftBox = [RULE, '❯\u00a0tell the agent in blue to', RULE].join('\n');
+  const terms = { chief: { status: 'ready', agent: 'claude', screen: draftBox }, a: { status: 'working', agent: 'claude' } };
+  const { host, textTo } = await setup({ terms });
+  try {
+    await sleep(60);
+    terms.a = { status: 'ready', agent: 'claude' };
+    await sleep(250);
+    assert.deepEqual(textTo('chief'), [], 'not appended to the draft');
+    terms.chief.screen = EMPTY_BOX; // the user sent or cleared it
+    await sleep(150);
+    assert.equal(textTo('chief').length, 1);
+  } finally { host.close(); }
+});
+
+/** A terminal on a captured prompt that leaves it once Enter arrives. */
+function onPrompt(screen, kind) {
+  const t = { status: 'approval', agent: 'claude', kind, screen };
+  t.onWrite = (d) => { if (d === '\r') { t.status = 'working'; t.kind = null; t.screen = ''; } };
+  return t;
+}
+
+test('terminal_answer in full auto: arrows from the selected option, Enter, confirmed, with a notice', async () => {
+  const terms = { w: onPrompt(PERMISSION, 'permission') };
+  const { host, call, writes, answered } = await setup({ terms, mode: 'full-auto' });
+  try {
+    const read = await call('terminal_read', { id: 'w', mode: 'screen' });
+    assert.deepEqual(read.prompt.options.map((o) => o.n), [1, 2, 3, 4]);
+    assert.equal((await call('terminal_send', { id: 'w', text: 'yes' })).code, 'awaiting-user', 'text is never typed into a prompt');
+    const r = await call('terminal_answer', { id: 'w', choice: 4 });
+    assert.deepEqual(r, { outcome: 'answered', answer: 'No' });
+    assert.deepEqual(writes.filter(([id]) => id === 'w').map(([, d]) => d), ['\x1b[B', '\x1b[B', '\x1b[B', '\r']);
+    assert.equal(answered.length, 1);
+    assert.equal(answered[0].answer, 'No');
+    assert.match(answered[0].question, /Do you want to proceed\?/);
+  } finally { host.close(); }
+});
+
+test('terminal_answer: lasting permissions ask in full auto; sign-in, free text and no prompt are refused', async () => {
+  const terms = { w: onPrompt(PERMISSION, 'permission'), q: onPrompt(QUESTION, 'question'), s: { status: 'approval', agent: 'claude', kind: 'auth' }, r: { status: 'ready', agent: 'claude' } };
+  const { host, call, writes } = await setup({ terms, mode: 'full-auto' });
+  try {
+    assert.equal((await call('terminal_answer', { id: 'w', choice: 2, wait: 0 })).outcome, 'pending_approval', '"always allow" is the user\'s call');
+    assert.match(host.pending('chief')[0].summary, /lasting permission/);
+    assert.equal((await call('terminal_answer', { id: 's', choice: 1 })).code, 'sign-in');
+    assert.equal((await call('terminal_answer', { id: 'q', choice: 4 })).code, 'needs-text');
+    assert.equal((await call('terminal_answer', { id: 'q', choice: 9 })).code, 'bad-choice');
+    assert.equal((await call('terminal_answer', { id: 'r', choice: 1 })).code, 'not-waiting');
+    assert.deepEqual(writes.filter(([id]) => id !== 'chief'), [], 'nothing was typed');
+  } finally { host.close(); }
+});
+
+test('terminal_answer in user-guided mode: the user picks another option and that one is typed', async () => {
+  const terms = { q: onPrompt(QUESTION, 'question') };
+  const { host, call, writes } = await setup({ terms });
+  try {
+    const pending = call('terminal_answer', { id: 'q', choice: 1, wait: 5 });
+    await sleep(40);
+    const [card] = host.pending('chief');
+    assert.equal(card.action, 'terminal_answer');
+    assert.deepEqual(card.payload.options.map((o) => o.label), ['Red', 'Green', 'Blue', 'Type something.', 'Chat about this']);
+    host.decide(card.id, { decision: 'edited', text: '3' });
+    const r = await pending;
+    assert.equal(r.outcome, 'answered');
+    assert.equal(r.answer, 'Blue');
+    assert.equal(r.userPicked, 3);
+    assert.deepEqual(writes.filter(([id]) => id === 'q').map(([, d]) => d), ['\x1b[B', '\x1b[B', '\r']);
+  } finally { host.close(); }
+});
+
+test('an answer card is cancelled when the prompt is answered in its terminal', async () => {
+  const terms = { q: onPrompt(QUESTION, 'question') };
+  const { host, call } = await setup({ terms });
+  try {
+    assert.equal((await call('terminal_answer', { id: 'q', choice: 2, wait: 0 })).outcome, 'pending_approval');
+    assert.equal(host.pending('chief').length, 1);
+    terms.q.status = 'working'; // the user answered it in the terminal
+    await sleep(80);
+    assert.equal(host.pending('chief').length, 0);
+  } finally { host.close(); }
+});
+
+test('delegation: task_delegate writes a task with criteria and queues it; queue_add refuses duplicates and unknown refs', async () => {
+  const tasksManager = require('../src/main/tasksManager');
+  const store = require('../src/main/queueStore');
+  const P = tmpDir('proj');
+  fs.mkdirSync(path.join(P, '.frame', 'specs', 'demo-spec'), { recursive: true });
+  fs.writeFileSync(path.join(P, '.frame', 'tasks.json'), JSON.stringify({ version: '1.0', tasks: [{ id: 'task-old', title: 'Old task', status: 'pending' }] }));
+  fs.writeFileSync(path.join(P, '.frame', 'specs', 'demo-spec', 'status.json'), JSON.stringify({ slug: 'demo-spec', title: 'Demo spec', phase: 'planned' }));
+  const extra = {
+    queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) },
+    createTask: (p, t) => tasksManager.addTask(p, t),
+    setTaskStatus: (p, id, s) => tasksManager.updateTask(p, id, { status: s })
+  };
+  const { host, call } = await setup({ terms: {}, projectPath: P, extra });
+  try {
+    assert.equal((await call('queue_add', { kind: 'task', ref: 'task-old' })).outcome, 'added');
+    assert.equal((await call('queue_add', { kind: 'task', ref: 'task-old' })).code, 'duplicate');
+    assert.equal((await call('queue_add', { kind: 'spec', ref: 'demo-spec' })).outcome, 'added');
+    assert.equal((await call('queue_add', { kind: 'spec', ref: '../etc' })).outcome, 'refused');
+    assert.equal((await call('task_delegate', { title: 'X', description: 'Y', acceptanceCriteria: ' ' })).outcome, 'refused');
+    const r = await call('task_delegate', { title: 'Fix the login bug', description: 'SSO fails.', acceptanceCriteria: 'SSO login works.', start: false });
+    assert.equal(r.outcome, 'queued');
+    const task = tasksManager.loadTasks(P).tasks.find((t) => t.id === r.task.id);
+    assert.equal(task.acceptanceCriteria, 'SSO login works.');
+    assert.deepEqual(store.load(P).items.map((i) => [i.kind, i.ref, i.state]), [['task', 'task-old', 'queued'], ['spec', 'demo-spec', 'queued'], ['task', r.task.id, 'queued']]);
+    // A start in user-guided mode asks first.
+    const p = await call('task_delegate', { title: 'Add dark mode', description: 'A theme toggle.', acceptanceCriteria: 'The toggle persists.', wait: 0 });
+    assert.equal(p.outcome, 'pending_approval');
+    assert.equal(host.pending('chief')[0].action, 'task_delegate');
+  } finally { host.close(); }
+});

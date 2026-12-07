@@ -32,7 +32,7 @@
 const { ipcRenderer } = require('electron');
 const themes = require('./themes');
 const { IPC } = require('../shared/ipcChannels');
-const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot } = require('lucide');
+const { Plus, CheckSquare, Home, X, FileText, FileDiff, FileBarChart, Bot, ListChecks } = require('lucide');
 const { escapeHtml } = require('./htmlUtils');
 const laneStatus = require('./laneStatus');
 const notify = require('./notify');
@@ -88,6 +88,7 @@ class TerminalTabBar {
     this.onDropSpecDrawer = null;  // Callback: drop the pinned spec chip
     this.onEnterTaskDrawer = null; // Callback: reopen the pinned task in the Tasks board's drawer
     this.onDropTaskDrawer = null;  // Callback: drop the pinned task chip
+    this.onShowView = null;        // Callback: (key) => show the workspace's Changes / Files / Checks
     this._lastState = null;
     this._injectStyles();
     this._render();
@@ -235,6 +236,7 @@ class TerminalTabBar {
       ${pagesDivider}
       ${showTerminals ? terminals.map(t => this._terminalChip(t, onTerminals && shownId === t.id)).join('') : ''}
       <button class="lane-bar-new-terminal" type="button">${lucideIcon(Plus, 14)}</button>
+      ${this._workspaceViewChips(state, onSection)}
       ${specDrawer ? `
         <button class="lane-bar-section lane-bar-page lane-bar-spec-drawer ${state.specDrawerShown ? 'current' : ''}" data-slug="${escapeHtml(specDrawer.slug)}" title="${escapeHtml(specDrawer.title)}">
           ${lucideIcon(FileText, 13)}
@@ -269,14 +271,61 @@ class TerminalTabBar {
    */
   _terminalChip(state, current) {
     const name = state.customName || state.name;
+    // The workspace's color square (sidebar-redesign-agent-desk): the same
+    // square its sidebar row carries, so a chip says which workspace the
+    // terminal works in. The project folder's terminals carry none.
+    const ws = this._workspaceOf(state);
+    const swatch = ws
+      ? `<span class="ws-swatch lane-bar-ws-swatch" style="--ws-color: ${require('./workspaces/deskModel').workspaceColor(ws.name)}" aria-hidden="true"></span>`
+      : '';
+    const title = ws ? `${name} · ${ws.name}` : name;
     return `
-      <button class="lane-bar-section lane-bar-page lane-bar-terminal ${current ? 'current' : ''}${state.lead ? ' lane-bar-chief' : ''}" data-terminal-id="${escapeHtml(state.id)}" title="${escapeHtml(name)}">
+      <button class="lane-bar-section lane-bar-page lane-bar-terminal ${current ? 'current' : ''}${state.lead ? ' lane-bar-chief' : ''}" data-terminal-id="${escapeHtml(state.id)}" title="${escapeHtml(title)}">
+        ${swatch}
         <span class="lane-status-dot ${laneStatus.getStatus(state.id).status}"></span>
         <span class="lane-bar-section-label">${escapeHtml(name)}</span>
         ${state.leadPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${state.leadPending}</span>` : ''}
         ${state.lead ? '' : `<span class="lane-bar-section-close" title="Close terminal">${lucideIcon(X, 12)}</span>`}
       </button>
     `;
+  }
+
+  /**
+   * The selected workspace's Checks (its pull request), beside its Terminals
+   * — only for a real workspace, since the project folder has no pull
+   * request. Files and Changes are sidebar tabs.
+   */
+  _workspaceViewChips(state, onSection) {
+    const view = onSection ? null : state.viewMode;
+    let isMain = true;
+    try {
+      const ws = require('./state').getWorkspace();
+      isMain = !ws || ws.id === 'main';
+    } catch (_) { /* state not ready */ }
+    const chip = (key, icon, label, extra = '') => `
+      <button class="lane-bar-section lane-bar-view ${view === key ? 'current' : ''}" type="button" data-view="${key}" title="${label} — this workspace">
+        ${lucideIcon(icon, 13)}
+        <span class="lane-bar-section-label">${label}</span>${extra}
+      </button>`;
+    if (isMain) return '';
+    return `
+      <span class="lane-bar-divider"></span>
+      ${chip('checks', ListChecks, 'Checks')}`;
+  }
+
+  /**
+   * The workspace record a terminal belongs to, or null for the project
+   * folder (`main`) and before the workspace list has loaded. Required
+   * lazily: workspaceSection reaches the terminal UI itself.
+   */
+  _workspaceOf(state) {
+    const id = state && state.workspaceId;
+    if (!id || id === 'main') return null;
+    try {
+      return require('./workspaceSection').getWorkspaces().find((w) => w.id === id) || null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /**
@@ -296,6 +345,11 @@ class TerminalTabBar {
     this.element.addEventListener('click', (e) => {
       if (e.target.closest('.lane-bar-new-terminal')) {
         this._createLane();
+        return;
+      }
+      const viewEl = e.target.closest('.lane-bar-view');
+      if (viewEl) {
+        if (this.onShowView) this.onShowView(viewEl.dataset.view);
         return;
       }
       // Terminals wears a section chip but is not one — it has no key, and
