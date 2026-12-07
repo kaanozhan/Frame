@@ -116,16 +116,16 @@
     },
     "README": {
       "file": "README.md",
-      "description": "The Problem",
+      "description": "Get started",
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 15901,
+      "sizeBytes": 10757,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "7569ea8da8a6a397"
+        "description": "61e8d44ad423a4a0"
       }
     },
     "assets/frame-mark.svg": {
@@ -135,6 +135,78 @@
       "depends": [],
       "functions": {},
       "sizeBytes": 1410,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/chief.svg": {
+      "file": "assets/readme/chief.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 321,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/multi-agent.svg": {
+      "file": "assets/readme/multi-agent.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 390,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/open-source.svg": {
+      "file": "assets/readme/open-source.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 227,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/own-keys.svg": {
+      "file": "assets/readme/own-keys.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 262,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/self-hosted.svg": {
+      "file": "assets/readme/self-hosted.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 329,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "assets/readme/spec-driven.svg": {
+      "file": "assets/readme/spec-driven.svg",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 250,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -42193,7 +42265,7 @@
       "coverage": "complete",
       "counts": {
         "parsed": 460,
-        "unsupported": 96,
+        "unsupported": 102,
         "partial": 0
       }
     },
@@ -42239,9 +42311,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 651,
-      "traversedDirectories": 87,
-      "eligibleFiles": 556,
+      "visitedEntries": 658,
+      "traversedDirectories": 88,
+      "eligibleFiles": 562,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -42258,7 +42330,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 556,
+      "indexedFiles": 562,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -42266,6 +42338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f759d41460dbbf8f270353d7098d2026e17473ebea218910f5e1591f8e24605d"
+    "revision": "7e7d7bb6d936bbeae81878671b047b37b2e5a18f8009799266ab015aa4d6e35f"
   }
 }
