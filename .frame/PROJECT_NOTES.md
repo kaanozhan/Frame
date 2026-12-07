@@ -3897,3 +3897,28 @@ Guardrails written into that spec:
 - Full-auto answers leave a notice.
 
 Open question in the spec: whether the Chief may keep typing into plain shells in full auto.
+
+### [2026-12-07] README rewritten around one sentence; positioning.md's headline overturned; Windows dropped
+The user (verbatim): "reponun readme si artık iyi gelmiyor gözüme, en azından ilk göze çarpan başlangıcında hiç catchy değil, belki görsellerle farklı bir şekilde frame in yeteneklerini anlatabilmeliyiz … benzer popüler repolara da bakarak bana bir kaç tane tasarım örneği çıkarabilir misin?"
+
+The hero sections of about 25 comparable repos were studied (Warp, Paradev (formerly superset), opencode, uv, GitHub spec-kit, Excalidraw, Ghostty, Bun, crush, vibe-kanban, claude-squad, Xum (formerly mux)…). Common patterns: one large image as the hero, a one-line promise, a row of links instead of a wall of badges, and one picture that proves the claim. The options were drawn on a private design canvas in three rounds:
+- v1: led by spec and context (product banner, spec → outcome loop diagram, "session 1 vs session 40", capability sheet).
+- The user: "bence self hosted kavramını da öne çıkarmalıyız gibi hissediyorum, byok olduğunu da vurgulamalıyız. frame in çok yeteneği var ama sadece spec driven la context yönetimi yapıyoruz gibi oluyor". v2 put ownership first: self-hosted, own keys, a map with no Frame cloud, "close the laptop".
+- The user: "işte bu sefer de self hosted ı çok öne çıkar mışız, bütün yetenekleri anlatabilecek kısa bir cümle, hemen altta vurucu şekilde self hosted gibi özellikler". v3: one sentence, then six features of equal weight.
+- The user chose E2 ("ben de e2 yi beğendim"), then: "chief girsin, cümle kalsın, readme'yi yaz".
+
+Decisions:
+- **Headline:** "Plan, run and ship with a team of coding agents." Sub-line: "Frame is an open-source desktop workspace for Claude Code and Codex." Under it, six features in a 3×2 HTML table with icons (`assets/readme/*.svg`, stroke `#38946e`, the app's green accent (user: "renklerde bizim buradaki yeşil rengi kullanalım"), readable on light and dark; the badges use the same green): Multi-agent, Chief agent, Spec-driven, Self-hosted, Your own keys, Open source. The README body follows the same six sections in the same order.
+- **This overturns `audit-q3-competitive-positioning/positioning.md`** on two points: decision 1 (the headline is spec-driven project memory / the context corpus) and the "Races Frame will not run" line that Frame "stops leading with 'run N agents in parallel' as a headline". The README now leads with a team of agents, and Multi-agent is listed first. The user chose this knowingly, for the reason quoted above ("sadece spec driven la context yönetimi yapıyoruz gibi oluyor"). The context corpus stays as one of six pillars. Its second pillar (conflict guard, approval gate) had already left the README with orchestration, and the conductor is being retired (2026-11-25).
+- **BYOK wording** is what is true today. Frame starts the `claude` and `codex` CLIs with their own login (a Claude plan or Anthropic API key, a ChatGPT plan or OpenAI API key). There is no Frame account, no proxy and no markup. Not claimed: a custom endpoint or router per tool (`custom-api-per-tool` is only specified). Also not claimed: "Frame sees nothing", because opt-out analytics exists.
+- **Chief and the work queue are in the README**, although v3.0.1 does not ship them (the user: "chief girsin").
+- **Windows dropped.** The user (verbatim): "windows sürümü çıkarmayı bıraktım, windowsu bırakalım artık". Releases v2.8.0–v3.0.1 ship the desktop app only as macOS arm64 (dmg/zip), plus Frame Server for linux-x64/arm64. There is no Linux desktop build, so the README badge reads "macOS app | Linux server". Still mentioning Windows, left untouched because it was not asked: `docs/index.html` (frame.cool, 6 places), `package.json` `build.win`, and the planned `audit-q3-cross-platform` spec, whose Windows half may now be moot.
+- **Removed from the README** as outdated or unverified:
+  - Gemini CLI.
+  - The Codex wrapper (`.frame/bin/codex`); rules now reach Codex through the SessionStart hook.
+  - The old shortcut table (e.g. Ctrl+Shift+G "grid", now GitHub). It was replaced by the macOS accelerators from `menu.js`.
+  - The IPC and module counts and the architecture diagram.
+  - "The Problem" list.
+  - The LinkedIn, downloads and stars badges.
+  - Roadmap items with no note behind them. Kept: Chief remote access from a browser or phone (2026-12-06).
+- **Follow-up:** `assets/demo.gif` (2026-09) predates the agent-desk sidebar; a new capture would match the README.
