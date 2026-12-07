@@ -210,3 +210,30 @@ test('ensureFresh rebuilds on missing/stale index and reuses a fresh one', async
   await ensureFresh(root);
   assert.notEqual(fs.readFileSync(file, 'utf8'), stamp1, 'stale index rebuilt');
 });
+
+test('ensureFresh drops a spec whose folder was deleted', async () => {
+  const root = mkProject();
+  touch(root, 'src/main/alpha.js');
+  touch(root, 'src/main/shared.js');
+  mkSpec(root, 'spec-a', { plan: PLAN_A, outcome: OUTCOME_A });
+  mkSpec(root, 'spec-b');
+  await ensureFresh(root);
+  // Pin every artifact and folder in the past and the index after them, so
+  // only what the deletion itself changes can make the index stale.
+  const specsDir = path.join(root, '.frame', 'specs');
+  const old = new Date(Date.now() - 10000);
+  for (const slug of ['spec-a', 'spec-b']) {
+    const dir = path.join(specsDir, slug);
+    for (const f of fs.readdirSync(dir)) fs.utimesSync(path.join(dir, f), old, old);
+    fs.utimesSync(dir, old, old);
+  }
+  fs.utimesSync(specsDir, old, old);
+  const built = new Date(Date.now() - 5000);
+  fs.utimesSync(path.join(root, '.frame', 'index', 'spec-index.json'), built, built);
+  assert.ok((await ensureFresh(root)).topics['spec-b'], 'nothing changed: the index is reused');
+
+  fs.rmSync(path.join(specsDir, 'spec-b'), { recursive: true });
+  const idx = await ensureFresh(root);
+  assert.equal(idx.topics['spec-b'], undefined, 'the deleted spec is gone');
+  assert.ok(idx.topics['spec-a']);
+});
