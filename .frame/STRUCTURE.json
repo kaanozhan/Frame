@@ -2736,7 +2736,7 @@
           ]
         },
         "splitRemoteRef": {
-          "line": 49,
+          "line": 52,
           "params": [
             "name",
             "remotes"
@@ -2744,7 +2744,7 @@
           "purpose": "Which remote does `<remote>/<name>` belong to?"
         }
       },
-      "sizeBytes": 2457,
+      "sizeBytes": 2655,
       "extraction": {
         "status": "parsed"
       },
@@ -35354,7 +35354,7 @@
         "src/main/gitBranchRefs"
       ],
       "functions": {},
-      "sizeBytes": 3659,
+      "sizeBytes": 3977,
       "extraction": {
         "status": "parsed"
       },
@@ -42338,6 +42338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7e7d7bb6d936bbeae81878671b047b37b2e5a18f8009799266ab015aa4d6e35f"
+    "revision": "601e203f7e7a82d9a67152632e5f44b4d3ca89a88091d94829bc16c1fc9b0992"
   }
 }
