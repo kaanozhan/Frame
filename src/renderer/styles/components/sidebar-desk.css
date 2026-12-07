@@ -51,12 +51,21 @@
 .sidebar-panel > [data-sidebar-tab-content="files"],
 .sidebar-panel > [data-sidebar-tab-content="changes"] { margin-top: 8px; }
 
+/* ───────── Spacing rhythm (sidebar spacing review) ─────────
+   Three steps, so the panel reads as sections of clusters of rows:
+     rows inside a cluster      2px
+     clusters inside a section  --space-md (12px)
+     sections                   --space-lg (16px) and a hairline
+   Clusters on the Project tab: [Needs you · Chief] [Terminals · Queue]
+   [tiles · Project settings]; then Workspaces, Machines and the foot are
+   sections of their own. */
+
 /* ───────── Project rows ───────── */
 .project-rows {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 8px;
+  margin-top: var(--space-md);
 }
 
 .desk-row-wrap { position: relative; }
@@ -141,7 +150,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  margin-top: 4px;
+  margin-top: var(--space-md);
 }
 
 .desk-proj-tile {
@@ -170,8 +179,10 @@
 /* Project settings sits under the tiles, a row like the Queue. */
 .desk-settings-row { margin-top: 4px; }
 
-/* The project nav no longer carries its old group margins. */
-.desk-project-nav { margin: 0; }
+/* Terminals · Queue, then the tiles. A new cluster after Needs you / the
+   Chief when either is showing; flush with the tabs' gap when neither is. */
+.desk-project-nav { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.project-rows:has(> .desk-row-wrap:not([hidden])) .desk-project-nav { margin-top: var(--space-md); }
 
 /* ───────── Needs you popover ───────── */
 .needs-you-btn.has-items .desk-row-label { color: var(--text-primary); }
@@ -235,7 +246,9 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin: 12px 0 0;
+  margin: var(--space-lg) 0 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--divider);
 }
 .workspace-section.desk[hidden] { display: none; }
 
@@ -244,7 +257,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0 4px 4px 8px;
+  padding: 0 4px var(--space-sm) 8px;
 }
 .desk-head-label {
   font-size: 10px;
@@ -315,11 +328,11 @@
   max-height: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-md);
   overflow-y: auto;
 }
 
-.desk-group { display: flex; flex-direction: column; gap: 1px; }
+.desk-group { display: flex; flex-direction: column; gap: 2px; }
 
 .desk-group-head {
   display: flex;
@@ -345,8 +358,10 @@
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 6px;
+  margin-top: var(--space-lg);
+  padding: var(--space-md) 0 var(--space-md);
+  border-top: 1px solid var(--divider);
 }
 .machines-bar[hidden] { display: none; }
 .machines-head { padding: 0 4px 0 8px; }
@@ -404,7 +419,7 @@
   align-items: center;
   gap: 2px;
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--divider);
 }
 

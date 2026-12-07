@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-06",
+  "lastUpdated": "2026-12-07",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -20880,7 +20880,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 16505,
+      "sizeBytes": 17483,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -42266,6 +42266,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "1fe6d5b0b7c55a8bf548d7ac8ce22fde60d0cc37c129a9f6bf19535c15a1e2a7"
+    "revision": "f759d41460dbbf8f270353d7098d2026e17473ebea218910f5e1591f8e24605d"
   }
 }
