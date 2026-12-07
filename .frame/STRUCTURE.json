@@ -25676,19 +25676,19 @@
       "depends": [],
       "functions": {
         "redact": {
-          "line": 36,
+          "line": 37,
           "params": [
             "text"
           ]
         },
         "redactValue": {
-          "line": 46,
+          "line": 47,
           "params": [
             "value"
           ]
         }
       },
-      "sizeBytes": 2401,
+      "sizeBytes": 2577,
       "extraction": {
         "status": "parsed"
       },
@@ -36166,10 +36166,10 @@
       ],
       "functions": {
         "initPromptLogger": {
-          "line": 81
+          "line": 86
         }
       },
-      "sizeBytes": 6160,
+      "sizeBytes": 6522,
       "extraction": {
         "status": "parsed"
       },
@@ -42338,6 +42338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7e7d7bb6d936bbeae81878671b047b37b2e5a18f8009799266ab015aa4d6e35f"
+    "revision": "73dcc3cc6f55f555ea8dc0ac7f689658706f741e43a4d33d16e97325398f1f72"
   }
 }
