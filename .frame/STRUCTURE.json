@@ -20845,7 +20845,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 16505,
+      "sizeBytes": 17483,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -41925,6 +41925,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ced1017fa6d6a36af3837b10bdf71387dedd4bf910de151fa851288f924fb00c"
+    "revision": "779c3784d7b4cf4bcb9b1524687fca11bd91475137eb9a46055bdb8e4041caad"
   }
 }
