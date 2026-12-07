@@ -67,6 +67,10 @@ Module._load = function (request, parent, ...rest) {
 };
 
 const pty = require('../src/main/ptyManager');
+const envPath = require('../src/main/envPath');
+// Never start the developer's real login shell: the PATH probe degrades to
+// the inherited PATH, which is what these tests compare against.
+envPath.__setProbeForTests(async () => null, { retryAfterMs: 0 });
 const { IPC } = require('../src/shared/ipcChannels');
 const handlers = {};
 pty.init({ isDestroyed: () => false, webContents: { send() {}, isDestroyed: () => false } });
@@ -105,6 +109,34 @@ test('T02: macOS and Windows pass a requested shell through as before', () => {
   assert.equal(pty.requestedShell('pwsh.exe', 'win32', has()), 'pwsh.exe');
 });
 
+// ─── #147: fish and nu on the login shell's PATH ────────────
+
+test('#147: fish and nu are found on the login shell PATH, not only the inherited one', async (t) => {
+  if (process.platform === 'win32') return t.skip('Unix shell picker');
+  const bin = fs.mkdtempSync(path.join(SANDBOX, 'homebrew-bin-'));
+  for (const name of ['fish', 'nu']) {
+    fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n');
+    fs.chmodSync(path.join(bin, name), 0o755);
+  }
+  const realPath = process.env.PATH;
+  // A packaged app launched from Finder: launchd's PATH, no Homebrew.
+  process.env.PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
+  t.after(() => {
+    process.env.PATH = realPath;
+    envPath.__setProbeForTests(async () => null, { retryAfterMs: 0 });
+  });
+
+  envPath.__setProbeForTests(async () => `${bin}:/usr/bin:/bin`);
+  const shells = await pty.getAvailableShells();
+  const byId = Object.fromEntries(shells.map((s) => [s.id, s.path]));
+  assert.equal(byId.fish, path.join(bin, 'fish'));
+  assert.equal(byId.nu, path.join(bin, 'nu'));
+
+  envPath.__setProbeForTests(async () => null, { retryAfterMs: 0 });
+  const without = await pty.getAvailableShells();
+  assert.ok(!without.some((s) => s.path.startsWith(bin)), 'off the PATH, they are not listed');
+});
+
 // ─── T03: the server's shells ────────────────────────────────
 
 test('T03: Frame Server answers terminals.shells with its own shells', async () => {
@@ -124,9 +156,9 @@ test('T03: a server workspace lists the server\'s shells; main lists this machin
   assert.deepEqual(serverCalls, ['terminals.shells']);
   serverCalls.length = 0;
   const local = await shellsFor('main');
-  assert.deepEqual(local.shells, pty.getAvailableShells());
+  assert.deepEqual(local.shells, await pty.getAvailableShells());
   const legacy = await shellsFor(undefined);
-  assert.deepEqual(legacy.shells, pty.getAvailableShells(), 'an old renderer sending nothing still gets this machine\'s');
+  assert.deepEqual(legacy.shells, await pty.getAvailableShells(), 'an old renderer sending nothing still gets this machine\'s');
   assert.equal(serverCalls.length, 0);
 });
 

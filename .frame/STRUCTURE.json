@@ -1661,39 +1661,41 @@
         "resolveLoginPath",
         "primeLoginPath",
         "childEnv",
+        "findOnPath",
         "mergePath",
         "__setProbeForTests"
       ],
       "depends": [
         "child_process",
+        "fs",
         "os",
         "path",
         "logger"
       ],
       "functions": {
         "loginShell": {
-          "line": 69,
+          "line": 70,
           "purpose": "The user's real login shell. The passwd entry wins: in a GUI-launched"
         },
         "probeArgsFor": {
-          "line": 88,
+          "line": 89,
           "params": [
             "shell"
           ],
           "purpose": "The argv that makes `shell` print `START<PATH>END` on stdout."
         },
         "parseProbeOutput": {
-          "line": 100,
+          "line": 101,
           "params": [
             "stdout"
           ],
           "purpose": "The PATH between the sentinels, or null if the pair is not (yet) complete."
         },
         "defaultProbe": {
-          "line": 109
+          "line": 110
         },
         "mergePath": {
-          "line": 167,
+          "line": 168,
           "params": [
             "resolved",
             "current"
@@ -1701,22 +1703,30 @@
           "purpose": "Union of two PATH strings, `resolved` first, preserving order and dropping"
         },
         "resolveLoginPath": {
-          "line": 184,
+          "line": 185,
           "purpose": "The merged PATH, resolving it on first call. Never rejects: a failed probe"
         },
         "primeLoginPath": {
-          "line": 210,
+          "line": 211,
           "purpose": "Start the probe early (app boot) so the first real caller doesn't wait on a shell."
         },
+        "findOnPath": {
+          "line": 220,
+          "params": [
+            "name",
+            "searchPath"
+          ],
+          "purpose": "The first executable file called `name` on `searchPath`, or null — what"
+        },
         "childEnv": {
-          "line": 215,
+          "line": 234,
           "params": [
             "extra = {}"
           ],
           "purpose": "`env` for a child process: the current environment with the repaired PATH."
         },
         "__setProbeForTests": {
-          "line": 220,
+          "line": 239,
           "params": [
             "fn",
             "opts = {}"
@@ -1724,7 +1734,7 @@
           "purpose": "Test seam: swap the probe, drop the cache, optionally shorten the retry cooldown."
         }
       },
-      "sizeBytes": 8626,
+      "sizeBytes": 9243,
       "extraction": {
         "status": "parsed"
       },
@@ -1733,6 +1743,7 @@
         "purposes": {
           "__setProbeForTests": "fe1a32854fb136df",
           "childEnv": "7d51510ca6b03342",
+          "findOnPath": "204c6c3ab104ff27",
           "loginShell": "a42138866d84f4f0",
           "mergePath": "2c56ccdf189d1675",
           "parseProbeOutput": "e8e56ae249d0d5c9",
@@ -5918,6 +5929,7 @@
         "node-pty",
         "shared/ipcChannels",
         "logger",
+        "envPath",
         "promptLogger",
         "analytics",
         "pollGate",
@@ -5931,21 +5943,21 @@
       ],
       "functions": {
         "flushOutput": {
-          "line": 31,
+          "line": 32,
           "params": [
             "terminalId"
           ],
           "purpose": "Flush a terminal's buffered output as one coalesced send."
         },
         "init": {
-          "line": 51,
+          "line": 52,
           "params": [
             "window"
           ],
           "purpose": "Initialize PTY manager with window reference"
         },
         "getForegroundCommand": {
-          "line": 66,
+          "line": 67,
           "params": [
             "shellPid",
             "callback"
@@ -5953,21 +5965,21 @@
           "purpose": "Resolve the full command line of the terminal's foreground process."
         },
         "foregroundPidOf": {
-          "line": 90,
+          "line": 91,
           "params": [
             "shellPid"
           ],
           "purpose": "The pid of a shell's foreground process group (lead-agent T03): the CLI the"
         },
         "availableShellsOnServer": {
-          "line": 109,
+          "line": 110,
           "params": [
             "loc"
           ],
           "purpose": "A server workspace's shells, from its own Frame Server (`loc.serverKey`); never rejects, never empty."
         },
         "defaultUnixShell": {
-          "line": 127,
+          "line": 128,
           "params": [
             "platform = process.platform",
             "env = process.env",
@@ -5976,7 +5988,7 @@
           "purpose": "The Unix shell to start when none was chosen (server-linux-readiness)."
         },
         "requestedShell": {
-          "line": 139,
+          "line": 140,
           "params": [
             "shellPath",
             "platform = process.platform",
@@ -5985,14 +5997,14 @@
           "purpose": "The shell a create asked for, or null to use the default. Off macOS and"
         },
         "getDefaultShell": {
-          "line": 149
+          "line": 150
         },
         "getAvailableShells": {
-          "line": 166,
+          "line": 167,
           "purpose": "Get available shells on the system"
         },
         "createTerminal": {
-          "line": 252,
+          "line": 249,
           "params": [
             "workingDir = null",
             "projectPath = null",
@@ -6004,7 +6016,7 @@
           "purpose": "Create a new terminal instance"
         },
         "noteProgramStatus": {
-          "line": 429,
+          "line": 426,
           "params": [
             "inst",
             "data"
@@ -6012,62 +6024,62 @@
           "purpose": "Claude Code's OSC 7501 program status and the bracketed-paste mode, read"
         },
         "onTerminalExit": {
-          "line": 451,
+          "line": 448,
           "params": [
             "fn"
           ],
           "purpose": "Call `fn(terminalId, exitCode)` when a local PTY exits; returns an unsubscribe."
         },
         "leadTerminalOf": {
-          "line": 457,
+          "line": 454,
           "params": [
             "projectPath"
           ],
           "purpose": "The Chief terminal of a project on this machine, or null (lead-agent T08)."
         },
         "isLeadTerminal": {
-          "line": 464,
+          "line": 461,
           "params": [
             "terminalId"
           ]
         },
         "listTerminals": {
-          "line": 470,
+          "line": 467,
           "params": [
             "projectPath"
           ],
           "purpose": "This machine's terminals of a project, as the Chief host lists them."
         },
         "getForegroundName": {
-          "line": 480,
+          "line": 477,
           "params": [
             "terminalId"
           ],
           "purpose": "The live foreground process name (node-pty), read now rather than from the gated poll."
         },
         "getForegroundPid": {
-          "line": 491,
+          "line": 488,
           "params": [
             "terminalId"
           ],
           "purpose": "Pid of the program in the foreground of a terminal (a CLI the user started), or null."
         },
         "agentStatus": {
-          "line": 502,
+          "line": 499,
           "params": [
             "terminalId"
           ],
           "purpose": "What a terminal is doing, for the Chief (leadRules.deriveStatus): agent"
         },
         "pasteMode": {
-          "line": 515,
+          "line": 512,
           "params": [
             "terminalId"
           ],
           "purpose": "Whether the program in a terminal has bracketed paste on (D14)."
         },
         "noteUserInput": {
-          "line": 525,
+          "line": 522,
           "params": [
             "terminalId",
             "data"
@@ -6075,35 +6087,35 @@
           "purpose": "The user typed into a terminal (D15). Called from the input path only —"
         },
         "getLastUserInputAt": {
-          "line": 532,
+          "line": 529,
           "params": [
             "terminalId"
           ],
           "purpose": "When the user last typed there (epoch ms), or null."
         },
         "getTerminalsByProject": {
-          "line": 542,
+          "line": 539,
           "params": [
             "projectPath"
           ],
           "purpose": "Get terminals for a specific project"
         },
         "getTerminalInfo": {
-          "line": 557,
+          "line": 554,
           "params": [
             "terminalId"
           ],
           "purpose": "Get terminal info"
         },
         "getLastOutputAt": {
-          "line": 569,
+          "line": 566,
           "params": [
             "terminalId"
           ],
           "purpose": "Last time this terminal produced output (epoch ms), or null if unknown."
         },
         "writeToTerminal": {
-          "line": 577,
+          "line": 574,
           "params": [
             "terminalId",
             "data"
@@ -6111,7 +6123,7 @@
           "purpose": "Write data to specific terminal"
         },
         "resizeTerminal": {
-          "line": 587,
+          "line": 584,
           "params": [
             "terminalId",
             "cols",
@@ -6120,13 +6132,13 @@
           "purpose": "Resize specific terminal"
         },
         "wasDestroyedOnRequest": {
-          "line": 602,
+          "line": 599,
           "params": [
             "terminalId"
           ]
         },
         "destroyTerminal": {
-          "line": 610,
+          "line": 607,
           "params": [
             "terminalId",
             "{ teardown = false } = {}"
@@ -6134,56 +6146,56 @@
           "purpose": "Destroy specific terminal. `teardown` marks one that dies with its"
         },
         "destroyAll": {
-          "line": 631,
+          "line": 628,
           "purpose": "Destroy all terminals"
         },
         "getTerminalCount": {
-          "line": 651,
+          "line": 648,
           "purpose": "Get terminal count"
         },
         "getTerminalIds": {
-          "line": 658,
+          "line": 655,
           "purpose": "Get all terminal IDs"
         },
         "destroyExcept": {
-          "line": 668,
+          "line": 665,
           "params": [
             "knownIds"
           ],
           "purpose": "Destroy every PTY the renderer doesn't know about. A renderer reload"
         },
         "hasTerminal": {
-          "line": 678,
+          "line": 675,
           "params": [
             "terminalId"
           ],
           "purpose": "Check if terminal exists"
         },
         "serverLocationOf": {
-          "line": 707,
+          "line": 704,
           "params": [
             "workspaceId"
           ]
         },
         "server": {
-          "line": 716
+          "line": 713
         },
         "connectedLink": {
-          "line": 721,
+          "line": 718,
           "params": [
             "key"
           ],
           "purpose": "The connected link of `key`, or null."
         },
         "routeOfTerminal": {
-          "line": 727,
+          "line": 724,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId }` a desktop id routes to, or null when its server is unknown."
         },
         "createServerTerminal": {
-          "line": 733,
+          "line": 730,
           "params": [
             "loc",
             "{ cwd",
@@ -6195,14 +6207,14 @@
           ]
         },
         "serverTerminalInfo": {
-          "line": 750,
+          "line": 747,
           "params": [
             "terminalId"
           ],
           "purpose": "Local project/workspace (and server) of a server terminal this window knows, or null."
         },
         "noteServerTerminal": {
-          "line": 755,
+          "line": 752,
           "params": [
             "terminalId",
             "info"
@@ -6210,10 +6222,10 @@
           "purpose": "Remember a server terminal found on reconnect (adopted by the renderer)."
         },
         "wireServerEvents": {
-          "line": 761
+          "line": 758
         },
         "adoptFrom": {
-          "line": 814,
+          "line": 811,
           "params": [
             "link",
             "projectPath",
@@ -6222,14 +6234,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 864,
+          "line": 861,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 894,
+          "line": 891,
           "params": [
             "ipcMain"
           ]
@@ -6252,7 +6264,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 42682,
+      "sizeBytes": 42828,
       "extraction": {
         "status": "parsed"
       },
@@ -34350,10 +34362,12 @@
         "node:test",
         "node:assert/strict",
         "src/main/envPath",
-        "os"
+        "os",
+        "fs",
+        "path"
       ],
       "functions": {},
-      "sizeBytes": 6498,
+      "sizeBytes": 7592,
       "extraction": {
         "status": "parsed"
       },
@@ -37504,20 +37518,21 @@
         "node:module",
         "events",
         "src/main/ptyManager",
+        "src/main/envPath",
         "src/shared/ipcChannels",
         "src/server/electronShim",
         "src/server/terminals"
       ],
       "functions": {
         "shellsFor": {
-          "line": 76,
+          "line": 80,
           "params": [
             "workspaceId"
           ],
           "purpose": "Ask for the shell list like the renderer does; resolve the reply."
         }
       },
-      "sizeBytes": 7302,
+      "sizeBytes": 8852,
       "extraction": {
         "status": "parsed"
       },
@@ -42338,6 +42353,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7e7d7bb6d936bbeae81878671b047b37b2e5a18f8009799266ab015aa4d6e35f"
+    "revision": "abb6056dc4a747dee44a37ab64aaa2924fc6b3f2579a15cebfc41e01e70825a8"
   }
 }
