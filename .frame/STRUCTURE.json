@@ -42795,7 +42795,7 @@
           "purpose": "A repo with one commit on `branch`, committer set."
         }
       },
-      "sizeBytes": 3200,
+      "sizeBytes": 3469,
       "extraction": {
         "status": "parsed"
       },
@@ -51462,6 +51462,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "e265e257745b8b68a60341413011a9929e4f273e646a571c9ac24228c57b7379"
+    "revision": "fc54d1a238f3b5176c1cf55f1d221fa558adaff99c13bf9fa93d46a60476dcfb"
   }
 }

@@ -54,6 +54,9 @@ test('a remote added by hand follows the default it declares, not origin/main', 
   git(work, 'remote', 'add', 'origin', origin);
   git(work, 'push', '-q', 'origin', 'main', 'develop');
   git(work, 'fetch', '-q', 'origin');
+  // git ≥ 2.48 creates origin/HEAD on fetch (remote.origin.followRemoteHEAD);
+  // older git, and every repo whose remote was added before that, has none.
+  try { git(work, 'symbolic-ref', '--delete', 'refs/remotes/origin/HEAD'); } catch (_) { /* never created */ }
   git(work, 'switch', '-qc', 'feature/x');
   assert.throws(() => git(work, 'symbolic-ref', 'refs/remotes/origin/HEAD'), 'no origin/HEAD for a remote added by hand');
   const res = await defaultRemoteBranch(work);
