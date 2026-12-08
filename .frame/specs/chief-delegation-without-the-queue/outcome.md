@@ -1,0 +1,9 @@
+# Outcome — Chief delegation without the queue
+
+## T01 — Move run preparation out of the queue into agentRunPrep
+
+Moved the checkout-agnostic half of `src/main/queueRunner.js` (spec copy-in, tooling provision and tracked-copy hiding, permissions-file move, task prompt and spec command staging) into the new `src/main/agentRunPrep.js` as `prepareIn()`; `moveSettingsOut` now takes its target directory. `queueRunner` keeps worktree choice, resume and cleanup, and calls `prepareIn` with `settingsDir: runtime/queue`. It still checks a task exists before opening a worktree, which the plan did not mention. Verified on a temp repo with a bare origin: task, step-by-step spec and full-auto spec prepare identically before and after (clean task worktree, permissions under `runtime/queue`, `spec.auto` for full auto).
+
+_Captured: 2026-12-08 · 2 file change(s)_
+
+---

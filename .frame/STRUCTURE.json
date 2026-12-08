@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-08",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -609,6 +609,169 @@
           "setProject": "8a8c640344f48972",
           "signature": "e0ebba2dc541145c",
           "watchRecord": "fbf342cfda9bd65c"
+        }
+      }
+    },
+    "main/agentRunPrep": {
+      "file": "src/main/agentRunPrep.js",
+      "description": "agentRunPrep — gets a checkout ready for one agent run",
+      "exports": [
+        "prepareIn",
+        "copySpecIn",
+        "moveSettingsOut",
+        "runtimeDir",
+        "findTask",
+        "AI_TOOL"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "shared/queueRules",
+        "renderer/tasks/runPrompt",
+        "frameStore",
+        "workspaceTooling",
+        "gitBranchesManager",
+        "child_process",
+        "shared/frameConstants",
+        "tasksManager",
+        "specManager"
+      ],
+      "functions": {
+        "specDirIn": {
+          "line": 34,
+          "params": [
+            "root",
+            "slug"
+          ]
+        },
+        "readStatusAt": {
+          "line": 38,
+          "params": [
+            "root",
+            "slug"
+          ]
+        },
+        "copySpecIn": {
+          "line": 47,
+          "params": [
+            "checkout",
+            "worktree",
+            "slug"
+          ],
+          "purpose": "Copies main's spec folder into the checkout when it has none (work-queue D15)."
+        },
+        "provisionHidden": {
+          "line": 61,
+          "params": [
+            "checkout",
+            "worktreePath"
+          ],
+          "purpose": "Frame's tooling into a checkout, with any tracked copies hidden from its"
+        },
+        "moveSettingsOut": {
+          "line": 74,
+          "params": [
+            "checkout",
+            "worktreePath",
+            "key",
+            "launchFlags",
+            "dir"
+          ],
+          "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
+        },
+        "runtimeDir": {
+          "line": 93,
+          "params": [
+            "checkout",
+            "name"
+          ],
+          "purpose": "`<checkout>/.frame/runtime/<name>` — where moved permissions files live."
+        },
+        "tasksPathOf": {
+          "line": 97,
+          "params": [
+            "checkout"
+          ]
+        },
+        "findTask": {
+          "line": 103,
+          "params": [
+            "checkout",
+            "taskId"
+          ]
+        },
+        "provisionFor": {
+          "line": 109,
+          "params": [
+            "checkout",
+            "cwd",
+            "hideTooling"
+          ]
+        },
+        "settledFlags": {
+          "line": 114,
+          "params": [
+            "checkout",
+            "cwd",
+            "key",
+            "flags",
+            "settingsDir"
+          ]
+        },
+        "prepareSpecIn": {
+          "line": 118,
+          "params": [
+            "checkout",
+            "{ ref",
+            "flowMode",
+            "cwd",
+            "key",
+            "hideTooling",
+            "copySpec",
+            "settingsDir }"
+          ]
+        },
+        "prepareTaskIn": {
+          "line": 136,
+          "params": [
+            "checkout",
+            "{ ref",
+            "cwd",
+            "key",
+            "hideTooling",
+            "confirm",
+            "settingsDir }"
+          ]
+        },
+        "prepareIn": {
+          "line": 151,
+          "params": [
+            "checkout",
+            "{ kind",
+            "ref",
+            "flowMode = null",
+            "cwd",
+            "key = null",
+            "hideTooling = false",
+            "copySpec = false",
+            "confirm = 'ask'",
+            "settingsDir = null } = {}"
+          ],
+          "purpose": "Everything one agent run needs in `cwd` before the agent starts. Throws"
+        }
+      },
+      "sizeBytes": 7694,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "482bb10c64c5f9ba",
+        "purposes": {
+          "copySpecIn": "714144094d2e53be",
+          "moveSettingsOut": "a501e365efb5307c",
+          "prepareIn": "807d616e3424fb4f",
+          "provisionHidden": "b5474976097dba67",
+          "runtimeDir": "2926e181a43b8269"
         }
       }
     },
@@ -10386,101 +10549,49 @@
         "fs",
         "path",
         "shared/queueRules",
-        "renderer/tasks/runPrompt",
-        "frameStore",
+        "agentRunPrep",
         "specManager",
-        "workspaceTooling",
         "gitBranchesManager",
-        "child_process",
-        "shared/frameConstants",
-        "tasksManager",
         "queueStore"
       ],
       "functions": {
-        "specDirIn": {
-          "line": 33,
-          "params": [
-            "root",
-            "slug"
-          ]
-        },
-        "readStatusAt": {
-          "line": 37,
-          "params": [
-            "root",
-            "slug"
-          ]
-        },
         "workspaceRootOf": {
-          "line": 46,
+          "line": 38,
           "params": [
             "checkout",
             "slug"
           ],
           "purpose": "The checkout a spec already lives in when that is a Frame workspace, else null (D18)."
         },
-        "copySpecIn": {
-          "line": 58,
+        "settingsDirOf": {
+          "line": 50,
           "params": [
-            "checkout",
-            "worktree",
-            "slug"
+            "checkout"
           ],
-          "purpose": "Copies main's spec folder into the worktree when the worktree has none (D15)."
-        },
-        "provisionQueueWorktree": {
-          "line": 72,
-          "params": [
-            "checkout",
-            "worktreePath"
-          ],
-          "purpose": "Frame's tooling into a queue worktree, with any tracked copies hidden from"
-        },
-        "moveSettingsOut": {
-          "line": 85,
-          "params": [
-            "checkout",
-            "worktreePath",
-            "key",
-            "launchFlags"
-          ],
-          "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
+          "purpose": "Where a queue worktree's permissions file goes (agentRunPrep.moveSettingsOut)."
         },
         "keyOf": {
-          "line": 104,
+          "line": 54,
           "params": [
             "worktreePath"
           ]
         },
         "worktreeFor": {
-          "line": 108,
+          "line": 58,
           "params": [
             "checkout",
             "item"
           ]
         },
-        "tasksPathOf": {
-          "line": 126,
-          "params": [
-            "checkout"
-          ]
-        },
-        "findTask": {
-          "line": 132,
-          "params": [
-            "checkout",
-            "taskId"
-          ]
-        },
         "prepareSpec": {
-          "line": 138,
+          "line": 76,
           "params": [
             "checkout",
             "item"
           ]
         },
         "prepareTask": {
-          "line": 165,
+          "line": 99,
           "params": [
             "checkout",
             "item",
@@ -10488,7 +10599,7 @@
           ]
         },
         "prepare": {
-          "line": 180,
+          "line": 119,
           "params": [
             "checkout",
             "item"
@@ -10496,7 +10607,7 @@
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
         },
         "cleanup": {
-          "line": 193,
+          "line": 132,
           "params": [
             "checkout",
             "item",
@@ -10506,7 +10617,7 @@
           "purpose": "Clean up a queue item's worktree and branch (queue-review-and-pr D8)."
         }
       },
-      "sizeBytes": 10379,
+      "sizeBytes": 6692,
       "extraction": {
         "status": "parsed"
       },
@@ -10514,10 +10625,8 @@
         "description": "bf735bfa00aba11e",
         "purposes": {
           "cleanup": "b41260a8dab7ce2e",
-          "copySpecIn": "af0959e48bf25819",
-          "moveSettingsOut": "a501e365efb5307c",
           "prepare": "d59fcd1d5c3c70a7",
-          "provisionQueueWorktree": "450a87e552bcecef",
+          "settingsDirOf": "f7aacda042f85a7b",
           "workspaceRootOf": "1c903bb90d2bf557"
         }
       }
@@ -49381,6 +49490,18 @@
         "description": "Activity events — pure policy module."
       }
     ],
+    "agent": [
+      {
+        "module": "main/agentRunPrep",
+        "file": "src/main/agentRunPrep.js",
+        "description": "agentRunPrep — gets a checkout ready for one agent run"
+      },
+      {
+        "module": "renderer/home/agentRows",
+        "file": "src/renderer/home/agentRows.js",
+        "description": "Which terminals Home lists, and in what order."
+      }
+    ],
     "ai-tool": [
       {
         "module": "main/aiToolManager",
@@ -50511,6 +50632,18 @@
         "description": "queueRules — the rules behind the work queue (work-queue spec, T01)."
       }
     ],
+    "run": [
+      {
+        "module": "main/agentRunPrep",
+        "file": "src/main/agentRunPrep.js",
+        "description": "agentRunPrep — gets a checkout ready for one agent run"
+      },
+      {
+        "module": "renderer/tasks/runPrompt",
+        "file": "src/renderer/tasks/runPrompt.js",
+        "description": "Task run prompt — what Play hands the agent, and whether the task is"
+      }
+    ],
     "section": [
       {
         "module": "renderer/github/sectionState",
@@ -51114,7 +51247,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 514,
+        "parsed": 515,
         "unsupported": 104,
         "partial": 0
       }
@@ -51161,9 +51294,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 715,
+      "visitedEntries": 716,
       "traversedDirectories": 89,
-      "eligibleFiles": 618,
+      "eligibleFiles": 619,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51180,7 +51313,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 618,
+      "indexedFiles": 619,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51188,6 +51321,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6e57960e092af15eaefc79a5cbb83def488663ce04e2d3506553537fdc315e88"
+    "revision": "75f938ef0ea742a9a4cea403fbfc48745011edac38d3023ab38c40d92af7d947"
   }
 }
