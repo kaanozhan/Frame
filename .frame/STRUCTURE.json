@@ -8302,28 +8302,29 @@
         "shared/promptAnswer",
         "shared/queueRules",
         "aiToolManager",
+        "tasksManager",
+        "frameStore",
         "gitBranchesManager",
         "queueRunner",
-        "tasksManager",
-        "frameStore"
+        "shared/workspaceNames"
       ],
       "functions": {
         "shellQuote": {
-          "line": 75,
+          "line": 77,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 80,
+          "line": 82,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 106,
+          "line": 108,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8331,7 +8332,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 120,
+          "line": 122,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8340,7 +8341,7 @@
           ]
         }
       },
-      "sizeBytes": 71371,
+      "sizeBytes": 76077,
       "extraction": {
         "status": "parsed"
       },
@@ -8376,6 +8377,7 @@
         "logger",
         "shared/serverRouting",
         "orchestrationManager",
+        "gitBranchesManager",
         "workspaceManager",
         "agentRunPrep",
         "queueManager",
@@ -8429,7 +8431,7 @@
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "createWorkspace": {
-          "line": 111,
+          "line": 114,
           "params": [
             "projectPath",
             "{ nameHint = null",
@@ -8439,7 +8441,7 @@
           "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
         },
         "prepareRun": {
-          "line": 122,
+          "line": 127,
           "params": [
             "projectPath",
             "{ kind",
@@ -8452,17 +8454,17 @@
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
         "server": {
-          "line": 161
+          "line": 166
         },
         "serverRoute": {
-          "line": 166,
+          "line": 171,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 175,
+          "line": 180,
           "params": [
             "rec",
             "key"
@@ -8470,37 +8472,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 179,
+          "line": 184,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 192,
+          "line": 197,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 210,
+          "line": 215,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 231,
+          "line": 236,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 235,
+          "line": 240,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 341,
+          "line": 346,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8510,7 +8512,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 351
+          "line": 356
         }
       },
       "ipc": {
@@ -8532,7 +8534,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 17114,
+      "sizeBytes": 17530,
       "extraction": {
         "status": "parsed"
       },
@@ -36508,6 +36510,7 @@
         "main/logger",
         "main/queueStore",
         "main/tasksManager",
+        "main/gitBranchesManager",
         "main/workspaceManager",
         "main/agentRunPrep"
       ],
@@ -36524,7 +36527,7 @@
           ]
         }
       },
-      "sizeBytes": 7431,
+      "sizeBytes": 7785,
       "extraction": {
         "status": "parsed"
       },
@@ -44548,18 +44551,18 @@
         "path",
         "src/main/leadHost",
         "fixtures/claudePrompts",
-        "src/main/tasksManager",
-        "src/main/queueStore"
+        "src/main/queueStore",
+        "src/main/tasksManager"
       ],
       "functions": {
         "tmpDir": {
-          "line": 26,
+          "line": 28,
           "params": [
             "tag"
           ]
         },
         "setup": {
-          "line": 34,
+          "line": 36,
           "params": [
             "{ terms",
             "mode = 'user-guided'",
@@ -44569,15 +44572,26 @@
           "purpose": "A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }"
         },
         "onPrompt": {
-          "line": 152,
+          "line": 154,
           "params": [
             "screen",
             "kind"
           ],
           "purpose": "A terminal on a captured prompt that leaves it once Enter arrives."
+        },
+        "workRig": {
+          "line": 243,
+          "params": [
+            "{ terms",
+            "queue = true",
+            "setupScript = null",
+            "prepareError = null",
+            "tasks = [] } = {}"
+          ],
+          "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 13890,
+      "sizeBytes": 20004,
       "extraction": {
         "status": "parsed"
       },
@@ -44585,7 +44599,8 @@
         "description": "5af29da2809643b9",
         "purposes": {
           "onPrompt": "7677eede43e618dc",
-          "setup": "592ffefbf062dd0f"
+          "setup": "592ffefbf062dd0f",
+          "workRig": "e6e3ec60c3de3dc9"
         }
       }
     },
@@ -51388,6 +51403,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d4efdf3aa8c9ad6d928fa360d3f66a0ae077c7389ac9c70480a51db51c3ddcf1"
+    "revision": "9a2064a1450e1dcf28a047e11ce95edb2a5b102a22254d77a2656258719adc03"
   }
 }

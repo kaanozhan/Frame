@@ -47,3 +47,11 @@ Added `createWorkspace` (→ `workspaceManager.createQueued` with only `nameHint
 _Captured: 2026-12-08 · 4 file change(s)_
 
 ---
+
+## T07 — Delegation in its own workspace, never the queue
+
+Added `startInWorkspace()` to `leadHost.js` (workspace named by `nameFromWork` with its task, `prepareRun`, a terminal under that workspace, the setup script with a 15-minute cap, `setTaskStatus(in_progress)`, `startAgent` trusting only the created workspace; a later failure names the workspace it made), and moved `task_delegate` into an always-registered `registerWorkTools()` without `addToQueue` — `start: false` returns `created`, the card uses `leadRules.workSummary`. Deviations: `queueBase` picks the base inside both adapters' `createWorkspace` rather than in the host, keeping the host git-free for its tests, and an optional `adapter.agentCommand` seam lets host tests start an agent without probing the real CLI. `test/leadHost.test.js`: the old delegation test is split (`queue_add` keeps its own), plus four tests for the workspace start with the queue untouched, `start: false` and the user-guided card, no queue adapter with a setup script, and a failed preparation; a temp repo confirmed the adapter's workspace starts from `origin/main` while the main checkout sits on another branch.
+
+_Captured: 2026-12-08 · 4 file change(s)_
+
+---

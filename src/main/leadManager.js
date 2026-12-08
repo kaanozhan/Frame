@@ -104,12 +104,17 @@ function orchestrationIds(projectPath) {
 
 /**
  * A workspace for a Chief start (chief-delegation-without-the-queue T06):
- * created like New workspace, behind the per-project serialize, from the base
- * the host passes. Only these fields reach create — never a branch or a
- * location — so the Chief can only ever make a new local workspace here.
+ * created like New workspace, behind the per-project serialize. Its base is
+ * the one the queue picks (gitBranchesManager.queueBase: origin's default,
+ * found through ls-remote when origin/HEAD is unset — never the branch the
+ * main checkout is on), unless one is given. Only these fields reach create —
+ * never a branch or a location — so the Chief can only ever make a new local
+ * workspace here.
  */
-function createWorkspace(projectPath, { nameHint = null, base = null, task = null } = {}) {
-  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base, task });
+async function createWorkspace(projectPath, { nameHint = null, base = null, task = null } = {}) {
+  const from = base || (await require('./gitBranchesManager').queueBase(projectPath)).base;
+  if (!from) return { error: 'Could not tell which branch to start from — the project has no main, master or default branch.' };
+  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task });
 }
 
 /**

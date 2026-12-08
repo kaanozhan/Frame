@@ -90,8 +90,12 @@ function setup({ registerMethods, broadcast, terminals }) {
     // A Chief start's own place and run (chief-delegation-without-the-queue
     // T06): a workspace in this server's clone, shown to desktops under this
     // server, and the queue's run preparation — the same rules as the desktop's.
-    createWorkspace: (projectPath, { nameHint = null, base = null, task = null } = {}) =>
-      require('../main/workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base, task }),
+    // Its base is the queue's choice (gitBranchesManager.queueBase), as on the desktop.
+    createWorkspace: async (projectPath, { nameHint = null, base = null, task = null } = {}) => {
+      const from = base || (await require('../main/gitBranchesManager').queueBase(projectPath)).base;
+      if (!from) return { error: 'Could not tell which branch to start from — the project has no main, master or default branch.' };
+      return require('../main/workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task });
+    },
     prepareRun: (projectPath, { kind, ref, flowMode = null, cwd, key = null, created = false } = {}) => {
       const prep = require('../main/agentRunPrep');
       return prep.prepareIn(projectPath, {
