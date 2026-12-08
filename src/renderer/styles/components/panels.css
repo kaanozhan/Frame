@@ -703,6 +703,26 @@
   background: var(--bg-hover);
 }
 
+/* A worded dismiss (notify's dismissLabel): the quieter answer beside the
+   action — "Not now" next to "Start" — so it carries no border. */
+.app-toast .toast-dismiss {
+  flex-shrink: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.app-toast .toast-dismiss:hover {
+  color: var(--text-primary);
+  background: var(--menu-hover);
+}
+
 .app-toast-success .toast-icon {
   color: var(--success);
 }

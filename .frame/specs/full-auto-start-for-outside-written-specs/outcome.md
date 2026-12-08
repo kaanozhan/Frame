@@ -14,3 +14,11 @@ _Captured: 2026-12-09 · 2 file change(s)_
 
 ---
 
+## T03 — Add notify's dismissLabel option and the .toast-dismiss style
+
+Added a dismissLabel option to src/renderer/notify.js. On a sticky toast it renders the dismiss as a worded text button (class toast-dismiss) instead of the ×. The matching borderless, muted style went into src/renderer/styles/components/panels.css. Existing callers are unchanged; DOM order stays message · action · dismiss, as planned.
+
+_Captured: 2026-12-09 · 2 file change(s)_
+
+---
+
