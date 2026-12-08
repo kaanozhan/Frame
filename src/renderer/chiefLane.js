@@ -373,12 +373,20 @@ function terminalLabel(id) {
   return t ? (t.state.customName || t.state.name || id) : (id || 'a terminal');
 }
 
-/** One line on what a non-message action will do (a queue start: its worktree and terminal). */
+/** One line on what a non-message action will do (a start: where it runs, its terminal). */
 function approvalDetail(rec) {
   const p = rec.payload || {};
   if (rec.action === 'task_delegate') {
-    // The task the Chief wrote, as the agent will get it (chief-single-point-of-contact T11).
-    return `${p.title || ''}\n\n${p.description || ''}\n\nDone when: ${p.acceptanceCriteria || ''}\n\nNew task · own worktree · opens a terminal`;
+    // The task the Chief wrote, as the agent will get it (chief-single-point-of-contact T11),
+    // and the workspace it will run in (chief-delegation-without-the-queue T08).
+    const where = p.workspace ? `new workspace ${p.workspace}` : 'a new workspace';
+    return `${p.title || ''}\n\n${p.description || ''}\n\nDone when: ${p.acceptanceCriteria || ''}\n\nNew task · ${where} · opens a terminal`;
+  }
+  if (rec.action === 'work_start') {
+    // An existing task or spec the Chief starts outside the queue (chief-delegation-without-the-queue T08).
+    const mode = p.kind === 'spec' ? (p.flowMode === 'full-auto' ? ' · full auto' : ' · next phase only') : '';
+    const where = p.existing ? `workspace ${p.workspace || ''}` : (p.workspace ? `new workspace ${p.workspace}` : 'a new workspace');
+    return `${p.kind === 'spec' ? 'Spec' : 'Task'}: ${p.title || p.ref || ''}${mode}\n${where} · opens a terminal`;
   }
   if (rec.action === 'queue_start') {
     const mode = p.kind === 'spec' ? (p.flowMode === 'step-by-step' ? ' · next phase only' : ' · full auto') : '';

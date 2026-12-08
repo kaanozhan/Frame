@@ -55,3 +55,11 @@ Added `startInWorkspace()` to `leadHost.js` (workspace named by `nameFromWork` w
 _Captured: 2026-12-08 · 4 file change(s)_
 
 ---
+
+## T08 — work_start for an existing task or spec
+
+Added the `work_start { kind, ref, flowMode?, wait? }` tool to `registerWorkTools()`: it refuses a completed task, a malformed or unknown spec, a spec a running queue item holds, a full workspace (`freeSlots` now counts per workspace) and a duplicate pending card; a spec runs in the workspace it already lives in (new `adapter.specWorkspace` on both machines, from `specManager.specLocation`) or in a new one, with `flowMode` defaulting to the spec's `flow_mode`, else step by step. `chiefLane.approvalDetail` renders the `work_start` card (work, mode, new or existing workspace) and the `task_delegate` card now names its new workspace instead of "own worktree". Three host tests cover task, step-by-step and recorded full-auto spec starts, a spec in its workspace with the queue-held and full-workspace refusals, and the user-guided card; the cards were not rendered in a live window.
+
+_Captured: 2026-12-08 · 5 file change(s)_
+
+---

@@ -855,10 +855,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     return adapter.queue.change(projectPath, fn);
   }
 
-  /** Free terminal slots in main on this machine for the project (the Chief and home terminals do not count). */
-  function freeSlots(chief) {
+  /** Free terminal slots in a workspace (main by default) on this machine for the project (the Chief and home terminals do not count). */
+  function freeSlots(chief, workspaceId = 'main') {
     const used = (adapter.listTerminals(chief.projectPath) || [])
-      .filter((t) => t && !t.lead && !t.home && (t.workspace || t.workspaceId || 'main') === 'main' && t.projectPath === chief.projectPath).length;
+      .filter((t) => t && !t.lead && !t.home && (t.workspace || t.workspaceId || 'main') === workspaceId && t.projectPath === chief.projectPath).length;
     return Math.max(0, TERMINAL_CAP - used);
   }
 
@@ -967,7 +967,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       if (!/^[a-z0-9][a-z0-9-]*$/.test(String(ref || ''))) return null;
       try {
         const st = JSON.parse(fs.readFileSync(path.join(require('./frameStore').resolveSpecDir(projectPath, ref), 'status.json'), 'utf8'));
-        return { kind: 'spec', ref, title: st.title || ref, phase: st.phase || null, malformed: !st.title || !st.phase };
+        return { kind: 'spec', ref, title: st.title || ref, phase: st.phase || null, malformed: !st.title || !st.phase, flowMode: typeof st.flow_mode === 'string' ? st.flow_mode : null };
       } catch (_) {
         return null;
       }
@@ -1291,6 +1291,67 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this task.' };
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         return delegate(chief, work);
+      }
+    });
+
+    /**
+     * The workspace a spec already lives in (B4), else null — or `queued`
+     * when a running queue item holds it, which only the queue may start.
+     */
+    function specPlace(projectPath, slug) {
+      try {
+        const place = adapter.specWorkspace ? adapter.specWorkspace(projectPath, slug) : null;
+        return place || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    register('work_start', {
+      approval: true,
+      description: 'Start an existing task (by id) or spec (by slug) the user asked to run, outside the queue: in a new workspace named after it, or in the workspace the spec already lives in, with its own terminal and Claude Code. A spec runs its next phase (step-by-step) or to the end (full-auto); the default is the spec\'s recorded flow mode, else step-by-step. In user-guided mode the user approves first. Follow it with terminal_wait / terminal_read.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['task', 'spec'] },
+          ref: { type: 'string', description: 'The task id or the spec slug' },
+          flowMode: { type: 'string', enum: ['step-by-step', 'full-auto'], description: 'Spec only: next phase, or the whole spec' },
+          wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it still starts if approved later` }
+        },
+        required: ['kind', 'ref'],
+        additionalProperties: false
+      },
+      async run(chief, args, ctx) {
+        const source = sourceOf(chief.projectPath, args.kind, args.ref);
+        if (!source) return { outcome: 'refused', reason: `No ${args.kind === 'spec' ? 'spec' : 'task'} "${args.ref}" in this project on this machine.` };
+        if (source.kind === 'task' && source.status === 'completed') return { outcome: 'refused', reason: 'That task is already completed — the user reopens it first.' };
+        if (source.kind === 'spec' && source.malformed) return { outcome: 'refused', reason: 'That spec\'s status.json needs attention first.' };
+        const flowMode = source.kind === 'spec'
+          ? (['step-by-step', 'full-auto'].includes(args.flowMode) ? args.flowMode : (source.flowMode === 'full-auto' ? 'full-auto' : 'step-by-step'))
+          : null;
+        const place = source.kind === 'spec' ? specPlace(chief.projectPath, source.ref) : null;
+        if (place && place.queue) return { outcome: 'refused', reason: 'A queue item runs that spec in its own worktree; start it from the queue.' };
+        if (place && freeSlots(chief, place.id) <= 0) return { outcome: 'refused', reason: `No free terminal slot in workspace ${place.name} (the limit is ${TERMINAL_CAP}).` };
+        if (pending(chief.chiefId).some((r) => r.action === 'work_start' && r.target === `${source.kind}:${source.ref}`)) return { outcome: 'refused', reason: 'Its start is already waiting for the user\'s approval.' };
+        const work = { kind: source.kind, ref: source.ref, title: source.title, flowMode, place };
+        if (!ctx.needsApproval('work_start')) return startInWorkspace(chief, work);
+        const { nameFromWork } = require('../shared/workspaceNames');
+        const workspace = place ? place.name : (nameFromWork(source.kind === 'spec' ? source.ref : source.title) || null);
+        const { decided } = ctx.requestApproval({
+          action: 'work_start',
+          target: `${source.kind}:${source.ref}`,
+          summary: rules.workSummary({ action: 'work_start', kind: source.kind, title: source.title, ref: source.ref, flowMode, workspace: { name: workspace, existing: !!place } }),
+          payload: { kind: source.kind, ref: source.ref, title: source.title, flowMode, workspace, existing: !!place }
+        });
+        const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
+        const rec = await Promise.race([decided, expire(waitS * 1000)]);
+        if (!rec) {
+          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') startInWorkspace(chief, work).catch(() => {}); });
+          return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It starts on approval; check terminals_list later. Do not start it again.' };
+        }
+        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected starting it.' };
+        if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
+        return startInWorkspace(chief, work);
       }
     });
   }

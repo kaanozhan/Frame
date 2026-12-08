@@ -134,6 +134,19 @@ function prepareRun(projectPath, { kind, ref, flowMode = null, cwd, key = null, 
   });
 }
 
+/**
+ * The workspace a spec already lives in, for a Chief start (B4): `{ id, name,
+ * branch, path }`, `{ queue: true }` when a running queue item's worktree
+ * holds it, or null when it lives in main.
+ */
+function specWorkspace(projectPath, slug) {
+  const loc = require('./specManager').specLocation(projectPath, slug);
+  const ws = loc && loc.workspace;
+  if (!ws) return null;
+  if (ws.queue) return { queue: true };
+  return { id: ws.id, name: ws.name, branch: ws.branch || null, path: loc.root };
+}
+
 const adapter = {
   listTerminals: (projectPath) => ptyManager.listTerminals(projectPath),
   status: (id) => ptyManager.agentStatus(id),
@@ -156,6 +169,7 @@ const adapter = {
   // a local workspace named after the work, and the queue's run preparation.
   createWorkspace: (projectPath, opts) => createWorkspace(projectPath, opts),
   prepareRun: (projectPath, opts) => prepareRun(projectPath, opts),
+  specWorkspace: (projectPath, slug) => specWorkspace(projectPath, slug),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
   onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })

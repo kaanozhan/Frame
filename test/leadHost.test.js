@@ -240,12 +240,16 @@ test('queue_add queues an existing task or spec; refuses duplicates and unknown 
  * becomes Claude when the CLI line is typed; `setupScript` runs as a busy
  * command that ends after a moment. Every call is recorded.
  */
-function workRig({ terms, queue = true, setupScript = null, prepareError = null, tasks = [] } = {}) {
+function workRig({ terms, queue = true, setupScript = null, prepareError = null, tasks = [], specs = {}, specWorkspace = null } = {}) {
   const tasksManager = require('../src/main/tasksManager');
   const store = require('../src/main/queueStore');
   const P = tmpDir('proj');
   fs.mkdirSync(path.join(P, '.frame'), { recursive: true });
   fs.writeFileSync(path.join(P, '.frame', 'tasks.json'), JSON.stringify({ version: '1.0', tasks }));
+  for (const [slug, status] of Object.entries(specs)) {
+    fs.mkdirSync(path.join(P, '.frame', 'specs', slug), { recursive: true });
+    fs.writeFileSync(path.join(P, '.frame', 'specs', slug, 'status.json'), JSON.stringify({ slug, generated_task_ids: [], ...status }));
+  }
   const calls = { createWorkspace: [], prepareRun: [], createTerminal: [] };
   let n = 0;
   const extra = {
@@ -280,6 +284,7 @@ function workRig({ terms, queue = true, setupScript = null, prepareError = null,
       };
       return id;
     },
+    specWorkspace: (p, slug) => (specWorkspace ? specWorkspace(slug) : null),
     ...(queue ? { queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) } } : {})
   };
   return { P, calls, extra, store, tasksManager };
@@ -359,3 +364,75 @@ test('a failed preparation names the workspace it made and leaves the task pendi
     assert.equal(rig.tasksManager.loadTasks(rig.P).tasks.find((t) => t.id === r.task.id).status, 'pending');
   } finally { host.close(); }
 });
+
+test('work_start runs an existing task or spec in a new workspace; a spec follows its recorded flow mode', async () => {
+  const terms = {};
+  const rig = workRig({
+    terms,
+    tasks: [{ id: 'task-1', title: 'Sort tasks by date', status: 'pending' }, { id: 'task-2', title: 'Done already', status: 'completed' }],
+    specs: { 'demo-spec': { title: 'Demo spec', phase: 'planned' }, 'auto-spec': { title: 'Auto spec', phase: 'specified', flow_mode: 'full-auto' } }
+  });
+  const { host, call } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const a = await call('work_start', { kind: 'task', ref: 'task-1' });
+    assert.equal(a.outcome, 'started', JSON.stringify(a));
+    assert.equal(a.workspace.name, 'sort-tasks-by-date');
+    assert.equal(rig.tasksManager.loadTasks(rig.P).tasks.find((x) => x.id === 'task-1').status, 'in_progress');
+    const b = await call('work_start', { kind: 'spec', ref: 'demo-spec' });
+    assert.equal(b.outcome, 'started', JSON.stringify(b));
+    assert.equal(b.command, 'spec.plan');
+    const c = await call('work_start', { kind: 'spec', ref: 'auto-spec' });
+    assert.equal(c.outcome, 'started', JSON.stringify(c));
+    assert.deepEqual(rig.calls.createWorkspace.map((o) => [o.nameHint, o.task]), [['sort-tasks-by-date', 'task-1'], ['demo-spec', null], ['auto-spec', null]]);
+    assert.deepEqual(rig.calls.prepareRun.map((o) => [o.kind, o.ref, o.flowMode, o.created]), [['task', 'task-1', null, true], ['spec', 'demo-spec', 'step-by-step', true], ['spec', 'auto-spec', 'full-auto', true]]);
+    // Refusals: a completed task, an unknown ref.
+    assert.equal((await call('work_start', { kind: 'task', ref: 'task-2' })).outcome, 'refused');
+    assert.equal((await call('work_start', { kind: 'spec', ref: 'nope' })).outcome, 'refused');
+    assert.deepEqual(rig.store.load(rig.P).items, []);
+  } finally { host.close(); }
+});
+
+test('work_start runs a spec in the workspace it already lives in; a queue-held spec and a full workspace are refused', async () => {
+  const terms = {};
+  const places = {
+    'ws-spec': { id: 'ws-teal', name: 'teal', branch: 'ws/teal', path: '/tmp/teal' },
+    'queued-spec': { queue: true }
+  };
+  const rig = workRig({
+    terms,
+    specs: { 'ws-spec': { title: 'In a workspace', phase: 'tasks_generated' }, 'queued-spec': { title: 'In the queue', phase: 'planned' } },
+    specWorkspace: (slug) => places[slug] || null
+  });
+  const { host, call } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const r = await call('work_start', { kind: 'spec', ref: 'ws-spec', flowMode: 'step-by-step' });
+    assert.equal(r.outcome, 'started', JSON.stringify(r));
+    assert.deepEqual(r.workspace, { id: 'ws-teal', name: 'teal', branch: 'ws/teal' });
+    assert.deepEqual(rig.calls.createWorkspace, []);
+    assert.deepEqual(rig.calls.prepareRun.map((o) => [o.cwd, o.key, o.created]), [['/tmp/teal', 'ws-teal', false]]);
+    assert.equal(rig.calls.createTerminal[0].workspaceId, 'ws-teal');
+    assert.match((await call('work_start', { kind: 'spec', ref: 'queued-spec' })).reason, /queue/);
+    // Nine terminals already in teal: no slot.
+    for (let i = 0; i < 9; i++) terms[`full${i}`] = { status: 'ready', agent: null, workspace: 'ws-teal' };
+    const full = await call('work_start', { kind: 'spec', ref: 'ws-spec' });
+    assert.equal(full.outcome, 'refused');
+    assert.match(full.reason, /No free terminal slot in workspace teal/);
+  } finally { host.close(); }
+});
+
+test('work_start in user-guided mode shows a card naming the work, its mode and its workspace', async () => {
+  const terms = {};
+  const rig = workRig({ terms, specs: { 'demo-spec': { title: 'Demo spec', phase: 'planned', flow_mode: 'full-auto' } } });
+  const { host, call } = await setup({ terms, projectPath: rig.P, extra: rig.extra });
+  try {
+    const p = await call('work_start', { kind: 'spec', ref: 'demo-spec', wait: 0 });
+    assert.equal(p.outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.equal(card.action, 'work_start');
+    assert.equal(card.summary, 'Start spec demo-spec (full auto) in a new workspace demo-spec — opens a terminal');
+    assert.deepEqual(card.payload, { kind: 'spec', ref: 'demo-spec', title: 'Demo spec', flowMode: 'full-auto', workspace: 'demo-spec', existing: false });
+    assert.equal((await call('work_start', { kind: 'spec', ref: 'demo-spec', wait: 0 })).outcome, 'refused'); // already waiting
+    assert.deepEqual(rig.calls.createWorkspace, []);
+  } finally { host.close(); }
+});
+

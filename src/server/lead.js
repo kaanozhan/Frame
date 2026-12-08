@@ -96,6 +96,14 @@ function setup({ registerMethods, broadcast, terminals }) {
       if (!from) return { error: 'Could not tell which branch to start from — the project has no main, master or default branch.' };
       return require('../main/workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task });
     },
+    // The workspace a spec already lives in on this server (B4), as on the desktop.
+    specWorkspace: (projectPath, slug) => {
+      const loc = require('../main/specManager').specLocation(projectPath, slug);
+      const ws = loc && loc.workspace;
+      if (!ws) return null;
+      if (ws.queue) return { queue: true };
+      return { id: ws.id, name: ws.name, branch: ws.branch || null, path: loc.root };
+    },
     prepareRun: (projectPath, { kind, ref, flowMode = null, cwd, key = null, created = false } = {}) => {
       const prep = require('../main/agentRunPrep');
       return prep.prepareIn(projectPath, {

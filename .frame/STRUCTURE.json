@@ -8341,7 +8341,7 @@
           ]
         }
       },
-      "sizeBytes": 76077,
+      "sizeBytes": 80881,
       "extraction": {
         "status": "parsed"
       },
@@ -8380,6 +8380,7 @@
         "gitBranchesManager",
         "workspaceManager",
         "agentRunPrep",
+        "specManager",
         "queueManager",
         "tasksManager",
         "serverConnection"
@@ -8453,18 +8454,26 @@
           ],
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
+        "specWorkspace": {
+          "line": 142,
+          "params": [
+            "projectPath",
+            "slug"
+          ],
+          "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
+        },
         "server": {
-          "line": 166
+          "line": 180
         },
         "serverRoute": {
-          "line": 171,
+          "line": 185,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 180,
+          "line": 194,
           "params": [
             "rec",
             "key"
@@ -8472,37 +8481,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 184,
+          "line": 198,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 197,
+          "line": 211,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 215,
+          "line": 229,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 236,
+          "line": 250,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 240,
+          "line": 254,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 346,
+          "line": 360,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8512,7 +8521,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 356
+          "line": 370
         }
       },
       "ipc": {
@@ -8534,7 +8543,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 17530,
+      "sizeBytes": 18110,
       "extraction": {
         "status": "parsed"
       },
@@ -8550,6 +8559,7 @@
           "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
+          "specWorkspace": "96122fbd3276c28c",
           "toDesktopRecord": "b0106d43a6535737",
           "transcriptFor": "5526c60a58c5e60f"
         }
@@ -15561,37 +15571,37 @@
           "params": [
             "rec"
           ],
-          "purpose": "One line on what a non-message action will do (a queue start: its worktree and terminal)."
+          "purpose": "One line on what a non-message action will do (a start: where it runs, its terminal)."
         },
         "renderCards": {
-          "line": 390,
+          "line": 398,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 450,
+          "line": 458,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 468
+          "line": 476
         },
         "rememberLocation": {
-          "line": 472,
+          "line": 480,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 481,
+          "line": 489,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 486,
+          "line": 494,
           "params": [
             "projectPath",
             "key"
@@ -15599,52 +15609,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 492,
+          "line": 500,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 501,
+          "line": 509,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 511,
+          "line": 519,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 516
+          "line": 524
         },
         "pendingCount": {
-          "line": 523,
+          "line": 531,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 530,
+          "line": 538,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 545,
+          "line": 553,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 604,
+          "line": 612,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 614,
+          "line": 622,
           "params": [
             "projectPath",
             "key"
@@ -15652,13 +15662,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 629,
+          "line": 637,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 640,
+          "line": 648,
           "params": [
             "multiTerminalUI"
           ]
@@ -15683,14 +15693,14 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 33173,
+      "sizeBytes": 33846,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "80776c3e6c2c0c4a",
         "purposes": {
-          "approvalDetail": "d10ce49a565c12ba",
+          "approvalDetail": "3d80055e451b4a60",
           "approvalTitle": "49608c30ed486d7d",
           "chiefAt": "19f8592afe9b1016",
           "ensureServers": "4e00771dbb6926c0",
@@ -36512,6 +36522,7 @@
         "main/tasksManager",
         "main/gitBranchesManager",
         "main/workspaceManager",
+        "main/specManager",
         "main/agentRunPrep"
       ],
       "functions": {
@@ -36527,7 +36538,7 @@
           ]
         }
       },
-      "sizeBytes": 7785,
+      "sizeBytes": 8200,
       "extraction": {
         "status": "parsed"
       },
@@ -44586,12 +44597,14 @@
             "queue = true",
             "setupScript = null",
             "prepareError = null",
-            "tasks = [] } = {}"
+            "tasks = []",
+            "specs = {}",
+            "specWorkspace = null } = {}"
           ],
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 20004,
+      "sizeBytes": 24981,
       "extraction": {
         "status": "parsed"
       },
@@ -51403,6 +51416,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "9a2064a1450e1dcf28a047e11ce95edb2a5b102a22254d77a2656258719adc03"
+    "revision": "837e3c5509818a3cbdb49e7370f09a12bb613502a4305eeadd18b634f932d752"
   }
 }
