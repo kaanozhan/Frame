@@ -30,8 +30,10 @@ const { ipcRenderer } = require('electron');
 const { IPC } = require('../shared/ipcChannels');
 const { FileText, CheckSquare, MessagesSquare, Shapes } = require('lucide');
 
-// How long output must be quiet before we classify the buffer
-const QUIET_MS = 1800;
+// How long output must hold no content before we classify the buffer — one
+// value with the lane rules (agent-ready-never-quiet-terminal).
+const laneSignals = require('../shared/laneSignals');
+const { QUIET_MS } = laneSignals;
 // How many buffer lines (from the bottom) to inspect on classification
 const SCAN_LINES = 15;
 // While output streams, re-evaluate the flavor at most this often
@@ -42,14 +44,9 @@ const FLAVOR_CHECK_MS = 600;
 const KNOWN_AGENTS = new Set(['claude', 'codex', 'gemini', 'aider']);
 
 // Fingerprints of an agent TUI on screen — backup for when the foreground
-// process name is inconclusive (e.g. agent running under a wrapper).
-const AGENT_PATTERNS = [
-  /╭─/,                 // Claude Code input box / dialog frame
-  /│\s*>/,              // Claude Code prompt line inside the box
-  /esc to interrupt/i,  // Claude Code while working
-  /✻/,                  // Claude Code spinner/notice glyphs
-  /⏺/                   // Claude Code tool-call bullet
-];
+// process name is inconclusive (e.g. agent running under a wrapper). They live
+// with the other lane rules (agent-ready-never-quiet-terminal T04).
+const { AGENT_PATTERNS, isAgentScreen } = require('../shared/laneSignals');
 
 // An agent is quiet AND one of these is on screen → it wants approval.
 // Only evaluated in agent mode, so shell-prompt glyphs can't false-match.
@@ -76,8 +73,8 @@ function init(terminalManager) {
   if (initialized) return;
   initialized = true;
 
-  ipcRenderer.on(IPC.TERMINAL_OUTPUT_ID, (event, { terminalId }) => {
-    _onOutput(terminalId);
+  ipcRenderer.on(IPC.TERMINAL_OUTPUT_ID, (event, { terminalId, data }) => {
+    _onOutput(terminalId, data);
   });
 
   // Foreground process updates from ptyManager's poll. Tells a
@@ -87,9 +84,16 @@ function init(terminalManager) {
     entry.foreground = processName;
     entry.shellName = shellName;
     entry.commandLine = commandLine || null;
+    // Back at the shell: whatever the program last reported no longer holds,
+    // so a later CLI in this lane starts clean (ptyManager.agentStatus's rule).
+    // Windows always shows the shell here, so its reports are kept.
+    if (FOREGROUND_RELIABLE && _isShellProcess(processName, shellName)) entry.model.forget();
     // Re-classify immediately when the lane is quiet (no pending timer) —
-    // e.g. a server that started/stopped without fresh output.
+    // e.g. a server that started/stopped without fresh output — or when the
+    // program has reported: a CLI that already said it is ready must not wait
+    // out the quiet timer once the poll names it.
     if (!entry.quietTimer) _classifyQuiet(terminalId);
+    else if (entry.model.snapshot().report) _decide(terminalId, entry);
     // Emit regardless of status change so labels showing the command
     // ("Running · npm run dev") refresh when the command itself changes.
     _emit(terminalId, entry);
@@ -138,7 +142,7 @@ function _agentNameFor(terminalId, entry) {
   if (byProcess) return byProcess;
   if (!FOREGROUND_RELIABLE) {
     const tail = _readBufferTail(terminalId);
-    if (tail && AGENT_PATTERNS.some((re) => re.test(tail))) return 'agent';
+    if (isAgentScreen(tail)) return 'agent';
   }
   return null;
 }
@@ -198,7 +202,11 @@ function _ensureEntry(terminalId) {
   if (!entry) {
     entry = {
       status: 'idle', lastActivityAt: null, quietTimer: null,
-      lastFlavorCheck: 0, foreground: null, shellName: null, commandLine: null
+      lastFlavorCheck: 0, foreground: null, shellName: null, commandLine: null,
+      // What the output says (agent-ready-never-quiet-terminal): the
+      // program's own report, its paste mode, and when content last came.
+      model: laneSignals.createLaneModel(),
+      createdAt: Date.now()
     };
     entries.set(terminalId, entry);
   }
@@ -220,29 +228,58 @@ function _isAgentMode(entry, tail) {
   // short-circuit would suppress every agent — skip it and let the fingerprint
   // decide (accepting that a killed agent's remnants linger until they scroll).
   if (FOREGROUND_RELIABLE && entry.foreground && _isShellProcess(entry.foreground, entry.shellName)) return false;
-  return AGENT_PATTERNS.some((re) => re.test(tail));
+  return isAgentScreen(tail);
 }
 
-function _onOutput(terminalId) {
+function _onOutput(terminalId, data) {
   const entry = _ensureEntry(terminalId);
-
   const now = Date.now();
+  const { content, report } = entry.model.feed(typeof data === 'string' ? data : '', now);
+
+  // The program said what it is doing (Claude Code's OSC 7501): decide now.
+  if (report) {
+    entry.lastFlavorCheck = now;
+    _decide(terminalId, entry, now);
+  }
+  // Chatter — the cursor-report loop of an idle TUI, cursor moves, mode
+  // switches — is not activity: it neither moves the quiet clock nor flips a
+  // quiet lane to working.
+  if (!content) return;
   entry.lastActivityAt = now;
 
   // Output is flowing — agent working or plain command running. The
   // buffer read is throttled; most chunks cost nothing.
   const wasActive = entry.status === 'agent-working' || entry.status === 'running';
-  if (!wasActive || now - entry.lastFlavorCheck >= FLAVOR_CHECK_MS) {
+  if (!report && (!wasActive || now - entry.lastFlavorCheck >= FLAVOR_CHECK_MS)) {
     entry.lastFlavorCheck = now;
-    const tail = _readBufferTail(terminalId);
-    const next = _isAgentMode(entry, tail) ? 'agent-working' : 'running';
-    if (entry.status !== next) {
-      entry.status = next;
-      _emit(terminalId, entry);
-    }
+    _decide(terminalId, entry, now);
   }
 
   _armQuietTimer(terminalId, entry);
+}
+
+/**
+ * The lane's status from what is known now (laneSignals.statusFrom): agent
+ * mode from the process or the screen, the program's report and paste mode,
+ * and how long the lane has had no content (since it was created, if never).
+ */
+function _decide(terminalId, entry, now = Date.now()) {
+  const tail = _readBufferTail(terminalId);
+  const agentMode = _isAgentMode(entry, tail);
+  const snap = entry.model.snapshot();
+  const next = laneSignals.statusFrom({
+    agentMode,
+    shellForeground: _isShellProcess(entry.foreground, entry.shellName),
+    report: snap.report,
+    pasteMode: snap.pasteMode,
+    quietFor: now - (snap.lastContentAt === null ? entry.createdAt : snap.lastContentAt),
+    quietMs: QUIET_MS,
+    approvalOnScreen: agentMode && APPROVAL_PATTERNS.some((re) => re.test(tail))
+  });
+  if (entry.status !== next) {
+    entry.status = next;
+    _emit(terminalId, entry);
+  }
 }
 
 /**
@@ -271,26 +308,10 @@ function _classifyQuiet(terminalId) {
   const entry = entries.get(terminalId);
   if (!entry) return;
   entry.quietTimer = null;
-
-  const tail = _readBufferTail(terminalId);
-  let next;
-  if (_isAgentMode(entry, tail)) {
-    // Quiet agent: blocked on a permission prompt, or done with its turn
-    // and waiting at the input box. "Completed" and "fresh prompt" are
-    // indistinguishable in the TUI — both read as awaiting input.
-    next = APPROVAL_PATTERNS.some((re) => re.test(tail)) ? 'agent-approval' : 'agent-input';
-  } else if (!_isShellProcess(entry.foreground, entry.shellName)) {
-    // Quiet but a non-shell process owns the terminal — a server or
-    // long-running command that just isn't printing right now.
-    next = 'running';
-  } else {
-    next = 'idle';
-  }
-
-  if (entry.status !== next) {
-    entry.status = next;
-    _emit(terminalId, entry);
-  }
+  // Quiet agent: blocked on a permission prompt, or done with its turn and
+  // waiting at the input box — unless its own report says otherwise. Quiet
+  // non-agent: a server between prints, or the idle shell.
+  _decide(terminalId, entry);
 }
 
 function _readBufferTail(terminalId) {

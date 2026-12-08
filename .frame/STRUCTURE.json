@@ -23079,32 +23079,33 @@
       "depends": [
         "electron",
         "shared/ipcChannels",
-        "lucide"
+        "lucide",
+        "shared/laneSignals"
       ],
       "functions": {
         "init": {
-          "line": 74,
+          "line": 71,
           "params": [
             "terminalManager"
           ],
           "purpose": "Initialize with the TerminalManager (needed to read xterm buffers)."
         },
         "onChange": {
-          "line": 107,
+          "line": 111,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to status changes. Returns an unsubscribe function."
         },
         "getStatus": {
-          "line": 116,
+          "line": 120,
           "params": [
             "terminalId"
           ],
           "purpose": "Current status for a terminal."
         },
         "_agentNameFor": {
-          "line": 136,
+          "line": 140,
           "params": [
             "terminalId",
             "entry"
@@ -23112,7 +23113,7 @@
           "purpose": "Agent identity for a lane. Process name first (reliable on Unix). On Windows"
         },
         "detectAgentName": {
-          "line": 150,
+          "line": 154,
           "params": [
             "foreground",
             "commandLine"
@@ -23120,27 +23121,27 @@
           "purpose": "Which known agent (if any) the foreground process / command line names."
         },
         "remove": {
-          "line": 164,
+          "line": 168,
           "params": [
             "terminalId"
           ],
           "purpose": "Drop tracking for a closed terminal."
         },
         "_isShellProcess": {
-          "line": 189,
+          "line": 193,
           "params": [
             "processName",
             "shellName"
           ]
         },
         "_ensureEntry": {
-          "line": 196,
+          "line": 200,
           "params": [
             "terminalId"
           ]
         },
         "_isAgentMode": {
-          "line": 215,
+          "line": 223,
           "params": [
             "entry",
             "tail"
@@ -23148,13 +23149,23 @@
           "purpose": "Agent mode: the foreground process is a known agent, or (fallback)"
         },
         "_onOutput": {
-          "line": 226,
+          "line": 234,
           "params": [
-            "terminalId"
+            "terminalId",
+            "data"
           ]
         },
+        "_decide": {
+          "line": 266,
+          "params": [
+            "terminalId",
+            "entry",
+            "now = Date.now("
+          ],
+          "purpose": "The lane's status from what is known now (laneSignals.statusFrom): agent"
+        },
         "_armQuietTimer": {
-          "line": 254,
+          "line": 291,
           "params": [
             "terminalId",
             "entry"
@@ -23162,26 +23173,26 @@
           "purpose": "Quiet detection without per-chunk timer churn: `lastActivityAt` is the"
         },
         "_classifyQuiet": {
-          "line": 270,
+          "line": 307,
           "params": [
             "terminalId"
           ]
         },
         "_readBufferTail": {
-          "line": 296,
+          "line": 317,
           "params": [
             "terminalId"
           ]
         },
         "_emit": {
-          "line": 316,
+          "line": 337,
           "params": [
             "terminalId",
             "entry"
           ]
         },
         "statusLabel": {
-          "line": 367,
+          "line": 388,
           "params": [
             "status",
             "opts = {}"
@@ -23189,34 +23200,34 @@
           "purpose": "The status in words."
         },
         "attentionMark": {
-          "line": 379,
+          "line": 400,
           "params": [
             "status"
           ],
           "purpose": "The attention symbol for a status, or null when it wants no attention."
         },
         "cleanCommand": {
-          "line": 386,
+          "line": 407,
           "params": [
             "commandLine"
           ],
           "purpose": "\"/usr/local/bin/node /Users/x/proj/server.js --port 3000\""
         },
         "formatRelativeTime": {
-          "line": 395,
+          "line": 416,
           "params": [
             "ts"
           ]
         },
         "assignmentIcon": {
-          "line": 409,
+          "line": 430,
           "params": [
             "assignment"
           ],
           "purpose": "Assignment chip (what the terminal works on): the icon already says spec vs"
         },
         "assignmentText": {
-          "line": 418,
+          "line": 439,
           "params": [
             "assignment"
           ]
@@ -23230,7 +23241,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 16520,
+      "sizeBytes": 17896,
       "extraction": {
         "status": "parsed"
       },
@@ -23239,6 +23250,7 @@
         "purposes": {
           "_agentNameFor": "a8709c54f8c5e7c3",
           "_armQuietTimer": "bac8ef512a3a69de",
+          "_decide": "cbc256a746d832fd",
           "_isAgentMode": "d57581c802c7a10a",
           "assignmentIcon": "bc294deb8bc4e99f",
           "attentionMark": "272b2e6d97995d95",
@@ -37961,6 +37973,68 @@
         "description": "30513a7499948b34"
       }
     },
+    "shared/laneSignals": {
+      "file": "src/shared/laneSignals.js",
+      "description": "laneSignals — what a lane's output says about the agent in it",
+      "exports": [
+        "QUIET_MS",
+        "isChatter",
+        "createLaneModel",
+        "statusFrom",
+        "AGENT_PATTERNS",
+        "isAgentScreen"
+      ],
+      "depends": [
+        "programStatus",
+        "leadRules"
+      ],
+      "functions": {
+        "isChatter": {
+          "line": 45,
+          "params": [
+            "chunk"
+          ],
+          "purpose": "True when a chunk writes no printable character: terminal protocol chatter."
+        },
+        "createLaneModel": {
+          "line": 57,
+          "purpose": "One lane's running picture: the program's last main-session report, its"
+        },
+        "statusFrom": {
+          "line": 128,
+          "params": [
+            "{ agentMode",
+            "shellForeground = false",
+            "report = null",
+            "pasteMode = null",
+            "quietFor = null",
+            "quietMs = QUIET_MS",
+            "approvalOnScreen = false } = {}"
+          ],
+          "purpose": "A lane's status (the terminals-home-agents vocabulary, unchanged)."
+        },
+        "isAgentScreen": {
+          "line": 165,
+          "params": [
+            "tail"
+          ],
+          "purpose": "Whether a screen tail shows an agent's TUI (see AGENT_PATTERNS)."
+        }
+      },
+      "sizeBytes": 7807,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "6ddd01efa307ddce",
+        "purposes": {
+          "createLaneModel": "695b76f1281ba836",
+          "isAgentScreen": "1f9a538acb505461",
+          "isChatter": "131a0b07d98b7054",
+          "statusFrom": "945cf3f3a35cd463"
+        }
+      }
+    },
     "shared/leadProtocol": {
       "file": "src/shared/leadProtocol.js",
       "description": "leadProtocol — the wire between the Chief's MCP server and its host",
@@ -43108,6 +43182,208 @@
         "description": "e8c7062ac00d0674"
       }
     },
+    "test/fixtures/claudeStreams": {
+      "file": "test/fixtures/claudeStreams.js",
+      "description": "Claude Code 2.1.339 as Frame's lanes see it (agent-ready-never-quiet-terminal T01).",
+      "exports": [
+        "\"version\"",
+        "\"coldStart\"",
+        "\"\\u001b7\\u001b[r\\u001b8\\u001b[?25h\"]",
+        "[95",
+        "\"\\u001b[?25l\"]",
+        "[95",
+        "\"\\u001b[?2004h\\u001b[?2031h\\u001b[?1004h\"]",
+        "[96",
+        "\"\\r\\r\\n\\u001b[38;2;255;193;7m────────────────────────────────────────────────────────────────────────────────────────────────────\\u001b[39m\\r\\r\\n\\u001b[2G\\u001b[38;2;255;193;7m\\u001b[1mAccessing\\u001b[12Gworkspace",
+        "\\u001b[91Ga\\r\\r\\n\\u001b[2Gwell-known\\u001b[13Gopen\\u001b[18Gsource\\u001b[25Gproject",
+        "\\u001b[34Gor\\u001b[37Gwork\\u001b[42Gfrom\\u001b[47Gyour\\u001b[52Gteam).\\u001b[59GIf\\u001b[62Gnot",
+        "\\u001b[67Gtake\\u001b[72Ga\\u001b[74Gmoment\\u001b[81Gto\\u001b[84Greview\\u001b[91Gwhat's\\u001b[98Gin\\r\\r\\n\\u001b[2Gthis\\u001b[7Gfolder\\u001b[14Gfirst.\\r\\r\\n\\r\\r\\n\\u001b[2GClaude\\u001b[9GCode'll\\u001b[17Gbe\\u001b[20Gable\\u001b[25Gto\\u001b[28Gread",
+        "\\u001b[34Gedit",
+        "\\u001b[40Gand\\u001b[44Gexecute\\u001b[52Gfiles\\u001b[58Ghere.\\r\\r\\n\\r\\r\\n\\u001b[2G\\u001b]8;id=zaxmda;https",
+        "[96",
+        "\"rity\\u0007\\u001b[38;2;153;153;153mSecurity guide\\u001b[39m\\u001b]8;;\\u0007\\r\\r\\n\\r\\r\\n\\u001b[2G\\u001b[38;2;177;185;249m❯\\u001b[4GNo",
+        "\\u001b[8Gexit\\u001b[39m\\r\\r\\n\\u001b[4GYes",
+        "\\u001b[9GI\\u001b[11Gtrust\\u001b[17Gthis\\u001b[22Gfolder\\r\\r\\n\\r\\r\\n\\u001b[2G\\u001b[38;2;153;153;153mEnter\\u001b[8Gto\\u001b[11Gconfirm\\u001b[19G·\\u001b[21GEsc\\u001b[25Gto\\u001b[28Gcancel\\u001b[39m\\r\\r\\n\\u001b[1C\\u001b[4A\"]",
+        "[97",
+        "\"\\u001b[>0q\\u001b[?u\"]",
+        "[97",
+        "\"\\u001b]7501;?\\u0007\\u001b[c\"]",
+        "[99",
+        "\"\\u001b]7501;state=blocked",
+        "[101",
+        "\"\\u001b[1D\\u001b[4B\\r\\u001b[1C\\u001b[4A \\u001b[4GNo",
+        "exit\\r\\u001b[1C\\u001b[1B\\u001b[38;2;177;185;249m❯\\u001b[4GYes",
+        "I trust this folder\\u001b[39m\\r\\r\\n\\r\\n\\r\\n\\u001b[1C\\u001b[3A\"]",
+        "[247",
+        "\"\\u001b[1D\\u001b[3B\\r\\u001b[1C\\u001b[4A\\u001b[38;2;177;185;249m❯\\u001b[4GNo",
+        "exit\\r\\u001b[1C\\u001b[1B\\u001b[39m \\u001b[4GYes",
+        "I trust this folder\\r\\r\\n\\r\\n\\r\\n\\u001b[1C\\u001b[4A\"]",
+        "[354",
+        "\"\\u001b[1D\\u001b[4B\\r\\u001b[1C\\u001b[4A \\u001b[4GNo",
+        "exit\\r\\u001b[1C\\u001b[1B\\u001b[38;2;177;185;249m❯\\u001b[4GYes",
+        "I trust this folder\\u001b[39m\\r\\r\\n\\r\\n\\r\\n\\u001b[1C\\u001b[3A\"]",
+        "[609",
+        "\"\\u001b[>4m\\u001b[?1004l\\u001b[?2031l\\u001b[?2004l\"]",
+        "[609",
+        "\"\\u001b]7501;state=clear\\u0007\\u001b[1D\\u001b[3B\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[1A\\u001b[2K\\u001b[G\\u001b[1A\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[1B\\u001b[K\\r\\u001b[17A\"]",
+        "[685",
+        "\"\\u001b[?2004h\\u001b[?2031h\\u001b[?1004h\"]",
+        "[688",
+        "\"\\u001b]7501;state=idle",
+        "[688",
+        "\"\\u001b]0;Claude Code\\u0007\"]",
+        "[695",
+        "\"\\u001b[?1049h\\u001b[2J\\u001b[H\\u001b[?1000h\\u001b[?1002h\\u001b[?1003h\\u001b[?1006h\\u001b[?25l\\u001b[H\\r\\u001b[1B\\u001b[38;2;215;119;87m▗\\u001b[48;2;215;119;87m\\u001b[38;2;0;0;0m ▗   ▖ \\u001b[49m\\u001b[38;2;215;119;87m▖\\u001b[12G\\u001b[39m\\u001b[1mClaude Code\\u001b[24G\\u001b[22m\\u001b[38;2;153;153;153mv2.1.339\\r\\u001b[1C\\u001b[1B\\u001b[39m\\u001b[48;2;215;119;87m       \\u001b[12G\\u001b[49m\\u001b[38;2;153;153;153mOpus 5.5 with xhigh effort · Claude Plan\\r\\u001b[1C\\u001b[1B\\u001b[38;2;215;119;87m▘▘   ▝▝\\u001b[12G\\u001b[38;2;153;153;153m/tmp/demo-project\\r\\u001b[81C\\u001b[24B◉ xhigh · /effort\\r\\u001b[1B\\u001b[38;2;136;136;136m────────────────────────────────────────────────────────────────────────────────────────────────────\\r\\u001b[1B\\u001b[39m❯ \\u001b[2mTry \\\"fix lint errors\\\"\\r\\u001b[1B\\u001b[22m\\u001b[38;2;136;136;136m──────────────────────────────────────────────\"]",
+        "[695",
+        "\"──────────────────────────────────────────────────────\\r\\u001b[2C\\u001b[1B\\u001b[38;2;153;153;153m⏸ manual mode on\\u001b[39m\\u001b[32;1H\\u001b[30;3H\\u001b[?25h\"]",
+        "[724",
+        "\"\\u001b[?25l\\u001b[H\\r\\u001b[18C\\u001b[31B\\u001b[38;2;153;153;153m · ? for shortcuts · ← for agents\\u001b[39m\\u001b[32;1H\\u001b[30;3H\\u001b[?25h\"]",
+        "[724",
+        "\"\\u001b[>0q\\u001b[c\"]",
+        "[896",
+        "\"\\u001b[?6n\"]",
+        "[1098",
+        "\"\\u001b[?6n\"]",
+        "[1301",
+        "\"\\u001b[?6n\"]",
+        "[1505",
+        "\"\\u001b[?6n\"]",
+        "[1706",
+        "\"\\u001b[?6n\"]",
+        "[1910",
+        "\"\\u001b[?6n\"]",
+        "[2113",
+        "\"\\u001b[?6n\"]",
+        "[2315",
+        "\"\\u001b[?6n\"]",
+        "[2517",
+        "\"\\u001b[?6n\"]",
+        "[2720",
+        "\"\\u001b[?6n\"]",
+        "[2924",
+        "\"\\u001b[?6n\"]",
+        "[3128",
+        "\"\\u001b[?6n\"]",
+        "[3330",
+        "\"\\u001b[?6n\"]",
+        "[3532",
+        "\"\\u001b[?6n\"]",
+        "[3735",
+        "\"\\u001b[?6n\"]",
+        "[3938",
+        "\"\\u001b[?6n\"]",
+        "[4141",
+        "\"\\u001b[?6n\"]",
+        "[4345",
+        "\"\\u001b[?6n\"]",
+        "[4547",
+        "\"\\u001b[?6n\"]",
+        "[4749",
+        "\"\\u001b[?6n\"]",
+        "[4952",
+        "\"\\u001b[?6n\"]",
+        "[5156",
+        "\"\\u001b[?6n\"]",
+        "[5360",
+        "\"\\u001b[?6n\"]",
+        "[5562",
+        "\"\\u001b[?6n\"]",
+        "[5765",
+        "\"\\u001b[?6n\"]",
+        "[5969",
+        "\"\\u001b[?6n\"]",
+        "[6171",
+        "\"\\u001b[?6n\"]",
+        "[6373",
+        "\"\\u001b[?6n\"]",
+        "[6575",
+        "\"\\u001b[?6n\"]",
+        "[6778",
+        "\"\\u001b[?6n\"]",
+        "[6981",
+        "\"\\u001b[?6n\"]",
+        "[7184",
+        "\"\\u001b[?6n\"]",
+        "[7388",
+        "\"\\u001b[?6n\"]",
+        "[7590",
+        "\"\\u001b[?6n\"]",
+        "[7792",
+        "\"\\u001b[?6n\"]",
+        "[7995",
+        "\"\\u001b[?6n\"]",
+        "[8203",
+        "\"\\u001b[?6n\"]",
+        "[8407",
+        "\"\\u001b[?6n\"]",
+        "[8610",
+        "\"\\u001b[?6n\"]",
+        "[8813",
+        "\"\\u001b[?6n\"]",
+        "[9017",
+        "\"\\u001b[?6n\"]",
+        "[9220",
+        "\"\\u001b[?6n\"]",
+        "[9423",
+        "\"\\u001b[?6n\"]",
+        "[9624",
+        "\"\\u001b[?6n\"]",
+        "[9827",
+        "\"\\u001b[?6n\"]",
+        "[10029",
+        "\"\\u001b[?6n\"]",
+        "[10232",
+        "\"\\u001b[?6n\"]",
+        "[10435",
+        "\"\\u001b[?6n\"]",
+        "[10636",
+        "\"\\u001b[?6n\"]",
+        "[10694",
+        "\"\\u001b[?25l\\u001b[H\\r\\u001b[81C\\u001b[27B\\u001b[K\\u001b[32;1H\\u001b[30;3H\\u001b[?25h\"]",
+        "[10709",
+        "\"\\u001b[?25l\\u001b[H\\r\\u001b[36C\\u001b[31B\\u001b[K\\u001b[32;1H\\u001b[30;3H\\u001b[?25h\"]",
+        "[10841",
+        "\"\\u001b[?6n\"]",
+        "[11044",
+        "\"\\u001b[?6n\"]",
+        "[11248",
+        "\"\\u001b[?6n\"]",
+        "[11450",
+        "\"\\u001b[?6n\"]",
+        "[11653",
+        "\"\\u001b[?6n\"]",
+        "[11856",
+        "\"\\u001b[?6n\"]",
+        "[12059",
+        "\"\\u001b[?6n\"]",
+        "[12262",
+        "\"\\u001b[?6n\"]",
+        "[12466",
+        "\"\\u001b[?6n\"]",
+        "[12667",
+        "\"\\u001b[?6n\"]",
+        "[12870",
+        "\"\\u001b[?6n\"]",
+        "[13074",
+        "\"\\u001b[?6n\"]]",
+        "\"screen\"",
+        "\"reports\"",
+        "\"state=blocked",
+        "[609",
+        "\"state=clear\"]",
+        "[688",
+        "\"state=idle\"]]"
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 19500,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "285a388f6566173a"
+      }
+    },
     "test/fixtures/django-app/manage": {
       "file": "test/fixtures/django-app/manage.py",
       "description": "",
@@ -44518,6 +44794,48 @@
           "install": "986c7b4211054489",
           "makePackage": "3569e84b622a49ed",
           "sandbox": "290f5d0eb2b0eeed"
+        }
+      }
+    },
+    "test/laneSignals.test": {
+      "file": "test/laneSignals.test.js",
+      "description": "laneSignals — reading a lane's output (agent-ready-never-quiet-terminal).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/laneSignals",
+        "fixtures/claudeStreams"
+      ],
+      "functions": {
+        "replay": {
+          "line": 19,
+          "params": [
+            "phase",
+            "model = L.createLaneModel("
+          ],
+          "purpose": "Feed a phase's chunks to a fresh model; returns the model."
+        },
+        "timeline": {
+          "line": 101,
+          "params": [
+            "phase",
+            "{ strip = false",
+            "approvalOnScreen = false",
+            "tail = 3000 } = {}"
+          ],
+          "purpose": "What laneStatus would show over a recorded phase: the model fed chunk by"
+        }
+      },
+      "sizeBytes": 10637,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "6b8c18b70df938f8",
+        "purposes": {
+          "replay": "e0160852a5384cfe",
+          "timeline": "405c85fbd00025b3"
         }
       }
     },
@@ -50232,6 +50550,18 @@
         "description": "IPC Channel Constants"
       }
     ],
+    "lane": [
+      {
+        "module": "renderer/chiefLane",
+        "file": "src/renderer/chiefLane.js",
+        "description": "chiefLane — the Chief terminal in the renderer (lead-agent spec, T10)."
+      },
+      {
+        "module": "shared/laneSignals",
+        "file": "src/shared/laneSignals.js",
+        "description": "laneSignals — what a lane's output says about the agent in it"
+      }
+    ],
     "lead": [
       {
         "module": "main/leadHost",
@@ -51388,7 +51718,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 516,
+        "parsed": 519,
         "unsupported": 104,
         "partial": 0
       }
@@ -51435,9 +51765,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 717,
+      "visitedEntries": 720,
       "traversedDirectories": 89,
-      "eligibleFiles": 620,
+      "eligibleFiles": 623,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51454,7 +51784,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 620,
+      "indexedFiles": 623,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51462,6 +51792,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "fc54d1a238f3b5176c1cf55f1d221fa558adaff99c13bf9fa93d46a60476dcfb"
+    "revision": "9da1d658015b577167b362636ad4341774a17a4c658c0c7562c5b022c5e01a7c"
   }
 }
