@@ -30,6 +30,9 @@ const rules = require('../shared/queueRules');
 const { buildTaskPrompt } = require('../renderer/tasks/runPrompt');
 
 const AI_TOOL = 'claude-code';
+// `.frame/runtime/<dir>/` for a Chief start's moved permissions file, keyed by
+// its workspace id; the queue keeps its own `runtime/queue/`.
+const AGENTS_DIR = 'agents';
 
 function specDirIn(root, slug) {
   return require('./frameStore').resolveSpecDir(root, slug);
@@ -155,4 +158,4 @@ async function prepareIn(checkout, { kind, ref, flowMode = null, cwd, key = null
   throw new Error('Unknown item kind.');
 }
 
-module.exports = { prepareIn, copySpecIn, moveSettingsOut, runtimeDir, findTask, AI_TOOL };
+module.exports = { prepareIn, copySpecIn, moveSettingsOut, runtimeDir, findTask, AI_TOOL, AGENTS_DIR };

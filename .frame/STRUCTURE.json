@@ -621,7 +621,8 @@
         "moveSettingsOut",
         "runtimeDir",
         "findTask",
-        "AI_TOOL"
+        "AI_TOOL",
+        "AGENTS_DIR"
       ],
       "depends": [
         "fs",
@@ -638,21 +639,21 @@
       ],
       "functions": {
         "specDirIn": {
-          "line": 34,
+          "line": 37,
           "params": [
             "root",
             "slug"
           ]
         },
         "readStatusAt": {
-          "line": 38,
+          "line": 41,
           "params": [
             "root",
             "slug"
           ]
         },
         "copySpecIn": {
-          "line": 47,
+          "line": 50,
           "params": [
             "checkout",
             "worktree",
@@ -661,7 +662,7 @@
           "purpose": "Copies main's spec folder into the checkout when it has none (work-queue D15)."
         },
         "provisionHidden": {
-          "line": 61,
+          "line": 64,
           "params": [
             "checkout",
             "worktreePath"
@@ -669,7 +670,7 @@
           "purpose": "Frame's tooling into a checkout, with any tracked copies hidden from its"
         },
         "moveSettingsOut": {
-          "line": 74,
+          "line": 77,
           "params": [
             "checkout",
             "worktreePath",
@@ -680,7 +681,7 @@
           "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
         },
         "runtimeDir": {
-          "line": 93,
+          "line": 96,
           "params": [
             "checkout",
             "name"
@@ -688,20 +689,20 @@
           "purpose": "`<checkout>/.frame/runtime/<name>` — where moved permissions files live."
         },
         "tasksPathOf": {
-          "line": 97,
+          "line": 100,
           "params": [
             "checkout"
           ]
         },
         "findTask": {
-          "line": 103,
+          "line": 106,
           "params": [
             "checkout",
             "taskId"
           ]
         },
         "provisionFor": {
-          "line": 109,
+          "line": 112,
           "params": [
             "checkout",
             "cwd",
@@ -709,7 +710,7 @@
           ]
         },
         "settledFlags": {
-          "line": 114,
+          "line": 117,
           "params": [
             "checkout",
             "cwd",
@@ -719,7 +720,7 @@
           ]
         },
         "prepareSpecIn": {
-          "line": 118,
+          "line": 121,
           "params": [
             "checkout",
             "{ ref",
@@ -732,7 +733,7 @@
           ]
         },
         "prepareTaskIn": {
-          "line": 136,
+          "line": 139,
           "params": [
             "checkout",
             "{ ref",
@@ -744,7 +745,7 @@
           ]
         },
         "prepareIn": {
-          "line": 151,
+          "line": 154,
           "params": [
             "checkout",
             "{ kind",
@@ -760,7 +761,7 @@
           "purpose": "Everything one agent run needs in `cwd` before the agent starts. Throws"
         }
       },
-      "sizeBytes": 7694,
+      "sizeBytes": 7878,
       "extraction": {
         "status": "parsed"
       },
@@ -13818,6 +13819,7 @@
         "status",
         "baseForBranch",
         "create",
+        "createQueued",
         "archive",
         "archiveQueued",
         "restore",
@@ -13845,7 +13847,8 @@
         "frameProject",
         "serverConnection",
         "shared/serverRouting",
-        "serverInstaller"
+        "serverInstaller",
+        "agentRunPrep"
       ],
       "functions": {
         "init": {
@@ -14123,19 +14126,21 @@
             "branch",
             "location = 'local'",
             "serverKey = null",
-            "copyFiles = null } = {}"
+            "copyFiles = null",
+            "nameHint = null",
+            "task = null } = {}"
           ],
           "purpose": "Create a workspace."
         },
         "refExists": {
-          "line": 638,
+          "line": 650,
           "params": [
             "ref",
             "projectPath"
           ]
         },
         "archive": {
-          "line": 654,
+          "line": 666,
           "params": [
             "projectPath",
             "id",
@@ -14146,7 +14151,7 @@
           "purpose": "Archive. With uncommitted changes and no `action`, nothing happens and"
         },
         "restore": {
-          "line": 709,
+          "line": 727,
           "params": [
             "projectPath",
             "id"
@@ -14154,7 +14159,7 @@
           "purpose": "Restore: recreate the worktree from the branch, copy files again; refused when the branch is open elsewhere."
         },
         "rename": {
-          "line": 737,
+          "line": 755,
           "params": [
             "projectPath",
             "id",
@@ -14164,7 +14169,7 @@
           "purpose": "Rename the short name (label only; the folder stays) and/or the branch (`git branch -m`)."
         },
         "removeRecord": {
-          "line": 771,
+          "line": 789,
           "params": [
             "projectPath",
             "id"
@@ -14172,21 +14177,29 @@
           "purpose": "Forget a record whose worktree is gone (missing) or that is archived."
         },
         "setupIPC": {
-          "line": 787,
+          "line": 805,
           "params": [
             "ipcMain"
           ]
         },
         "provision": {
-          "line": 816,
+          "line": 834,
           "params": [
             "projectPath",
             "id"
           ],
           "purpose": "Refresh Frame's gitignored tooling in a workspace (on selection): copied"
         },
+        "createQueued": {
+          "line": 853,
+          "params": [
+            "projectPath",
+            "opts"
+          ],
+          "purpose": "`create` behind the per-project queue, for callers outside IPC (a Chief start)."
+        },
         "archiveQueued": {
-          "line": 835,
+          "line": 858,
           "params": [
             "projectPath",
             "id",
@@ -14213,7 +14226,7 @@
           "WORKSPACES_UPDATED"
         ]
       },
-      "sizeBytes": 38701,
+      "sizeBytes": 39863,
       "extraction": {
         "status": "parsed"
       },
@@ -14226,6 +14239,7 @@
           "copyIgnoredFiles": "7e0ac6d8b34d7685",
           "create": "49e97b4073070fcc",
           "createOnServer": "c675cb13d29d835b",
+          "createQueued": "e7416f5d6052705c",
           "currentEntries": "464e03e765b8274f",
           "ensureOnServer": "b446fbaac655e88b",
           "findOnServer": "4f465b9a955eaefe",
@@ -51331,6 +51345,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "df72808fe6d1d8d6e0faf73d995efbfdd0c526778b6d20d206e0c2a6df4d28eb"
+    "revision": "6c3b0945e0ee6177ff9e8e7924f7720a9109bba2821a3c943c34fe499bc774a0"
   }
 }

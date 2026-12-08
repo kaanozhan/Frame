@@ -15,3 +15,11 @@ Added `workspaceNames.nameFromWork(title)`: a slug of the task title or spec slu
 _Captured: 2026-12-08 · 4 file change(s)_
 
 ---
+
+## T03 — Create a workspace by name, with its task
+
+`workspaceManager.create` takes `nameHint` and `task`: with a hint (and no explicit branch) the name is the hint, then `-2`, `-3`… until the folder, record and `<branchPrefix>/<name>` branch are all free; without one the color loop runs as before. Exported `createQueued` (create behind the per-project serialize, like `archiveQueued`), and `archive` now removes `.frame/runtime/agents/<id>-permissions.json` (`agentRunPrep.AGENTS_DIR`). Verified on a temp repo whose main checkout sat on an unrelated branch: `fix-login-redirect` then `fix-login-redirect-2`, task kept, started from `origin/main` with no unrelated commits, archive removed the permissions file.
+
+_Captured: 2026-12-08 · 2 file change(s)_
+
+---

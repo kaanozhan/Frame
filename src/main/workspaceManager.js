@@ -522,7 +522,7 @@ async function status(projectPath, id) {
  *   from: 'branch' → an existing branch (local, or remote-only via git's DWIM)
  * A new branch's answer carries `startSha`, the commit it was cut from.
  */
-async function create(projectPath, { from = 'new', base, branch, location = 'local', serverKey = null, copyFiles = null } = {}) {
+async function create(projectPath, { from = 'new', base, branch, location = 'local', serverKey = null, copyFiles = null, nameHint = null, task = null } = {}) {
   if (!projectPath) return { error: 'No project selected' };
   // Branch text from the dialog (or the server protocol) reaches git argv:
   // refuse anything that is not a plain branch name before any git runs
@@ -571,6 +571,17 @@ async function create(projectPath, { from = 'new', base, branch, location = 'loc
       if (await git.localBranchExists(branch, projectPath)) return { error: `Branch "${branch}" already exists.` };
       targetBranch = branch;
       name = uniquify(toSlug(branch.split('/').pop()) || nextName(takenNames), takenNames);
+    } else if (toSlug(nameHint)) {
+      // Named after the work it holds (a Chief start, chief-delegation-without-
+      // the-queue B3): the hint, then `-2`, `-3`… until folder and branch are free.
+      const hint = toSlug(nameHint);
+      const taken = [...takenNames];
+      for (;;) {
+        name = uniquify(hint, taken);
+        targetBranch = `${settings.branchPrefix}/${name}`;
+        if (!(await git.localBranchExists(targetBranch, projectPath))) break;
+        taken.push(name);
+      }
     } else {
       // Pick a name whose folder and branch are both free.
       const taken = [...takenNames];
@@ -620,7 +631,8 @@ async function create(projectPath, { from = 'new', base, branch, location = 'loc
     branch: targetBranch,
     base: base || null,
     path: worktreePath,
-    now: new Date().toISOString()
+    now: new Date().toISOString(),
+    task: typeof task === 'string' && task ? task : null
   });
   if (!result.ok || !persist(projectPath, result.records)) {
     // Roll the worktree back: a folder nobody tracks is worse than an error.
@@ -701,6 +713,12 @@ async function archive(projectPath, id, { action, message, rescue = false } = {}
   const result = registry.archive(current, id, new Date().toISOString());
   if (!result.ok) return { error: result.error.message };
   persist(projectPath, result.records);
+  // A Chief start moved this workspace's permissions file into the main
+  // checkout's runtime (agentRunPrep.moveSettingsOut); it goes with it.
+  try {
+    const prep = require('./agentRunPrep');
+    fs.rmSync(path.join(prep.runtimeDir(projectPath, prep.AGENTS_DIR), `${id}-permissions.json`), { force: true });
+  } catch (_) { /* nothing to remove */ }
   notify(projectPath);
   return { error: null, workspace: result.record };
 }
@@ -831,6 +849,11 @@ async function provision(projectPath, id) {
   return { error: null, copied: tooling.provision(projectPath, record.path) };
 }
 
+/** `create` behind the per-project queue, for callers outside IPC (a Chief start). */
+function createQueued(projectPath, opts) {
+  return serialize(projectPath, () => create(projectPath, opts));
+}
+
 /** `archive` behind the per-project queue, for callers outside IPC (merge's archive-on-merge). */
 function archiveQueued(projectPath, id, opts) {
   return serialize(projectPath, () => archive(projectPath, id, opts));
@@ -848,6 +871,7 @@ module.exports = {
   status,
   baseForBranch,
   create,
+  createQueued,
   archive,
   archiveQueued,
   restore,
