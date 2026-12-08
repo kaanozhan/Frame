@@ -1046,13 +1046,16 @@ class TerminalManager {
     }
     TerminalManager._ipcBound = true;
 
-    // The Chief opens a terminal for a queue item (work-queue T10): a lane in
-    // the item's project, under main, named for the item, with the item as
-    // its assignment. It takes focus only if nothing else has it.
-    ipcRenderer.on(IPC.LEAD_OPEN_TERMINAL_REQUEST, async (event, { requestId, projectPath, cwd, name, assignment } = {}) => {
+    // The Chief opens a terminal for its work (work-queue T10): a lane in the
+    // project, under the workspace the work runs in — main for a queue item,
+    // the Chief's own workspace for a delegation (chief-delegation-without-
+    // the-queue T05) — named for the work, with it as the assignment. It
+    // takes focus only if nothing else has it.
+    ipcRenderer.on(IPC.LEAD_OPEN_TERMINAL_REQUEST, async (event, { requestId, projectPath, workspaceId = 'main', cwd, name, assignment } = {}) => {
       try {
-        const terminalId = await this.createTerminal({ projectPath, workspaceId: 'main', cwd, name: name || undefined });
-        if (!terminalId) throw new Error(`The terminal limit (${this.maxTerminals}) is reached in main.`);
+        const where = typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main';
+        const terminalId = await this.createTerminal({ projectPath, workspaceId: where, cwd, name: name || undefined });
+        if (!terminalId) throw new Error(`The terminal limit (${this.maxTerminals}) is reached in ${where === 'main' ? 'main' : 'that workspace'}.`);
         if (assignment) this.setAssignment(terminalId, assignment);
         ipcRenderer.send(IPC.LEAD_OPEN_TERMINAL_REPLY, { requestId, terminalId });
       } catch (err) {

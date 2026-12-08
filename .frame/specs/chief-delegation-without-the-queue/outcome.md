@@ -31,3 +31,11 @@ Replaced `workspaceGitState.queueTask` with `taskOf`, which reads a queue target
 _Captured: 2026-12-08 · 1 file change(s)_
 
 ---
+
+## T05 — Open the Chief's terminal in the work's workspace
+
+`adapter.createTerminal` now takes `workspaceId`: on the desktop `leadManager.openTerminal` sends it in `LEAD_OPEN_TERMINAL_REQUEST` and the `terminalManager` handler opens the lane there; on the server `server/lead.js` passes it to `terminals.createQueueTerminal`. Queue launches keep `'main'`. Deviation, approved by the user and added to plan.md: `ptyManager.adoptFrom` put every Chief-opened server terminal under main, so it now adopts one opened in a server workspace under that workspace's row; checked with a fake server link (server Chief and queue terminal under main, Chief workspace terminal under its row, another project's not adopted). The renderer handler was not run in a live window.
+
+_Captured: 2026-12-08 · 6 file change(s)_
+
+---

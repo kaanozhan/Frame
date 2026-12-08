@@ -8386,6 +8386,7 @@
           "line": 42,
           "params": [
             "{ projectPath",
+            "workspaceId = 'main'",
             "cwd",
             "name = null",
             "assignment = null } = {}"
@@ -8507,7 +8508,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 15475,
+      "sizeBytes": 15581,
       "extraction": {
         "status": "parsed"
       },
@@ -10129,14 +10130,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 864,
+          "line": 869,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 894,
+          "line": 899,
           "params": [
             "ipcMain"
           ]
@@ -10159,7 +10160,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 42682,
+      "sizeBytes": 43062,
       "extraction": {
         "status": "parsed"
       },
@@ -30010,7 +30011,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 48455,
+      "sizeBytes": 48750,
       "extraction": {
         "status": "parsed"
       },
@@ -36495,7 +36496,7 @@
           ]
         }
       },
-      "sizeBytes": 6557,
+      "sizeBytes": 6592,
       "extraction": {
         "status": "parsed"
       },
@@ -36828,7 +36829,7 @@
           "purpose": "An id of another boot names no terminal here."
         }
       },
-      "sizeBytes": 8597,
+      "sizeBytes": 8961,
       "extraction": {
         "status": "parsed"
       },
@@ -51345,6 +51346,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "27aa1fc32e1d444af9d441968aa30e586a357975da974bceb22835cac6d764b8"
+    "revision": "286d6e3eac53cff082bd871c5238b51c79551ee859e0b539971b6d34b3ab9956"
   }
 }

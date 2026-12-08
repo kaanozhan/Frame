@@ -75,8 +75,8 @@ function setup({ registerMethods, broadcast, terminals }) {
     transcriptFor,
     write: (id, data) => pty.writeToTerminal(toLocalId(id), data),
     orchestrationIds: () => [], // no conductor runs on a server
-    createTerminal: async ({ projectPath, cwd, name = null } = {}) => {
-      const terminalId = terminals.createQueueTerminal({ projectPath, cwd, name });
+    createTerminal: async ({ projectPath, workspaceId = 'main', cwd, name = null } = {}) => {
+      const terminalId = terminals.createQueueTerminal({ projectPath, workspaceId, cwd, name });
       broadcast('lead.terminalOpened', { projectPath, terminalId });
       return terminalId;
     },

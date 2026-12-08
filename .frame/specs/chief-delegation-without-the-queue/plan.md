@@ -36,8 +36,9 @@ Technical:
 - **T5 · Terminal placement** (silent).
   - `adapter.createTerminal` takes `workspaceId`.
   - **Desktop:** `leadManager.openTerminal` passes it in `LEAD_OPEN_TERMINAL_REQUEST`, and `terminalManager`'s handler creates the lane in that workspace; queue items keep `'main'`. The terminal takes focus only if nothing else has it, as today.
-  - **Server:** `terminals.createQueueTerminal` takes `workspaceId`. The desktop adopts it under that server workspace's row, since server rows keep the server's ids.
-  - Footprint note: `src/renderer/terminalManager.js` is in the in-flight footprints of audit-q3-cross-platform and audit-q3-performance-resources. The change is limited to the `LEAD_OPEN_TERMINAL_REQUEST` handler, which neither spec touches.
+  - **Server:** `terminals.createQueueTerminal` takes `workspaceId`.
+  - **Desktop adoption of server terminals:** `ptyManager.adoptFrom` used to put every Chief-opened server terminal (`queue`) under main. It now adopts one opened in a server workspace under that workspace's row, since server rows keep the server's ids. Queue terminals and the server Chief stay under main. This was found during T05 and added to the plan with the user's approval (2026-12-08).
+  - Footprint note: `src/renderer/terminalManager.js` and `src/main/ptyManager.js` are in the in-flight footprints of audit-q3-cross-platform and audit-q3-performance-resources. The changes are limited to the `LEAD_OPEN_TERMINAL_REQUEST` handler and `adoptFrom`'s mapping of Chief-opened terminals, which neither spec touches.
 - **T6 · The tool for existing work** (silent).
   - **Chosen:** one new tool, `work_start { kind: 'task'|'spec', ref, flowMode?: 'step-by-step'|'full-auto', wait? }`, shaped like `queue_add`. With `approval: true` it gets a card.
   - **Rejected:** separate `task_start` and `spec_start`, because two tools cost twice the `CHIEF.md` budget (C10).
@@ -100,6 +101,7 @@ On failure, a workspace already created stays and is named in the result; the us
 - `src/server/lead.js` — **Modified.** Server adapter: `createWorkspace`, `prepareRun`, and `workspaceId` to the terminal.
 - `src/server/terminals.js` — **Modified.** `createQueueTerminal` takes `workspaceId`.
 - `src/renderer/terminalManager.js` — **Modified.** The `LEAD_OPEN_TERMINAL_REQUEST` handler opens the lane in the requested workspace.
+- `src/main/ptyManager.js` — **Modified.** `adoptFrom` adopts a Chief-opened server terminal under its server workspace's row, not main.
 - `src/renderer/chiefLane.js` — **Modified.** The `work_start` card detail; the `task_delegate` card names the workspace.
 - `src/templates/lead/CHIEF.md` — **Modified.** Delegation runs in a workspace and never touches the queue; `work_start`; the queue is the user's list.
 - `test/workspaceNames.test.js` — **Modified.** `nameFromWork`.
@@ -129,6 +131,7 @@ On failure, a workspace already created stays and is named in the result; the us
 - src/server/lead.js
 - src/server/terminals.js
 - src/renderer/terminalManager.js
+- src/main/ptyManager.js
 - src/renderer/chiefLane.js
 - src/templates/lead/CHIEF.md
 - test/workspaceNames.test.js
@@ -159,6 +162,7 @@ None.
 3. **PR text from a workspace's task.** `workspaceGitState.taskOf` for queue targets and for workspace records with `task`.
 4. **Terminals in the work's workspace.**
    - `adapter.createTerminal` takes `workspaceId` on the desktop (`leadManager.openTerminal` → `terminalManager` handler) and the server (`server/lead.js` → `terminals.createQueueTerminal`).
+   - The desktop adopts a Chief-opened server terminal under its server workspace's row (`ptyManager.adoptFrom`).
    - Queue launches keep `'main'`.
 5. **Delegation without the queue.**
    - Add `leadRules.workSummary`, with tests.

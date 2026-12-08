@@ -39,7 +39,7 @@ const openWaiters = new Map();   // requestId → resolve
  * creates it, so it is a lane the user sees (main-created PTYs are invisible
  * to the renderer), filed under its project, with the item as its assignment.
  */
-function openTerminal({ projectPath, cwd, name = null, assignment = null } = {}) {
+function openTerminal({ projectPath, workspaceId = 'main', cwd, name = null, assignment = null } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) return Promise.reject(new Error('No Frame window to open a terminal in.'));
   const requestId = crypto.randomBytes(6).toString('hex');
   return new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ function openTerminal({ projectPath, cwd, name = null, assignment = null } = {})
       if (reply && reply.terminalId) resolve(reply.terminalId);
       else reject(new Error((reply && reply.error) || 'The terminal could not be opened.'));
     });
-    send(IPC.LEAD_OPEN_TERMINAL_REQUEST, { requestId, projectPath, cwd, name, assignment });
+    send(IPC.LEAD_OPEN_TERMINAL_REQUEST, { requestId, projectPath, workspaceId: typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main', cwd, name, assignment });
   });
 }
 

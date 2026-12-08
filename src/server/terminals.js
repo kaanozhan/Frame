@@ -68,8 +68,10 @@ function setup({ shim, registerMethods, broadcast }) {
     workspaceId: m.workspaceId,
     home: !!m.home,
     lead: !!m.lead,
-    // A queue item's terminal (work-queue T11): opened by the server Chief in
-    // the project's clone; a desktop adopts it under that project's main.
+    // A terminal the server Chief opened (work-queue T11): a queue item's in
+    // the project's clone, adopted under that project's main; one for its own
+    // work in a server workspace, adopted under that workspace's row
+    // (chief-delegation-without-the-queue T05).
     ...(m.queue ? { queue: true, name: m.name || null } : {}),
     homeFor: m.homeFor || null,
     homeWorkspace: m.homeWorkspace || null,
@@ -172,9 +174,12 @@ function setup({ shim, registerMethods, broadcast }) {
     metaOf(terminalId) {
       return meta.get(terminalId) || null;
     },
-    // A queue item's terminal in the project's clone (work-queue T11).
-    createQueueTerminal({ projectPath, cwd, name = null }) {
-      return create({ projectPath, workspaceId: 'main', cwd }, { queue: true, name }).terminalId;
+    // A terminal the server Chief opens for its work (work-queue T11): under
+    // main for a queue item, under the Chief's workspace for a delegation
+    // (chief-delegation-without-the-queue T05).
+    createQueueTerminal({ projectPath, workspaceId = 'main', cwd, name = null }) {
+      const where = typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main';
+      return create({ projectPath, workspaceId: where, cwd }, { queue: true, name }).terminalId;
     },
     stop() {
       for (const m of meta.values()) m.mirror.dispose();
