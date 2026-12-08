@@ -14702,14 +14702,14 @@
       ],
       "functions": {
         "init": {
-          "line": 56,
+          "line": 63,
           "params": [
             "ui"
           ],
           "purpose": "Initialize with the MultiTerminalUI instance."
         },
         "dispatch": {
-          "line": 106,
+          "line": 113,
           "params": [
             "{ terminalId = null",
             "createNew = false",
@@ -14723,11 +14723,11 @@
           "purpose": "Deliver a prompt to an agent in a lane."
         },
         "startDefaultAgent": {
-          "line": 261,
+          "line": 268,
           "purpose": "Start the default agent (the active AI tool) from the sidebar shortcut —"
         },
         "_startAgentIn": {
-          "line": 296,
+          "line": 303,
           "params": [
             "terminalId",
             "{ fresh = false } = {}"
@@ -14735,7 +14735,7 @@
           "purpose": "Start the active tool's CLI in an existing lane. `fresh` allows a newly"
         },
         "_trackAgentRunWhenReady": {
-          "line": 321,
+          "line": 328,
           "params": [
             "terminalId",
             "toolId"
@@ -14743,17 +14743,17 @@
           "purpose": "`agent_run_started` means the CLI came up — the bar dispatch() already"
         },
         "_startAgentInNewFrame": {
-          "line": 330
+          "line": 337
         },
         "resumeClaudeSession": {
-          "line": 356,
+          "line": 363,
           "params": [
             "sessionId"
           ],
           "purpose": "Resume a Claude Code session from the sessions list."
         },
         "resumeAgentSession": {
-          "line": 383,
+          "line": 390,
           "params": [
             "tool",
             "sessionId",
@@ -14766,7 +14766,7 @@
           "purpose": "Resume a Claude Code or Codex session in a new terminal of `projectPath`"
         },
         "_askNewOrRestart": {
-          "line": 426,
+          "line": 433,
           "params": [
             "frameName",
             "hasAgent"
@@ -14774,11 +14774,11 @@
           "purpose": "\"Open a new Frame / Kill & restart here\" — asked when the focused Frame is"
         },
         "_selectedWorkspaceId": {
-          "line": 494,
+          "line": 501,
           "purpose": "The selected workspace's id, sent with BUILD_SPEC_COMMAND_FILE: for a"
         },
         "_selectSpecWorkspace": {
-          "line": 500,
+          "line": 507,
           "params": [
             "projectPath",
             "slug"
@@ -14786,14 +14786,14 @@
           "purpose": "Select the checkout a spec lives in; returns its root (main = projectPath)."
         },
         "_workspaceForNewSpec": {
-          "line": 523,
+          "line": 530,
           "params": [
             "projectPath"
           ],
           "purpose": "The workspace a new spec is written in: the selected one, or — from main —"
         },
         "dispatchSpecCommand": {
-          "line": 546,
+          "line": 553,
           "params": [
             "{ slug",
             "title = null",
@@ -14801,7 +14801,7 @@
           ]
         },
         "_dispatchStaged": {
-          "line": 588,
+          "line": 595,
           "params": [
             "{ slug",
             "title",
@@ -14813,7 +14813,7 @@
           "purpose": "Stage a phase command and dispatch it to the spec's lane — after asking"
         },
         "_recordStatus": {
-          "line": 644,
+          "line": 651,
           "params": [
             "projectPath",
             "slug",
@@ -14821,7 +14821,7 @@
           ]
         },
         "_dispatchWithFlowChoice": {
-          "line": 658,
+          "line": 665,
           "params": [
             "{ slug",
             "title",
@@ -14832,7 +14832,7 @@
           "purpose": "The flow modal → record flow_mode → run. From Generate Plan, step by step"
         },
         "dispatchFullAuto": {
-          "line": 700,
+          "line": 709,
           "params": [
             "{ slug",
             "title = null } = {}"
@@ -14840,15 +14840,6 @@
           "purpose": "Start a full-auto run of a spec: record flow_mode and the autonomous"
         },
         "_startFullAuto": {
-          "line": 714,
-          "params": [
-            "{ slug",
-            "projectPath",
-            "assignment",
-            "phase }"
-          ]
-        },
-        "_startFullAutoRun": {
           "line": 723,
           "params": [
             "{ slug",
@@ -14857,8 +14848,17 @@
             "phase }"
           ]
         },
+        "_startFullAutoRun": {
+          "line": 732,
+          "params": [
+            "{ slug",
+            "projectPath",
+            "assignment",
+            "phase }"
+          ]
+        },
         "_dispatchImplement": {
-          "line": 779,
+          "line": 788,
           "params": [
             "{ slug",
             "title",
@@ -14868,169 +14868,178 @@
           "purpose": "The spec.implement path: modal → record implement_mode → stage → dispatch."
         },
         "_isSpecCreatorLane": {
-          "line": 893,
+          "line": 906,
           "params": [
             "terminalId"
           ],
           "purpose": "Still open, and still carrying the transient name we gave it."
         },
         "_onSpecData": {
-          "line": 909,
+          "line": 922,
           "params": [
             "specs"
           ],
           "purpose": "A new slug appeared — attach it to the lane that produced it."
         },
         "_startFullAutoOnTransition": {
-          "line": 939,
+          "line": 955,
           "params": [
             "previousEntries",
             "nextEntries"
           ],
-          "purpose": "The agent that wrote a spec in this window recorded full auto: start the"
+          "purpose": "A spec switched to full auto while this window watched — see"
+        },
+        "_offerFullAutoStart": {
+          "line": 993,
+          "params": [
+            "{ slug",
+            "title",
+            "projectPath }"
+          ],
+          "purpose": "The notice for an unbound spec's switch to full auto: \"<title> is set to"
         },
         "_bindSpecCreatorLane": {
-          "line": 955,
+          "line": 1022,
           "params": [
             "terminalId",
             "slug"
           ]
         },
         "dispatchSpecNew": {
-          "line": 991,
+          "line": 1058,
           "params": [
             "description"
           ],
           "purpose": "Hand the user's free-form text to the standard `spec.new` flow."
         },
         "getSpecLaneInfo": {
-          "line": 1086,
+          "line": 1153,
           "params": [
             "slug"
           ],
           "purpose": "Live info about the lane a spec is assigned to, or null when unassigned"
         },
         "getTaskLaneInfo": {
-          "line": 1113,
+          "line": 1180,
           "params": [
             "taskId"
           ],
           "purpose": "Live info about the lane working on a task, or null. Unlike specs there"
         },
         "getBriefLaneInfo": {
-          "line": 1133,
+          "line": 1200,
           "params": [
             "number"
           ],
           "purpose": "Live info about the lane discussing a Frame Cloud brief, or null. Brief"
         },
         "enterBriefLane": {
-          "line": 1151,
+          "line": 1218,
           "params": [
             "number"
           ],
           "purpose": "Enter the lane discussing or shaping a brief. → entered?"
         },
         "enterLane": {
-          "line": 1159,
+          "line": 1226,
           "params": [
             "terminalId"
           ],
           "purpose": "Enter a lane by its terminal id (a part row's lane link). → false when there is none."
         },
         "showSpec": {
-          "line": 1170,
+          "line": 1237,
           "params": [
             "slug"
           ],
           "purpose": "Open a spec in the Specs grid's drawer, the way the top bar's spec chip"
         },
         "showTask": {
-          "line": 1182,
+          "line": 1249,
           "params": [
             "id"
           ],
           "purpose": "Open a task in the Tasks board's drawer, the way the top bar's task chip"
         },
         "specStatusDotHtml": {
-          "line": 1194,
+          "line": 1261,
           "params": [
             "slug"
           ],
           "purpose": "Activity dot for spec/task rows and detail headers: pulsing while the"
         },
         "taskStatusDotHtml": {
-          "line": 1198,
+          "line": 1265,
           "params": [
             "taskId"
           ]
         },
         "briefStatusDotHtml": {
-          "line": 1202,
+          "line": 1269,
           "params": [
             "number"
           ]
         },
         "_activityDotHtml": {
-          "line": 1206,
+          "line": 1273,
           "params": [
             "info"
           ]
         },
         "onSpecLaneActivity": {
-          "line": 1223,
+          "line": 1290,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to spec-lane activity. Callback: (slug) — consumers re-read"
         },
         "_notifySpecLane": {
-          "line": 1231,
+          "line": 1298,
           "params": [
             "slug"
           ]
         },
         "onTaskLaneActivity": {
-          "line": 1254,
+          "line": 1321,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to task-lane activity. Callback: (taskId|null) — null means"
         },
         "_notifyTaskLane": {
-          "line": 1262,
+          "line": 1329,
           "params": [
             "taskId"
           ]
         },
         "onBriefLaneActivity": {
-          "line": 1283,
+          "line": 1350,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to brief-lane activity. Callback: (number|null) — null means"
         },
         "_notifyBriefLane": {
-          "line": 1291,
+          "line": 1358,
           "params": [
             "number"
           ]
         },
         "_assignedLane": {
-          "line": 1311,
+          "line": 1378,
           "params": [
             "slug"
           ],
           "purpose": "Assigned lane for a slug, validated against open terminals — a closed"
         },
         "_laneName": {
-          "line": 1321,
+          "line": 1388,
           "params": [
             "terminalId"
           ]
         },
         "_askContinueOrNew": {
-          "line": 1330,
+          "line": 1397,
           "params": [
             "frameName",
             "specName"
@@ -15038,14 +15047,14 @@
           "purpose": "\"Continue in <Frame> / Open a new Frame\" — always asked when the spec"
         },
         "_waitForAgentReady": {
-          "line": 1379,
+          "line": 1446,
           "params": [
             "terminalId"
           ],
           "purpose": "Cold-start readiness gate: resolves true once laneStatus sees a known"
         },
         "_fail": {
-          "line": 1422,
+          "line": 1489,
           "params": [
             "terminalId",
             "message"
@@ -15065,7 +15074,7 @@
           "SPEC_AGENT_ACTIVITY"
         ]
       },
-      "sizeBytes": 60185,
+      "sizeBytes": 62821,
       "extraction": {
         "status": "parsed"
       },
@@ -15079,11 +15088,12 @@
           "_dispatchStaged": "cddafb0ae1c99f73",
           "_dispatchWithFlowChoice": "f35592f9318a39a0",
           "_isSpecCreatorLane": "18da917b1fa2beef",
+          "_offerFullAutoStart": "ed58905dad38c701",
           "_onSpecData": "139e794738ce5f20",
           "_selectSpecWorkspace": "7edc3dacf77b1f79",
           "_selectedWorkspaceId": "19a49c3a3816d5f5",
           "_startAgentIn": "da2fe978df3538aa",
-          "_startFullAutoOnTransition": "5b4634f78e127d5b",
+          "_startFullAutoOnTransition": "5efb0b7c967600db",
           "_trackAgentRunWhenReady": "7545c616a53c7960",
           "_waitForAgentReady": "a626843d6a626ace",
           "_workspaceForNewSpec": "79b2a2da2a74a652",
@@ -51820,6 +51830,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "99552f98ca1755f7a4d4417be9e5581fa947fb22afdb5ba49c4f4fec4e122cab"
+    "revision": "2bec08e188bfcd1bacaf11df654a48e9cdbe2ae834520ec4ac638d2a2cf0855c"
   }
 }

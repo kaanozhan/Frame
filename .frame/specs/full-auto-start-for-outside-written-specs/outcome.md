@@ -22,3 +22,11 @@ _Captured: 2026-12-09 · 2 file change(s)_
 
 ---
 
+## T04 — Show the Start / Not now notice for an unbound spec's switch to full auto
+
+Switched _startFullAutoOnTransition in src/renderer/agentDispatch.js to fullAutoTransitionAction. 'start' dispatches as before. 'offer' marks the new fullAutoOffered set and shows _offerFullAutoStart's sticky toast, with Start and a 'Not now' dismissLabel. Start re-checks canStartOfferedRun against the project captured at offer time, then calls dispatchFullAuto or tells the user nothing started. No deviation from plan.md; Start and Not now still need a manual check in the running app (no DOM harness).
+
+_Captured: 2026-12-09 · 1 file change(s)_
+
+---
+

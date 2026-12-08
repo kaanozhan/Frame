@@ -28,7 +28,14 @@ const notify = require('./notify');
 const implementModeModal = require('./implementModeModal');
 const flowModeModal = require('./flowModeModal');
 const specNextAction = require('./specNextAction');
-const { FLOW_STEP_BY_STEP, FLOW_FULL_AUTO, shouldStartFullAuto } = require('../shared/specFlow');
+const {
+  FLOW_STEP_BY_STEP,
+  FLOW_FULL_AUTO,
+  FULL_AUTO_START,
+  FULL_AUTO_OFFER,
+  fullAutoTransitionAction,
+  canStartOfferedRun
+} = require('../shared/specFlow');
 const reportSection = require('./reportSection');
 
 let multiTerminalUI = null;
@@ -694,8 +701,10 @@ async function _dispatchWithFlowChoice({ slug, title, command, projectPath, assi
 /**
  * Start a full-auto run of a spec: record flow_mode and the autonomous
  * implement mode, stage `spec.auto`, and dispatch it to a new lane launched
- * with the autonomous permission flags. Used by the flow modal and by the
- * live trigger when a spec's agent records full auto (`_onSpecData`).
+ * with the autonomous permission flags. Used by the flow modal, by the live
+ * trigger when a bound spec's agent records full auto (`_onSpecData`), and by
+ * the Start button of the notice an unbound spec's switch shows
+ * (`_offerFullAutoStart`).
  */
 async function dispatchFullAuto({ slug, title = null } = {}) {
   if (!multiTerminalUI) return _fail(null, 'Terminal system is not ready yet');
@@ -888,6 +897,10 @@ let knownSpecEntries = null; // Map<slug, entry>
 // Slugs a full-auto run was started for in this session, so a repeated push
 // of the same transition can never launch a second flagged lane.
 const fullAutoStarted = new Set();
+// Slugs the "set to full auto — Start the run?" notice was shown for in this
+// session (full-auto-start-for-outside-written-specs): at most one notice per
+// spec per session. Never cleared, like fullAutoStarted.
+const fullAutoOffered = new Set();
 
 /** Still open, and still carrying the transient name we gave it. */
 function _isSpecCreatorLane(terminalId) {
@@ -931,25 +944,79 @@ function _onSpecData(specs) {
 }
 
 /**
- * The agent that wrote a spec in this window recorded full auto: start the
- * run (full-auto-spec-flow). Only a live transition on a slug bound to an open
- * lane here counts — see specFlow.shouldStartFullAuto — so a pull, a project
- * open or another window's write never launches a flagged session.
+ * A spec switched to full auto while this window watched — see
+ * specFlow.fullAutoTransitionAction. Bound to a lane here (the agent that
+ * wrote it was started by New spec): start the run (full-auto-spec-flow).
+ * Not bound (a `/spec.new` typed in another session, a pull, another
+ * window): ask with a notice instead (full-auto-start-for-outside-written-
+ * specs) — a file write alone never launches a flagged session, the click
+ * does. A project opened or switched to has no previous entries, so neither.
  */
 function _startFullAutoOnTransition(previousEntries, nextEntries) {
+  const projectPath = state.getProjectPath();
   for (const [slug, next] of nextEntries) {
-    if (fullAutoStarted.has(slug)) continue;
-    const bound = !!_assignedLane(slug);
-    if (!shouldStartFullAuto(previousEntries.get(slug) || null, next, bound)) continue;
+    const action = fullAutoTransitionAction(previousEntries.get(slug) || null, next, {
+      bound: !!_assignedLane(slug),
+      started: fullAutoStarted.has(slug),
+      offered: fullAutoOffered.has(slug)
+    });
+    const title = next.title || slug;
+    if (action === FULL_AUTO_OFFER) {
+      fullAutoOffered.add(slug);
+      _offerFullAutoStart({ slug, title, projectPath });
+      continue;
+    }
+    if (action !== FULL_AUTO_START) continue;
     // _startFullAuto marks the slug and unmarks it when the run never
     // started, so Resume Full Auto… can retry.
-    dispatchFullAuto({ slug, title: next.title || slug })
+    dispatchFullAuto({ slug, title })
       .catch((err) => {
         console.error('agentDispatch: full-auto start failed', err);
         fullAutoStarted.delete(slug);
         notify.error('Could not start the full-auto run');
       });
   }
+}
+
+/**
+ * The notice for an unbound spec's switch to full auto: "<title> is set to
+ * full auto. Start the run?" with Start and Not now. It stays until answered
+ * (or until a later toast replaces it — then, as after Not now, the spec's
+ * page still offers Resume Full Auto…).
+ *
+ * Start re-checks at the click what the offer assumed (specFlow.
+ * canStartOfferedRun): same project — dispatchFullAuto reads the current one —
+ * no run started this session, and still a run to resume with none live.
+ * Then it is exactly Resume Full Auto…'s launch, dispatchFullAuto; otherwise
+ * nothing starts and the user is told so.
+ */
+function _offerFullAutoStart({ slug, title, projectPath }) {
+  notify.info(`${title} is set to full auto. Start the run?`, {
+    sticky: true,
+    dismissLabel: 'Not now',
+    action: {
+      label: 'Start',
+      onClick: () => {
+        const lane = getSpecLaneInfo(slug);
+        const startable = canStartOfferedRun({
+          entry: knownSpecEntries ? knownSpecEntries.get(slug) || null : null,
+          sameProject: state.getProjectPath() === projectPath && knownSpecProject === projectPath,
+          started: fullAutoStarted.has(slug),
+          laneAlive: !!(lane && lane.fullAuto)
+        });
+        if (!startable) {
+          notify.info(`Nothing started — ${title} is already running, or no longer waiting to start.`);
+          return;
+        }
+        dispatchFullAuto({ slug, title })
+          .catch((err) => {
+            console.error('agentDispatch: full-auto start from the notice failed', err);
+            fullAutoStarted.delete(slug);
+            notify.error('Could not start the full-auto run');
+          });
+      }
+    }
+  });
 }
 
 function _bindSpecCreatorLane(terminalId, slug) {
