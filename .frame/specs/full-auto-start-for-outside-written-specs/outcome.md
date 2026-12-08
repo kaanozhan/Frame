@@ -6,3 +6,11 @@ _Captured: 2026-12-09 · 2 file change(s)_
 
 ---
 
+## T02 — Add canStartOfferedRun on top of fullAutoResumeAction
+
+Added canStartOfferedRun({ entry, sameProject, started, laneAlive }) to src/shared/specFlow.js. It refuses a switched project or a run already started, and otherwise defers to fullAutoResumeAction, so Start and Resume Full Auto… share one rule. Two tests in test/specFlow.test.js pin what it allows (specified and later phases) and what it refuses.
+
+_Captured: 2026-12-09 · 2 file change(s)_
+
+---
+

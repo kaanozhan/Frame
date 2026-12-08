@@ -79,6 +79,27 @@ test('fullAutoResumeAction offers spec.auto only for a full-auto spec with work 
   assert.equal(F.fullAutoResumeAction({ phase: 'planned' }, false), null, 'no flow_mode behaves as today');
 });
 
+test('canStartOfferedRun lets Start launch only what Resume Full Auto… would', () => {
+  const entry = { slug: 'a', phase: 'specified', flow_mode: 'full-auto' };
+  const ok = { entry, sameProject: true, started: false, laneAlive: false };
+  assert.equal(F.canStartOfferedRun(ok), true);
+  for (const phase of ['planned', 'tasks_generated', 'implementing']) {
+    assert.equal(F.canStartOfferedRun({ ...ok, entry: { ...entry, phase } }), true, `moved on to ${phase}: resumes from there`);
+  }
+});
+
+test('canStartOfferedRun refuses a switched project, a started or live run, and a spec no longer waiting', () => {
+  const entry = { slug: 'a', phase: 'specified', flow_mode: 'full-auto' };
+  const ok = { entry, sameProject: true, started: false, laneAlive: false };
+  assert.equal(F.canStartOfferedRun({ ...ok, sameProject: false }), false, 'window switched project');
+  assert.equal(F.canStartOfferedRun({ ...ok, started: true }), false, 'run already started this session');
+  assert.equal(F.canStartOfferedRun({ ...ok, laneAlive: true }), false, 'a full-auto lane is live');
+  assert.equal(F.canStartOfferedRun({ ...ok, entry: { ...entry, flow_mode: 'step-by-step' } }), false, 'switched back to step by step');
+  assert.equal(F.canStartOfferedRun({ ...ok, entry: { ...entry, phase: 'done' } }), false, 'nothing left');
+  assert.equal(F.canStartOfferedRun({ ...ok, entry: null }), false, 'spec gone');
+  assert.equal(F.canStartOfferedRun(), false, 'no arguments');
+});
+
 test('fullAutoStageLabel names the stage and a waiting agent', () => {
   assert.equal(F.fullAutoStageLabel('specified', null, 'agent-working'), 'Full auto · planning');
   assert.equal(F.fullAutoStageLabel('planned', null, 'agent-working'), 'Full auto · tasks');

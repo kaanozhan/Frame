@@ -97,6 +97,26 @@ function fullAutoResumeAction(status, laneAlive) {
 }
 
 /**
+ * Whether Start on the full-auto notice may launch the run now
+ * (full-auto-start-for-outside-written-specs). The notice can sit on screen
+ * while things change, so the click re-checks what the offer assumed:
+ * the window is still on the project the notice was for (the launch reads the
+ * current project), no run was started for the spec this session, and the
+ * spec still has a full-auto run to resume with none live — the same rule
+ * behind Resume Full Auto…, so the two surfaces never disagree.
+ *
+ * @param {object} args
+ * @param {object|null} args.entry - the spec's latest SPEC_DATA entry
+ * @param {boolean} args.sameProject - the window is on the notice's project
+ * @param {boolean} args.started - a run was started for the slug this session
+ * @param {boolean} args.laneAlive - a live full-auto lane holds the spec
+ */
+function canStartOfferedRun({ entry = null, sameProject = false, started = false, laneAlive = false } = {}) {
+  if (!sameProject || started) return false;
+  return !!fullAutoResumeAction(entry, laneAlive);
+}
+
+/**
  * The heading of the locked bar while a full-auto run is live.
  *
  * @param {string} phase - the spec's current phase
@@ -133,5 +153,6 @@ module.exports = {
   fullAutoTransitionAction,
   shouldStartFullAuto,
   fullAutoResumeAction,
+  canStartOfferedRun,
   fullAutoStageLabel
 };

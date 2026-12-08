@@ -40235,6 +40235,7 @@
         "fullAutoTransitionAction",
         "shouldStartFullAuto",
         "fullAutoResumeAction",
+        "canStartOfferedRun",
         "fullAutoStageLabel"
       ],
       "depends": [],
@@ -40274,8 +40275,18 @@
           ],
           "purpose": "The next action for a full-auto spec with no live run, or null when the"
         },
+        "canStartOfferedRun": {
+          "line": 114,
+          "params": [
+            "{ entry = null",
+            "sameProject = false",
+            "started = false",
+            "laneAlive = false } = {}"
+          ],
+          "purpose": "Whether Start on the full-auto notice may launch the run now"
+        },
         "fullAutoStageLabel": {
-          "line": 108,
+          "line": 128,
           "params": [
             "phase",
             "counts",
@@ -40284,13 +40295,14 @@
           "purpose": "The heading of the locked bar while a full-auto run is live."
         }
       },
-      "sizeBytes": 5665,
+      "sizeBytes": 6742,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "03cf31b9e38340dc",
         "purposes": {
+          "canStartOfferedRun": "413d9a6d21dee188",
           "fullAutoResumeAction": "c00f90c38832bf8a",
           "fullAutoStageLabel": "0051f6a9f3ee1594",
           "fullAutoTransitionAction": "2415f73b48793977",
@@ -47142,7 +47154,7 @@
         "src/shared/specFlow"
       ],
       "functions": {},
-      "sizeBytes": 6011,
+      "sizeBytes": 7483,
       "extraction": {
         "status": "parsed"
       },
@@ -51807,6 +51819,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "4a98ad9e8f55db0b063ac9577aad1d2a8ffcc435466e3eb3e39846a5c7225cf4"
+    "revision": "353c7ef5f7f959ea37768c0f596f805e67d4f4ee53ea8280e82135fa58aa101e"
   }
 }
