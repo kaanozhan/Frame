@@ -424,10 +424,37 @@ async function refExists(ref, projectPath) {
   }
 }
 
+// origin's declared default when origin/HEAD is unset (a remote added by
+// hand, not cloned): asked with `ls-remote --symref` — read-only, nothing is
+// written to the repo — and kept per project, so listing workspaces or
+// opening the New workspace dialog asks the network at most once in a while.
+const REMOTE_DEFAULT_TTL_MS = 10 * 60 * 1000;
+const REMOTE_DEFAULT_MISS_TTL_MS = 60 * 1000; // offline or no answer: try again sooner
+const REMOTE_DEFAULT_TIMEOUT_MS = 5000;
+const remoteDefaults = new Map(); // projectPath → { branch, at }
+
+async function declaredRemoteDefault(projectPath) {
+  const hit = remoteDefaults.get(projectPath);
+  if (hit && Date.now() - hit.at < (hit.branch ? REMOTE_DEFAULT_TTL_MS : REMOTE_DEFAULT_MISS_TTL_MS)) return hit.branch;
+  let branch = null;
+  try {
+    const { stdout } = await execGitArgs(['ls-remote', '--symref', 'origin', 'HEAD'], projectPath, { timeout: REMOTE_DEFAULT_TIMEOUT_MS });
+    const m = /^ref:\s+refs\/heads\/(\S+)\s+HEAD/m.exec(String(stdout || ''));
+    if (m && isValidBranchName(m[1])) branch = m[1];
+  } catch (_) {
+    branch = null;
+  }
+  remoteDefaults.set(projectPath, { branch, at: Date.now() });
+  return branch;
+}
+
 /**
  * The branch a new workspace should start from by default.
- * With an `origin`: what `origin/HEAD` points at, else origin/main or
- * origin/master. Without one: the current branch, else main or master.
+ * With an `origin`: what `origin/HEAD` points at; without origin/HEAD, the
+ * default the remote declares (ls-remote, kept per project), else
+ * origin/main or origin/master. Then local main or master, and only then the
+ * current branch — never a feature branch while main exists (the queue's base
+ * rule, queueRules.pickQueueBase).
  * Returns `{ error, branch, hasOrigin }` — `branch` is a short name ("main").
  */
 async function defaultRemoteBranch(projectPath) {
@@ -439,17 +466,23 @@ async function defaultRemoteBranch(projectPath) {
       const short = stdout.trim();
       if (short.startsWith('origin/')) return { error: null, branch: short.slice('origin/'.length), hasOrigin };
     } catch (_) { /* origin/HEAD not set — fall through */ }
+    // No origin/HEAD: the remote says which branch is its default, even when
+    // it is neither main nor master (queueBase asks the same way).
+    const declared = await declaredRemoteDefault(projectPath);
+    if (declared) return { error: null, branch: declared, hasOrigin };
     for (const name of ['main', 'master']) {
       if (await refExists(`refs/remotes/origin/${name}`, projectPath)) return { error: null, branch: name, hasOrigin };
     }
+  }
+  // Nothing from a remote: main or master here, before whatever branch
+  // happens to be checked out — a feature branch is never a default.
+  for (const name of ['main', 'master']) {
+    if (await localBranchExists(name, projectPath)) return { error: null, branch: name, hasOrigin };
   }
   try {
     const { stdout } = await execGitArgs(['symbolic-ref', '--quiet', '--short', 'HEAD'], projectPath);
     if (stdout.trim()) return { error: null, branch: stdout.trim(), hasOrigin };
   } catch (_) { /* detached HEAD */ }
-  for (const name of ['main', 'master']) {
-    if (await localBranchExists(name, projectPath)) return { error: null, branch: name, hasOrigin };
-  }
   return { error: 'Could not determine a default branch', branch: null, hasOrigin };
 }
 

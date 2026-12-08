@@ -6785,15 +6785,21 @@
             "projectPath"
           ]
         },
+        "declaredRemoteDefault": {
+          "line": 436,
+          "params": [
+            "projectPath"
+          ]
+        },
         "defaultRemoteBranch": {
-          "line": 433,
+          "line": 460,
           "params": [
             "projectPath"
           ],
           "purpose": "The branch a new workspace should start from by default."
         },
         "fetchBranch": {
-          "line": 461,
+          "line": 494,
           "params": [
             "projectPath",
             "branch"
@@ -6801,7 +6807,7 @@
           "purpose": "`git fetch origin <branch>` with a 15 s ceiling. Never throws: a failure"
         },
         "addWorkspaceWorktree": {
-          "line": 481,
+          "line": 514,
           "params": [
             "projectPath",
             "worktreePath",
@@ -6812,7 +6818,7 @@
           "purpose": "Create a workspace worktree."
         },
         "removeWorkspaceWorktree": {
-          "line": 495,
+          "line": 528,
           "params": [
             "projectPath",
             "worktreePath",
@@ -6821,14 +6827,14 @@
           "purpose": "`git worktree remove [--force] <path>`, argv form."
         },
         "worktreeStatus": {
-          "line": 507,
+          "line": 540,
           "params": [
             "worktreePath"
           ],
           "purpose": "Uncommitted state of a worktree: `{ error, dirty, count }` from `git status --porcelain`."
         },
         "headState": {
-          "line": 530,
+          "line": 563,
           "params": [
             "worktreePath",
             "branch"
@@ -6836,7 +6842,7 @@
           "purpose": "Where a worktree's HEAD stands: on `branch` or not, and how many commits"
         },
         "commitAll": {
-          "line": 554,
+          "line": 587,
           "params": [
             "worktreePath",
             "message"
@@ -6844,21 +6850,21 @@
           "purpose": "Stage everything and commit it with `message` (the archive dialog's \"commit\")."
         },
         "discardAll": {
-          "line": 570,
+          "line": 603,
           "params": [
             "worktreePath"
           ],
           "purpose": "Throw away uncommitted work (the archive dialog's \"discard\"): tracked"
         },
         "listIgnoredCandidates": {
-          "line": 587,
+          "line": 620,
           "params": [
             "projectPath"
           ],
           "purpose": "Ignored, untracked paths in the main checkout — the candidates `copyFiles`"
         },
         "createBundle": {
-          "line": 605,
+          "line": 638,
           "params": [
             "projectPath",
             "dest"
@@ -6866,14 +6872,14 @@
           "purpose": "The project's committed history as one file (server-onboarding): HEAD,"
         },
         "rootCommit": {
-          "line": 615,
+          "line": 648,
           "params": [
             "projectPath"
           ],
           "purpose": "The project's root commit (the lowest-sorted parentless commit of HEAD), or null."
         },
         "listIgnoredIn": {
-          "line": 625,
+          "line": 658,
           "params": [
             "projectPath",
             "dir"
@@ -6881,7 +6887,7 @@
           "purpose": "Ignored, untracked files inside one collapsed ignored folder `dir` (copyFiles, L10)."
         },
         "revCount": {
-          "line": 646,
+          "line": 679,
           "params": [
             "cwd",
             "range"
@@ -6889,7 +6895,7 @@
           "purpose": "`git rev-list --count <range>` in `cwd`; 0 when the range does not resolve."
         },
         "upstreamOfBranch": {
-          "line": 658,
+          "line": 691,
           "params": [
             "cwd",
             "branch"
@@ -6897,13 +6903,13 @@
           "purpose": "`branch`'s upstream as seen from `cwd` (`origin/develop`, or a local name), or null."
         },
         "upstreamOf": {
-          "line": 669,
+          "line": 702,
           "params": [
             "cwd"
           ]
         },
         "pushBranch": {
-          "line": 683,
+          "line": 716,
           "params": [
             "cwd",
             "args"
@@ -6911,7 +6917,7 @@
           "purpose": "Run a push built by prFlow.pushArgs in `cwd` — always an explicit"
         },
         "commitSubjects": {
-          "line": 694,
+          "line": 727,
           "params": [
             "cwd",
             "range",
@@ -6920,7 +6926,7 @@
           "purpose": "Commit subjects in `range`, newest first (`git log --format=%s`), at most `max`."
         },
         "fastForwardIfOn": {
-          "line": 708,
+          "line": 741,
           "params": [
             "projectPath",
             "branch"
@@ -6928,14 +6934,14 @@
           "purpose": "After a PR merges: fast-forward the main checkout's `branch` from origin —"
         },
         "trackedDirtyCount": {
-          "line": 737,
+          "line": 770,
           "params": [
             "cwd"
           ],
           "purpose": "Uncommitted changes to tracked files (untracked files never block a merge on their own)."
         },
         "mergeHeadIn": {
-          "line": 749,
+          "line": 782,
           "params": [
             "cwd",
             "ref"
@@ -6943,21 +6949,21 @@
           "purpose": "Is MERGE_HEAD a commit of `ref` (the merge Frame's update started), not one the user or an agent began?"
         },
         "mergeInProgress": {
-          "line": 759,
+          "line": 792,
           "params": [
             "cwd"
           ],
           "purpose": "Is a merge stopped half-way (MERGE_HEAD present)?"
         },
         "conflictedFiles": {
-          "line": 769,
+          "line": 802,
           "params": [
             "cwd"
           ],
           "purpose": "Raw `-z` list of unmerged paths (parse with prFlow.parseConflicts); '' when none or unreadable."
         },
         "mergeRef": {
-          "line": 783,
+          "line": 816,
           "params": [
             "cwd",
             "ref"
@@ -6965,28 +6971,28 @@
           "purpose": "`git merge --no-edit <ref>` → `{ ok, error }`; never throws."
         },
         "abortMerge": {
-          "line": 794,
+          "line": 827,
           "params": [
             "cwd"
           ],
           "purpose": "`git merge --abort` → `{ error }`."
         },
         "queueWorktreePath": {
-          "line": 811,
+          "line": 844,
           "params": [
             "checkout",
             "key"
           ]
         },
         "queueBranches": {
-          "line": 816,
+          "line": 849,
           "params": [
             "checkout"
           ],
           "purpose": "Local branches under frame/queue/ — the names a new key must avoid."
         },
         "isWorktreeOf": {
-          "line": 826,
+          "line": 859,
           "params": [
             "checkout",
             "dir"
@@ -6994,7 +7000,7 @@
           "purpose": "Whether `dir` is a live worktree of `checkout`."
         },
         "createQueueWorktree": {
-          "line": 838,
+          "line": 871,
           "params": [
             "checkout",
             "{ key",
@@ -7004,14 +7010,14 @@
           "purpose": "The worktree a queue item runs in: `existing` when it is still a worktree"
         },
         "queueBase": {
-          "line": 859,
+          "line": 892,
           "params": [
             "checkout"
           ],
           "purpose": "The facts pickQueueBase needs about a checkout: origin's HEAD branch, the"
         },
         "hideTrackedTooling": {
-          "line": 911,
+          "line": 944,
           "params": [
             "worktreePath",
             "relPaths = []"
@@ -7019,7 +7025,7 @@
           "purpose": "Frame's tooling copies inside a queue worktree stay out of its changes."
         },
         "queueWorktreeFacts": {
-          "line": 936,
+          "line": 969,
           "params": [
             "checkout",
             "{ path",
@@ -7029,7 +7035,7 @@
           "purpose": "What cleaning up a queue worktree would lose (queue-review-and-pr D8):"
         },
         "removeQueueWorktree": {
-          "line": 957,
+          "line": 990,
           "params": [
             "checkout",
             "{ path",
@@ -7038,27 +7044,27 @@
           "purpose": "Remove a queue item's worktree and its frame/queue/<key> branch. Only a"
         },
         "orchWorktreePath": {
-          "line": 977,
+          "line": 1010,
           "params": [
             "projectPath",
             "slug"
           ]
         },
         "getHeadSha": {
-          "line": 981,
+          "line": 1014,
           "params": [
             "projectPath"
           ]
         },
         "isRevArg": {
-          "line": 996,
+          "line": 1029,
           "params": [
             "value"
           ],
           "purpose": "A value safe to pass as a revision: a non-empty string git cannot read as an option."
         },
         "branchTipSha": {
-          "line": 1001,
+          "line": 1034,
           "params": [
             "projectPath",
             "name"
@@ -7066,7 +7072,7 @@
           "purpose": "The full commit id a local branch points at, or null when there is no such branch."
         },
         "showFileAt": {
-          "line": 1016,
+          "line": 1049,
           "params": [
             "projectPath",
             "ref",
@@ -7075,7 +7081,7 @@
           "purpose": "A file's text as committed at `ref` (`git show <ref>:./<relPath>`, the path"
         },
         "commitExists": {
-          "line": 1027,
+          "line": 1060,
           "params": [
             "projectPath",
             "sha"
@@ -7083,7 +7089,7 @@
           "purpose": "Does this repository hold `sha` as a commit?"
         },
         "isAncestor": {
-          "line": 1038,
+          "line": 1071,
           "params": [
             "projectPath",
             "a",
@@ -7092,14 +7098,14 @@
           "purpose": "Is commit `a` an ancestor of `b`, or the same commit? false when either is unknown."
         },
         "branchExists": {
-          "line": 1048,
+          "line": 1081,
           "params": [
             "projectPath",
             "branchName"
           ]
         },
         "createOrchWorktree": {
-          "line": 1062,
+          "line": 1095,
           "params": [
             "projectPath",
             "slug"
@@ -7107,7 +7113,7 @@
           "purpose": "Create a fresh worker worktree for a spec, branched from current HEAD."
         },
         "removeOrchWorktree": {
-          "line": 1083,
+          "line": 1116,
           "params": [
             "projectPath",
             "slug",
@@ -7116,7 +7122,7 @@
           "purpose": "Remove a spec's worker worktree (force). Optionally delete its work branch."
         },
         "worktreeChangedFiles": {
-          "line": 1098,
+          "line": 1131,
           "params": [
             "projectPath",
             "slug",
@@ -7125,7 +7131,7 @@
           "purpose": "Files actually changed on a spec's work branch relative to a base ref."
         },
         "mergeWorkToIntegration": {
-          "line": 1115,
+          "line": 1148,
           "params": [
             "projectPath",
             "slug"
@@ -7133,7 +7139,7 @@
           "purpose": "Merge a spec's work branch into its per-spec integration branch. Because the"
         },
         "isWorkMerged": {
-          "line": 1134,
+          "line": 1167,
           "params": [
             "projectPath",
             "slug"
@@ -7141,14 +7147,14 @@
           "purpose": "Whether a spec's work branch has been merged (its integration branch exists"
         },
         "listOrchBranches": {
-          "line": 1150,
+          "line": 1183,
           "params": [
             "projectPath"
           ],
           "purpose": "List orchestration branches present in the repo, grouped by slug. Used for"
         },
         "setupIPC": {
-          "line": 1170,
+          "line": 1203,
           "params": [
             "ipcMain"
           ],
@@ -7170,7 +7176,7 @@
           "TOGGLE_GIT_BRANCHES_PANEL"
         ]
       },
-      "sizeBytes": 50008,
+      "sizeBytes": 51819,
       "extraction": {
         "status": "parsed"
       },
@@ -42834,6 +42840,46 @@
         "description": "4448571725d63765"
       }
     },
+    "test/defaultRemoteBranch.test": {
+      "file": "test/defaultRemoteBranch.test.js",
+      "description": "gitBranchesManager.defaultRemoteBranch — the base a new workspace starts",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "src/main/gitBranchesManager"
+      ],
+      "functions": {
+        "tmp": {
+          "line": 21,
+          "params": [
+            "tag"
+          ]
+        },
+        "repo": {
+          "line": 26,
+          "params": [
+            "dir",
+            "branch = 'main'"
+          ],
+          "purpose": "A repo with one commit on `branch`, committer set."
+        }
+      },
+      "sizeBytes": 3469,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5e0f12180139e3e1",
+        "purposes": {
+          "repo": "0f6313bfdaeec0f2"
+        }
+      }
+    },
     "test/detectProject.test": {
       "file": "test/detectProject.test.js",
       "description": "detect-project tests (T01): manifest-driven stack detection must produce",
@@ -51672,7 +51718,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 518,
+        "parsed": 519,
         "unsupported": 104,
         "partial": 0
       }
@@ -51719,9 +51765,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 719,
+      "visitedEntries": 720,
       "traversedDirectories": 89,
-      "eligibleFiles": 622,
+      "eligibleFiles": 623,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51738,7 +51784,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 622,
+      "indexedFiles": 623,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51746,6 +51792,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "09bc3cdd702bf823c01d9591b11607e77bd3315dae99ce4107d550718ffe0484"
+    "revision": "9da1d658015b577167b362636ad4341774a17a4c658c0c7562c5b022c5e01a7c"
   }
 }
