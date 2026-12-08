@@ -34,6 +34,38 @@ test('shouldStartFullAuto never fires for an unbound slug, a first sight, or a s
   assert.equal(F.shouldStartFullAuto(before, { ...before, flow_mode: 'step-by-step' }, true), false);
 });
 
+test('fullAutoTransitionAction starts a bound spec and offers an unbound one (full-auto-start-for-outside-written-specs)', () => {
+  const before = { slug: 'a', phase: 'specified' };
+  const after = { slug: 'a', phase: 'specified', flow_mode: 'full-auto' };
+  assert.equal(F.fullAutoTransitionAction(before, after, { bound: true }), F.FULL_AUTO_START);
+  assert.equal(F.fullAutoTransitionAction(before, after, { bound: false }), F.FULL_AUTO_OFFER);
+  assert.equal(F.fullAutoTransitionAction(before, after), F.FULL_AUTO_OFFER, 'unbound by default');
+  assert.equal(F.fullAutoTransitionAction({ ...before, flow_mode: 'step-by-step' }, after, {}), F.FULL_AUTO_OFFER);
+});
+
+test('fullAutoTransitionAction offers once per session and never after a start', () => {
+  const before = { slug: 'a', phase: 'specified' };
+  const after = { slug: 'a', phase: 'specified', flow_mode: 'full-auto' };
+  assert.equal(F.fullAutoTransitionAction(before, after, { offered: true }), null, 'notice already shown');
+  assert.equal(F.fullAutoTransitionAction(before, after, { started: true }), null, 'unbound, run already started');
+  assert.equal(F.fullAutoTransitionAction(before, after, { bound: true, started: true }), null, 'bound, run already started');
+  assert.equal(F.fullAutoTransitionAction(before, after, { bound: true, offered: true }), F.FULL_AUTO_START,
+    'an earlier notice does not stop a bound start');
+});
+
+test('fullAutoTransitionAction does nothing without a live transition at specified', () => {
+  const before = { slug: 'a', phase: 'specified' };
+  const after = { slug: 'a', phase: 'specified', flow_mode: 'full-auto' };
+  for (const bound of [true, false]) {
+    assert.equal(F.fullAutoTransitionAction(null, after, { bound }), null, 'first sight (project opened or switched)');
+    assert.equal(F.fullAutoTransitionAction(before, null, { bound }), null, 'spec gone');
+    assert.equal(F.fullAutoTransitionAction(after, after, { bound }), null, 'already full auto before');
+    assert.equal(F.fullAutoTransitionAction(before, { ...after, phase: 'planned' }, { bound }), null, 'past specified');
+    assert.equal(F.fullAutoTransitionAction(before, { ...before, flow_mode: 'step-by-step' }, { bound }), null, 'step by step');
+    assert.equal(F.fullAutoTransitionAction(before, before, { bound }), null, 'no flow_mode');
+  }
+});
+
 test('fullAutoResumeAction offers spec.auto only for a full-auto spec with work left and no live run', () => {
   for (const phase of ['specified', 'planned', 'tasks_generated', 'implementing']) {
     const action = F.fullAutoResumeAction({ phase, flow_mode: 'full-auto' }, false);

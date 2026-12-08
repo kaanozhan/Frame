@@ -40229,7 +40229,10 @@
         "FLOW_STEP_BY_STEP",
         "FLOW_FULL_AUTO",
         "FLOW_MODES",
+        "FULL_AUTO_START",
+        "FULL_AUTO_OFFER",
         "normalizeFlowMode",
+        "fullAutoTransitionAction",
         "shouldStartFullAuto",
         "fullAutoResumeAction",
         "fullAutoStageLabel"
@@ -40243,17 +40246,28 @@
           ],
           "purpose": "The flow mode a status (or a SPEC_DATA list entry) declares, or null when it"
         },
+        "fullAutoTransitionAction": {
+          "line": 58,
+          "params": [
+            "prevEntry",
+            "nextEntry",
+            "{ bound = false",
+            "started = false",
+            "offered = false } = {}"
+          ],
+          "purpose": "What Frame does when a spec switches to full auto while this window watches"
+        },
         "shouldStartFullAuto": {
-          "line": 47,
+          "line": 76,
           "params": [
             "prevEntry",
             "nextEntry",
             "isBound"
           ],
-          "purpose": "Whether Frame should start a full-auto run now."
+          "purpose": "Whether Frame should start a full-auto run now: a live transition (see"
         },
         "fullAutoResumeAction": {
-          "line": 62,
+          "line": 88,
           "params": [
             "status",
             "laneAlive"
@@ -40261,7 +40275,7 @@
           "purpose": "The next action for a full-auto spec with no live run, or null when the"
         },
         "fullAutoStageLabel": {
-          "line": 82,
+          "line": 108,
           "params": [
             "phase",
             "counts",
@@ -40270,7 +40284,7 @@
           "purpose": "The heading of the locked bar while a full-auto run is live."
         }
       },
-      "sizeBytes": 4289,
+      "sizeBytes": 5665,
       "extraction": {
         "status": "parsed"
       },
@@ -40279,8 +40293,9 @@
         "purposes": {
           "fullAutoResumeAction": "c00f90c38832bf8a",
           "fullAutoStageLabel": "0051f6a9f3ee1594",
+          "fullAutoTransitionAction": "2415f73b48793977",
           "normalizeFlowMode": "4a68995e602548ff",
-          "shouldStartFullAuto": "e82e08310218fb8e"
+          "shouldStartFullAuto": "885f29e7230a727b"
         }
       }
     },
@@ -47127,7 +47142,7 @@
         "src/shared/specFlow"
       ],
       "functions": {},
-      "sizeBytes": 3678,
+      "sizeBytes": 6011,
       "extraction": {
         "status": "parsed"
       },
@@ -51792,6 +51807,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f46f8288d1b30edd6c6fce4a103b3c5e983d396708a0eb2b3e7622fbc2e5c691"
+    "revision": "4a98ad9e8f55db0b063ac9577aad1d2a8ffcc435466e3eb3e39846a5c7225cf4"
   }
 }
