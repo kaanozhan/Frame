@@ -310,6 +310,7 @@ let navQueueReview = 0; // items waiting in review (queue-review-and-pr)
 const ICONS = {
   terminals: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>',
   queue: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18"/><path d="M3 12h18"/><path d="M3 19h10"/></svg>',
+  briefs: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.7 10.3a2.41 2.41 0 0 0 0 3.41l7.59 7.59a2.41 2.41 0 0 0 3.41 0l7.59-7.59a2.41 2.41 0 0 0 0-3.41l-7.59-7.59a2.41 2.41 0 0 0-3.41 0Z"/></svg>',
   specs: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
   tasks: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/></svg>',
   sessions: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
@@ -334,6 +335,18 @@ const QUEUE_ROW = {
   surfaces: ['queue']
 };
 
+// Frame Cloud briefs, read-only (frame-cloud-briefs-read-only spec). The row
+// exists only while the open folder is connected to a cloud project: no
+// count, no teaser, no Connect hint. Its key is `cloud-briefs`, not `briefs`
+// — local briefs (brief-capture-and-shaping) own that one.
+const BRIEFS_ROW = {
+  view: 'cloud-briefs',
+  label: 'Briefs',
+  open: ui => ui.showPanel('cloudBriefs'),
+  surfaces: ['panel:cloudBriefs'],
+  available: () => require('./cloudBriefsPanel').isAvailable()
+};
+
 const PROJECT_TILES = [
   { view: 'specs', label: 'Specs', count: true, open: ui => ui.showSpecs(), surfaces: ['specs', 'section:spec'] },
   { view: 'tasks', label: 'Tasks', count: true, open: ui => ui.showTasksBoard(), surfaces: ['tasks', 'section:task'] },
@@ -352,7 +365,7 @@ const SETTINGS_ROW = {
 };
 
 /** Every row and tile, flat. */
-const PROJECT_NAV_ITEMS = [TERMINALS_ROW, QUEUE_ROW, ...PROJECT_TILES, SETTINGS_ROW];
+const PROJECT_NAV_ITEMS = [TERMINALS_ROW, QUEUE_ROW, BRIEFS_ROW, ...PROJECT_TILES, SETTINGS_ROW];
 
 function buildProjectNav() {
   const nav = document.createElement('div');
@@ -369,6 +382,10 @@ function buildProjectNav() {
       <span class="desk-row-label">Queue</span>
       <span class="desk-row-note project-nav-review" style="display:none"></span>
       <span class="desk-badge project-nav-count" data-count="queue"></span>
+    </div>
+    <div class="desk-row project-nav-item desk-queue-row" data-view="cloud-briefs" tabindex="0" role="button" title="This project's Frame Cloud briefs" hidden style="display:none">
+      <span class="desk-row-icon">${ICONS.briefs}</span>
+      <span class="desk-row-label">Briefs</span>
     </div>
     <div class="desk-proj-tiles">
       ${PROJECT_TILES.map(t => `
@@ -464,8 +481,17 @@ function refreshProjectNav() {
   }
 
   PROJECT_NAV_ITEMS.forEach((item) => {
-    projectNavEl.querySelector(`[data-view="${item.view}"]`)
-      .classList.toggle('on', item.surfaces.includes(surface));
+    const row = projectNavEl.querySelector(`[data-view="${item.view}"]`);
+    row.classList.toggle('on', item.surfaces.includes(surface));
+    // A row with `available` exists only while it answers true; one whose
+    // module is not ready yet stays hidden. The inline display wins over the
+    // row's own `display: flex`, which a bare [hidden] would not.
+    if (item.available) {
+      let available = false;
+      try { available = Boolean(item.available()); } catch (_) { /* not ready */ }
+      row.hidden = !available;
+      row.style.display = available ? '' : 'none';
+    }
   });
 
   const setCount = (view, n) => {

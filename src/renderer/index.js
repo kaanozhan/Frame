@@ -48,6 +48,10 @@ const appLoader = require('./appLoader');
 const projectSettingsModal = require('./projectSettingsModal');
 const doneWindow = require('./doneWindow');
 const frameSettingsModal = require('./frameSettingsModal');
+const cloudHub = require('./cloudHub');
+const cloudHubTabs = require('./cloudHubTabs');
+const cloudProjectMark = require('./cloudProjectMark');
+const cloudBriefsPanel = require('./cloudBriefsPanel');
 const feedbackPanel = require('./feedbackPanel');
 const analyticsNotice = require('./analyticsNotice');
 const healthNotice = require('./healthNotice');
@@ -367,6 +371,12 @@ function init() {
   guideModal.init();
   projectSettingsModal.init();
   frameSettingsModal.init();
+  // Frame Cloud never lands over the first-run screen or the guided tour.
+  cloudHub.init({ isBlocked: () => onboarding.isOpen() || guidedTour.isOpen(), tabs: cloudHubTabs });
+  // The header's Frame Cloud entry follows the session the hub publishes.
+  appHeader.bindCloudEntry(cloudHub);
+  cloudProjectMark.init(cloudHub);
+  cloudBriefsPanel.init(cloudHub);
   feedbackPanel.init();
   // The notice is about what Frame sends home — Privacy lives in Frame's
   // own settings, not the project's.
@@ -444,7 +454,9 @@ function setupButtonHandlers() {
   // too) and toggles; Help is How to Use Frame, the same registered command
   // as Help › How to Use Frame and the palette (how-to-use-frame-guide);
   // Plugins and Feedback open their modals. Add Server lives
-  // with the machines (machinesBar.js), File ▸ Add Server… and ⌘⌥N.
+  // with the machines (machinesBar.js), File ▸ Add Server… and ⌘⌥N. Frame
+  // Cloud is not here either: its entry is in the app header
+  // (appHeader.bindCloudEntry).
   const frameSettingsBtn = document.getElementById('frame-settings-btn');
   if (frameSettingsBtn) {
     frameSettingsBtn.addEventListener('click', () => frameSettingsModal.toggle());
@@ -833,6 +845,53 @@ function registerCommands() {
     category: 'Help',
     shortcut: 'CmdOrCtrl+,',
     run: () => frameSettingsModal.open()
+  });
+  // Frame Cloud: offered only where a server resolved (never in packaged
+  // builds today), and only the one that applies to the current session.
+  r({
+    id: 'cloud.open',
+    title: 'Frame Cloud: Open',
+    category: 'Help',
+    when: () => cloudHub.accountState() !== 'unavailable',
+    run: () => cloudHub.open()
+  });
+  r({
+    id: 'cloud.signIn',
+    title: 'Frame Cloud: Sign in',
+    category: 'Help',
+    when: () => !['unavailable', 'signedIn'].includes(cloudHub.accountState()),
+    run: () => cloudHub.signIn()
+  });
+  r({
+    id: 'cloud.signOut',
+    title: 'Frame Cloud: Sign out',
+    category: 'Help',
+    when: () => cloudHub.accountState() === 'signedIn',
+    run: () => cloudHub.signOut()
+  });
+  // The open project, as Frame Cloud lists it. Both route to the one place
+  // that picks and confirms: Frame Cloud's On this device row, which a role
+  // without `work` does not have — its window says why (frame-cloud-roles D6).
+  const cloudCanWork = (projects) => Boolean(projects && projects.permissions && projects.permissions.work);
+  r({
+    id: 'cloud.connectProject',
+    title: 'Frame Cloud: Connect this project',
+    category: 'Help',
+    when: () => {
+      const { signedIn, folder, projects } = cloudProjectMark.openFolder();
+      return signedIn && cloudCanWork(projects) && state.getIsFrameProject() && Boolean(folder) && !folder.connected;
+    },
+    run: () => cloudHub.open({ tab: 'device', folderPath: state.getProjectPath() })
+  });
+  r({
+    id: 'cloud.disconnectProject',
+    title: 'Frame Cloud: Disconnect this project',
+    category: 'Help',
+    when: () => {
+      const { signedIn, folder, projects } = cloudProjectMark.openFolder();
+      return signedIn && cloudCanWork(projects) && Boolean(folder && folder.connected);
+    },
+    run: () => cloudHub.open({ tab: 'device', folderPath: state.getProjectPath(), confirmDisconnect: true })
   });
   // The work queue (work-queue spec): the Chief at the sidebar's location works it.
   r({
