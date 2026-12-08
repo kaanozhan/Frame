@@ -23078,28 +23078,28 @@
       ],
       "functions": {
         "init": {
-          "line": 69,
+          "line": 71,
           "params": [
             "terminalManager"
           ],
           "purpose": "Initialize with the TerminalManager (needed to read xterm buffers)."
         },
         "onChange": {
-          "line": 102,
+          "line": 111,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to status changes. Returns an unsubscribe function."
         },
         "getStatus": {
-          "line": 111,
+          "line": 120,
           "params": [
             "terminalId"
           ],
           "purpose": "Current status for a terminal."
         },
         "_agentNameFor": {
-          "line": 131,
+          "line": 140,
           "params": [
             "terminalId",
             "entry"
@@ -23107,7 +23107,7 @@
           "purpose": "Agent identity for a lane. Process name first (reliable on Unix). On Windows"
         },
         "detectAgentName": {
-          "line": 145,
+          "line": 154,
           "params": [
             "foreground",
             "commandLine"
@@ -23115,27 +23115,27 @@
           "purpose": "Which known agent (if any) the foreground process / command line names."
         },
         "remove": {
-          "line": 159,
+          "line": 168,
           "params": [
             "terminalId"
           ],
           "purpose": "Drop tracking for a closed terminal."
         },
         "_isShellProcess": {
-          "line": 184,
+          "line": 193,
           "params": [
             "processName",
             "shellName"
           ]
         },
         "_ensureEntry": {
-          "line": 191,
+          "line": 200,
           "params": [
             "terminalId"
           ]
         },
         "_isAgentMode": {
-          "line": 210,
+          "line": 223,
           "params": [
             "entry",
             "tail"
@@ -23143,13 +23143,23 @@
           "purpose": "Agent mode: the foreground process is a known agent, or (fallback)"
         },
         "_onOutput": {
-          "line": 221,
+          "line": 234,
           "params": [
-            "terminalId"
+            "terminalId",
+            "data"
           ]
         },
+        "_decide": {
+          "line": 266,
+          "params": [
+            "terminalId",
+            "entry",
+            "now = Date.now("
+          ],
+          "purpose": "The lane's status from what is known now (laneSignals.statusFrom): agent"
+        },
         "_armQuietTimer": {
-          "line": 249,
+          "line": 291,
           "params": [
             "terminalId",
             "entry"
@@ -23157,26 +23167,26 @@
           "purpose": "Quiet detection without per-chunk timer churn: `lastActivityAt` is the"
         },
         "_classifyQuiet": {
-          "line": 265,
+          "line": 307,
           "params": [
             "terminalId"
           ]
         },
         "_readBufferTail": {
-          "line": 291,
+          "line": 317,
           "params": [
             "terminalId"
           ]
         },
         "_emit": {
-          "line": 311,
+          "line": 337,
           "params": [
             "terminalId",
             "entry"
           ]
         },
         "statusLabel": {
-          "line": 362,
+          "line": 388,
           "params": [
             "status",
             "opts = {}"
@@ -23184,34 +23194,34 @@
           "purpose": "The status in words."
         },
         "attentionMark": {
-          "line": 374,
+          "line": 400,
           "params": [
             "status"
           ],
           "purpose": "The attention symbol for a status, or null when it wants no attention."
         },
         "cleanCommand": {
-          "line": 381,
+          "line": 407,
           "params": [
             "commandLine"
           ],
           "purpose": "\"/usr/local/bin/node /Users/x/proj/server.js --port 3000\""
         },
         "formatRelativeTime": {
-          "line": 390,
+          "line": 416,
           "params": [
             "ts"
           ]
         },
         "assignmentIcon": {
-          "line": 404,
+          "line": 430,
           "params": [
             "assignment"
           ],
           "purpose": "Assignment chip (what the terminal works on): the icon already says spec vs"
         },
         "assignmentText": {
-          "line": 413,
+          "line": 439,
           "params": [
             "assignment"
           ]
@@ -23225,7 +23235,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 16283,
+      "sizeBytes": 17896,
       "extraction": {
         "status": "parsed"
       },
@@ -23234,6 +23244,7 @@
         "purposes": {
           "_agentNameFor": "a8709c54f8c5e7c3",
           "_armQuietTimer": "bac8ef512a3a69de",
+          "_decide": "cbc256a746d832fd",
           "_isAgentMode": "d57581c802c7a10a",
           "assignmentIcon": "bc294deb8bc4e99f",
           "attentionMark": "272b2e6d97995d95",
@@ -37973,18 +37984,18 @@
       ],
       "functions": {
         "isChatter": {
-          "line": 41,
+          "line": 45,
           "params": [
             "chunk"
           ],
           "purpose": "True when a chunk writes no printable character: terminal protocol chatter."
         },
         "createLaneModel": {
-          "line": 52,
+          "line": 57,
           "purpose": "One lane's running picture: the program's last main-session report, its"
         },
         "statusFrom": {
-          "line": 123,
+          "line": 128,
           "params": [
             "{ agentMode",
             "shellForeground = false",
@@ -37997,14 +38008,14 @@
           "purpose": "A lane's status (the terminals-home-agents vocabulary, unchanged)."
         },
         "isAgentScreen": {
-          "line": 160,
+          "line": 165,
           "params": [
             "tail"
           ],
           "purpose": "Whether a screen tail shows an agent's TUI (see AGENT_PATTERNS)."
         }
       },
-      "sizeBytes": 7546,
+      "sizeBytes": 7807,
       "extraction": {
         "status": "parsed"
       },
@@ -44770,7 +44781,7 @@
           "purpose": "What laneStatus would show over a recorded phase: the model fed chunk by"
         }
       },
-      "sizeBytes": 10354,
+      "sizeBytes": 10637,
       "extraction": {
         "status": "parsed"
       },
@@ -51735,6 +51746,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "4776255d08cd19a7915248c00d2a1709987f69a92d051da502961591526f938e"
+    "revision": "09bc3cdd702bf823c01d9591b11607e77bd3315dae99ce4107d550718ffe0484"
   }
 }

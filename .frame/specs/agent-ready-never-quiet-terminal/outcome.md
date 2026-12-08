@@ -31,3 +31,11 @@ Moved `AGENT_PATTERNS` from `laneStatus.js` into `laneSignals` with `isAgentScre
 _Captured: 2026-12-09 · 3 file change(s)_
 
 ---
+
+## T05 — Wire laneStatus to the lane rules
+
+`laneStatus` now feeds each `TERMINAL_OUTPUT_ID` chunk's data to a per-lane `createLaneModel()`: a chunk carrying a report is decided at once, chatter returns without touching `lastActivityAt` or the quiet timer, and content keeps the throttled re-check and the timer; `_classifyQuiet` and these paths all go through one `_decide()` (`statusFrom` with the lane's age as the quiet start when no content was seen), `QUIET_MS` comes from `laneSignals`, and a shell foreground on Unix forgets the report. Two changes beyond plan.md: `statusFrom` keeps a non-agent lane `running` while output flows (as `_onOutput` did, before the process poll names the command), and a process update decides at once when the program has reported, so a ready Claude does not wait out the quiet timer (`isChatter` also treats chunks over 4 KB as content without scanning). Driving the real module with a stubbed `ipcRenderer` and the recorded cold start, the lane reaches `agent-input` with `agentName` claude at 1.2 s (the process poll), while main's `laneStatus` stays `agent-working` and the dispatch would time out; a full session read working → input → approval → idle on exit — the live app was not run.
+
+_Captured: 2026-12-09 · 3 file change(s)_
+
+---

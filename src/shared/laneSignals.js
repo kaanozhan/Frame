@@ -37,9 +37,14 @@ const CONTROLS = /[\x00-\x1f\x7f]/g;
 const OPEN_TAIL = /\x1b(?:\[[0-?]*[ -/]*|\][^\x07\x1b]*\x1b?|[PX^_][^\x1b]*\x1b?|[ -/]*)?$/;
 const MAX_CARRY = 4096;
 
+// Chatter is small (a query, a cursor move, a line erase). A chunk this long
+// is a redraw or real output: content, without scanning it.
+const CHATTER_MAX = 4096;
+
 /** True when a chunk writes no printable character: terminal protocol chatter. */
 function isChatter(chunk) {
   const s = typeof chunk === 'string' ? chunk : '';
+  if (s.length > CHATTER_MAX) return false;
   return s.replace(ESCAPES, '').replace(CONTROLS, '').length === 0;
 }
 
@@ -98,8 +103,8 @@ function createLaneModel() {
 /**
  * A lane's status (the terminals-home-agents vocabulary, unchanged).
  *
- *  - No agent: `running` while a program other than the shell has the
- *    terminal, else `idle`.
+ *  - No agent: `running` while output flows or a program other than the
+ *    shell has the terminal, else `idle` (once quiet at the shell).
  *  - An agent that reports (Claude Code's OSC 7501): the report decides at
  *    once — blocked → `agent-approval`, working → `agent-working`, idle /
  *    done / clear / error → `agent-input`. Ready also needs the input box to
@@ -121,15 +126,15 @@ function createLaneModel() {
  * @returns {'idle'|'running'|'agent-working'|'agent-approval'|'agent-input'}
  */
 function statusFrom({ agentMode, shellForeground = false, report = null, pasteMode = null, quietFor = null, quietMs = QUIET_MS, approvalOnScreen = false } = {}) {
-  if (!agentMode) return shellForeground ? 'idle' : 'running';
+  // Timer slack: within one frame of quiet counts as quiet.
+  const quiet = quietFor === null || quietFor >= quietMs - 16;
+  if (!agentMode) return quiet && shellForeground ? 'idle' : 'running';
   if (report) {
     const { status } = mapProgramState(report);
     if (status === 'approval') return 'agent-approval';
     if (status === 'working') return 'agent-working';
     if (status === 'ready' && pasteMode !== false) return 'agent-input';
   }
-  // Timer slack: within one frame of quiet counts as quiet.
-  const quiet = quietFor === null || quietFor >= quietMs - 16;
   if (!quiet) return 'agent-working';
   return approvalOnScreen ? 'agent-approval' : 'agent-input';
 }

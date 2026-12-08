@@ -25,7 +25,7 @@ test('isChatter: terminal protocol with no printable text', () => {
   for (const s of ['', '\x1b[?6n', '\x1b[?25l\x1b[H\r\x1b[101C\x1b[35B\x1b[K\x1b[40;1H\x1b[38;3H\x1b[?25h', '\x1b[?2026h\x1b[?2026l', '\x1b]0;✳ Claude Code\x07', '\x1b]7501;state=idle:app=claude-code\x07', '\x1b[?2004h', '\r\n', '\x1b7\x1b8', '\x1b(B']) {
     assert.equal(L.isChatter(s), true, JSON.stringify(s));
   }
-  for (const s of ['ok', '\x1b[2K✻ Thinking…', '\x1b[1;1H❯ ', ' x', '\x1b[32mdone\x1b[0m']) {
+  for (const s of ['ok', '\x1b[2K✻ Thinking…', '\x1b[1;1H❯ ', ' x', '\x1b[32mdone\x1b[0m', '\x1b[H'.repeat(2000)]) {
     assert.equal(L.isChatter(s), false, JSON.stringify(s));
   }
 });
@@ -162,6 +162,8 @@ test('without reports the quiet rule still works, because chatter no longer brea
 test('statusFrom: outside agent mode, a stale-free report, and the paste-mode gate', () => {
   assert.equal(L.statusFrom({ agentMode: false, shellForeground: true }), 'idle');
   assert.equal(L.statusFrom({ agentMode: false, shellForeground: false }), 'running');
+  assert.equal(L.statusFrom({ agentMode: false, shellForeground: true, quietFor: 100 }), 'running', 'output flowing before the process poll names the command');
+  assert.equal(L.statusFrom({ agentMode: false, shellForeground: true, quietFor: 5000 }), 'idle');
   const idle = { state: 'idle', app: 'claude-code' };
   assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: true, quietFor: 0 }), 'agent-input', 'the report beats fresh content (the user typing)');
   assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: null, quietFor: 0 }), 'agent-input', 'no paste mode declared: the report stands');
