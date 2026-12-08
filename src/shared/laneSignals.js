@@ -21,6 +21,11 @@
  */
 
 const programStatus = require('./programStatus');
+const { mapProgramState } = require('./leadRules');
+
+// How long an agent's output must hold no content before a lane without a
+// report reads as waiting for input.
+const QUIET_MS = 1800;
 
 // Escape sequences that draw nothing themselves: CSI (cursor moves, erases,
 // modes, queries), OSC (titles, hyperlink targets, 7501), DCS/SOS/PM/APC
@@ -90,4 +95,43 @@ function createLaneModel() {
   };
 }
 
-module.exports = { isChatter, createLaneModel };
+/**
+ * A lane's status (the terminals-home-agents vocabulary, unchanged).
+ *
+ *  - No agent: `running` while a program other than the shell has the
+ *    terminal, else `idle`.
+ *  - An agent that reports (Claude Code's OSC 7501): the report decides at
+ *    once — blocked → `agent-approval`, working → `agent-working`, idle /
+ *    done / clear / error → `agent-input`. Ready also needs the input box to
+ *    take a paste: when the program has declared bracketed paste off, it is
+ *    not ready by its report and the quiet rule decides (the Chief's
+ *    delivery gate, lead-agent D14).
+ *  - An agent without a usable report: `QUIET_MS` with no content →
+ *    `agent-approval` when a prompt is on screen, else `agent-input`;
+ *    otherwise `agent-working`. Chatter never breaks the quiet.
+ *
+ * @param {object} s
+ * @param {boolean} s.agentMode          an agent owns the lane (process name or screen)
+ * @param {boolean} [s.shellForeground]  the shell is at its prompt
+ * @param {object|null} [s.report]       the program's last main-session report
+ * @param {boolean|null} [s.pasteMode]   its bracketed-paste mode, null when undeclared
+ * @param {number|null} [s.quietFor]     ms since the last content; null when none was seen
+ * @param {number} [s.quietMs]
+ * @param {boolean} [s.approvalOnScreen] a permission or choice prompt is on screen
+ * @returns {'idle'|'running'|'agent-working'|'agent-approval'|'agent-input'}
+ */
+function statusFrom({ agentMode, shellForeground = false, report = null, pasteMode = null, quietFor = null, quietMs = QUIET_MS, approvalOnScreen = false } = {}) {
+  if (!agentMode) return shellForeground ? 'idle' : 'running';
+  if (report) {
+    const { status } = mapProgramState(report);
+    if (status === 'approval') return 'agent-approval';
+    if (status === 'working') return 'agent-working';
+    if (status === 'ready' && pasteMode !== false) return 'agent-input';
+  }
+  // Timer slack: within one frame of quiet counts as quiet.
+  const quiet = quietFor === null || quietFor >= quietMs - 16;
+  if (!quiet) return 'agent-working';
+  return approvalOnScreen ? 'agent-approval' : 'agent-input';
+}
+
+module.exports = { QUIET_MS, isChatter, createLaneModel, statusFrom };

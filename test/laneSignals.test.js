@@ -91,3 +91,84 @@ test('forget drops the report and the paste mode; a subtask report is never the 
   model.forget();
   assert.deepEqual(model.snapshot(), { report: null, pasteMode: null, lastContentAt: null });
 });
+
+/**
+ * What laneStatus would show over a recorded phase: the model fed chunk by
+ * chunk and the status asked every 50 ms (output and its quiet timer), from
+ * the first chunk on, the lane created then. `strip` drops the OSC 7501
+ * reports — a CLI that sends none. Returns the status changes, [[ms, status], …].
+ */
+function timeline(phase, { strip = false, approvalOnScreen = false, tail = 3000 } = {}) {
+  const model = L.createLaneModel();
+  const changes = [];
+  let i = 0;
+  const start = phase.chunks[0][0];
+  const end = phase.chunks[phase.chunks.length - 1][0] + tail;
+  for (let t = start; t <= end; t += 50) {
+    while (i < phase.chunks.length && phase.chunks[i][0] <= t) {
+      let data = phase.chunks[i][1];
+      if (strip) data = data.replace(/\x1b\]7501;[^\x07\x1b]*(?:\x07|\x1b\\)/g, '');
+      model.feed(data, phase.chunks[i][0]);
+      i += 1;
+    }
+    const s = model.snapshot();
+    const status = L.statusFrom({
+      agentMode: true,
+      report: s.report,
+      pasteMode: s.pasteMode,
+      // As laneStatus does: a lane with no content yet is quiet since it was created.
+      quietFor: t - (s.lastContentAt === null ? start : s.lastContentAt),
+      approvalOnScreen
+    });
+    if (!changes.length || changes[changes.length - 1][1] !== status) changes.push([t, status]);
+  }
+  return changes;
+}
+
+const first = (changes, status) => (changes.find(([, s]) => s === status) || [null])[0];
+const final = (changes) => changes[changes.length - 1][1];
+
+test('a cold start reads the trust dialog as approval, then input once Claude reports idle with its input box live', () => {
+  const changes = timeline(streams.coldStart);
+  assert.equal(changes[0][1], 'agent-working', 'the first frames are content');
+  assert.ok(first(changes, 'agent-approval') < first(changes, 'agent-input'), 'the trust dialog comes first');
+  const ready = first(changes, 'agent-input');
+  assert.ok(ready >= idleAt(streams.coldStart) && ready < 2000, `ready at ${ready} ms — well inside dispatch's 15 s`);
+  assert.equal(final(changes), 'agent-input', 'and stays ready through the cursor-report loop');
+  assert.deepEqual(changes.filter(([t]) => t > ready).map(([, s]) => s), [], 'the loop never flips it back');
+});
+
+test('a working turn reads working until Claude reports done, then input', () => {
+  const changes = timeline(streams.working);
+  const doneAt = streams.working.reports.find(([, s]) => /state=done/.test(s))[0];
+  assert.ok(first(changes, 'agent-working') <= doneAt);
+  assert.ok(first(changes, 'agent-input') >= doneAt);
+  assert.equal(final(changes), 'agent-input');
+});
+
+test('a permission prompt reads approval from the report alone', () => {
+  assert.equal(final(timeline(streams.permission)), 'agent-approval');
+});
+
+test('without reports the quiet rule still works, because chatter no longer breaks the quiet', () => {
+  const changes = timeline(streams.coldStart, { strip: true });
+  const ready = first(changes, 'agent-input');
+  assert.ok(ready !== null && ready < 15000, `ready at ${ready} ms`);
+  assert.equal(final(changes), 'agent-input');
+  // With a prompt on screen the same quiet reads as approval.
+  assert.equal(final(timeline(streams.permission, { strip: true, approvalOnScreen: true })), 'agent-approval');
+});
+
+test('statusFrom: outside agent mode, a stale-free report, and the paste-mode gate', () => {
+  assert.equal(L.statusFrom({ agentMode: false, shellForeground: true }), 'idle');
+  assert.equal(L.statusFrom({ agentMode: false, shellForeground: false }), 'running');
+  const idle = { state: 'idle', app: 'claude-code' };
+  assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: true, quietFor: 0 }), 'agent-input', 'the report beats fresh content (the user typing)');
+  assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: null, quietFor: 0 }), 'agent-input', 'no paste mode declared: the report stands');
+  assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: false, quietFor: 0 }), 'agent-working', 'paste off: not ready by the report');
+  assert.equal(L.statusFrom({ agentMode: true, report: idle, pasteMode: false, quietFor: 5000 }), 'agent-input', '…the quiet rule decides');
+  assert.equal(L.statusFrom({ agentMode: true, report: { state: 'working' }, quietFor: 60000 }), 'agent-working', 'a long silent tool run stays working');
+  assert.equal(L.statusFrom({ agentMode: true, report: { state: 'blocked', kind: 'question' } }), 'agent-approval');
+  assert.equal(L.statusFrom({ agentMode: true, report: { state: 'error', msg: 'x' }, pasteMode: true }), 'agent-input');
+  assert.equal(L.statusFrom({ agentMode: true, report: { state: 'mystery' }, quietFor: 100 }), 'agent-working', 'an unknown state falls back to the quiet rule');
+});

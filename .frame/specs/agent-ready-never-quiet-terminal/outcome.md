@@ -15,3 +15,11 @@ Added `src/shared/laneSignals.js` with `isChatter` (no printable character left 
 _Captured: 2026-12-08 · 2 file change(s)_
 
 ---
+
+## T03 — The status decision
+
+Added `laneSignals.statusFrom()` and `QUIET_MS`: outside agent mode `running`/`idle` as before; with a report, `mapProgramState` decides at once (blocked → approval, working → working, ready → input unless the program declared bracketed paste off); without a usable report, `QUIET_MS` of no *content* → input, or approval with a prompt on screen. Replaying the 2.1.339 cold start every 50 ms: working at 92 ms, approval for the trust dialog at 142 ms, input at 692 ms (Claude turns paste off at 609 ms with `clear` and on again at 685 ms, so the gate holds readiness until the input box is live), and it stays input through the loop; with the reports stripped, the quiet rule alone reaches input at 2.5 s. A lane with no content yet counts as quiet since it was created — laneStatus passes that time (T05). Five more tests in `test/laneSignals.test.js`.
+
+_Captured: 2026-12-08 · 2 file change(s)_
+
+---

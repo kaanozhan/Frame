@@ -37959,26 +37959,42 @@
       "file": "src/shared/laneSignals.js",
       "description": "laneSignals — what a lane's output says about the agent in it",
       "exports": [
+        "QUIET_MS",
         "isChatter",
-        "createLaneModel"
+        "createLaneModel",
+        "statusFrom"
       ],
       "depends": [
-        "programStatus"
+        "programStatus",
+        "leadRules"
       ],
       "functions": {
         "isChatter": {
-          "line": 36,
+          "line": 41,
           "params": [
             "chunk"
           ],
           "purpose": "True when a chunk writes no printable character: terminal protocol chatter."
         },
         "createLaneModel": {
-          "line": 47,
+          "line": 52,
           "purpose": "One lane's running picture: the program's last main-session report, its"
+        },
+        "statusFrom": {
+          "line": 123,
+          "params": [
+            "{ agentMode",
+            "shellForeground = false",
+            "report = null",
+            "pasteMode = null",
+            "quietFor = null",
+            "quietMs = QUIET_MS",
+            "approvalOnScreen = false } = {}"
+          ],
+          "purpose": "A lane's status (the terminals-home-agents vocabulary, unchanged)."
         }
       },
-      "sizeBytes": 3767,
+      "sizeBytes": 6126,
       "extraction": {
         "status": "parsed"
       },
@@ -37986,7 +38002,8 @@
         "description": "6ddd01efa307ddce",
         "purposes": {
           "createLaneModel": "695b76f1281ba836",
-          "isChatter": "131a0b07d98b7054"
+          "isChatter": "131a0b07d98b7054",
+          "statusFrom": "945cf3f3a35cd463"
         }
       }
     },
@@ -44730,16 +44747,27 @@
             "model = L.createLaneModel("
           ],
           "purpose": "Feed a phase's chunks to a fresh model; returns the model."
+        },
+        "timeline": {
+          "line": 101,
+          "params": [
+            "phase",
+            "{ strip = false",
+            "approvalOnScreen = false",
+            "tail = 3000 } = {}"
+          ],
+          "purpose": "What laneStatus would show over a recorded phase: the model fed chunk by"
         }
       },
-      "sizeBytes": 4506,
+      "sizeBytes": 9252,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "6b8c18b70df938f8",
         "purposes": {
-          "replay": "e0160852a5384cfe"
+          "replay": "e0160852a5384cfe",
+          "timeline": "405c85fbd00025b3"
         }
       }
     },
@@ -51696,6 +51724,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "04d7d5bd17703769525a7b95f6fd2ee6d2a90eb8bc50d069386ab97b70a367a2"
+    "revision": "1ced5c2f3e7ee4defc36c2045f387b753b2fe44e4151e21210b2cb2aa728cd50"
   }
 }
