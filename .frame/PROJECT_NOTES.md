@@ -4687,4 +4687,4 @@ Decisions (spec chief-delegation-without-the-queue):
 - The queue's run preparation (`agentRunPrep`) is shared, not copied. Chief work keeps the queue's guarantees: the agent commits and never pushes, the branch starts from the base branch, and tooling and the permissions file never land in its changes.
 - Found mid-way and approved by the user: the desktop forced a server Chief's terminals under main (`ptyManager.adoptFrom`). That was fixed too.
 
-Open: New workspace's own base-branch default (`defaultRemoteBranch`) still lacks the `ls-remote` fallback the queue has. Chief workspaces pass `queueBase`'s choice instead.
+Open (fixed the same day in fix/workspace-default-branch): New workspace's own base-branch default (`defaultRemoteBranch`) lacked the `ls-remote` fallback the queue has; Chief workspaces pass `queueBase`'s choice.
