@@ -9,7 +9,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-const { COLORS, nextName, toSlug, uniquify } = require('../src/shared/workspaceNames');
+const { COLORS, nextName, toSlug, uniquify, nameFromWork } = require('../src/shared/workspaceNames');
 
 const first = () => 0;
 
@@ -48,4 +48,22 @@ test('uniquify suffixes against what exists', () => {
   assert.equal(uniquify('teal', []), 'teal');
   assert.equal(uniquify('teal', ['teal']), 'teal-2');
   assert.equal(uniquify('teal', ['TEAL', 'teal-2']), 'teal-3');
+});
+
+test('nameFromWork names a workspace after its work (chief-delegation-without-the-queue B3)', () => {
+  assert.equal(nameFromWork('Fix the login redirect'), 'fix-the-login-redirect');
+  assert.equal(nameFromWork('add-opencode-cli-support'), 'add-opencode-cli-support');
+  // Accented and Turkish letters keep their base letter instead of vanishing.
+  assert.equal(nameFromWork('Görev ekranına tarih sıralaması ekle'), 'gorev-ekranina-tarih-siralamasi-ekle');
+  assert.equal(nameFromWork('Café déjà vu'), 'cafe-deja-vu');
+  assert.equal(nameFromWork('  ***  '), '');
+  assert.equal(nameFromWork(null), '');
+});
+
+test('nameFromWork cuts a long title at a word boundary within 40 characters', () => {
+  const name = nameFromWork('Make the Chief start work in its own workspace without the queue');
+  assert.ok(name.length <= 40, name);
+  assert.equal(name, 'make-the-chief-start-work-in-its-own');
+  assert.ok(!name.endsWith('-'));
+  assert.equal(nameFromWork('x'.repeat(60)).length, 40);
 });

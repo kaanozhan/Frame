@@ -7,3 +7,11 @@ Moved the checkout-agnostic half of `src/main/queueRunner.js` (spec copy-in, too
 _Captured: 2026-12-08 · 2 file change(s)_
 
 ---
+
+## T02 — Name a workspace after its work and keep its task
+
+Added `workspaceNames.nameFromWork(title)`: a slug of the task title or spec slug that keeps the base letter of accented and Turkish letters (`ı` → `i`, `é` → `e`) instead of dropping them as `toSlug` does, and cuts a long title at a word boundary within 40 characters; '' lets the caller fall back to a color. `workspaceRegistry.createRecord` keeps an optional `task` id, set only when given; records are stored as-is, so it persists. Tests in `test/workspaceNames.test.js` and `test/workspaceRegistry.test.js`.
+
+_Captured: 2026-12-08 · 4 file change(s)_
+
+---

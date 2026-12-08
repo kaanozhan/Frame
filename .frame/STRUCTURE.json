@@ -40268,7 +40268,8 @@
         "COLORS",
         "nextName",
         "toSlug",
-        "uniquify"
+        "uniquify",
+        "nameFromWork"
       ],
       "depends": [],
       "functions": {
@@ -40300,15 +40301,23 @@
             "taken"
           ],
           "purpose": "Make `wanted` unique against `taken` by suffixing `-2`, `-3`, … Used when a"
+        },
+        "nameFromWork": {
+          "line": 88,
+          "params": [
+            "title"
+          ],
+          "purpose": "A workspace name from the work it holds (chief-delegation-without-the-queue"
         }
       },
-      "sizeBytes": 2981,
+      "sizeBytes": 3917,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "50f582d908db3f6a",
         "purposes": {
+          "nameFromWork": "5e1c9f088d18828e",
           "nextName": "1314f5d06271034a",
           "toSlug": "fb441bbe3e182840",
           "uniquify": "f9c918566e6bd1f2"
@@ -40423,12 +40432,13 @@
             "branch",
             "base",
             "path",
-            "now }"
+            "now",
+            "task = null }"
           ],
           "purpose": "Build a new record. `now` is an ISO string supplied by the caller so the"
         },
         "add": {
-          "line": 113,
+          "line": 117,
           "params": [
             "records",
             "fields"
@@ -40436,7 +40446,7 @@
           "purpose": "Add a workspace. Refused when the branch or name is taken, or fields are missing."
         },
         "replace": {
-          "line": 126,
+          "line": 130,
           "params": [
             "records",
             "id",
@@ -40444,7 +40454,7 @@
           ]
         },
         "archive": {
-          "line": 140,
+          "line": 144,
           "params": [
             "records",
             "id",
@@ -40453,7 +40463,7 @@
           "purpose": "Archive a workspace: it keeps its branch but stops holding it."
         },
         "restore": {
-          "line": 148,
+          "line": 152,
           "params": [
             "records",
             "id"
@@ -40461,7 +40471,7 @@
           "purpose": "Restore an archived workspace. Refused when its branch is now open elsewhere (C3)."
         },
         "rename": {
-          "line": 161,
+          "line": 165,
           "params": [
             "records",
             "id",
@@ -40471,7 +40481,7 @@
           "purpose": "Rename a workspace's short name and/or branch. The folder path is not"
         },
         "remove": {
-          "line": 183,
+          "line": 187,
           "params": [
             "records",
             "id"
@@ -40479,7 +40489,7 @@
           "purpose": "Drop a record entirely (the \"Remove record\" action for a missing workspace)."
         },
         "reconcile": {
-          "line": 195,
+          "line": 199,
           "params": [
             "records",
             "rows",
@@ -40488,21 +40498,21 @@
           "purpose": "Mark active records whose worktree no longer appears in `git worktree list`"
         },
         "normalizeSettings": {
-          "line": 217,
+          "line": 221,
           "params": [
             "raw"
           ],
           "purpose": "Read `settings.workspaces` defensively: a missing or hand-mangled value"
         },
         "toStored": {
-          "line": 232,
+          "line": 236,
           "params": [
             "records"
           ],
           "purpose": "Strip transient fields before persisting."
         }
       },
-      "sizeBytes": 9593,
+      "sizeBytes": 9839,
       "extraction": {
         "status": "parsed"
       },
@@ -47893,7 +47903,7 @@
         "src/shared/workspaceNames"
       ],
       "functions": {},
-      "sizeBytes": 1935,
+      "sizeBytes": 2947,
       "extraction": {
         "status": "parsed"
       },
@@ -47918,7 +47928,7 @@
           "line": 23
         }
       },
-      "sizeBytes": 8130,
+      "sizeBytes": 8590,
       "extraction": {
         "status": "parsed"
       },
@@ -51321,6 +51331,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "75f938ef0ea742a9a4cea403fbfc48745011edac38d3023ab38c40d92af7d947"
+    "revision": "df72808fe6d1d8d6e0faf73d995efbfdd0c526778b6d20d206e0c2a6df4d28eb"
   }
 }

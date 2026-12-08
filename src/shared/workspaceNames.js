@@ -77,4 +77,27 @@ function uniquify(wanted, taken) {
   }
 }
 
-module.exports = { COLORS, nextName, toSlug, uniquify };
+/**
+ * A workspace name from the work it holds (chief-delegation-without-the-queue
+ * B3): a task's title or a spec's slug → `fix-login-redirect`. Letters with
+ * accents keep their base letter (`ı` → `i`, `ş` → `s`, `é` → `e`) so a
+ * Turkish title still reads; a long title is cut at a word boundary within
+ * toSlug's 40 characters. '' when nothing usable is left — the caller falls
+ * back to a color (nextName).
+ */
+function nameFromWork(title) {
+  const plain = String(title || '')
+    .replace(/ı/g, 'i').replace(/İ/g, 'I')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const full = String(plain)
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+  if (full.length <= 40) return full;
+  const cut = full.slice(0, 41);
+  const at = cut.lastIndexOf('-');
+  return (at > 0 ? cut.slice(0, at) : full.slice(0, 40)).replace(/-$/, '');
+}
+
+module.exports = { COLORS, nextName, toSlug, uniquify, nameFromWork };
