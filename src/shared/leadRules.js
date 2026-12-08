@@ -372,6 +372,32 @@ function formatNote(events, { workspaceOf = () => null, queueItemOf = () => null
   return `[Frame] Terminal update (status only — read a terminal for details):\n${shown.join('\n')}`;
 }
 
+/**
+ * What a Chief start says to the user (chief-delegation-without-the-queue):
+ * the approval card's summary, naming the work and where it runs. The title
+ * is the Chief's words or a task's, so it is cut to one short line; a
+ * workspace is "new" until it exists, named after the work when a name is
+ * known yet (it may still get a `-2`).
+ *
+ * @param {object} w
+ * @param {'task_delegate'|'work_start'} w.action
+ * @param {'task'|'spec'} [w.kind]           work_start only
+ * @param {string} [w.title]                 the task's title
+ * @param {string} [w.ref]                   the spec's slug
+ * @param {string} [w.flowMode]              'full-auto' | 'step-by-step' (spec)
+ * @param {{ name?: string, existing?: boolean }} [w.workspace]
+ */
+function workSummary({ action, kind = 'task', title = '', ref = '', flowMode = null, workspace = {} } = {}) {
+  const line = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const ws = workspace || {};
+  const name = line(ws.name, 48);
+  const where = ws.existing ? `workspace ${name || '(unnamed)'}` : `a new workspace${name ? ` ${name}` : ''}`;
+  const task = `task "${line(title, 80) || line(ref, 80)}"`;
+  if (action === 'task_delegate') return `Delegate ${task} — ${where}, opens a terminal`;
+  const what = kind === 'spec' ? `spec ${line(ref, 64)} (${flowMode === 'full-auto' ? 'full auto' : 'next phase'})` : task;
+  return `Start ${what} in ${where} — opens a terminal`;
+}
+
 // ─── delivery ──────────────────────────────────────────────
 
 /**
@@ -438,6 +464,7 @@ module.exports = {
   EVENTS,
   statusEvents,
   formatNote,
+  workSummary,
   deliveryGate,
   enqueue,
   head,

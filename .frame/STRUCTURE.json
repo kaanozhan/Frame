@@ -8376,10 +8376,11 @@
         "logger",
         "shared/serverRouting",
         "orchestrationManager",
+        "workspaceManager",
+        "agentRunPrep",
         "queueManager",
         "tasksManager",
-        "serverConnection",
-        "workspaceManager"
+        "serverConnection"
       ],
       "functions": {
         "openTerminal": {
@@ -8427,18 +8428,41 @@
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
+        "createWorkspace": {
+          "line": 111,
+          "params": [
+            "projectPath",
+            "{ nameHint = null",
+            "base = null",
+            "task = null } = {}"
+          ],
+          "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
+        },
+        "prepareRun": {
+          "line": 122,
+          "params": [
+            "projectPath",
+            "{ kind",
+            "ref",
+            "flowMode = null",
+            "cwd",
+            "key = null",
+            "created = false } = {}"
+          ],
+          "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
+        },
         "server": {
-          "line": 130
+          "line": 161
         },
         "serverRoute": {
-          "line": 135,
+          "line": 166,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 144,
+          "line": 175,
           "params": [
             "rec",
             "key"
@@ -8446,37 +8470,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 148,
+          "line": 179,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 161,
+          "line": 192,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 179,
+          "line": 210,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 200,
+          "line": 231,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 204,
+          "line": 235,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 310,
+          "line": 341,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8486,7 +8510,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 320
+          "line": 351
         }
       },
       "ipc": {
@@ -8508,17 +8532,19 @@
           "channel"
         ]
       },
-      "sizeBytes": 15581,
+      "sizeBytes": 17114,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "ed6873c56c723fb3",
         "purposes": {
+          "createWorkspace": "33555e079beb51d2",
           "decideOnServer": "95fb498338b936a5",
           "getHost": "342291fb849308f9",
           "openTerminal": "cc4b0e760102b4b6",
           "orchestrationIds": "09cf2bc3a3a897fc",
+          "prepareRun": "fc99eb4b17edb677",
           "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
@@ -36481,7 +36507,9 @@
         "terminals",
         "main/logger",
         "main/queueStore",
-        "main/tasksManager"
+        "main/tasksManager",
+        "main/workspaceManager",
+        "main/agentRunPrep"
       ],
       "functions": {
         "claudeConfigDir": {
@@ -36496,7 +36524,7 @@
           ]
         }
       },
-      "sizeBytes": 6592,
+      "sizeBytes": 7431,
       "extraction": {
         "status": "parsed"
       },
@@ -38078,6 +38106,7 @@
         "EVENTS",
         "statusEvents",
         "formatNote",
+        "workSummary",
         "deliveryGate",
         "enqueue",
         "head",
@@ -38252,8 +38281,20 @@
           ],
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
+        "workSummary": {
+          "line": 390,
+          "params": [
+            "{ action",
+            "kind = 'task'",
+            "title = ''",
+            "ref = ''",
+            "flowMode = null",
+            "workspace = {} } = {}"
+          ],
+          "purpose": "What a Chief start says to the user (chief-delegation-without-the-queue):"
+        },
         "deliveryGate": {
-          "line": 381,
+          "line": 407,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -38263,7 +38304,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 390,
+          "line": 416,
           "params": [
             "queues",
             "targetId",
@@ -38272,21 +38313,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 396,
+          "line": 422,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 401,
+          "line": 427,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 409,
+          "line": 435,
           "params": [
             "queues",
             "targetId"
@@ -38294,7 +38335,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 20208,
+      "sizeBytes": 21680,
       "extraction": {
         "status": "parsed"
       },
@@ -38316,7 +38357,8 @@
           "pruneApprovals": "fa36f60946a0f3b9",
           "scopeFilter": "90ffd7db3c5e12a9",
           "sendRefusal": "b482c90ef73af73e",
-          "statusEvents": "091242f9db1ce4c2"
+          "statusEvents": "091242f9db1ce4c2",
+          "workSummary": "5ae2e8586eb00eca"
         }
       }
     },
@@ -44627,7 +44669,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 17807,
+      "sizeBytes": 19322,
       "extraction": {
         "status": "parsed"
       },
@@ -51346,6 +51388,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "286d6e3eac53cff082bd871c5238b51c79551ee859e0b539971b6d34b3ab9956"
+    "revision": "d4efdf3aa8c9ad6d928fa360d3f66a0ae077c7389ac9c70480a51db51c3ddcf1"
   }
 }

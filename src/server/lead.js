@@ -87,6 +87,20 @@ function setup({ registerMethods, broadcast, terminals }) {
     setTaskStatus: (projectPath, taskId, status) => require('../main/tasksManager').updateTask(projectPath, taskId, { status }),
     // Delegation (chief-single-point-of-contact T11): the task lands in this server's clone; tasks.watch tells the desktops.
     createTask: (projectPath, task) => require('../main/tasksManager').addTask(projectPath, task),
+    // A Chief start's own place and run (chief-delegation-without-the-queue
+    // T06): a workspace in this server's clone, shown to desktops under this
+    // server, and the queue's run preparation — the same rules as the desktop's.
+    createWorkspace: (projectPath, { nameHint = null, base = null, task = null } = {}) =>
+      require('../main/workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base, task }),
+    prepareRun: (projectPath, { kind, ref, flowMode = null, cwd, key = null, created = false } = {}) => {
+      const prep = require('../main/agentRunPrep');
+      return prep.prepareIn(projectPath, {
+        kind, ref, flowMode, cwd, key,
+        hideTooling: !!created,
+        copySpec: !!created,
+        settingsDir: created ? prep.runtimeDir(projectPath, prep.AGENTS_DIR) : null
+      });
+    },
     onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending }),
     // A full-auto answer to an agent's prompt; connected desktops show a notice (chief-single-point-of-contact T09).
     onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info })

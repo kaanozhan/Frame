@@ -102,6 +102,33 @@ function orchestrationIds(projectPath) {
   }
 }
 
+/**
+ * A workspace for a Chief start (chief-delegation-without-the-queue T06):
+ * created like New workspace, behind the per-project serialize, from the base
+ * the host passes. Only these fields reach create — never a branch or a
+ * location — so the Chief can only ever make a new local workspace here.
+ */
+function createWorkspace(projectPath, { nameHint = null, base = null, task = null } = {}) {
+  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base, task });
+}
+
+/**
+ * The run preparation the queue uses (agentRunPrep), for a Chief start. A
+ * workspace the start just created is the Chief's own: the spec is copied in,
+ * tracked tooling is hidden and the permissions file moves to
+ * `.frame/runtime/agents/<key>-permissions.json`. A workspace the user made is
+ * provisioned the way workspaces always are.
+ */
+function prepareRun(projectPath, { kind, ref, flowMode = null, cwd, key = null, created = false } = {}) {
+  const prep = require('./agentRunPrep');
+  return prep.prepareIn(projectPath, {
+    kind, ref, flowMode, cwd, key,
+    hideTooling: !!created,
+    copySpec: !!created,
+    settingsDir: created ? prep.runtimeDir(projectPath, prep.AGENTS_DIR) : null
+  });
+}
+
 const adapter = {
   listTerminals: (projectPath) => ptyManager.listTerminals(projectPath),
   status: (id) => ptyManager.agentStatus(id),
@@ -120,6 +147,10 @@ const adapter = {
   setTaskStatus: (projectPath, taskId, status) => require('./tasksManager').updateTask(projectPath, taskId, { status }),
   // Delegation (chief-single-point-of-contact T11): a task in this Mac's tasks.json; the tasks watcher tells the window.
   createTask: (projectPath, task) => require('./tasksManager').addTask(projectPath, task),
+  // A Chief start's own place and run (chief-delegation-without-the-queue T06):
+  // a local workspace named after the work, and the queue's run preparation.
+  createWorkspace: (projectPath, opts) => createWorkspace(projectPath, opts),
+  prepareRun: (projectPath, opts) => prepareRun(projectPath, opts),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
   onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })

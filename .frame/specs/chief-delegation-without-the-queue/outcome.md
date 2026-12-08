@@ -39,3 +39,11 @@ _Captured: 2026-12-08 · 1 file change(s)_
 _Captured: 2026-12-08 · 6 file change(s)_
 
 ---
+
+## T06 — Adapters for a Chief start, and the card's words
+
+Added `createWorkspace` (→ `workspaceManager.createQueued` with only `nameHint`, `base` and `task`, so the Chief can only make a new local workspace) and `prepareRun` (→ `agentRunPrep.prepareIn`) to the desktop adapter in `leadManager.js` and the server adapter in `src/server/lead.js`; on the server the workspace reaches desktops through the existing `workspaces.updated` broadcast. Deviation from plan.md's data shape: `prepareRun` takes `created` instead of `hideTooling`, and that one flag drives spec copy-in, tooling hiding and the permissions move to `runtime/agents/`, so a workspace the user made is provisioned as workspaces always are. Added `leadRules.workSummary()` for the start card's summary, with tests in `test/leadRules.test.js`.
+
+_Captured: 2026-12-08 · 4 file change(s)_
+
+---
