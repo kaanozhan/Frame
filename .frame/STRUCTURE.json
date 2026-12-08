@@ -37955,6 +37955,41 @@
         "description": "30513a7499948b34"
       }
     },
+    "shared/laneSignals": {
+      "file": "src/shared/laneSignals.js",
+      "description": "laneSignals — what a lane's output says about the agent in it",
+      "exports": [
+        "isChatter",
+        "createLaneModel"
+      ],
+      "depends": [
+        "programStatus"
+      ],
+      "functions": {
+        "isChatter": {
+          "line": 36,
+          "params": [
+            "chunk"
+          ],
+          "purpose": "True when a chunk writes no printable character: terminal protocol chatter."
+        },
+        "createLaneModel": {
+          "line": 47,
+          "purpose": "One lane's running picture: the program's last main-session report, its"
+        }
+      },
+      "sizeBytes": 3767,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "6ddd01efa307ddce",
+        "purposes": {
+          "createLaneModel": "695b76f1281ba836",
+          "isChatter": "131a0b07d98b7054"
+        }
+      }
+    },
     "shared/leadProtocol": {
       "file": "src/shared/leadProtocol.js",
       "description": "leadProtocol — the wire between the Chief's MCP server and its host",
@@ -44677,6 +44712,37 @@
         }
       }
     },
+    "test/laneSignals.test": {
+      "file": "test/laneSignals.test.js",
+      "description": "laneSignals — reading a lane's output (agent-ready-never-quiet-terminal).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/laneSignals",
+        "fixtures/claudeStreams"
+      ],
+      "functions": {
+        "replay": {
+          "line": 19,
+          "params": [
+            "phase",
+            "model = L.createLaneModel("
+          ],
+          "purpose": "Feed a phase's chunks to a fresh model; returns the model."
+        }
+      },
+      "sizeBytes": 4506,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "6b8c18b70df938f8",
+        "purposes": {
+          "replay": "e0160852a5384cfe"
+        }
+      }
+    },
     "test/langExtractors.test": {
       "file": "test/langExtractors.test.js",
       "description": "Per-language extractor tests (T04/T05): each scripts/lang/* module must",
@@ -50388,6 +50454,18 @@
         "description": "IPC Channel Constants"
       }
     ],
+    "lane": [
+      {
+        "module": "renderer/chiefLane",
+        "file": "src/renderer/chiefLane.js",
+        "description": "chiefLane — the Chief terminal in the renderer (lead-agent spec, T10)."
+      },
+      {
+        "module": "shared/laneSignals",
+        "file": "src/shared/laneSignals.js",
+        "description": "laneSignals — what a lane's output says about the agent in it"
+      }
+    ],
     "lead": [
       {
         "module": "main/leadHost",
@@ -51544,7 +51622,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 516,
+        "parsed": 518,
         "unsupported": 104,
         "partial": 0
       }
@@ -51591,9 +51669,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 717,
+      "visitedEntries": 719,
       "traversedDirectories": 89,
-      "eligibleFiles": 620,
+      "eligibleFiles": 622,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51610,7 +51688,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 620,
+      "indexedFiles": 622,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51618,6 +51696,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3d3f5b395d6f33b298032fd25b40cb3d22e9d63cffa43e9ed901dbe8c09dc26b"
+    "revision": "04d7d5bd17703769525a7b95f6fd2ee6d2a90eb8bc50d069386ab97b70a367a2"
   }
 }

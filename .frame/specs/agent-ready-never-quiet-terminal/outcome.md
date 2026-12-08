@@ -7,3 +7,11 @@ Recorded Claude Code 2.1.339 through `xterm-headless` + `node-pty` (queries answ
 _Captured: 2026-12-08 · 1 file change(s)_
 
 ---
+
+## T02 — Chatter rule and lane model
+
+Added `src/shared/laneSignals.js` with `isChatter` (no printable character left once CSI, OSC, DCS/SOS/PM/APC and two-byte escapes and C0 controls are removed) and `createLaneModel()`, which feeds `programStatus`'s scanner (observe only) for the last main-session report and bracketed-paste mode, keeps a content-only `lastContentAt`, and holds back an escape split across chunks so its tail never reads as text; `forget()` clears the report, paste mode and carry. Seven tests in `test/laneSignals.test.js` run on the T01 recordings: every idle chunk after readiness is chatter, the cold start ends `idle` with paste on, the working turn reports `working` → `done`, the permission prompt `blocked/permission`, plus the split-escape and subtask-report cases.
+
+_Captured: 2026-12-08 · 2 file change(s)_
+
+---
