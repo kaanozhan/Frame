@@ -23,3 +23,11 @@ Added `laneSignals.statusFrom()` and `QUIET_MS`: outside agent mode `running`/`i
 _Captured: 2026-12-08 · 2 file change(s)_
 
 ---
+
+## T04 — Agent fingerprints for the current TUI
+
+Moved `AGENT_PATTERNS` from `laneStatus.js` into `laneSignals` with `isAgentScreen(tail)`, and added the current Claude Code TUI's mode line: `? for shortcuts`, `(⏵⏵|⏸) <name> mode on` and `shift+tab to cycle`; the old frame patterns stay. `laneStatus` imports both (its `AGENT_PATTERNS` export is unchanged) and uses `isAgentScreen` in the Windows/wrapper detection paths. Tests: all three recorded 2.1.339 screens are agents — a fresh idle one matches none of the old patterns — an old-frame screen still is, and Starship-style `❯` prompts and plain shell prompts are not.
+
+_Captured: 2026-12-09 · 3 file change(s)_
+
+---

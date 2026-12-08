@@ -172,3 +172,18 @@ test('statusFrom: outside agent mode, a stale-free report, and the paste-mode ga
   assert.equal(L.statusFrom({ agentMode: true, report: { state: 'error', msg: 'x' }, pasteMode: true }), 'agent-input');
   assert.equal(L.statusFrom({ agentMode: true, report: { state: 'mystery' }, quietFor: 100 }), 'agent-working', 'an unknown state falls back to the quiet rule');
 });
+
+test('isAgentScreen knows the current Claude Code screen in every recorded state', () => {
+  for (const k of ['coldStart', 'working', 'permission']) assert.equal(L.isAgentScreen(streams[k].screen), true, k);
+  // A fresh, idle 2.1.339 shows none of the old fingerprints — only its mode line.
+  const fresh = streams.coldStart.screen;
+  assert.ok(!/╭─|│\s*>|✻|⏺|esc to interrupt/i.test(fresh), 'the old patterns alone would miss it');
+  assert.equal(L.isAgentScreen('──────\n❯ \n──────\n  ⏵⏵ auto mode on (shift+tab to cycle)'), true, 'auto mode');
+});
+
+test('isAgentScreen keeps the old frame and never takes a ❯ shell prompt for an agent', () => {
+  assert.equal(L.isAgentScreen('╭────────────────╮\n│ > hello         │\n╰────────────────╯'), true, 'older Claude Code');
+  for (const shell of ['~/code/app on  main\n❯ ', '❯ ', 'user@host:~$ ', 'demo on main [!] via ⬢ v20.11.0\n❯ ls', '']) {
+    assert.equal(L.isAgentScreen(shell), false, JSON.stringify(shell));
+  }
+});

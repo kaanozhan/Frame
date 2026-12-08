@@ -23073,32 +23073,33 @@
       "depends": [
         "electron",
         "shared/ipcChannels",
-        "lucide"
+        "lucide",
+        "shared/laneSignals"
       ],
       "functions": {
         "init": {
-          "line": 74,
+          "line": 69,
           "params": [
             "terminalManager"
           ],
           "purpose": "Initialize with the TerminalManager (needed to read xterm buffers)."
         },
         "onChange": {
-          "line": 107,
+          "line": 102,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to status changes. Returns an unsubscribe function."
         },
         "getStatus": {
-          "line": 116,
+          "line": 111,
           "params": [
             "terminalId"
           ],
           "purpose": "Current status for a terminal."
         },
         "_agentNameFor": {
-          "line": 136,
+          "line": 131,
           "params": [
             "terminalId",
             "entry"
@@ -23106,7 +23107,7 @@
           "purpose": "Agent identity for a lane. Process name first (reliable on Unix). On Windows"
         },
         "detectAgentName": {
-          "line": 150,
+          "line": 145,
           "params": [
             "foreground",
             "commandLine"
@@ -23114,27 +23115,27 @@
           "purpose": "Which known agent (if any) the foreground process / command line names."
         },
         "remove": {
-          "line": 164,
+          "line": 159,
           "params": [
             "terminalId"
           ],
           "purpose": "Drop tracking for a closed terminal."
         },
         "_isShellProcess": {
-          "line": 189,
+          "line": 184,
           "params": [
             "processName",
             "shellName"
           ]
         },
         "_ensureEntry": {
-          "line": 196,
+          "line": 191,
           "params": [
             "terminalId"
           ]
         },
         "_isAgentMode": {
-          "line": 215,
+          "line": 210,
           "params": [
             "entry",
             "tail"
@@ -23142,13 +23143,13 @@
           "purpose": "Agent mode: the foreground process is a known agent, or (fallback)"
         },
         "_onOutput": {
-          "line": 226,
+          "line": 221,
           "params": [
             "terminalId"
           ]
         },
         "_armQuietTimer": {
-          "line": 254,
+          "line": 249,
           "params": [
             "terminalId",
             "entry"
@@ -23156,26 +23157,26 @@
           "purpose": "Quiet detection without per-chunk timer churn: `lastActivityAt` is the"
         },
         "_classifyQuiet": {
-          "line": 270,
+          "line": 265,
           "params": [
             "terminalId"
           ]
         },
         "_readBufferTail": {
-          "line": 296,
+          "line": 291,
           "params": [
             "terminalId"
           ]
         },
         "_emit": {
-          "line": 316,
+          "line": 311,
           "params": [
             "terminalId",
             "entry"
           ]
         },
         "statusLabel": {
-          "line": 367,
+          "line": 362,
           "params": [
             "status",
             "opts = {}"
@@ -23183,34 +23184,34 @@
           "purpose": "The status in words."
         },
         "attentionMark": {
-          "line": 379,
+          "line": 374,
           "params": [
             "status"
           ],
           "purpose": "The attention symbol for a status, or null when it wants no attention."
         },
         "cleanCommand": {
-          "line": 386,
+          "line": 381,
           "params": [
             "commandLine"
           ],
           "purpose": "\"/usr/local/bin/node /Users/x/proj/server.js --port 3000\""
         },
         "formatRelativeTime": {
-          "line": 395,
+          "line": 390,
           "params": [
             "ts"
           ]
         },
         "assignmentIcon": {
-          "line": 409,
+          "line": 404,
           "params": [
             "assignment"
           ],
           "purpose": "Assignment chip (what the terminal works on): the icon already says spec vs"
         },
         "assignmentText": {
-          "line": 418,
+          "line": 413,
           "params": [
             "assignment"
           ]
@@ -23224,7 +23225,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 16520,
+      "sizeBytes": 16283,
       "extraction": {
         "status": "parsed"
       },
@@ -37962,7 +37963,9 @@
         "QUIET_MS",
         "isChatter",
         "createLaneModel",
-        "statusFrom"
+        "statusFrom",
+        "AGENT_PATTERNS",
+        "isAgentScreen"
       ],
       "depends": [
         "programStatus",
@@ -37992,9 +37995,16 @@
             "approvalOnScreen = false } = {}"
           ],
           "purpose": "A lane's status (the terminals-home-agents vocabulary, unchanged)."
+        },
+        "isAgentScreen": {
+          "line": 160,
+          "params": [
+            "tail"
+          ],
+          "purpose": "Whether a screen tail shows an agent's TUI (see AGENT_PATTERNS)."
         }
       },
-      "sizeBytes": 6126,
+      "sizeBytes": 7546,
       "extraction": {
         "status": "parsed"
       },
@@ -38002,6 +38012,7 @@
         "description": "6ddd01efa307ddce",
         "purposes": {
           "createLaneModel": "695b76f1281ba836",
+          "isAgentScreen": "1f9a538acb505461",
           "isChatter": "131a0b07d98b7054",
           "statusFrom": "945cf3f3a35cd463"
         }
@@ -44759,7 +44770,7 @@
           "purpose": "What laneStatus would show over a recorded phase: the model fed chunk by"
         }
       },
-      "sizeBytes": 9252,
+      "sizeBytes": 10354,
       "extraction": {
         "status": "parsed"
       },
@@ -51724,6 +51735,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "1ced5c2f3e7ee4defc36c2045f387b753b2fe44e4151e21210b2cb2aa728cd50"
+    "revision": "4776255d08cd19a7915248c00d2a1709987f69a92d051da502961591526f938e"
   }
 }

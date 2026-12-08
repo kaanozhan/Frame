@@ -42,14 +42,9 @@ const FLAVOR_CHECK_MS = 600;
 const KNOWN_AGENTS = new Set(['claude', 'codex', 'gemini', 'aider']);
 
 // Fingerprints of an agent TUI on screen — backup for when the foreground
-// process name is inconclusive (e.g. agent running under a wrapper).
-const AGENT_PATTERNS = [
-  /╭─/,                 // Claude Code input box / dialog frame
-  /│\s*>/,              // Claude Code prompt line inside the box
-  /esc to interrupt/i,  // Claude Code while working
-  /✻/,                  // Claude Code spinner/notice glyphs
-  /⏺/                   // Claude Code tool-call bullet
-];
+// process name is inconclusive (e.g. agent running under a wrapper). They live
+// with the other lane rules (agent-ready-never-quiet-terminal T04).
+const { AGENT_PATTERNS, isAgentScreen } = require('../shared/laneSignals');
 
 // An agent is quiet AND one of these is on screen → it wants approval.
 // Only evaluated in agent mode, so shell-prompt glyphs can't false-match.
@@ -138,7 +133,7 @@ function _agentNameFor(terminalId, entry) {
   if (byProcess) return byProcess;
   if (!FOREGROUND_RELIABLE) {
     const tail = _readBufferTail(terminalId);
-    if (tail && AGENT_PATTERNS.some((re) => re.test(tail))) return 'agent';
+    if (isAgentScreen(tail)) return 'agent';
   }
   return null;
 }
@@ -220,7 +215,7 @@ function _isAgentMode(entry, tail) {
   // short-circuit would suppress every agent — skip it and let the fingerprint
   // decide (accepting that a killed agent's remnants linger until they scroll).
   if (FOREGROUND_RELIABLE && entry.foreground && _isShellProcess(entry.foreground, entry.shellName)) return false;
-  return AGENT_PATTERNS.some((re) => re.test(tail));
+  return isAgentScreen(tail);
 }
 
 function _onOutput(terminalId) {

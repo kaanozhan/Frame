@@ -134,4 +134,32 @@ function statusFrom({ agentMode, shellForeground = false, report = null, pasteMo
   return approvalOnScreen ? 'agent-approval' : 'agent-input';
 }
 
-module.exports = { QUIET_MS, isChatter, createLaneModel, statusFrom };
+/**
+ * An agent's TUI on screen — the agent detection used where the foreground
+ * process name cannot tell (Windows always; a wrapper process on Unix). Not a
+ * readiness signal: the report and the quiet rule decide that.
+ *
+ * Claude Code before ~2.1.270 drew its input inside a `╭─` frame with a
+ * `│ >` prompt; the current TUI draws a `❯` line between rules and a mode line
+ * under it ("⏸ manual mode on · ? for shortcuts", "⏵⏵ auto mode on
+ * (shift+tab to cycle)"). `❯` alone is never enough: shell prompts such as
+ * Starship's use it too.
+ */
+const AGENT_PATTERNS = [
+  /╭─/,                         // Claude Code input box / dialog frame (older CLIs)
+  /│\s*>/,                      // Claude Code prompt line inside the box (older CLIs)
+  /esc to interrupt/i,          // Claude Code while working
+  /✻/,                          // Claude Code spinner/notice glyphs
+  /⏺/,                          // Claude Code tool-call bullet
+  /\? for shortcuts/,           // Claude Code's mode line (current TUI)
+  /(?:⏵⏵|⏸) [a-z-]+ mode on/i,   // …its permission-mode indicator
+  /shift\+tab to cycle/i        // …and its hint
+];
+
+/** Whether a screen tail shows an agent's TUI (see AGENT_PATTERNS). */
+function isAgentScreen(tail) {
+  const s = typeof tail === 'string' ? tail : '';
+  return !!s && AGENT_PATTERNS.some((re) => re.test(s));
+}
+
+module.exports = { QUIET_MS, isChatter, createLaneModel, statusFrom, AGENT_PATTERNS, isAgentScreen };
