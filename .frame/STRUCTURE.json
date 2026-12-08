@@ -41342,7 +41342,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3442,
+      "sizeBytes": 3614,
       "extraction": {
         "status": "parsed"
       },
@@ -44655,7 +44655,7 @@
           "purpose": "Run lead-mcp.js, send `requests`, collect one response per request id."
         }
       },
-      "sizeBytes": 7306,
+      "sizeBytes": 7437,
       "extraction": {
         "status": "parsed"
       },
@@ -51416,6 +51416,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "837e3c5509818a3cbdb49e7370f09a12bb613502a4305eeadd18b634f932d752"
+    "revision": "008991faf496403191a5e27821fa728d8707c9349680316c97bd9fda611e266c"
   }
 }

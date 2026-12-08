@@ -63,3 +63,11 @@ Added the `work_start { kind, ref, flowMode?, wait? }` tool to `registerWorkTool
 _Captured: 2026-12-08 · 5 file change(s)_
 
 ---
+
+## T09 — The Chief's role says the queue is the user's
+
+Rewrote `src/templates/lead/CHIEF.md`: step 5 sends new work to `task_delegate` and an existing task or spec to `work_start`, each in its own workspace and never the queue, with no `queue_update` for them; the commands list `work_start` and call the queue "the user's work queue; add only when asked to". Dropped "and queue" from "the truth lives in…" to stay within the limit: CHIEF.md plus the worst-case session block is 4,078 of 4,096 characters. `test/leadMcp.test.js` now checks `work_start` and "never the queue".
+
+_Captured: 2026-12-08 · 2 file change(s)_
+
+---
