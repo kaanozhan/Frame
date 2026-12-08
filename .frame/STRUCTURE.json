@@ -21783,7 +21783,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41355,
+      "sizeBytes": 41465,
       "extraction": {
         "status": "parsed"
       },
@@ -31404,16 +31404,16 @@
           ]
         },
         "statusOf": {
-          "line": 102,
+          "line": 105,
           "params": [
             "{ summary",
             "pr",
             "ws } = {}"
           ],
-          "purpose": "Which status group a workspace belongs in. Waiting agents first — that is"
+          "purpose": "Which status group a workspace belongs in. Agents waiting for approval"
         },
         "plural": {
-          "line": 111,
+          "line": 114,
           "params": [
             "count",
             "one",
@@ -31421,7 +31421,7 @@
           ]
         },
         "activityOf": {
-          "line": 123,
+          "line": 126,
           "params": [
             "{ summary",
             "pr",
@@ -31431,14 +31431,14 @@
           "purpose": "The row's second line, before the ⎇ branch: what the workspace is doing."
         },
         "byDeskOrder": {
-          "line": 150,
+          "line": 155,
           "params": [
             "a",
             "b"
           ]
         },
         "groupRows": {
-          "line": 164,
+          "line": 169,
           "params": [
             "rows",
             "{ by = 'status'",
@@ -31447,7 +31447,7 @@
           "purpose": "Group the desk's rows. Each row carries `status` (statusOf) and `machine`"
         },
         "nextAction": {
-          "line": 193,
+          "line": 198,
           "params": [
             "{ ws",
             "pr",
@@ -31457,7 +31457,7 @@
           "purpose": "The workspace's next step — the header's primary button. In order: bring"
         },
         "needsYou": {
-          "line": 226,
+          "line": 234,
           "params": [
             "{ workspaces = []",
             "summaries = null",
@@ -31468,7 +31468,7 @@
           "purpose": "What waits on the user across the project, for the sidebar's Needs you"
         }
       },
-      "sizeBytes": 13143,
+      "sizeBytes": 13443,
       "extraction": {
         "status": "parsed"
       },
@@ -31479,7 +31479,7 @@
           "groupRows": "c235374430b65f55",
           "needsYou": "476286f61d1a072f",
           "nextAction": "693851e21d65da60",
-          "statusOf": "cc479a48a7fb8c65",
+          "statusOf": "396508cd4dd6aee8",
           "workspaceColor": "491004dd1e4534d9"
         }
       }
@@ -48203,7 +48203,7 @@
         "src/renderer/workspaces/deskModel"
       ],
       "functions": {},
-      "sizeBytes": 10933,
+      "sizeBytes": 11219,
       "extraction": {
         "status": "parsed"
       },
@@ -51792,6 +51792,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "9da1d658015b577167b362636ad4341774a17a4c658c0c7562c5b022c5e01a7c"
+    "revision": "f46f8288d1b30edd6c6fce4a103b3c5e983d396708a0eb2b3e7622fbc2e5c691"
   }
 }
