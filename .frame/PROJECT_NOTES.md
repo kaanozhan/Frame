@@ -4688,3 +4688,12 @@ Decisions (spec chief-delegation-without-the-queue):
 - Found mid-way and approved by the user: the desktop forced a server Chief's terminals under main (`ptyManager.adoptFrom`). That was fixed too.
 
 Open: New workspace's own base-branch default (`defaultRemoteBranch`) still lacks the `ls-remote` fallback the queue has. Chief workspaces pass `queueBase`'s choice instead.
+
+### [2026-12-09] Lane readiness from Claude's own report; the cursor-report loop is not activity (agent-ready-never-quiet-terminal)
+
+Context: a full-auto run started from the spec page failed with "Claude didn't become ready". The user linked it to the agent-ready-never-quiet-terminal spec, which had been written in September and never implemented. Measured through a real xterm: an idle Claude Code (2.1.337, 2.1.339) never gives 1.8 s of silence, because it keeps querying the cursor position. The Chief and the queue were unaffected because they wait for Claude's OSC 7501 report. The spec page, task ▶ and Home waited for silence. Asked how Frame should tell readiness, the user chose "Both".
+- Claude's report decides a lane's status at once. Ready also needs bracketed paste on: Claude turns it off with `clear` and back on just before `idle`.
+- For CLIs without a report, the 1.8 s rule stays, but chunks with no printable text no longer count.
+- Rules live in the pure `src/shared/laneSignals.js`. They are tested by replaying real, scrubbed 2.1.339 recordings (`test/fixtures/claudeStreams.js`).
+- The renderer only observes OSC 7501. The PTY owner answers the probes.
+- Screen fingerprints never use `❯` alone; Starship prompts use it.
