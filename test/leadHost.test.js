@@ -7,7 +7,9 @@
  * plain shell always asks; terminal_wait follows several terminals; event
  * notes (merged, skipping waited terminals, off switch, never into the user's
  * draft); answering prompts from captured Claude screens (full auto, lasting
- * permissions, sign-in, the user's own pick, moot cards); delegation.
+ * permissions, sign-in, the user's own pick, moot cards); queue_add;
+ * delegation in its own workspace, never the queue (chief-delegation-without-
+ * the-queue).
  */
 
 const { test } = require('node:test');
@@ -215,33 +217,222 @@ test('an answer card is cancelled when the prompt is answered in its terminal', 
   } finally { host.close(); }
 });
 
-test('delegation: task_delegate writes a task with criteria and queues it; queue_add refuses duplicates and unknown refs', async () => {
-  const tasksManager = require('../src/main/tasksManager');
+test('queue_add queues an existing task or spec; refuses duplicates and unknown refs', async () => {
   const store = require('../src/main/queueStore');
   const P = tmpDir('proj');
   fs.mkdirSync(path.join(P, '.frame', 'specs', 'demo-spec'), { recursive: true });
   fs.writeFileSync(path.join(P, '.frame', 'tasks.json'), JSON.stringify({ version: '1.0', tasks: [{ id: 'task-old', title: 'Old task', status: 'pending' }] }));
   fs.writeFileSync(path.join(P, '.frame', 'specs', 'demo-spec', 'status.json'), JSON.stringify({ slug: 'demo-spec', title: 'Demo spec', phase: 'planned' }));
-  const extra = {
-    queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) },
-    createTask: (p, t) => tasksManager.addTask(p, t),
-    setTaskStatus: (p, id, s) => tasksManager.updateTask(p, id, { status: s })
-  };
+  const extra = { queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) } };
   const { host, call } = await setup({ terms: {}, projectPath: P, extra });
   try {
     assert.equal((await call('queue_add', { kind: 'task', ref: 'task-old' })).outcome, 'added');
     assert.equal((await call('queue_add', { kind: 'task', ref: 'task-old' })).code, 'duplicate');
     assert.equal((await call('queue_add', { kind: 'spec', ref: 'demo-spec' })).outcome, 'added');
     assert.equal((await call('queue_add', { kind: 'spec', ref: '../etc' })).outcome, 'refused');
-    assert.equal((await call('task_delegate', { title: 'X', description: 'Y', acceptanceCriteria: ' ' })).outcome, 'refused');
-    const r = await call('task_delegate', { title: 'Fix the login bug', description: 'SSO fails.', acceptanceCriteria: 'SSO login works.', start: false });
-    assert.equal(r.outcome, 'queued');
-    const task = tasksManager.loadTasks(P).tasks.find((t) => t.id === r.task.id);
-    assert.equal(task.acceptanceCriteria, 'SSO login works.');
-    assert.deepEqual(store.load(P).items.map((i) => [i.kind, i.ref, i.state]), [['task', 'task-old', 'queued'], ['spec', 'demo-spec', 'queued'], ['task', r.task.id, 'queued']]);
-    // A start in user-guided mode asks first.
-    const p = await call('task_delegate', { title: 'Add dark mode', description: 'A theme toggle.', acceptanceCriteria: 'The toggle persists.', wait: 0 });
-    assert.equal(p.outcome, 'pending_approval');
-    assert.equal(host.pending('chief')[0].action, 'task_delegate');
+    assert.deepEqual(store.load(P).items.map((i) => [i.kind, i.ref, i.state]), [['task', 'task-old', 'queued'], ['spec', 'demo-spec', 'queued']]);
   } finally { host.close(); }
 });
+
+/**
+ * A project on disk plus stub workspace/run/terminal adapters for a Chief
+ * start (chief-delegation-without-the-queue). A new terminal is a shell that
+ * becomes Claude when the CLI line is typed; `setupScript` runs as a busy
+ * command that ends after a moment. Every call is recorded.
+ */
+function workRig({ terms, queue = true, setupScript = null, prepareError = null, tasks = [], specs = {}, specWorkspace = null } = {}) {
+  const tasksManager = require('../src/main/tasksManager');
+  const store = require('../src/main/queueStore');
+  const P = tmpDir('proj');
+  fs.mkdirSync(path.join(P, '.frame'), { recursive: true });
+  fs.writeFileSync(path.join(P, '.frame', 'tasks.json'), JSON.stringify({ version: '1.0', tasks }));
+  for (const [slug, status] of Object.entries(specs)) {
+    fs.mkdirSync(path.join(P, '.frame', 'specs', slug), { recursive: true });
+    fs.writeFileSync(path.join(P, '.frame', 'specs', slug, 'status.json'), JSON.stringify({ slug, generated_task_ids: [], ...status }));
+  }
+  const calls = { createWorkspace: [], prepareRun: [], createTerminal: [] };
+  let n = 0;
+  const extra = {
+    createTask: (p, task) => tasksManager.addTask(p, task),
+    setTaskStatus: (p, id, s) => tasksManager.updateTask(p, id, { status: s }),
+    agentCommand: async () => 'claude --settings x',
+    createWorkspace: async (p, opts) => {
+      calls.createWorkspace.push(opts);
+      const name = opts.nameHint || 'teal';
+      const dir = tmpDir(`ws-${name}`);
+      return { error: null, workspace: { id: `ws-${name}`, name, branch: `ws/${name}`, path: dir }, setupScript };
+    },
+    prepareRun: async (p, opts) => {
+      calls.prepareRun.push(opts);
+      if (prepareError) throw new Error(prepareError);
+      return { cwd: opts.cwd, command: opts.kind === 'spec' ? 'spec.plan' : null, launchFlags: ['--settings', 'x'], prompt: `PROMPT for ${opts.ref}` };
+    },
+    createTerminal: async (opts) => {
+      calls.createTerminal.push(opts);
+      const id = `w${++n}`;
+      terms[id] = {
+        status: 'ready', agent: null, workspace: opts.workspaceId,
+        onWrite(data) {
+          if (setupScript && data.startsWith(setupScript)) {
+            terms[id].status = 'busy';
+            setTimeout(() => { terms[id].status = 'ready'; }, 40);
+          } else if (data.startsWith('claude ')) {
+            terms[id].agent = 'claude';
+            terms[id].status = 'ready';
+          }
+        }
+      };
+      return id;
+    },
+    specWorkspace: (p, slug) => (specWorkspace ? specWorkspace(slug) : null),
+    ...(queue ? { queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) } } : {})
+  };
+  return { P, calls, extra, store, tasksManager };
+}
+
+test('task_delegate starts the work in a new workspace named after it — the queue is never touched', async () => {
+  const terms = {};
+  const rig = workRig({ terms });
+  const { host, call, textTo } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    assert.equal((await call('task_delegate', { title: 'X', description: 'Y', acceptanceCriteria: ' ' })).outcome, 'refused');
+    const r = await call('task_delegate', { title: 'Fix the login redirect', description: 'SSO users land on /home.', acceptanceCriteria: 'They land where they started.' });
+    assert.equal(r.outcome, 'started', JSON.stringify(r));
+    assert.deepEqual(r.workspace, { id: 'ws-fix-the-login-redirect', name: 'fix-the-login-redirect', branch: 'ws/fix-the-login-redirect', created: true });
+    const task = rig.tasksManager.loadTasks(rig.P).tasks.find((t) => t.id === r.task.id);
+    assert.equal(task.acceptanceCriteria, 'They land where they started.');
+    assert.equal(task.status, 'in_progress');
+    // Named after the work, recorded with its task; prepared by the shared run prep as the Chief's own.
+    assert.deepEqual(rig.calls.createWorkspace, [{ nameHint: 'fix-the-login-redirect', task: task.id }]);
+    assert.deepEqual(rig.calls.prepareRun.map((o) => [o.kind, o.ref, o.key, o.created]), [['task', task.id, 'ws-fix-the-login-redirect', true]]);
+    // Its terminal sits under that workspace, not main.
+    assert.equal(rig.calls.createTerminal[0].workspaceId, 'ws-fix-the-login-redirect');
+    assert.equal(rig.calls.createTerminal[0].cwd, rig.calls.prepareRun[0].cwd);
+    const typed = textTo(r.terminal).join('');
+    assert.ok(typed.includes('claude --settings x'));
+    assert.ok(typed.includes(`PROMPT for ${task.id}`));
+    // Nothing in the queue.
+    assert.deepEqual(rig.store.load(rig.P).items, []);
+  } finally { host.close(); }
+});
+
+test('task_delegate with start: false only writes the task; user-guided asks first and names the workspace', async () => {
+  const terms = {};
+  const rig = workRig({ terms });
+  const { host, call } = await setup({ terms, projectPath: rig.P, extra: rig.extra });
+  try {
+    const r = await call('task_delegate', { title: 'Fix the login bug', description: 'SSO fails.', acceptanceCriteria: 'SSO login works.', start: false });
+    assert.equal(r.outcome, 'created');
+    assert.equal(rig.tasksManager.loadTasks(rig.P).tasks.find((t) => t.id === r.task.id).status, 'pending');
+    assert.deepEqual(rig.calls.createWorkspace, []);
+    const p = await call('task_delegate', { title: 'Add dark mode', description: 'A theme toggle.', acceptanceCriteria: 'The toggle persists.', wait: 0 });
+    assert.equal(p.outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.equal(card.action, 'task_delegate');
+    assert.equal(card.summary, 'Delegate task "Add dark mode" — a new workspace add-dark-mode, opens a terminal');
+    assert.equal(card.payload.workspace, 'add-dark-mode');
+    assert.deepEqual(rig.calls.createWorkspace, []); // nothing runs before approval
+    assert.deepEqual(rig.store.load(rig.P).items, []);
+  } finally { host.close(); }
+});
+
+test('task_delegate works on a machine without a queue, and runs the workspace setup script before the agent', async () => {
+  const terms = {};
+  const rig = workRig({ terms, queue: false, setupScript: 'npm ci' });
+  const { host, call, textTo } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const r = await call('task_delegate', { title: 'Bump deps', description: 'Update lodash.', acceptanceCriteria: 'Tests pass.' });
+    assert.equal(r.outcome, 'started', JSON.stringify(r));
+    const typed = textTo(r.terminal);
+    const setupAt = typed.findIndex((d) => d.startsWith('npm ci'));
+    const cliAt = typed.findIndex((d) => d.startsWith('claude '));
+    assert.ok(setupAt >= 0 && cliAt > setupAt, JSON.stringify(typed));
+  } finally { host.close(); }
+});
+
+test('a failed preparation names the workspace it made and leaves the task pending', async () => {
+  const terms = {};
+  const rig = workRig({ terms, prepareError: 'Could not stage the prompt' });
+  const { host, call } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const r = await call('task_delegate', { title: 'Fix it', description: 'Y.', acceptanceCriteria: 'Z.' });
+    assert.equal(r.outcome, 'failed');
+    assert.equal(r.reason, 'Could not stage the prompt');
+    assert.equal(r.workspace.name, 'fix-it');
+    assert.equal(r.workspace.created, true);
+    assert.deepEqual(rig.calls.createTerminal, []);
+    assert.equal(rig.tasksManager.loadTasks(rig.P).tasks.find((t) => t.id === r.task.id).status, 'pending');
+  } finally { host.close(); }
+});
+
+test('work_start runs an existing task or spec in a new workspace; a spec follows its recorded flow mode', async () => {
+  const terms = {};
+  const rig = workRig({
+    terms,
+    tasks: [{ id: 'task-1', title: 'Sort tasks by date', status: 'pending' }, { id: 'task-2', title: 'Done already', status: 'completed' }],
+    specs: { 'demo-spec': { title: 'Demo spec', phase: 'planned' }, 'auto-spec': { title: 'Auto spec', phase: 'specified', flow_mode: 'full-auto' } }
+  });
+  const { host, call } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const a = await call('work_start', { kind: 'task', ref: 'task-1' });
+    assert.equal(a.outcome, 'started', JSON.stringify(a));
+    assert.equal(a.workspace.name, 'sort-tasks-by-date');
+    assert.equal(rig.tasksManager.loadTasks(rig.P).tasks.find((x) => x.id === 'task-1').status, 'in_progress');
+    const b = await call('work_start', { kind: 'spec', ref: 'demo-spec' });
+    assert.equal(b.outcome, 'started', JSON.stringify(b));
+    assert.equal(b.command, 'spec.plan');
+    const c = await call('work_start', { kind: 'spec', ref: 'auto-spec' });
+    assert.equal(c.outcome, 'started', JSON.stringify(c));
+    assert.deepEqual(rig.calls.createWorkspace.map((o) => [o.nameHint, o.task]), [['sort-tasks-by-date', 'task-1'], ['demo-spec', null], ['auto-spec', null]]);
+    assert.deepEqual(rig.calls.prepareRun.map((o) => [o.kind, o.ref, o.flowMode, o.created]), [['task', 'task-1', null, true], ['spec', 'demo-spec', 'step-by-step', true], ['spec', 'auto-spec', 'full-auto', true]]);
+    // Refusals: a completed task, an unknown ref.
+    assert.equal((await call('work_start', { kind: 'task', ref: 'task-2' })).outcome, 'refused');
+    assert.equal((await call('work_start', { kind: 'spec', ref: 'nope' })).outcome, 'refused');
+    assert.deepEqual(rig.store.load(rig.P).items, []);
+  } finally { host.close(); }
+});
+
+test('work_start runs a spec in the workspace it already lives in; a queue-held spec and a full workspace are refused', async () => {
+  const terms = {};
+  const places = {
+    'ws-spec': { id: 'ws-teal', name: 'teal', branch: 'ws/teal', path: '/tmp/teal' },
+    'queued-spec': { queue: true }
+  };
+  const rig = workRig({
+    terms,
+    specs: { 'ws-spec': { title: 'In a workspace', phase: 'tasks_generated' }, 'queued-spec': { title: 'In the queue', phase: 'planned' } },
+    specWorkspace: (slug) => places[slug] || null
+  });
+  const { host, call } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: rig.extra });
+  try {
+    const r = await call('work_start', { kind: 'spec', ref: 'ws-spec', flowMode: 'step-by-step' });
+    assert.equal(r.outcome, 'started', JSON.stringify(r));
+    assert.deepEqual(r.workspace, { id: 'ws-teal', name: 'teal', branch: 'ws/teal' });
+    assert.deepEqual(rig.calls.createWorkspace, []);
+    assert.deepEqual(rig.calls.prepareRun.map((o) => [o.cwd, o.key, o.created]), [['/tmp/teal', 'ws-teal', false]]);
+    assert.equal(rig.calls.createTerminal[0].workspaceId, 'ws-teal');
+    assert.match((await call('work_start', { kind: 'spec', ref: 'queued-spec' })).reason, /queue/);
+    // Nine terminals already in teal: no slot.
+    for (let i = 0; i < 9; i++) terms[`full${i}`] = { status: 'ready', agent: null, workspace: 'ws-teal' };
+    const full = await call('work_start', { kind: 'spec', ref: 'ws-spec' });
+    assert.equal(full.outcome, 'refused');
+    assert.match(full.reason, /No free terminal slot in workspace teal/);
+  } finally { host.close(); }
+});
+
+test('work_start in user-guided mode shows a card naming the work, its mode and its workspace', async () => {
+  const terms = {};
+  const rig = workRig({ terms, specs: { 'demo-spec': { title: 'Demo spec', phase: 'planned', flow_mode: 'full-auto' } } });
+  const { host, call } = await setup({ terms, projectPath: rig.P, extra: rig.extra });
+  try {
+    const p = await call('work_start', { kind: 'spec', ref: 'demo-spec', wait: 0 });
+    assert.equal(p.outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.equal(card.action, 'work_start');
+    assert.equal(card.summary, 'Start spec demo-spec (full auto) in a new workspace demo-spec — opens a terminal');
+    assert.deepEqual(card.payload, { kind: 'spec', ref: 'demo-spec', title: 'Demo spec', flowMode: 'full-auto', workspace: 'demo-spec', existing: false });
+    assert.equal((await call('work_start', { kind: 'spec', ref: 'demo-spec', wait: 0 })).outcome, 'refused'); // already waiting
+    assert.deepEqual(rig.calls.createWorkspace, []);
+  } finally { host.close(); }
+});
+

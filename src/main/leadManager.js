@@ -39,7 +39,7 @@ const openWaiters = new Map();   // requestId → resolve
  * creates it, so it is a lane the user sees (main-created PTYs are invisible
  * to the renderer), filed under its project, with the item as its assignment.
  */
-function openTerminal({ projectPath, cwd, name = null, assignment = null } = {}) {
+function openTerminal({ projectPath, workspaceId = 'main', cwd, name = null, assignment = null } = {}) {
   if (!mainWindow || mainWindow.isDestroyed()) return Promise.reject(new Error('No Frame window to open a terminal in.'));
   const requestId = crypto.randomBytes(6).toString('hex');
   return new Promise((resolve, reject) => {
@@ -49,7 +49,7 @@ function openTerminal({ projectPath, cwd, name = null, assignment = null } = {})
       if (reply && reply.terminalId) resolve(reply.terminalId);
       else reject(new Error((reply && reply.error) || 'The terminal could not be opened.'));
     });
-    send(IPC.LEAD_OPEN_TERMINAL_REQUEST, { requestId, projectPath, cwd, name, assignment });
+    send(IPC.LEAD_OPEN_TERMINAL_REQUEST, { requestId, projectPath, workspaceId: typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main', cwd, name, assignment });
   });
 }
 
@@ -102,6 +102,51 @@ function orchestrationIds(projectPath) {
   }
 }
 
+/**
+ * A workspace for a Chief start (chief-delegation-without-the-queue T06):
+ * created like New workspace, behind the per-project serialize. Its base is
+ * the one the queue picks (gitBranchesManager.queueBase: origin's default,
+ * found through ls-remote when origin/HEAD is unset — never the branch the
+ * main checkout is on), unless one is given. Only these fields reach create —
+ * never a branch or a location — so the Chief can only ever make a new local
+ * workspace here.
+ */
+async function createWorkspace(projectPath, { nameHint = null, base = null, task = null } = {}) {
+  const from = base || (await require('./gitBranchesManager').queueBase(projectPath)).base;
+  if (!from) return { error: 'Could not tell which branch to start from — the project has no main, master or default branch.' };
+  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task });
+}
+
+/**
+ * The run preparation the queue uses (agentRunPrep), for a Chief start. A
+ * workspace the start just created is the Chief's own: the spec is copied in,
+ * tracked tooling is hidden and the permissions file moves to
+ * `.frame/runtime/agents/<key>-permissions.json`. A workspace the user made is
+ * provisioned the way workspaces always are.
+ */
+function prepareRun(projectPath, { kind, ref, flowMode = null, cwd, key = null, created = false } = {}) {
+  const prep = require('./agentRunPrep');
+  return prep.prepareIn(projectPath, {
+    kind, ref, flowMode, cwd, key,
+    hideTooling: !!created,
+    copySpec: !!created,
+    settingsDir: created ? prep.runtimeDir(projectPath, prep.AGENTS_DIR) : null
+  });
+}
+
+/**
+ * The workspace a spec already lives in, for a Chief start (B4): `{ id, name,
+ * branch, path }`, `{ queue: true }` when a running queue item's worktree
+ * holds it, or null when it lives in main.
+ */
+function specWorkspace(projectPath, slug) {
+  const loc = require('./specManager').specLocation(projectPath, slug);
+  const ws = loc && loc.workspace;
+  if (!ws) return null;
+  if (ws.queue) return { queue: true };
+  return { id: ws.id, name: ws.name, branch: ws.branch || null, path: loc.root };
+}
+
 const adapter = {
   listTerminals: (projectPath) => ptyManager.listTerminals(projectPath),
   status: (id) => ptyManager.agentStatus(id),
@@ -120,6 +165,11 @@ const adapter = {
   setTaskStatus: (projectPath, taskId, status) => require('./tasksManager').updateTask(projectPath, taskId, { status }),
   // Delegation (chief-single-point-of-contact T11): a task in this Mac's tasks.json; the tasks watcher tells the window.
   createTask: (projectPath, task) => require('./tasksManager').addTask(projectPath, task),
+  // A Chief start's own place and run (chief-delegation-without-the-queue T06):
+  // a local workspace named after the work, and the queue's run preparation.
+  createWorkspace: (projectPath, opts) => createWorkspace(projectPath, opts),
+  prepareRun: (projectPath, opts) => prepareRun(projectPath, opts),
+  specWorkspace: (projectPath, slug) => specWorkspace(projectPath, slug),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
   onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })

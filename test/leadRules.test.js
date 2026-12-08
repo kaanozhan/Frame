@@ -270,3 +270,23 @@ test('formatNote carries Frame facts only — never terminal text (chief-single-
   assert.equal(capped.length, 10);
   assert.equal(capped[9], '- +4 more');
 });
+
+test('workSummary names the work and where it runs (chief-delegation-without-the-queue)', () => {
+  assert.equal(R.workSummary({ action: 'task_delegate', title: 'Fix the login redirect', workspace: { name: 'fix-the-login-redirect' } }),
+    'Delegate task "Fix the login redirect" — a new workspace fix-the-login-redirect, opens a terminal');
+  assert.equal(R.workSummary({ action: 'work_start', kind: 'task', title: 'Sort tasks', workspace: { name: 'sort-tasks' } }),
+    'Start task "Sort tasks" in a new workspace sort-tasks — opens a terminal');
+  assert.equal(R.workSummary({ action: 'work_start', kind: 'spec', ref: 'demo', flowMode: 'full-auto', workspace: { name: 'demo' } }),
+    'Start spec demo (full auto) in a new workspace demo — opens a terminal');
+  assert.equal(R.workSummary({ action: 'work_start', kind: 'spec', ref: 'demo', flowMode: 'step-by-step', workspace: { name: 'teal', existing: true } }),
+    'Start spec demo (next phase) in workspace teal — opens a terminal');
+  // No name yet (a color is picked on create): still says it is new.
+  assert.equal(R.workSummary({ action: 'task_delegate', title: 'X', workspace: {} }), 'Delegate task "X" — a new workspace, opens a terminal');
+});
+
+test('workSummary keeps a long or multi-line title to one short line', () => {
+  const s = R.workSummary({ action: 'task_delegate', title: `Line one\nline two ${'x'.repeat(200)}`, workspace: { name: 'n' } });
+  assert.ok(!s.includes('\n'));
+  assert.ok(s.length < 140, String(s.length));
+});
+

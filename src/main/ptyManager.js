@@ -821,14 +821,19 @@ async function adoptFrom(link, projectPath, rows) {
   // (server-onboarding) by the desktop project they were opened for —
   // null for one opened with no project selected.
   const onServer = (await link.call('terminals.list', {})) || [];
-  // A queue item's terminal (work-queue T11) belongs to the clone too, under main.
+  // A queue item's terminal (work-queue T11) belongs to the clone too, under
+  // main. One the server Chief opened in a server workspace for its own work
+  // (chief-delegation-without-the-queue T05) goes under that workspace's row,
+  // like any terminal there — never under main.
+  const inChiefWorkspace = (t) => !!t.queue && !t.lead && t.workspaceId !== 'main' && serverIds.has(t.workspaceId);
+  const underMain = (t) => !!t.lead || (!!t.queue && !inChiefWorkspace(t));
   const mine = (t) => (t.home ? (t.homeFor || null) === (projectPath || null)
-    : (t.lead || t.queue) ? serverProjects.has(t.projectPath)
+    : underMain(t) ? serverProjects.has(t.projectPath)
     : serverIds.has(t.workspaceId));
   const live = onServer
     .map((t) => ({ ...t, serverTerminalId: t.terminalId, terminalId: desktopTerminalId(link.key, t.terminalId) }))
     .filter((t) => t.terminalId && mine(t) && !pendingDestroys.has(t.terminalId))
-    .map((t) => (t.home ? { ...t, workspaceId: t.homeWorkspace || 'main' } : (t.lead || t.queue) ? { ...t, workspaceId: 'main', serverProjectPath: t.projectPath } : t));
+    .map((t) => (t.home ? { ...t, workspaceId: t.homeWorkspace || 'main' } : underMain(t) ? { ...t, workspaceId: 'main', serverProjectPath: t.projectPath } : t));
   // Forget this project's terminals the server no longer has (a restart, a
   // close elsewhere): their ids must not route anywhere (T3).
   const known = [...serverTerminals]

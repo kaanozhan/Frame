@@ -96,8 +96,8 @@ function branchInUse(holder, branch) {
  * Build a new record. `now` is an ISO string supplied by the caller so the
  * module stays deterministic under test.
  */
-function createRecord({ id, name, branch, base, path, now }) {
-  return {
+function createRecord({ id, name, branch, base, path, now, task = null }) {
+  const record = {
     id,
     name,
     branch,
@@ -107,6 +107,10 @@ function createRecord({ id, name, branch, base, path, now }) {
     createdAt: now,
     archivedAt: null
   };
+  // The task a Chief-opened workspace was made for (chief-delegation-without-
+  // the-queue T02): its PR text comes from it. Only set when given.
+  if (typeof task === 'string' && task) record.task = task;
+  return record;
 }
 
 /** Add a workspace. Refused when the branch or name is taken, or fields are missing. */

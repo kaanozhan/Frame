@@ -4674,3 +4674,17 @@ Decisions:
   - The LinkedIn, downloads and stars badges.
   - Roadmap items with no note behind them. Kept: Chief remote access from a browser or phone (2026-12-06).
 - **Follow-up:** `assets/demo.gif` (2026-09) predates the agent-desk sidebar; a new capture would match the README.
+
+### [2026-12-08] The Chief starts work outside the queue, in its own workspace (issue #256)
+
+Context: issue #256 ("Chief delegation adds a queue item the user never asked for"). After a full-auto run failed to start from the spec page, the user suspected that everything had been tied to the queue: "chief, terminal, full auto spec, queue den bağımsız da çalışabilen yapılar olmalı". Investigation showed the spec-page failure was a separate, older readiness bug (agent-ready-never-quiet-terminal). But the Chief really could start work only through the queue: `task_delegate` → `addToQueue` → `launch()`, and no other start path. The user: "öncelikle chief in bağımsız iş yapabilmesi lazım. aşırı saçma olmuş orası."
+
+Decisions (spec chief-delegation-without-the-queue):
+- The user chose that the Chief's work runs in a **Frame workspace**, not an unregistered worktree. When the user asked "yeni iş için yeni worktree gerekmez mi", it was clarified that a workspace *is* a new worktree and branch, registered so it gets a sidebar row and the review/PR flow. This reverses chief-single-point-of-contact B3.
+- The user chose that the workspace is **named after the work** (`ws/fix-login-redirect`), not a color.
+- The user chose that `task_delegate` **always writes a task**.
+- `work_start` was added for an existing task or spec. The queue stays the user's list: `queue_add` and `queue_start` are used only when the user asks.
+- The queue's run preparation (`agentRunPrep`) is shared, not copied. Chief work keeps the queue's guarantees: the agent commits and never pushes, the branch starts from the base branch, and tooling and the permissions file never land in its changes.
+- Found mid-way and approved by the user: the desktop forced a server Chief's terminals under main (`ptyManager.adoptFrom`). That was fixed too.
+
+Open: New workspace's own base-branch default (`defaultRemoteBranch`) still lacks the `ls-remote` fallback the queue has. Chief workspaces pass `queueBase`'s choice instead.

@@ -21,26 +21,18 @@
  *      task → the Play prompt with the main checkout's tasks.json (D17) and
  *        the full-auto launch flags (D2).
  *    Claude Code only (D12).
+ *
+ * Staging, tooling and the permissions file are agentRunPrep's, shared with
+ * the Chief's own starts (chief-delegation-without-the-queue T01); this module
+ * picks and reuses the queue's worktree and cleans it up.
  */
 
 const fs = require('fs');
 const path = require('path');
 const rules = require('../shared/queueRules');
-const { buildTaskPrompt } = require('../renderer/tasks/runPrompt');
+const prep = require('./agentRunPrep');
 
-const AI_TOOL = 'claude-code';
-
-function specDirIn(root, slug) {
-  return require('./frameStore').resolveSpecDir(root, slug);
-}
-
-function readStatusAt(root, slug) {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(specDirIn(root, slug), 'status.json'), 'utf8'));
-  } catch (_) {
-    return null;
-  }
-}
+const AI_TOOL = prep.AI_TOOL;
 
 /** The checkout a spec already lives in when that is a Frame workspace, else null (D18). */
 function workspaceRootOf(checkout, slug) {
@@ -54,51 +46,9 @@ function workspaceRootOf(checkout, slug) {
   }
 }
 
-/** Copies main's spec folder into the worktree when the worktree has none (D15). */
-function copySpecIn(checkout, worktree, slug) {
-  const from = specDirIn(checkout, slug);
-  const to = specDirIn(worktree, slug);
-  if (fs.existsSync(path.join(to, 'status.json')) || !fs.existsSync(from)) return false;
-  fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.cpSync(from, to, { recursive: true });
-  return true;
-}
-
-/**
- * Frame's tooling into a queue worktree, with any tracked copies hidden from
- * its changes (gitBranchesManager.hideTrackedTooling) — never committed by
- * the agent, never shown in Review, never "uncommitted" to Clean up.
- */
-async function provisionQueueWorktree(checkout, worktreePath) {
-  const copied = require('./workspaceTooling').provision(checkout, worktreePath);
-  await require('./gitBranchesManager').hideTrackedTooling(worktreePath, copied);
-}
-
-/**
- * The agent's permissions file (`--settings <file>`) lives outside its
- * worktree: Frame writes it as `<worktree>/.frame/implement-permissions.json`,
- * and a project whose `.frame/.gitignore` does not list it would let the
- * agent's `git add -A` commit it. Moved to the main checkout's
- * `.frame/runtime/queue/` — ignored by every Frame project — and the flags
- * point there. A tracked copy is left alone.
- */
-function moveSettingsOut(checkout, worktreePath, key, launchFlags) {
-  const flags = Array.isArray(launchFlags) ? launchFlags.slice() : [];
-  const i = flags.indexOf('--settings');
-  if (i < 0 || !flags[i + 1]) return flags;
-  const from = flags[i + 1];
-  if (path.resolve(path.dirname(from)) !== path.resolve(worktreePath, '.frame')) return flags;
-  try {
-    const tracked = require('child_process').execFileSync('git', ['ls-files', '--', path.relative(worktreePath, from)], { cwd: worktreePath, encoding: 'utf8' }).trim();
-    if (tracked) return flags;
-    const dir = path.join(require('./frameStore').metaDir(checkout), 'runtime', 'queue');
-    fs.mkdirSync(dir, { recursive: true });
-    const to = path.join(dir, `${key}-permissions.json`);
-    fs.copyFileSync(from, to);
-    fs.rmSync(from, { force: true });
-    flags[i + 1] = to;
-  } catch (_) { /* keep the original: a worse place beats no permissions */ }
-  return flags;
+/** Where a queue worktree's permissions file goes (agentRunPrep.moveSettingsOut). */
+function settingsDirOf(checkout) {
+  return prep.runtimeDir(checkout, 'queue');
 }
 
 function keyOf(worktreePath) {
@@ -123,54 +73,43 @@ async function worktreeFor(checkout, item) {
   return { path: res.path, branch: res.branch, base: where.base };
 }
 
-function tasksPathOf(checkout) {
-  const frameStore = require('./frameStore');
-  const { FRAME_FILES } = require('../shared/frameConstants');
-  return path.resolve(frameStore.resolvePath(checkout, FRAME_FILES.TASKS));
-}
-
-function findTask(checkout, taskId) {
-  const data = require('./tasksManager').loadTasks(checkout);
-  const list = data && Array.isArray(data.tasks) ? data.tasks : [];
-  return list.find((t) => t && t.id === taskId) || null;
-}
-
 async function prepareSpec(checkout, item) {
-  const specManager = require('./specManager');
   let cwd = workspaceRootOf(checkout, item.ref);
   let worktree = null;
   if (!cwd) {
     worktree = await worktreeFor(checkout, item);
     cwd = worktree.path;
-    copySpecIn(checkout, cwd, item.ref);
   }
-  // A queue worktree hides its tracked tooling copies; a Frame workspace
-  // (D18) is provisioned the way workspaces always are.
-  if (worktree) await provisionQueueWorktree(checkout, cwd);
-  else require('./workspaceTooling').provision(checkout, cwd);
-  const status = readStatusAt(cwd, item.ref);
-  if (!status) throw new Error(`The spec ${item.ref} was not found.`);
-  const command = rules.startCommand(item, status.phase);
-  if (!command) throw new Error(`The spec ${item.ref} has nothing left to run (phase ${status.phase}).`);
-  if (command === 'spec.auto') {
-    const res = specManager.updateSpecStatusIn(cwd, item.ref, { flow_mode: 'full-auto', implement_mode: 'autonomous' });
-    if (res && res.error) throw new Error(`Could not record full auto for ${item.ref}: ${res.error}`);
-  }
-  const staged = specManager.buildSpecCommandFileIn(cwd, checkout, item.ref, command, AI_TOOL, '');
-  if (!staged || staged.error || !staged.success) throw new Error(`Could not stage ${command} for ${item.ref}: ${(staged && staged.error) || 'unknown error'}`);
-  const launchFlags = worktree ? moveSettingsOut(checkout, cwd, keyOf(cwd), staged.launchFlags || []) : (staged.launchFlags || []);
-  return { cwd, worktree, command, launchFlags, prompt: staged.instruction, phase: status.phase };
+  // A queue worktree gets the spec copied in, its tracked tooling hidden and
+  // its permissions file moved out; a Frame workspace (D18) is provisioned
+  // the way workspaces always are.
+  const res = await prep.prepareIn(checkout, {
+    kind: rules.KINDS.SPEC,
+    ref: item.ref,
+    flowMode: item.flowMode,
+    cwd,
+    key: worktree ? keyOf(cwd) : null,
+    hideTooling: !!worktree,
+    copySpec: !!worktree,
+    settingsDir: worktree ? settingsDirOf(checkout) : null
+  });
+  return { ...res, worktree };
 }
 
 async function prepareTask(checkout, item, { confirm = 'ask' } = {}) {
-  const task = findTask(checkout, item.ref);
-  if (!task) throw new Error(`The task ${item.ref} no longer exists.`);
+  // Checked before the worktree exists, so a gone task leaves nothing behind.
+  if (!prep.findTask(checkout, item.ref)) throw new Error(`The task ${item.ref} no longer exists.`);
   const worktree = await worktreeFor(checkout, item);
-  await provisionQueueWorktree(checkout, worktree.path);
-  // The queue's "Before starting" setting: ask like Play, or decide and go on.
-  const prompt = buildTaskPrompt(task, { tasksPath: tasksPathOf(checkout), decide: confirm === 'decide', queue: true });
-  const launchFlags = moveSettingsOut(checkout, worktree.path, keyOf(worktree.path), require('./specManager').getAutoLaunchFlags(worktree.path, AI_TOOL));
-  return { cwd: worktree.path, worktree, command: null, launchFlags, prompt, task };
+  const res = await prep.prepareIn(checkout, {
+    kind: rules.KINDS.TASK,
+    ref: item.ref,
+    cwd: worktree.path,
+    key: keyOf(worktree.path),
+    hideTooling: true,
+    confirm,
+    settingsDir: settingsDirOf(checkout)
+  });
+  return { ...res, worktree };
 }
 
 /**
@@ -200,8 +139,8 @@ async function cleanup(checkout, item, { force = false, prMerged = false } = {})
   const res = await git.removeQueueWorktree(checkout, wt);
   if (res.error) return { ok: false, error: res.error };
   // Its permissions file went to the main checkout's runtime (moveSettingsOut).
-  try { fs.rmSync(path.join(require('./frameStore').metaDir(checkout), 'runtime', 'queue', `${keyOf(wt.path)}-permissions.json`), { force: true }); } catch (_) { /* nothing to remove */ }
+  try { fs.rmSync(path.join(settingsDirOf(checkout), `${keyOf(wt.path)}-permissions.json`), { force: true }); } catch (_) { /* nothing to remove */ }
   return { ok: true };
 }
 
-module.exports = { prepare, cleanup, AI_TOOL, _copySpecIn: copySpecIn };
+module.exports = { prepare, cleanup, AI_TOOL, _copySpecIn: prep.copySpecIn };

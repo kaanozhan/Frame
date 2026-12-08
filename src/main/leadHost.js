@@ -61,6 +61,8 @@ const TERMINAL_CAP = 9;            // per workspace; the Chief is outside it
 const SHELL_READY_MAX_MS = 6000;   // a new terminal's shell, before the CLI is typed
 const AGENT_READY_MAX_MS = 120000; // the CLI, before the prompt is pasted
 const WAITING_START_MAX_MS = 30 * 60 * 1000; // a start question the user has not answered yet
+const SETUP_MAX_MS = 15 * 60 * 1000; // a new workspace's setup script, before the agent starts
+const SETUP_START_MS = 3000;          // …and how long it may take to show as running
 const NOTE_POLL_MS = 1000;   // event notes: how often a running Chief's terminals are looked at
 const NOTE_BATCH_MS = 3000;  // changes this close together go out as one note
 const ANSWER_CONFIRM_MS = 5000; // after the keys: the status leaves approval, or the prompt changes
@@ -124,6 +126,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     pasteSettleMs: PASTE_SETTLE_MS, nextSendMaxMs: NEXT_SEND_MAX_MS, pollMs: POLL_MS,
     notePollMs: NOTE_POLL_MS, noteBatchMs: NOTE_BATCH_MS, answerConfirmMs: ANSWER_CONFIRM_MS,
     keyGapMs: KEY_GAP_MS, enterGapMs: ENTER_GAP_MS, draftRecheckMs: DRAFT_RECHECK_MS,
+    setupMaxMs: SETUP_MAX_MS, setupStartMs: SETUP_START_MS,
     ...timing
   };
   const log = (lvl, msg) => { try { logger && logger[lvl] && logger[lvl]('lead', msg); } catch (_) { /* logging is best effort */ } };
@@ -852,10 +855,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     return adapter.queue.change(projectPath, fn);
   }
 
-  /** Free terminal slots in main on this machine for the project (the Chief and home terminals do not count). */
-  function freeSlots(chief) {
+  /** Free terminal slots in a workspace (main by default) on this machine for the project (the Chief and home terminals do not count). */
+  function freeSlots(chief, workspaceId = 'main') {
     const used = (adapter.listTerminals(chief.projectPath) || [])
-      .filter((t) => t && !t.lead && !t.home && (t.workspace || t.workspaceId || 'main') === 'main' && t.projectPath === chief.projectPath).length;
+      .filter((t) => t && !t.lead && !t.home && (t.workspace || t.workspaceId || 'main') === workspaceId && t.projectPath === chief.projectPath).length;
     return Math.max(0, TERMINAL_CAP - used);
   }
 
@@ -943,9 +946,33 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   /** The CLI line for Claude Code with these launch flags (the same resolver Play uses). */
   async function agentCommand(projectPath, launchFlags) {
+    // A host may resolve the CLI itself (tests do); Frame uses Play's resolver.
+    if (adapter.agentCommand) return adapter.agentCommand(projectPath, launchFlags);
     const check = await require('./aiToolManager').checkToolAvailable({ toolId: 'claude', projectPath, launchFlags });
     if (!check || !check.available) throw new Error('Claude Code is not installed or not on PATH on this machine.');
     return check.resolvedCommand;
+  }
+
+  /** What queueRules.add needs to know about a task or a spec, read from this machine's checkout. */
+  function sourceOf(projectPath, kind, ref) {
+    if (kind === 'task') {
+      let task = null;
+      try {
+        const data = require('./tasksManager').loadTasks(projectPath);
+        task = data && Array.isArray(data.tasks) ? data.tasks.find((t) => t && t.id === ref) : null;
+      } catch (_) { task = null; }
+      return task ? { kind: 'task', ref, title: task.title, status: task.status, source: task.source || null } : null;
+    }
+    if (kind === 'spec') {
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(String(ref || ''))) return null;
+      try {
+        const st = JSON.parse(fs.readFileSync(path.join(require('./frameStore').resolveSpecDir(projectPath, ref), 'status.json'), 'utf8'));
+        return { kind: 'spec', ref, title: st.title || ref, phase: st.phase || null, malformed: !st.title || !st.phase, flowMode: typeof st.flow_mode === 'string' ? st.flow_mode : null };
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
   }
 
   function registerQueueTools() {
@@ -1086,37 +1113,6 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       }
     });
 
-    // ─── delegation (chief-single-point-of-contact T11) ──────
-    //
-    // "Have someone do X" becomes a task with acceptance criteria, an item in
-    // this machine's queue, and — unless asked not to — a start through the
-    // same launch() as queue_start: its own worktree, terminal and agent, then
-    // the usual review flow. The Chief writes words; Frame does the mechanics
-    // (work-queue D10). It starts only work the user asked for (work-queue D7,
-    // extended by the user's decision of 2026-12-06).
-
-    /** What queueRules.add needs to know about a task or a spec, read from this machine's checkout. */
-    function sourceOf(projectPath, kind, ref) {
-      if (kind === 'task') {
-        let task = null;
-        try {
-          const data = require('./tasksManager').loadTasks(projectPath);
-          task = data && Array.isArray(data.tasks) ? data.tasks.find((t) => t && t.id === ref) : null;
-        } catch (_) { task = null; }
-        return task ? { kind: 'task', ref, title: task.title, status: task.status, source: task.source || null } : null;
-      }
-      if (kind === 'spec') {
-        if (!/^[a-z0-9][a-z0-9-]*$/.test(String(ref || ''))) return null;
-        try {
-          const st = JSON.parse(fs.readFileSync(path.join(require('./frameStore').resolveSpecDir(projectPath, ref), 'status.json'), 'utf8'));
-          return { kind: 'spec', ref, title: st.title || ref, phase: st.phase || null, malformed: !st.title || !st.phase };
-        } catch (_) {
-          return null;
-        }
-      }
-      return null;
-    }
-
     function addToQueue(projectPath, source) {
       const res = queueChange(projectPath, (cur) => qrules.add(cur, source, { id: `q_${crypto.randomBytes(4).toString('hex')}`, now: new Date().toISOString() }));
       return res.refused ? { refused: res.refused, reason: qrules.REFUSAL_TEXT[res.refused] || res.refused } : { item: res.item };
@@ -1142,8 +1138,107 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         return { outcome: 'added', item: itemView(res.item) };
       }
     });
+  }
 
-    /** Create, queue and (when there is room) start a delegated task. */
+  // ─── the Chief's own starts (chief-delegation-without-the-queue) ─────
+  //
+  // Work the user asks the Chief for runs outside the queue (issue #256): it
+  // gets its own Frame workspace, named after it (B1, B3) — its own sidebar
+  // row, branch and review/PR flow — a terminal under that row, and an agent
+  // prepared by the same code as a queue item (agentRunPrep): commits, never
+  // pushes, starts from the project's base branch, Frame's tooling and the
+  // permissions file never in its changes. The queue is never written; it is
+  // the user's list (work-queue D7). The Chief writes words; Frame does the
+  // mechanics (work-queue D10).
+
+  /** A new workspace's setup script in the agent's terminal, before the CLI (B7). `{ ok, reason? }`. */
+  async function runSetup(terminalId, script) {
+    const text = String(script || '').trim();
+    if (!text) return { ok: true };
+    await waitFor(() => !!adapter.pasteMode(terminalId), SHELL_READY_MAX_MS);
+    adapter.write(terminalId, `${text}\r`);
+    // It shows as running — or ends before a poll sees it — then the shell is back.
+    await waitFor(() => statusOf(terminalId).status !== rules.STATUS.READY, T.setupStartMs);
+    const back = await waitFor(() => {
+      const s = statusOf(terminalId);
+      return (s.status === rules.STATUS.READY && !s.agent) || s.status === rules.STATUS.ENDED;
+    }, T.setupMaxMs);
+    if (statusOf(terminalId).status === rules.STATUS.ENDED) return { ok: false, reason: 'The terminal closed during the workspace setup script.' };
+    if (!back) return { ok: false, reason: `The workspace setup script did not finish within ${Math.round(T.setupMaxMs / 60000)} minutes — see its terminal.` };
+    return { ok: true };
+  }
+
+  /**
+   * Start one piece of work in its own workspace, after any approval:
+   * `work` = { kind: 'task'|'spec', ref, title, flowMode?, place? } where
+   * `place` is a workspace the work already lives in ({ id, name, path,
+   * branch }); otherwise a new one is created, named after the work. A
+   * workspace that was created stays when a later step fails — the result
+   * names it, the user archives it.
+   */
+  async function startInWorkspace(chief, work) {
+    if (!adapter.createWorkspace || !adapter.prepareRun || !adapter.createTerminal) {
+      return { outcome: 'refused', reason: 'This machine cannot open workspaces or terminals for the Chief.' };
+    }
+    const { nameFromWork } = require('../shared/workspaceNames');
+    let ws = work.place || null;
+    let created = false;
+    let setupScript = null;
+    if (!ws) {
+      let made;
+      try {
+        made = await adapter.createWorkspace(chief.projectPath, {
+          nameHint: nameFromWork(work.kind === 'spec' ? work.ref : work.title),
+          task: work.kind === 'task' ? work.ref : null
+        });
+      } catch (e) {
+        made = { error: e.message };
+      }
+      if (!made || made.error || !made.workspace) return { outcome: 'failed', reason: `The workspace could not be created: ${(made && made.error) || 'unknown error'}` };
+      ws = made.workspace;
+      created = true;
+      setupScript = made.setupScript || null;
+    }
+    const where = { id: ws.id, name: ws.name, branch: ws.branch || null, ...(created ? { created: true } : {}) };
+    let prepared;
+    try {
+      prepared = await adapter.prepareRun(chief.projectPath, { kind: work.kind, ref: work.ref, flowMode: work.flowMode || null, cwd: ws.path, key: ws.id, created });
+    } catch (e) {
+      return { outcome: 'failed', workspace: where, reason: e.message };
+    }
+    let terminalId = null;
+    try {
+      const command = await agentCommand(chief.projectPath, prepared.launchFlags);
+      terminalId = await adapter.createTerminal({
+        projectPath: chief.projectPath,
+        workspaceId: ws.id,
+        cwd: ws.path,
+        name: `${work.kind === 'spec' ? 'Spec' : 'Task'} · ${String(work.title || work.ref).slice(0, 40)}`,
+        assignment: { kind: work.kind, label: `${work.kind}: ${work.kind === 'spec' ? work.ref : work.title}`, ref: work.ref }
+      });
+      if (!terminalId) throw new Error('No terminal could be opened.');
+      const setup = await runSetup(terminalId, setupScript);
+      if (!setup.ok) return { outcome: 'failed', terminal: terminalId, workspace: where, reason: setup.reason };
+      if (work.kind === 'task' && adapter.setTaskStatus) {
+        try { adapter.setTaskStatus(chief.projectPath, work.ref, 'in_progress'); } catch (_) { /* the agent closes it anyway */ }
+      }
+      // Frame answers "trust this folder?" only in the workspace it just made (C6).
+      const started = await startAgent(chief, terminalId, { command, prompt: prepared.prompt, trustedRoot: created ? chief.projectPath : null });
+      if (!started.ok && !started.waiting) return { outcome: 'failed', terminal: terminalId, workspace: where, reason: started.reason };
+      return {
+        outcome: started.ok ? 'started' : 'started-waiting',
+        terminal: terminalId,
+        workspace: where,
+        ...(prepared.command ? { command: prepared.command } : {}),
+        ...(started.reason ? { note: started.reason } : {})
+      };
+    } catch (e) {
+      return { outcome: 'failed', ...(terminalId ? { terminal: terminalId } : {}), workspace: where, reason: e.message };
+    }
+  }
+
+  function registerWorkTools() {
+    /** Write the task, then — unless asked not to — start it in its own workspace. */
     async function delegate(chief, { title, description, acceptanceCriteria, start }) {
       if (!adapter.createTask) return { outcome: 'refused', reason: 'This machine cannot create tasks for the Chief.' };
       let task = null;
@@ -1153,29 +1248,22 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         return { outcome: 'failed', reason: `The task could not be created: ${e.message}` };
       }
       if (!task || !task.id) return { outcome: 'failed', reason: 'The task could not be created.' };
-      const added = addToQueue(chief.projectPath, { kind: 'task', ref: task.id, title: task.title, status: task.status, source: null });
       const taskView = { id: task.id, title: task.title };
-      if (added.refused) return { outcome: 'failed', task: taskView, reason: `The task was created but not queued: ${added.reason}` };
-      const item = added.item;
-      if (!start) return { outcome: 'queued', task: taskView, item: itemView(item), reason: 'Queued, not started (start: false).' };
-      const q = queueOf(chief.projectPath);
-      if (qrules.activeCount(q.items) >= q.parallel || freeSlots(chief) <= 0) {
-        return { outcome: 'queued', task: taskView, item: itemView(item), reason: 'The parallel limit or the terminal slots are used up; it starts with the queue when a slot frees up.' };
-      }
-      const res = await launch(chief, item);
-      return { ...res, task: taskView, item: itemView(qrules.find(queueOf(chief.projectPath), item.id) || item) };
+      if (!start) return { outcome: 'created', task: taskView, reason: 'Written as a task, not started (start: false).' };
+      const res = await startInWorkspace(chief, { kind: 'task', ref: task.id, title: task.title });
+      return { ...res, task: taskView };
     }
 
     register('task_delegate', {
       approval: true,
-      description: 'Have work done that the user asked for: Frame writes it as a task (title, description, acceptance criteria), adds it to this machine\'s queue and starts it in its own worktree and terminal, like queue_start. In user-guided mode the user approves first. Use start: false to only queue it. Follow a started item with terminal_wait / terminal_read and record its end with queue_update.',
+      description: 'Have work done that the user asked for: Frame writes it as a task (title, description, acceptance criteria), opens a new workspace named after it and starts Claude Code there in its own terminal. The queue is not touched. In user-guided mode the user approves first. start: false only writes the task. Follow it with terminal_wait / terminal_read.',
       inputSchema: {
         type: 'object',
         properties: {
           title: { type: 'string', description: 'Short, action-oriented title' },
           description: { type: 'string', description: 'What to do and where, for the agent that will do it' },
           acceptanceCriteria: { type: 'string', description: 'When it is done: concrete, checkable points' },
-          start: { type: 'boolean', description: 'Start it now (default true); false only queues it' },
+          start: { type: 'boolean', description: 'Start it now (default true); false only writes the task' },
           wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it still starts if approved later` }
         },
         required: ['title', 'description', 'acceptanceCriteria'],
@@ -1186,26 +1274,90 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const work = { title: text(args.title, 120), description: text(args.description, 4000), acceptanceCriteria: text(args.acceptanceCriteria, 2000), start: args.start !== false };
         if (!work.title || !work.description || !work.acceptanceCriteria) return { outcome: 'refused', reason: 'A delegated task needs a title, a description and acceptance criteria.' };
         if (!work.start || !ctx.needsApproval('task_delegate')) return delegate(chief, work);
+        const { nameFromWork } = require('../shared/workspaceNames');
+        const workspace = nameFromWork(work.title) || null;
         const { decided } = ctx.requestApproval({
           action: 'task_delegate',
           target: null,
-          summary: `Delegate task "${work.title}" — new worktree and terminal`,
-          payload: { title: work.title, description: work.description, acceptanceCriteria: work.acceptanceCriteria }
+          summary: rules.workSummary({ action: 'task_delegate', title: work.title, workspace: { name: workspace } }),
+          payload: { title: work.title, description: work.description, acceptanceCriteria: work.acceptanceCriteria, workspace }
         });
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
         const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
           decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') delegate(chief, work).catch(() => {}); });
-          return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It is created and started on approval; check queue_list later. Do not delegate it again.' };
+          return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It is written and started on approval; check terminals_list later. Do not delegate it again.' };
         }
         if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this task.' };
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         return delegate(chief, work);
       }
     });
+
+    /**
+     * The workspace a spec already lives in (B4), else null — or `queued`
+     * when a running queue item holds it, which only the queue may start.
+     */
+    function specPlace(projectPath, slug) {
+      try {
+        const place = adapter.specWorkspace ? adapter.specWorkspace(projectPath, slug) : null;
+        return place || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    register('work_start', {
+      approval: true,
+      description: 'Start an existing task (by id) or spec (by slug) the user asked to run, outside the queue: in a new workspace named after it, or in the workspace the spec already lives in, with its own terminal and Claude Code. A spec runs its next phase (step-by-step) or to the end (full-auto); the default is the spec\'s recorded flow mode, else step-by-step. In user-guided mode the user approves first. Follow it with terminal_wait / terminal_read.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['task', 'spec'] },
+          ref: { type: 'string', description: 'The task id or the spec slug' },
+          flowMode: { type: 'string', enum: ['step-by-step', 'full-auto'], description: 'Spec only: next phase, or the whole spec' },
+          wait: { type: 'integer', minimum: 0, maximum: MAX_WAIT_S, description: `Seconds to wait for the user's approval before returning pending_approval (default ${DEFAULT_SEND_WAIT_S}); it still starts if approved later` }
+        },
+        required: ['kind', 'ref'],
+        additionalProperties: false
+      },
+      async run(chief, args, ctx) {
+        const source = sourceOf(chief.projectPath, args.kind, args.ref);
+        if (!source) return { outcome: 'refused', reason: `No ${args.kind === 'spec' ? 'spec' : 'task'} "${args.ref}" in this project on this machine.` };
+        if (source.kind === 'task' && source.status === 'completed') return { outcome: 'refused', reason: 'That task is already completed — the user reopens it first.' };
+        if (source.kind === 'spec' && source.malformed) return { outcome: 'refused', reason: 'That spec\'s status.json needs attention first.' };
+        const flowMode = source.kind === 'spec'
+          ? (['step-by-step', 'full-auto'].includes(args.flowMode) ? args.flowMode : (source.flowMode === 'full-auto' ? 'full-auto' : 'step-by-step'))
+          : null;
+        const place = source.kind === 'spec' ? specPlace(chief.projectPath, source.ref) : null;
+        if (place && place.queue) return { outcome: 'refused', reason: 'A queue item runs that spec in its own worktree; start it from the queue.' };
+        if (place && freeSlots(chief, place.id) <= 0) return { outcome: 'refused', reason: `No free terminal slot in workspace ${place.name} (the limit is ${TERMINAL_CAP}).` };
+        if (pending(chief.chiefId).some((r) => r.action === 'work_start' && r.target === `${source.kind}:${source.ref}`)) return { outcome: 'refused', reason: 'Its start is already waiting for the user\'s approval.' };
+        const work = { kind: source.kind, ref: source.ref, title: source.title, flowMode, place };
+        if (!ctx.needsApproval('work_start')) return startInWorkspace(chief, work);
+        const { nameFromWork } = require('../shared/workspaceNames');
+        const workspace = place ? place.name : (nameFromWork(source.kind === 'spec' ? source.ref : source.title) || null);
+        const { decided } = ctx.requestApproval({
+          action: 'work_start',
+          target: `${source.kind}:${source.ref}`,
+          summary: rules.workSummary({ action: 'work_start', kind: source.kind, title: source.title, ref: source.ref, flowMode, workspace: { name: workspace, existing: !!place } }),
+          payload: { kind: source.kind, ref: source.ref, title: source.title, flowMode, workspace, existing: !!place }
+        });
+        const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
+        const rec = await Promise.race([decided, expire(waitS * 1000)]);
+        if (!rec) {
+          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') startInWorkspace(chief, work).catch(() => {}); });
+          return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It starts on approval; check terminals_list later. Do not start it again.' };
+        }
+        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected starting it.' };
+        if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
+        return startInWorkspace(chief, work);
+      }
+    });
   }
 
   if (adapter.queue) registerQueueTools();
+  registerWorkTools();
 
   // What the Chief's Start queue button types into the Chief's own session
   // (work-queue T12). The user pressed it, so this is the user's instruction.

@@ -26,6 +26,15 @@ function withTeal() {
   return r.records;
 }
 
+test('add keeps the task a Chief-opened workspace was made for, and only then (chief-delegation-without-the-queue T02)', () => {
+  const r = reg.add([], { ...teal(), task: 'task-42' });
+  assert.equal(r.ok, true);
+  assert.equal(r.record.task, 'task-42');
+  assert.equal(reg.toStored(r.records)[0].task, 'task-42');
+  assert.equal('task' in reg.add([], teal()).record, false);
+  assert.equal('task' in reg.add([], { ...teal(), task: '' }).record, false);
+});
+
 test('add builds a local, unarchived record', () => {
   const r = reg.add([], teal());
   assert.equal(r.ok, true);

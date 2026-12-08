@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-07",
+  "lastUpdated": "2026-12-08",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -609,6 +609,170 @@
           "setProject": "8a8c640344f48972",
           "signature": "e0ebba2dc541145c",
           "watchRecord": "fbf342cfda9bd65c"
+        }
+      }
+    },
+    "main/agentRunPrep": {
+      "file": "src/main/agentRunPrep.js",
+      "description": "agentRunPrep — gets a checkout ready for one agent run",
+      "exports": [
+        "prepareIn",
+        "copySpecIn",
+        "moveSettingsOut",
+        "runtimeDir",
+        "findTask",
+        "AI_TOOL",
+        "AGENTS_DIR"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "shared/queueRules",
+        "renderer/tasks/runPrompt",
+        "frameStore",
+        "workspaceTooling",
+        "gitBranchesManager",
+        "child_process",
+        "shared/frameConstants",
+        "tasksManager",
+        "specManager"
+      ],
+      "functions": {
+        "specDirIn": {
+          "line": 37,
+          "params": [
+            "root",
+            "slug"
+          ]
+        },
+        "readStatusAt": {
+          "line": 41,
+          "params": [
+            "root",
+            "slug"
+          ]
+        },
+        "copySpecIn": {
+          "line": 50,
+          "params": [
+            "checkout",
+            "worktree",
+            "slug"
+          ],
+          "purpose": "Copies main's spec folder into the checkout when it has none (work-queue D15)."
+        },
+        "provisionHidden": {
+          "line": 64,
+          "params": [
+            "checkout",
+            "worktreePath"
+          ],
+          "purpose": "Frame's tooling into a checkout, with any tracked copies hidden from its"
+        },
+        "moveSettingsOut": {
+          "line": 77,
+          "params": [
+            "checkout",
+            "worktreePath",
+            "key",
+            "launchFlags",
+            "dir"
+          ],
+          "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
+        },
+        "runtimeDir": {
+          "line": 96,
+          "params": [
+            "checkout",
+            "name"
+          ],
+          "purpose": "`<checkout>/.frame/runtime/<name>` — where moved permissions files live."
+        },
+        "tasksPathOf": {
+          "line": 100,
+          "params": [
+            "checkout"
+          ]
+        },
+        "findTask": {
+          "line": 106,
+          "params": [
+            "checkout",
+            "taskId"
+          ]
+        },
+        "provisionFor": {
+          "line": 112,
+          "params": [
+            "checkout",
+            "cwd",
+            "hideTooling"
+          ]
+        },
+        "settledFlags": {
+          "line": 117,
+          "params": [
+            "checkout",
+            "cwd",
+            "key",
+            "flags",
+            "settingsDir"
+          ]
+        },
+        "prepareSpecIn": {
+          "line": 121,
+          "params": [
+            "checkout",
+            "{ ref",
+            "flowMode",
+            "cwd",
+            "key",
+            "hideTooling",
+            "copySpec",
+            "settingsDir }"
+          ]
+        },
+        "prepareTaskIn": {
+          "line": 139,
+          "params": [
+            "checkout",
+            "{ ref",
+            "cwd",
+            "key",
+            "hideTooling",
+            "confirm",
+            "settingsDir }"
+          ]
+        },
+        "prepareIn": {
+          "line": 154,
+          "params": [
+            "checkout",
+            "{ kind",
+            "ref",
+            "flowMode = null",
+            "cwd",
+            "key = null",
+            "hideTooling = false",
+            "copySpec = false",
+            "confirm = 'ask'",
+            "settingsDir = null } = {}"
+          ],
+          "purpose": "Everything one agent run needs in `cwd` before the agent starts. Throws"
+        }
+      },
+      "sizeBytes": 7878,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "482bb10c64c5f9ba",
+        "purposes": {
+          "copySpecIn": "714144094d2e53be",
+          "moveSettingsOut": "a501e365efb5307c",
+          "prepareIn": "807d616e3424fb4f",
+          "provisionHidden": "b5474976097dba67",
+          "runtimeDir": "2926e181a43b8269"
         }
       }
     },
@@ -8138,28 +8302,29 @@
         "shared/promptAnswer",
         "shared/queueRules",
         "aiToolManager",
+        "tasksManager",
+        "frameStore",
         "gitBranchesManager",
         "queueRunner",
-        "tasksManager",
-        "frameStore"
+        "shared/workspaceNames"
       ],
       "functions": {
         "shellQuote": {
-          "line": 75,
+          "line": 77,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 80,
+          "line": 82,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 106,
+          "line": 108,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8167,7 +8332,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 120,
+          "line": 122,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8176,7 +8341,7 @@
           ]
         }
       },
-      "sizeBytes": 71371,
+      "sizeBytes": 80881,
       "extraction": {
         "status": "parsed"
       },
@@ -8212,16 +8377,20 @@
         "logger",
         "shared/serverRouting",
         "orchestrationManager",
+        "gitBranchesManager",
+        "workspaceManager",
+        "agentRunPrep",
+        "specManager",
         "queueManager",
         "tasksManager",
-        "serverConnection",
-        "workspaceManager"
+        "serverConnection"
       ],
       "functions": {
         "openTerminal": {
           "line": 42,
           "params": [
             "{ projectPath",
+            "workspaceId = 'main'",
             "cwd",
             "name = null",
             "assignment = null } = {}"
@@ -8262,18 +8431,49 @@
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
+        "createWorkspace": {
+          "line": 114,
+          "params": [
+            "projectPath",
+            "{ nameHint = null",
+            "base = null",
+            "task = null } = {}"
+          ],
+          "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
+        },
+        "prepareRun": {
+          "line": 127,
+          "params": [
+            "projectPath",
+            "{ kind",
+            "ref",
+            "flowMode = null",
+            "cwd",
+            "key = null",
+            "created = false } = {}"
+          ],
+          "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
+        },
+        "specWorkspace": {
+          "line": 142,
+          "params": [
+            "projectPath",
+            "slug"
+          ],
+          "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
+        },
         "server": {
-          "line": 130
+          "line": 180
         },
         "serverRoute": {
-          "line": 135,
+          "line": 185,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 144,
+          "line": 194,
           "params": [
             "rec",
             "key"
@@ -8281,37 +8481,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 148,
+          "line": 198,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 161,
+          "line": 211,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 179,
+          "line": 229,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 200,
+          "line": 250,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 204,
+          "line": 254,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 310,
+          "line": 360,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8321,7 +8521,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 320
+          "line": 370
         }
       },
       "ipc": {
@@ -8343,20 +8543,23 @@
           "channel"
         ]
       },
-      "sizeBytes": 15475,
+      "sizeBytes": 18110,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "ed6873c56c723fb3",
         "purposes": {
+          "createWorkspace": "33555e079beb51d2",
           "decideOnServer": "95fb498338b936a5",
           "getHost": "342291fb849308f9",
           "openTerminal": "cc4b0e760102b4b6",
           "orchestrationIds": "09cf2bc3a3a897fc",
+          "prepareRun": "fc99eb4b17edb677",
           "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
+          "specWorkspace": "96122fbd3276c28c",
           "toDesktopRecord": "b0106d43a6535737",
           "transcriptFor": "5526c60a58c5e60f"
         }
@@ -9965,14 +10168,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 864,
+          "line": 869,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 894,
+          "line": 899,
           "params": [
             "ipcMain"
           ]
@@ -9995,7 +10198,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 42682,
+      "sizeBytes": 43062,
       "extraction": {
         "status": "parsed"
       },
@@ -10386,101 +10589,49 @@
         "fs",
         "path",
         "shared/queueRules",
-        "renderer/tasks/runPrompt",
-        "frameStore",
+        "agentRunPrep",
         "specManager",
-        "workspaceTooling",
         "gitBranchesManager",
-        "child_process",
-        "shared/frameConstants",
-        "tasksManager",
         "queueStore"
       ],
       "functions": {
-        "specDirIn": {
-          "line": 33,
-          "params": [
-            "root",
-            "slug"
-          ]
-        },
-        "readStatusAt": {
-          "line": 37,
-          "params": [
-            "root",
-            "slug"
-          ]
-        },
         "workspaceRootOf": {
-          "line": 46,
+          "line": 38,
           "params": [
             "checkout",
             "slug"
           ],
           "purpose": "The checkout a spec already lives in when that is a Frame workspace, else null (D18)."
         },
-        "copySpecIn": {
-          "line": 58,
+        "settingsDirOf": {
+          "line": 50,
           "params": [
-            "checkout",
-            "worktree",
-            "slug"
+            "checkout"
           ],
-          "purpose": "Copies main's spec folder into the worktree when the worktree has none (D15)."
-        },
-        "provisionQueueWorktree": {
-          "line": 72,
-          "params": [
-            "checkout",
-            "worktreePath"
-          ],
-          "purpose": "Frame's tooling into a queue worktree, with any tracked copies hidden from"
-        },
-        "moveSettingsOut": {
-          "line": 85,
-          "params": [
-            "checkout",
-            "worktreePath",
-            "key",
-            "launchFlags"
-          ],
-          "purpose": "The agent's permissions file (`--settings <file>`) lives outside its"
+          "purpose": "Where a queue worktree's permissions file goes (agentRunPrep.moveSettingsOut)."
         },
         "keyOf": {
-          "line": 104,
+          "line": 54,
           "params": [
             "worktreePath"
           ]
         },
         "worktreeFor": {
-          "line": 108,
+          "line": 58,
           "params": [
             "checkout",
             "item"
           ]
         },
-        "tasksPathOf": {
-          "line": 126,
-          "params": [
-            "checkout"
-          ]
-        },
-        "findTask": {
-          "line": 132,
-          "params": [
-            "checkout",
-            "taskId"
-          ]
-        },
         "prepareSpec": {
-          "line": 138,
+          "line": 76,
           "params": [
             "checkout",
             "item"
           ]
         },
         "prepareTask": {
-          "line": 165,
+          "line": 99,
           "params": [
             "checkout",
             "item",
@@ -10488,7 +10639,7 @@
           ]
         },
         "prepare": {
-          "line": 180,
+          "line": 119,
           "params": [
             "checkout",
             "item"
@@ -10496,7 +10647,7 @@
           "purpose": "Everything a queue item needs before its agent starts. Throws with a"
         },
         "cleanup": {
-          "line": 193,
+          "line": 132,
           "params": [
             "checkout",
             "item",
@@ -10506,7 +10657,7 @@
           "purpose": "Clean up a queue item's worktree and branch (queue-review-and-pr D8)."
         }
       },
-      "sizeBytes": 10379,
+      "sizeBytes": 6692,
       "extraction": {
         "status": "parsed"
       },
@@ -10514,10 +10665,8 @@
         "description": "bf735bfa00aba11e",
         "purposes": {
           "cleanup": "b41260a8dab7ce2e",
-          "copySpecIn": "af0959e48bf25819",
-          "moveSettingsOut": "a501e365efb5307c",
           "prepare": "d59fcd1d5c3c70a7",
-          "provisionQueueWorktree": "450a87e552bcecef",
+          "settingsDirOf": "f7aacda042f85a7b",
           "workspaceRootOf": "1c903bb90d2bf557"
         }
       }
@@ -13560,16 +13709,16 @@
             "id"
           ]
         },
-        "queueTask": {
-          "line": 326,
+        "taskOf": {
+          "line": 330,
           "params": [
             "projectPath",
             "ws"
           ],
-          "purpose": "A queued task's title and description, for its PR text (queue-review-and-pr D10)."
+          "purpose": "The task a target was made for, for its PR text (queue-review-and-pr D10):"
         },
         "baseOf": {
-          "line": 341,
+          "line": 349,
           "params": [
             "projectPath",
             "ws"
@@ -13577,26 +13726,26 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 346,
+          "line": 354,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 358,
+          "line": 366,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 367,
+          "line": 375,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "heldSpec": {
-          "line": 392,
+          "line": 400,
           "params": [
             "projectPath",
             "id"
@@ -13604,7 +13753,7 @@
           "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
         },
         "prDraft": {
-          "line": 406,
+          "line": 414,
           "params": [
             "projectPath",
             "id"
@@ -13612,7 +13761,7 @@
           "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
         },
         "prCreate": {
-          "line": 417,
+          "line": 425,
           "params": [
             "projectPath",
             "id",
@@ -13623,7 +13772,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 445,
+          "line": 453,
           "params": [
             "projectPath",
             "id"
@@ -13631,14 +13780,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 498,
+          "line": 506,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 535,
+          "line": 543,
           "params": [
             "projectPath",
             "id"
@@ -13646,7 +13795,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 553,
+          "line": 561,
           "params": [
             "ipcMain"
           ]
@@ -13666,7 +13815,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26360,
+      "sizeBytes": 26719,
       "extraction": {
         "status": "parsed"
       },
@@ -13682,7 +13831,6 @@
           "onServer": "112f910dff741420",
           "prCreate": "33db61ed0da6f9aa",
           "prDraft": "62d68c7cdebe2e3d",
-          "queueTask": "a217a9daf95c6ee3",
           "refresh": "0316824b93954fd9",
           "refreshServer": "504dc0adafe375f8",
           "rowState": "114f885ae19483b9",
@@ -13690,6 +13838,7 @@
           "setQueueTargetsProvider": "c5f2b8ff1c9cbcb6",
           "setWatched": "1b0ebe93abb317e0",
           "settled": "924103a09437413a",
+          "taskOf": "21501d7bee13fe19",
           "watched": "d802027afc129d5a"
         }
       }
@@ -13709,6 +13858,7 @@
         "status",
         "baseForBranch",
         "create",
+        "createQueued",
         "archive",
         "archiveQueued",
         "restore",
@@ -13736,7 +13886,8 @@
         "frameProject",
         "serverConnection",
         "shared/serverRouting",
-        "serverInstaller"
+        "serverInstaller",
+        "agentRunPrep"
       ],
       "functions": {
         "init": {
@@ -14014,19 +14165,21 @@
             "branch",
             "location = 'local'",
             "serverKey = null",
-            "copyFiles = null } = {}"
+            "copyFiles = null",
+            "nameHint = null",
+            "task = null } = {}"
           ],
           "purpose": "Create a workspace."
         },
         "refExists": {
-          "line": 638,
+          "line": 650,
           "params": [
             "ref",
             "projectPath"
           ]
         },
         "archive": {
-          "line": 654,
+          "line": 666,
           "params": [
             "projectPath",
             "id",
@@ -14037,7 +14190,7 @@
           "purpose": "Archive. With uncommitted changes and no `action`, nothing happens and"
         },
         "restore": {
-          "line": 709,
+          "line": 727,
           "params": [
             "projectPath",
             "id"
@@ -14045,7 +14198,7 @@
           "purpose": "Restore: recreate the worktree from the branch, copy files again; refused when the branch is open elsewhere."
         },
         "rename": {
-          "line": 737,
+          "line": 755,
           "params": [
             "projectPath",
             "id",
@@ -14055,7 +14208,7 @@
           "purpose": "Rename the short name (label only; the folder stays) and/or the branch (`git branch -m`)."
         },
         "removeRecord": {
-          "line": 771,
+          "line": 789,
           "params": [
             "projectPath",
             "id"
@@ -14063,21 +14216,29 @@
           "purpose": "Forget a record whose worktree is gone (missing) or that is archived."
         },
         "setupIPC": {
-          "line": 787,
+          "line": 805,
           "params": [
             "ipcMain"
           ]
         },
         "provision": {
-          "line": 816,
+          "line": 834,
           "params": [
             "projectPath",
             "id"
           ],
           "purpose": "Refresh Frame's gitignored tooling in a workspace (on selection): copied"
         },
+        "createQueued": {
+          "line": 853,
+          "params": [
+            "projectPath",
+            "opts"
+          ],
+          "purpose": "`create` behind the per-project queue, for callers outside IPC (a Chief start)."
+        },
         "archiveQueued": {
-          "line": 835,
+          "line": 858,
           "params": [
             "projectPath",
             "id",
@@ -14104,7 +14265,7 @@
           "WORKSPACES_UPDATED"
         ]
       },
-      "sizeBytes": 38701,
+      "sizeBytes": 39863,
       "extraction": {
         "status": "parsed"
       },
@@ -14117,6 +14278,7 @@
           "copyIgnoredFiles": "7e0ac6d8b34d7685",
           "create": "49e97b4073070fcc",
           "createOnServer": "c675cb13d29d835b",
+          "createQueued": "e7416f5d6052705c",
           "currentEntries": "464e03e765b8274f",
           "ensureOnServer": "b446fbaac655e88b",
           "findOnServer": "4f465b9a955eaefe",
@@ -15409,37 +15571,37 @@
           "params": [
             "rec"
           ],
-          "purpose": "One line on what a non-message action will do (a queue start: its worktree and terminal)."
+          "purpose": "One line on what a non-message action will do (a start: where it runs, its terminal)."
         },
         "renderCards": {
-          "line": 390,
+          "line": 398,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 450,
+          "line": 458,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 468
+          "line": 476
         },
         "rememberLocation": {
-          "line": 472,
+          "line": 480,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 481,
+          "line": 489,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 486,
+          "line": 494,
           "params": [
             "projectPath",
             "key"
@@ -15447,52 +15609,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 492,
+          "line": 500,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 501,
+          "line": 509,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 511,
+          "line": 519,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 516
+          "line": 524
         },
         "pendingCount": {
-          "line": 523,
+          "line": 531,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 530,
+          "line": 538,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 545,
+          "line": 553,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 604,
+          "line": 612,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 614,
+          "line": 622,
           "params": [
             "projectPath",
             "key"
@@ -15500,13 +15662,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 629,
+          "line": 637,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 640,
+          "line": 648,
           "params": [
             "multiTerminalUI"
           ]
@@ -15531,14 +15693,14 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 33173,
+      "sizeBytes": 33846,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "80776c3e6c2c0c4a",
         "purposes": {
-          "approvalDetail": "d10ce49a565c12ba",
+          "approvalDetail": "3d80055e451b4a60",
           "approvalTitle": "49608c30ed486d7d",
           "chiefAt": "19f8592afe9b1016",
           "ensureServers": "4e00771dbb6926c0",
@@ -29887,7 +30049,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 48455,
+      "sizeBytes": 48750,
       "extraction": {
         "status": "parsed"
       },
@@ -36357,7 +36519,11 @@
         "terminals",
         "main/logger",
         "main/queueStore",
-        "main/tasksManager"
+        "main/tasksManager",
+        "main/gitBranchesManager",
+        "main/workspaceManager",
+        "main/specManager",
+        "main/agentRunPrep"
       ],
       "functions": {
         "claudeConfigDir": {
@@ -36372,7 +36538,7 @@
           ]
         }
       },
-      "sizeBytes": 6557,
+      "sizeBytes": 8200,
       "extraction": {
         "status": "parsed"
       },
@@ -36705,7 +36871,7 @@
           "purpose": "An id of another boot names no terminal here."
         }
       },
-      "sizeBytes": 8597,
+      "sizeBytes": 8961,
       "extraction": {
         "status": "parsed"
       },
@@ -37954,6 +38120,7 @@
         "EVENTS",
         "statusEvents",
         "formatNote",
+        "workSummary",
         "deliveryGate",
         "enqueue",
         "head",
@@ -38128,8 +38295,20 @@
           ],
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
+        "workSummary": {
+          "line": 390,
+          "params": [
+            "{ action",
+            "kind = 'task'",
+            "title = ''",
+            "ref = ''",
+            "flowMode = null",
+            "workspace = {} } = {}"
+          ],
+          "purpose": "What a Chief start says to the user (chief-delegation-without-the-queue):"
+        },
         "deliveryGate": {
-          "line": 381,
+          "line": 407,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -38139,7 +38318,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 390,
+          "line": 416,
           "params": [
             "queues",
             "targetId",
@@ -38148,21 +38327,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 396,
+          "line": 422,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 401,
+          "line": 427,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 409,
+          "line": 435,
           "params": [
             "queues",
             "targetId"
@@ -38170,7 +38349,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 20208,
+      "sizeBytes": 21680,
       "extraction": {
         "status": "parsed"
       },
@@ -38192,7 +38371,8 @@
           "pruneApprovals": "fa36f60946a0f3b9",
           "scopeFilter": "90ffd7db3c5e12a9",
           "sendRefusal": "b482c90ef73af73e",
-          "statusEvents": "091242f9db1ce4c2"
+          "statusEvents": "091242f9db1ce4c2",
+          "workSummary": "5ae2e8586eb00eca"
         }
       }
     },
@@ -40159,7 +40339,8 @@
         "COLORS",
         "nextName",
         "toSlug",
-        "uniquify"
+        "uniquify",
+        "nameFromWork"
       ],
       "depends": [],
       "functions": {
@@ -40191,15 +40372,23 @@
             "taken"
           ],
           "purpose": "Make `wanted` unique against `taken` by suffixing `-2`, `-3`, … Used when a"
+        },
+        "nameFromWork": {
+          "line": 88,
+          "params": [
+            "title"
+          ],
+          "purpose": "A workspace name from the work it holds (chief-delegation-without-the-queue"
         }
       },
-      "sizeBytes": 2981,
+      "sizeBytes": 3917,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "50f582d908db3f6a",
         "purposes": {
+          "nameFromWork": "5e1c9f088d18828e",
           "nextName": "1314f5d06271034a",
           "toSlug": "fb441bbe3e182840",
           "uniquify": "f9c918566e6bd1f2"
@@ -40314,12 +40503,13 @@
             "branch",
             "base",
             "path",
-            "now }"
+            "now",
+            "task = null }"
           ],
           "purpose": "Build a new record. `now` is an ISO string supplied by the caller so the"
         },
         "add": {
-          "line": 113,
+          "line": 117,
           "params": [
             "records",
             "fields"
@@ -40327,7 +40517,7 @@
           "purpose": "Add a workspace. Refused when the branch or name is taken, or fields are missing."
         },
         "replace": {
-          "line": 126,
+          "line": 130,
           "params": [
             "records",
             "id",
@@ -40335,7 +40525,7 @@
           ]
         },
         "archive": {
-          "line": 140,
+          "line": 144,
           "params": [
             "records",
             "id",
@@ -40344,7 +40534,7 @@
           "purpose": "Archive a workspace: it keeps its branch but stops holding it."
         },
         "restore": {
-          "line": 148,
+          "line": 152,
           "params": [
             "records",
             "id"
@@ -40352,7 +40542,7 @@
           "purpose": "Restore an archived workspace. Refused when its branch is now open elsewhere (C3)."
         },
         "rename": {
-          "line": 161,
+          "line": 165,
           "params": [
             "records",
             "id",
@@ -40362,7 +40552,7 @@
           "purpose": "Rename a workspace's short name and/or branch. The folder path is not"
         },
         "remove": {
-          "line": 183,
+          "line": 187,
           "params": [
             "records",
             "id"
@@ -40370,7 +40560,7 @@
           "purpose": "Drop a record entirely (the \"Remove record\" action for a missing workspace)."
         },
         "reconcile": {
-          "line": 195,
+          "line": 199,
           "params": [
             "records",
             "rows",
@@ -40379,21 +40569,21 @@
           "purpose": "Mark active records whose worktree no longer appears in `git worktree list`"
         },
         "normalizeSettings": {
-          "line": 217,
+          "line": 221,
           "params": [
             "raw"
           ],
           "purpose": "Read `settings.workspaces` defensively: a missing or hand-mangled value"
         },
         "toStored": {
-          "line": 232,
+          "line": 236,
           "params": [
             "records"
           ],
           "purpose": "Strip transient fields before persisting."
         }
       },
-      "sizeBytes": 9593,
+      "sizeBytes": 9839,
       "extraction": {
         "status": "parsed"
       },
@@ -41152,7 +41342,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3442,
+      "sizeBytes": 3614,
       "extraction": {
         "status": "parsed"
       },
@@ -44372,18 +44562,18 @@
         "path",
         "src/main/leadHost",
         "fixtures/claudePrompts",
-        "src/main/tasksManager",
-        "src/main/queueStore"
+        "src/main/queueStore",
+        "src/main/tasksManager"
       ],
       "functions": {
         "tmpDir": {
-          "line": 26,
+          "line": 28,
           "params": [
             "tag"
           ]
         },
         "setup": {
-          "line": 34,
+          "line": 36,
           "params": [
             "{ terms",
             "mode = 'user-guided'",
@@ -44393,15 +44583,28 @@
           "purpose": "A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }"
         },
         "onPrompt": {
-          "line": 152,
+          "line": 154,
           "params": [
             "screen",
             "kind"
           ],
           "purpose": "A terminal on a captured prompt that leaves it once Enter arrives."
+        },
+        "workRig": {
+          "line": 243,
+          "params": [
+            "{ terms",
+            "queue = true",
+            "setupScript = null",
+            "prepareError = null",
+            "tasks = []",
+            "specs = {}",
+            "specWorkspace = null } = {}"
+          ],
+          "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 13890,
+      "sizeBytes": 24981,
       "extraction": {
         "status": "parsed"
       },
@@ -44409,7 +44612,8 @@
         "description": "5af29da2809643b9",
         "purposes": {
           "onPrompt": "7677eede43e618dc",
-          "setup": "592ffefbf062dd0f"
+          "setup": "592ffefbf062dd0f",
+          "workRig": "e6e3ec60c3de3dc9"
         }
       }
     },
@@ -44451,7 +44655,7 @@
           "purpose": "Run lead-mcp.js, send `requests`, collect one response per request id."
         }
       },
-      "sizeBytes": 7306,
+      "sizeBytes": 7437,
       "extraction": {
         "status": "parsed"
       },
@@ -44493,7 +44697,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 17807,
+      "sizeBytes": 19322,
       "extraction": {
         "status": "parsed"
       },
@@ -47784,7 +47988,7 @@
         "src/shared/workspaceNames"
       ],
       "functions": {},
-      "sizeBytes": 1935,
+      "sizeBytes": 2947,
       "extraction": {
         "status": "parsed"
       },
@@ -47809,7 +48013,7 @@
           "line": 23
         }
       },
-      "sizeBytes": 8130,
+      "sizeBytes": 8590,
       "extraction": {
         "status": "parsed"
       },
@@ -49381,6 +49585,18 @@
         "description": "Activity events — pure policy module."
       }
     ],
+    "agent": [
+      {
+        "module": "main/agentRunPrep",
+        "file": "src/main/agentRunPrep.js",
+        "description": "agentRunPrep — gets a checkout ready for one agent run"
+      },
+      {
+        "module": "renderer/home/agentRows",
+        "file": "src/renderer/home/agentRows.js",
+        "description": "Which terminals Home lists, and in what order."
+      }
+    ],
     "ai-tool": [
       {
         "module": "main/aiToolManager",
@@ -50511,6 +50727,18 @@
         "description": "queueRules — the rules behind the work queue (work-queue spec, T01)."
       }
     ],
+    "run": [
+      {
+        "module": "main/agentRunPrep",
+        "file": "src/main/agentRunPrep.js",
+        "description": "agentRunPrep — gets a checkout ready for one agent run"
+      },
+      {
+        "module": "renderer/tasks/runPrompt",
+        "file": "src/renderer/tasks/runPrompt.js",
+        "description": "Task run prompt — what Play hands the agent, and whether the task is"
+      }
+    ],
     "section": [
       {
         "module": "renderer/github/sectionState",
@@ -51114,7 +51342,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 514,
+        "parsed": 515,
         "unsupported": 104,
         "partial": 0
       }
@@ -51161,9 +51389,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 715,
+      "visitedEntries": 716,
       "traversedDirectories": 89,
-      "eligibleFiles": 618,
+      "eligibleFiles": 619,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51180,7 +51408,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 618,
+      "indexedFiles": 619,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51188,6 +51416,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6e57960e092af15eaefc79a5cbb83def488663ce04e2d3506553537fdc315e88"
+    "revision": "008991faf496403191a5e27821fa728d8707c9349680316c97bd9fda611e266c"
   }
 }
