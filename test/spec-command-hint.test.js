@@ -173,6 +173,17 @@ test('a terminal-typed spec.new hands over the Resume Full Auto hand-off, never 
   assert.doesNotMatch(ctx, /Frame starts the full-auto run/);
 });
 
+test('a terminal-typed spec.new says Frame will ask to start the run, with both fallbacks (full-auto-start-for-outside-written-specs)', () => {
+  const root = mkProject();
+  const ctx = ctxOf(ask(root, '/spec.new terminal colours'));
+  const handoff = ctx.split('\n---\n')[2];
+  assert.ok(handoff, 'the hand-off is the text between the second pair of lines');
+  assert.match(handoff, /Frame will ask to start the run/);
+  assert.match(handoff, /\*\*Start\*\* and \*\*Not now\*\*/);
+  assert.match(handoff, /\*\*Resume Full Auto…\*\*/, 'fallback: the spec page');
+  assert.match(handoff, /node \.frame\/bin\/implement-launch\.js <slug> --full-auto/, 'fallback: Frame not open');
+});
+
 // ─── the drift guard ──────────────────────────────────────
 
 test('the staged prompt is byte-identical to the one the button builds', () => {

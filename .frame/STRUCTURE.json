@@ -36074,7 +36074,7 @@
           "purpose": "Phrase values for one CLI, falling back to Claude Code's."
         }
       },
-      "sizeBytes": 12209,
+      "sizeBytes": 12471,
       "extraction": {
         "status": "parsed"
       },
@@ -46938,7 +46938,7 @@
           "purpose": "A project with one spec in `phase`, and the command templates staged."
         }
       },
-      "sizeBytes": 13168,
+      "sizeBytes": 13853,
       "extraction": {
         "status": "parsed"
       },
@@ -51830,6 +51830,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2bec08e188bfcd1bacaf11df654a48e9cdbe2ae834520ec4ac638d2a2cf0855c"
+    "revision": "95c2e2211f0e34f45dc8992fdf9c3709de4ba39259251fe90b56aacb3ca4a14b"
   }
 }

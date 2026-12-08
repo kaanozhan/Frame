@@ -30,3 +30,11 @@ _Captured: 2026-12-09 · 1 file change(s)_
 
 ---
 
+## T05 — Say in the unbound spec.new hand-off that Frame will ask to start the run
+
+Rewrote FULL_AUTO_HANDOFF.unbound in scripts/toolVocabulary.js to say a notice with Start and Not now will appear, keeping Resume Full Auto… and the implement-launch.js --full-auto fallback; its docblock updated. Deviation: the plan said to extend the #224 test; a new test beside it in test/spec-command-hint.test.js pins the wording instead, leaving #224's own assertions as they were. The .frame/bin copy was not touched (Frame restages it, plan D11).
+
+_Captured: 2026-12-09 · 2 file change(s)_
+
+---
+

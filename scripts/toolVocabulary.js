@@ -271,16 +271,18 @@ function dialect(cli) {
  * are not dialect values: Frame fills `started` when its New spec dispatched
  * spec.new — that lane is bound to the new spec, and Frame starts the run on
  * the transition — and spec-command-hint hands over `unbound` for a
- * `/spec.new` typed into any other session, which Frame never starts on its
- * own (full-auto-spec-flow D8).
+ * `/spec.new` typed into any other session. Frame never starts that one on
+ * its own (full-auto-spec-flow D8); it asks, with a notice naming the spec
+ * (full-auto-start-for-outside-written-specs), so `unbound` says so and keeps
+ * Resume Full Auto… and the bare-CLI launch as the fallbacks.
  */
 const FULL_AUTO_HANDOFF = {
   started: '*"Frame starts the full-auto run in a new session now. Without Frame open, '
     + 'run `node .frame/bin/implement-launch.js <slug> --full-auto` in a fresh terminal."*',
-  unbound: '*"This spec was written outside Frame\'s New spec, so Frame does not start the '
-    + 'run on its own. In Frame, open the spec\'s page and click **Resume Full Auto…**. '
-    + 'Without Frame open, run `node .frame/bin/implement-launch.js <slug> --full-auto` '
-    + 'in a fresh terminal."*'
+  unbound: '*"Frame will ask to start the run: a notice naming this spec appears in Frame '
+    + 'with **Start** and **Not now**. If it does not — Frame is not open on this project, '
+    + 'or you chose Not now — open the spec\'s page in Frame and click **Resume Full Auto…**, '
+    + 'or run `node .frame/bin/implement-launch.js <slug> --full-auto` in a fresh terminal."*'
 };
 
 module.exports = {
