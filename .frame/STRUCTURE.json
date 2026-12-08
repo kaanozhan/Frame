@@ -13670,16 +13670,16 @@
             "id"
           ]
         },
-        "queueTask": {
-          "line": 326,
+        "taskOf": {
+          "line": 330,
           "params": [
             "projectPath",
             "ws"
           ],
-          "purpose": "A queued task's title and description, for its PR text (queue-review-and-pr D10)."
+          "purpose": "The task a target was made for, for its PR text (queue-review-and-pr D10):"
         },
         "baseOf": {
-          "line": 341,
+          "line": 349,
           "params": [
             "projectPath",
             "ws"
@@ -13687,26 +13687,26 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 346,
+          "line": 354,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 358,
+          "line": 366,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 367,
+          "line": 375,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "heldSpec": {
-          "line": 392,
+          "line": 400,
           "params": [
             "projectPath",
             "id"
@@ -13714,7 +13714,7 @@
           "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
         },
         "prDraft": {
-          "line": 406,
+          "line": 414,
           "params": [
             "projectPath",
             "id"
@@ -13722,7 +13722,7 @@
           "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
         },
         "prCreate": {
-          "line": 417,
+          "line": 425,
           "params": [
             "projectPath",
             "id",
@@ -13733,7 +13733,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 445,
+          "line": 453,
           "params": [
             "projectPath",
             "id"
@@ -13741,14 +13741,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 498,
+          "line": 506,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 535,
+          "line": 543,
           "params": [
             "projectPath",
             "id"
@@ -13756,7 +13756,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 553,
+          "line": 561,
           "params": [
             "ipcMain"
           ]
@@ -13776,7 +13776,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26360,
+      "sizeBytes": 26719,
       "extraction": {
         "status": "parsed"
       },
@@ -13792,7 +13792,6 @@
           "onServer": "112f910dff741420",
           "prCreate": "33db61ed0da6f9aa",
           "prDraft": "62d68c7cdebe2e3d",
-          "queueTask": "a217a9daf95c6ee3",
           "refresh": "0316824b93954fd9",
           "refreshServer": "504dc0adafe375f8",
           "rowState": "114f885ae19483b9",
@@ -13800,6 +13799,7 @@
           "setQueueTargetsProvider": "c5f2b8ff1c9cbcb6",
           "setWatched": "1b0ebe93abb317e0",
           "settled": "924103a09437413a",
+          "taskOf": "21501d7bee13fe19",
           "watched": "d802027afc129d5a"
         }
       }
@@ -51345,6 +51345,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6c3b0945e0ee6177ff9e8e7924f7720a9109bba2821a3c943c34fe499bc774a0"
+    "revision": "27aa1fc32e1d444af9d441968aa30e586a357975da974bceb22835cac6d764b8"
   }
 }

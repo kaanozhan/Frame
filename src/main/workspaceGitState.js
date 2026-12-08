@@ -322,15 +322,23 @@ function recordOf(projectPath, id) {
     || null;
 }
 
-/** A queued task's title and description, for its PR text (queue-review-and-pr D10). */
-function queueTask(projectPath, ws) {
-  if (!ws || !ws.queue || ws.kind !== 'task') return null;
+/**
+ * The task a target was made for, for its PR text (queue-review-and-pr D10):
+ * a queued task's, or the task a Chief-opened workspace records
+ * (chief-delegation-without-the-queue T04). `{ title, description }` or null.
+ */
+function taskOf(projectPath, ws) {
+  const id = !ws ? null
+    : ws.queue ? (ws.kind === 'task' ? ws.ref : null)
+      : (typeof ws.task === 'string' && ws.task ? ws.task : null);
+  if (!id) return null;
   try {
     const data = require('./tasksManager').loadTasks(projectPath);
-    const t = data && Array.isArray(data.tasks) ? data.tasks.find((x) => x && x.id === ws.ref) : null;
+    const t = data && Array.isArray(data.tasks) ? data.tasks.find((x) => x && x.id === id) : null;
+    if (!t && !ws.queue) return null; // a workspace whose task is gone: commit subjects, as before
     return { title: (t && t.title) || ws.title || '', description: (t && t.description) || '' };
   } catch (_) {
-    return { title: ws.title || '', description: '' };
+    return ws.queue ? { title: ws.title || '', description: '' } : null;
   }
 }
 
@@ -409,7 +417,7 @@ async function prDraft(projectPath, id) {
   if (await noRemote(ws.path)) return { error: NO_REMOTE };
   const base = await baseOf(projectPath, ws);
   const commits = await git.commitSubjects(ws.path, `origin/${base}..HEAD`);
-  const { title, body } = composePr({ spec: heldSpec(projectPath, id), task: queueTask(projectPath, ws), commits, branch: ws.branch });
+  const { title, body } = composePr({ spec: heldSpec(projectPath, id), task: taskOf(projectPath, ws), commits, branch: ws.branch });
   return { error: null, title, body, base, branch: ws.branch, commits: commits.length };
 }
 

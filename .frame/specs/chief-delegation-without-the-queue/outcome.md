@@ -23,3 +23,11 @@ _Captured: 2026-12-08 · 4 file change(s)_
 _Captured: 2026-12-08 · 2 file change(s)_
 
 ---
+
+## T04 — PR text from a workspace's task
+
+Replaced `workspaceGitState.queueTask` with `taskOf`, which reads a queue target's task as before or the `task` a Chief-opened workspace records, and feeds it to `prFlow.composePr` (a held spec still wins). A workspace whose task no longer exists falls back to commit subjects instead of an empty task title. Verified with `prDraft` on a temp repo: with a task the PR is titled and described from it, with a gone or no task it reads the commits, as before.
+
+_Captured: 2026-12-08 · 1 file change(s)_
+
+---
