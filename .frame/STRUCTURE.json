@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-08",
+  "lastUpdated": "2026-12-09",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -34,7 +34,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 2495,
+      "sizeBytes": 2526,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -120,7 +120,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 10757,
+      "sizeBytes": 11060,
       "extraction": {
         "status": "parsed"
       },
@@ -375,6 +375,18 @@
       "depends": [],
       "functions": {},
       "sizeBytes": 136743,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "jsconfig.json": {
+      "file": "jsconfig.json",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 394,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -14375,7 +14387,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 221324,
+      "sizeBytes": 221810,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -14387,7 +14399,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4439,
+      "sizeBytes": 4562,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -31854,6 +31866,43 @@
         }
       }
     },
+    "scripts/check-types": {
+      "file": "scripts/check-types.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "runChecker": {
+          "line": 27
+        },
+        "errorsByFile": {
+          "line": 44,
+          "params": [
+            "output"
+          ],
+          "purpose": "Groups tsc's \"file(line,col): error TSxxxx: …\" lines by file."
+        },
+        "readBaseline": {
+          "line": 56
+        },
+        "main": {
+          "line": 60
+        }
+      },
+      "sizeBytes": 3578,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "errorsByFile": "8bff4b3229465f0b"
+        }
+      }
+    },
     "scripts/detect-project": {
       "file": "scripts/detect-project.js",
       "description": "",
@@ -36092,6 +36141,18 @@
           "shellCommand": "03f863bcb96713f8",
           "toolsFor": "cbad063e00b74f16"
         }
+      }
+    },
+    "scripts/type-baseline.json": {
+      "file": "scripts/type-baseline.json",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 5277,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
       }
     },
     "scripts/update-structure": {
@@ -51756,8 +51817,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 519,
-        "unsupported": 104,
+        "parsed": 520,
+        "unsupported": 106,
         "partial": 0
       }
     },
@@ -51803,9 +51864,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 720,
+      "visitedEntries": 723,
       "traversedDirectories": 89,
-      "eligibleFiles": 623,
+      "eligibleFiles": 626,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51822,7 +51883,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 623,
+      "indexedFiles": 626,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51830,6 +51891,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "95c2e2211f0e34f45dc8992fdf9c3709de4ba39259251fe90b56aacb3ca4a14b"
+    "revision": "9a5cfbc5892e8786aa693438a92e99d9d1627dd72469d7f24f729ab4372ce831"
   }
 }

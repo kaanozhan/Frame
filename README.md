@@ -249,7 +249,7 @@ npm install
 npm run dev
 ```
 
-`npm test` runs the test suite.
+`npm test` runs the test suite. `npm run typecheck` runs the TypeScript checker over the JavaScript and fails when a file gains type errors; the errors the code already had are counted per file in `scripts/type-baseline.json`, and that count may only go down. `npm run verify` runs both and is the check to pass before a pull request.
 
 ## Tech stack
 
