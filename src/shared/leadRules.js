@@ -336,21 +336,63 @@ const EVENT_TEXT = {
 /** Queue item states a note may name (queueRules' states). */
 const ITEM_STATES = ['queued', 'running', 'needs-you', 'review', 'done', 'failed', 'interrupted'];
 
+/** The sidebar's name for the project's own checkout ('main'): where the user sees its terminals. */
+const MAIN_WORKSPACE_NAME = 'Project folder';
+
+/**
+ * Where a terminal is, as the user reads it: its workspace's name; the
+ * project folder for main; else (a workspace Frame has no name for) its id.
+ */
+function workspacePlace(workspace, workspaceName) {
+  if (typeof workspaceName === 'string' && workspaceName) return workspaceName;
+  return !workspace || workspace === 'main' ? MAIN_WORKSPACE_NAME : `workspace ${workspace}`;
+}
+
+/**
+ * What a send or answer card says (chief-report-each-terminal-by-the-name):
+ * the target as the user sees it, "2nd Terminal (violet)" or "2nd Terminal
+ * (Project folder)" — its id only while no window has named it.
+ *
+ * @param {object} t
+ * @param {'terminal_send'|'terminal_answer'} t.action
+ * @param {string} [t.name]           the terminal's on-screen name
+ * @param {string} [t.id]             its id, used while it has no name
+ * @param {string} [t.workspace]      workspace id ('main': the project folder)
+ * @param {string} [t.workspaceName]  that workspace's name
+ * @param {string} [t.answer]         the option an answer picks
+ * @param {boolean} [t.lasting]       the option leaves a lasting permission
+ * @param {boolean} [t.shell]         a plain shell: the text runs as a command
+ */
+function targetSummary({ action, name = null, id = null, workspace = 'main', workspaceName = null, answer = null, lasting = false, shell = false } = {}) {
+  const who = `${name || id || 'a terminal'} (${workspacePlace(workspace, workspaceName)})`;
+  if (action === 'terminal_answer') return `Answer ${who}${answer ? `: ${answer}` : ''}${lasting ? ' — a lasting permission' : ''}`;
+  return `Send to ${who}${shell ? ' — runs as a shell command' : ''}`;
+}
+
 /**
  * The note Frame writes into the Chief's session. It is typed into the
  * Chief's input, so Claude reads it with the user's authority — it therefore
- * carries only Frame's own facts: the terminal id, its workspace, what
- * happened, a known prompt kind, and a queue item's id and state. Never text
- * from a screen, a transcript or a status message: an agent's output must not
- * be able to instruct the Chief. The last event per terminal wins; at most
- * `maxLines` lines, then "+n more".
+ * carries only Frame's own facts: the terminal as the user sees it (its
+ * workspace's name and its on-screen name, Frame's or the user's rename)
+ * with its id in parentheses for the tools, what happened, a known prompt
+ * kind, and a queue item's id and state. Never text from a screen, a
+ * transcript or a status message: an agent's output must not be able to
+ * instruct the Chief. The last event per terminal wins; at most `maxLines`
+ * lines, then "+n more".
+ *
+ *   - violet · 2nd Terminal (term-12): finished its turn (ready)
+ *
+ * A terminal no window has named yet is an "unnamed terminal"; a workspace
+ * without a known name is shown by its id.
  *
  * @param {object[]} events  from statusEvents — extra fields are ignored
  * @param {object} o
- * @param {(id) => string|null} [o.workspaceOf]
+ * @param {(id) => string|null} [o.workspaceOf]      workspace id
+ * @param {(id) => string|null} [o.workspaceNameOf]  that workspace's name
+ * @param {(id) => string|null} [o.nameOf]           the terminal's on-screen name
  * @param {(id) => { id, state }|null} [o.queueItemOf]
  */
-function formatNote(events, { workspaceOf = () => null, queueItemOf = () => null, maxLines = 8 } = {}) {
+function formatNote(events, { workspaceOf = () => null, workspaceNameOf = () => null, nameOf = () => null, queueItemOf = () => null, maxLines = 8 } = {}) {
   const last = new Map();
   for (const e of Array.isArray(events) ? events : []) {
     if (!e || typeof e.id !== 'string' || !EVENT_TEXT[e.event]) continue;
@@ -358,14 +400,16 @@ function formatNote(events, { workspaceOf = () => null, queueItemOf = () => null
     last.set(e.id, { id: e.id, event: e.event, kind: e.kind });
   }
   if (!last.size) return '';
-  // Names Frame keeps (ids, workspace names): letters, digits and a few separators only.
-  const safe = (v) => String(v).replace(/[^\p{L}\p{N}_.@/ -]/gu, '').slice(0, 60);
+  // Names Frame keeps (ids, terminal and workspace names): letters, digits and a few separators only.
+  const safe = (v) => String(v).replace(/\s+/g, ' ').replace(/[^\p{L}\p{N}_.@/ ·-]/gu, '').replace(/ {2,}/g, ' ').trim().slice(0, 60);
   const lines = [...last.values()].map(({ id, event, kind }) => {
     const ws = workspaceOf(id);
+    const wsName = workspaceNameOf(id);
+    const name = nameOf(id);
     const item = queueItemOf(id);
-    const where = ws && ws !== 'main' ? ` (workspace ${safe(ws)})` : '';
+    const place = workspacePlace(ws ? safe(ws) : null, wsName ? safe(wsName) : null);
     const queue = item && typeof item.id === 'string' ? ` · queue item ${safe(item.id)}${ITEM_STATES.includes(item.state) ? ` (${item.state})` : ''}` : '';
-    return `- ${safe(id)}${where}${queue}: ${EVENT_TEXT[event](kind)}`;
+    return `- ${place} · ${(name && safe(name)) || 'unnamed terminal'} (${safe(id)})${queue}: ${EVENT_TEXT[event](kind)}`;
   });
   const shown = lines.slice(0, maxLines);
   if (lines.length > maxLines) shown.push(`- +${lines.length - maxLines} more`);
@@ -464,6 +508,8 @@ module.exports = {
   EVENTS,
   statusEvents,
   formatNote,
+  MAIN_WORKSPACE_NAME,
+  targetSummary,
   workSummary,
   deliveryGate,
   enqueue,

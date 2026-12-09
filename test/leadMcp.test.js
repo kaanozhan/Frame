@@ -132,6 +132,10 @@ test('CHIEF.md has the roles-template sections and fits the MCP instructions lim
   // Delegation never fills the queue (chief-delegation-without-the-queue).
   assert.match(text, /never the queue/);
   assert.match(text, /\[Frame\]/, 'the role says what Frame notes are');
+  // The user sees names, not ids (chief-report-each-terminal-by-the-name).
+  assert.match(text, /`workspaceName · name`/, 'terminals are named as on screen, with their workspace');
+  assert.match(text, /"violet · 2nd Terminal"/);
+  assert.match(text, /id only in parentheses, never alone/);
 });
 
 test('lead-mcp.js requires node built-ins and the protocol module only', () => {

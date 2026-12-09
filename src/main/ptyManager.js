@@ -14,6 +14,7 @@ const pollGate = require('./pollGate');
 const sessionRestore = require('./sessionRestore');
 const programStatus = require('../shared/programStatus');
 const leadRules = require('../shared/leadRules');
+const { cleanLabel } = require('../shared/terminalLabels');
 
 // Store multiple PTY instances
 const ptyInstances = new Map(); // Map<terminalId, {pty, cwd, projectPath}>
@@ -411,7 +412,8 @@ function createTerminal(workingDir = null, projectPath = null, shellPath = null,
     agentState: null,      // last OSC 7501 report of the session, { state, kind?, msg? }
     agentStateAt: null,
     pasteMode: false,      // DEC 2004 (bracketed paste) as last set by the program
-    lastUserInputAt: null
+    lastUserInputAt: null,
+    label: null            // the name the window shows for it (setTerminalLabel), for the Chief
   });
   console.log(`Created terminal ${terminalId} in ${cwd} (project: ${projectPath || 'global'})`);
 
@@ -466,14 +468,31 @@ function isLeadTerminal(terminalId) {
   return !!(inst && inst.lead);
 }
 
-/** This machine's terminals of a project, as the Chief host lists them. */
+/** This machine's terminals of a project, as the Chief host lists them; `name` is the one the window shows (null until it says). */
 function listTerminals(projectPath) {
   const out = [];
   for (const [terminalId, inst] of ptyInstances) {
     if (inst.projectPath !== projectPath) continue;
-    out.push({ id: terminalId, projectPath: inst.projectPath, workspace: inst.workspaceId || 'main', cwd: inst.cwd, lead: !!inst.lead });
+    out.push({ id: terminalId, projectPath: inst.projectPath, workspace: inst.workspaceId || 'main', cwd: inst.cwd, lead: !!inst.lead, name: inst.label || null });
   }
   return out;
+}
+
+/**
+ * The name the window shows for a terminal (the renderer's TERMINAL_LABELS):
+ * kept on a local PTY for the Chief's listings; for a server terminal,
+ * passed on to its server, whose Chief lists that terminal.
+ */
+function setTerminalLabel(terminalId, label) {
+  const name = cleanLabel(label);
+  if (isServerTerminalId(terminalId)) {
+    const route = routeOfTerminal(terminalId);
+    // An older server has no terminals.label: its Chief lists the terminal without a name.
+    if (route && route.link && route.link.isConnected()) route.link.call('terminals.label', { terminalId: route.serverTerminalId, name }).catch(() => {});
+    return;
+  }
+  const inst = ptyInstances.get(terminalId);
+  if (inst) inst.label = name;
 }
 
 /** The live foreground process name (node-pty), read now rather than from the gated poll. */
@@ -1050,6 +1069,13 @@ function setupIPC(ipcMain) {
     promptLogger.logInput(data);
   });
 
+  // Each terminal's on-screen name, as the window changes it (the Chief reports it).
+  ipcMain.on(IPC.TERMINAL_LABELS, (event, payload) => {
+    const labels = payload && payload.labels;
+    if (!labels || typeof labels !== 'object') return;
+    for (const [terminalId, label] of Object.entries(labels)) setTerminalLabel(terminalId, label);
+  });
+
   // Resize specific terminal
   ipcMain.on(IPC.TERMINAL_RESIZE_ID, (event, { terminalId, cols, rows }) => {
     if (isServerTerminalId(terminalId)) {
@@ -1086,6 +1112,7 @@ module.exports = {
   leadTerminalOf,
   isLeadTerminal,
   listTerminals,
+  setTerminalLabel,
   agentStatus,
   pasteMode,
   noteUserInput,

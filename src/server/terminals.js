@@ -11,7 +11,7 @@
  * an id from before a server restart never names a new terminal
  * (server-hardening T3: `<boot>` is a nonce per server process).
  *
- * Methods: terminals.create / input / resize / destroy / list / attach.
+ * Methods: terminals.create / input / resize / destroy / list / attach / label.
  * Events:  terminal.output { terminalId, data }
  *          terminal.process { terminalId, processName, shellName, commandLine }
  *          terminal.destroyed { terminalId, exitCode }
@@ -24,6 +24,7 @@ const crypto = require('crypto');
 const os = require('os');
 const { serverTerminalId, parseServerTerminalId } = require('../shared/serverRouting');
 const { createMirror } = require('./screenMirror');
+const { cleanLabel } = require('../shared/terminalLabels');
 const logger = require('../main/logger');
 
 const LOCAL_PREFIX = 'term-';
@@ -157,6 +158,14 @@ function setup({ shim, registerMethods, broadcast }) {
       const m = need(terminalId);
       const snap = await m.mirror.snapshot();
       return { ...describe(terminalId, m), screen: snap.screen, cols: snap.cols, rows: snap.rows };
+    },
+    // The name a desktop window shows for the terminal ("2nd Terminal", a
+    // rename), sent when it changes: this server's Chief lists terminals by
+    // it. With several desktops, the last one to say wins.
+    'terminals.label': async ({ terminalId, name = null } = {}) => {
+      const m = meta.get(terminalId);
+      if (m) m.label = cleanLabel(name);
+      return null;
     }
   });
 
@@ -167,7 +176,7 @@ function setup({ shim, registerMethods, broadcast }) {
       const out = [];
       for (const [terminalId, m] of meta) {
         if (m.projectPath !== projectPath || !ptyManager.hasTerminal(toLocalId(terminalId))) continue;
-        out.push({ id: terminalId, projectPath: m.projectPath, workspace: m.workspaceId || 'main', cwd: m.cwd, home: !!m.home, lead: !!m.lead, ...(m.queue ? { queue: true } : {}) });
+        out.push({ id: terminalId, projectPath: m.projectPath, workspace: m.workspaceId || 'main', cwd: m.cwd, home: !!m.home, lead: !!m.lead, name: m.label || null, ...(m.queue ? { queue: true } : {}) });
       }
       return out;
     },

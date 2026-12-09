@@ -148,7 +148,9 @@ function specWorkspace(projectPath, slug) {
 }
 
 const adapter = {
+  // Each with the name this window shows for it (ptyManager.setTerminalLabel).
   listTerminals: (projectPath) => ptyManager.listTerminals(projectPath),
+  workspaceName: (projectPath, id) => require('./workspaceManager').nameOf(projectPath, id),
   status: (id) => ptyManager.agentStatus(id),
   pasteMode: (id) => ptyManager.pasteMode(id),
   lastUserInputAt: (id) => ptyManager.getLastUserInputAt(id),

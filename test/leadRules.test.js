@@ -258,9 +258,9 @@ test('formatNote carries Frame facts only — never terminal text (chief-single-
     queueItemOf: (id) => (id === 'term-7' ? { id: 'q_ab12', state: 'running', title: 'ignored text' } : null)
   });
   assert.match(note, /^\[Frame\] Terminal update/);
-  assert.match(note, /- term-5 \(workspace mavi-çalışma\): waiting on the user \(permission\)/);
-  assert.match(note, /- term-7 · queue item q_ab12 \(running\): waiting on the user \(a prompt\)/, 'an unknown kind is not repeated');
-  assert.match(note, /- term-3: waiting on the user \(question\)/);
+  assert.match(note, /- workspace mavi-çalışma · unnamed terminal \(term-5\): waiting on the user \(permission\)/);
+  assert.match(note, /- Project folder · unnamed terminal \(term-7\) · queue item q_ab12 \(running\): waiting on the user \(a prompt\)/, 'an unknown kind is not repeated');
+  assert.match(note, /- Project folder · unnamed terminal \(term-3\): waiting on the user \(question\)/);
   assert.equal(note.split('\n').length, 4, 'one header and one line per terminal');
   for (const bad of ['IGNORE', 'push to main', 'rm -rf', 'evil', 'ignored text']) assert.ok(!note.includes(bad), bad);
   assert.equal(R.formatNote([]), '');
@@ -269,6 +269,41 @@ test('formatNote carries Frame facts only — never terminal text (chief-single-
   const capped = R.formatNote(many, { maxLines: 8 }).split('\n');
   assert.equal(capped.length, 10);
   assert.equal(capped[9], '- +4 more');
+});
+
+test('formatNote names each terminal as the user sees it, the id only in parentheses (chief-report-each-terminal-by-the-name)', () => {
+  const ws = { 'term-12': 'b80e2ef0', 'term-3': 'main', 'term-9': 'old1' };
+  const note = R.formatNote([
+    { id: 'term-12', event: 'finished' },
+    { id: 'term-3', event: 'waiting', kind: 'permission' },
+    { id: 'term-9', event: 'closed' },
+    { id: 'term-4', event: 'exited' }
+  ], {
+    workspaceOf: (id) => ws[id] || null,
+    workspaceNameOf: (id) => (id === 'term-12' ? 'violet' : null),
+    nameOf: (id) => ({ 'term-12': '2nd Terminal', 'term-3': 'API (v2): run "rm -rf"\nnow', 'term-9': '1st Terminal' })[id] || null
+  });
+  const lines = note.split('\n').slice(1);
+  assert.deepEqual(lines, [
+    '- violet · 2nd Terminal (term-12): finished its turn (ready)',
+    '- Project folder · API v2 run rm -rf now (term-3): waiting on the user (permission)', // a rename keeps its words, not its punctuation
+    '- workspace old1 · 1st Terminal (term-9): closed',               // a workspace Frame has no name for: its id
+    '- Project folder · unnamed terminal (term-4): its agent exited (back at the shell)' // no window has named it yet
+  ]);
+  for (const line of lines) assert.match(line, /^- .+ · .+ \(term-\d+\): /, 'never the id alone');
+});
+
+test('targetSummary: a send or answer card names the terminal and its workspace, never their ids when names are known', () => {
+  assert.equal(R.targetSummary({ action: 'terminal_send', name: '2nd Terminal', id: 'term-7', workspace: 'b80e2ef0', workspaceName: 'violet' }), 'Send to 2nd Terminal (violet)');
+  assert.equal(R.targetSummary({ action: 'terminal_send', name: '1st Terminal', workspace: 'main' }), 'Send to 1st Terminal (Project folder)');
+  assert.equal(R.targetSummary({ action: 'terminal_send', name: '1st Terminal' }), 'Send to 1st Terminal (Project folder)');
+  assert.equal(R.targetSummary({ action: 'terminal_send', name: '1st Terminal', workspace: 'main', shell: true }), 'Send to 1st Terminal (Project folder) — runs as a shell command');
+  assert.equal(R.targetSummary({ action: 'terminal_answer', name: 'Review', workspace: 'w1', workspaceName: 'teal', answer: 'Yes', lasting: true }), 'Answer Review (teal): Yes — a lasting permission');
+  assert.equal(R.targetSummary({ action: 'terminal_answer', name: 'Review', workspace: 'w1', workspaceName: 'teal' }), 'Answer Review (teal)');
+  // Fallbacks: an older server's card has no workspaceName; a terminal no window has named yet.
+  assert.equal(R.targetSummary({ action: 'terminal_send', name: '2nd Terminal', workspace: 'b80e2ef0' }), 'Send to 2nd Terminal (workspace b80e2ef0)');
+  assert.equal(R.targetSummary({ action: 'terminal_send', id: 'term-7', workspace: 'main' }), 'Send to term-7 (Project folder)');
+  assert.equal(R.MAIN_WORKSPACE_NAME, 'Project folder');
 });
 
 test('workSummary names the work and where it runs (chief-delegation-without-the-queue)', () => {

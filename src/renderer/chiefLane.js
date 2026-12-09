@@ -28,6 +28,7 @@
 
 const { ipcRenderer } = require('electron');
 const { IPC } = require('../shared/ipcChannels');
+const { targetSummary } = require('../shared/leadRules');
 const state = require('./state');
 const notify = require('./notify');
 
@@ -355,16 +356,19 @@ function stopped(terminalId) {
   render(terminalId);
 }
 
-/** "Send to 1st Terminal (blue)": the target as the user sees it, not its id. */
+/**
+ * "Send to 1st Terminal (blue)", "Answer 2nd Terminal (Project folder)": the
+ * target as the user sees it — this window's name for the terminal and its
+ * workspace's name, never their ids (an older server's card, without
+ * `workspaceName`, falls back to the workspace id).
+ */
 function approvalTitle(rec) {
   const target = rec.target && manager.getTerminal(rec.target);
   const name = target ? (target.state.customName || target.state.name) : null;
   if (!name || (rec.action !== 'terminal_send' && rec.action !== 'terminal_answer')) return rec.summary || 'Chief wants to act';
-  const ws = rec.payload && rec.payload.workspace && rec.payload.workspace !== 'main' ? ` (${rec.payload.workspace})` : '';
-  // An answer to an agent's prompt (chief-single-point-of-contact T10).
-  if (rec.action === 'terminal_answer') return `Answer ${name}${ws}${rec.payload && rec.payload.lasting ? ' — a lasting permission' : ''}`;
-  // A plain shell runs the text as a command (T02).
-  return `Send to ${name}${ws}${rec.payload && rec.payload.shell ? ' — runs as a shell command' : ''}`;
+  const p = rec.payload || {};
+  // An answer to an agent's prompt (chief-single-point-of-contact T10); a plain shell runs the text as a command (T02).
+  return targetSummary({ action: rec.action, name, workspace: p.workspace, workspaceName: p.workspaceName, lasting: !!p.lasting, shell: !!p.shell });
 }
 
 /** The name the user sees for a terminal, else its id. */
