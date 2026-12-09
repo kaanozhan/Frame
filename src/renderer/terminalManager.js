@@ -12,6 +12,7 @@ const { IPC } = require('../shared/ipcChannels');
 const { isServerTerminalId, adoptPlan, splitDesktopTerminalId } = require('../shared/serverRouting');
 const terminalInput = require('./terminalInput');
 const { bufferLineText } = require('../shared/promptAnswer');
+const { labelChanges } = require('../shared/terminalLabels');
 const themes = require('./themes');
 
 // Terminal theme for the current app theme (themes.js owns the palettes).
@@ -113,6 +114,9 @@ class TerminalManager {
     // server terminals (srv-<key>. ids) are adopted when their server
     // connects and show a banner while that server is down. key → { state, host }.
     this.serverStates = new Map();
+    // Each terminal's on-screen name as last told to main (id → label): the
+    // Chief names terminals by it (_syncLabels).
+    this._sentLabels = new Map();
     this._setupIPC();
     this._setupServer();
     this._setupThemeObserver();
@@ -946,6 +950,7 @@ class TerminalManager {
   }
 
   _notifyStateChange() {
+    this._syncLabels();
     if (this.onStateChange) {
       this.onStateChange({
         terminals: this.getTerminalStates(),
@@ -954,6 +959,18 @@ class TerminalManager {
         currentProjectPath: this.currentProjectPath
       });
     }
+  }
+
+  /**
+   * Tell main every terminal's on-screen name that changed since last time —
+   * a new terminal, a rename, the renumbering after a close — so the Chief
+   * names a terminal the way this window shows it. Runs on every state
+   * change; sends only differences.
+   */
+  _syncLabels() {
+    const { changes, sent } = labelChanges(this._sentLabels, Array.from(this.terminals.values(), (t) => t.state));
+    this._sentLabels = sent;
+    if (Object.keys(changes).length) ipcRenderer.send(IPC.TERMINAL_LABELS, { labels: changes });
   }
 
   /**
@@ -1169,6 +1186,8 @@ class TerminalManager {
       if (t.screen) inst.terminal.write(t.screen);
     }
     this._setServerBanners();
+    // Their server may have missed a label while it was away: send them again.
+    for (const t of list) this._sentLabels.delete(t.terminalId);
     if (added || plan.dispose.length || plan.recreate.length) {
       this.restoreProjectSession(this.currentProjectPath);
       this._renumberTerminals(projectPath);

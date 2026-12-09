@@ -9,7 +9,8 @@
  * draft); answering prompts from captured Claude screens (full auto, lasting
  * permissions, sign-in, the user's own pick, moot cards); queue_add;
  * delegation in its own workspace, never the queue (chief-delegation-without-
- * the-queue).
+ * the-queue); terminals named as the user sees them on screen
+ * (chief-report-each-terminal-by-the-name).
  */
 
 const { test } = require('node:test');
@@ -30,14 +31,14 @@ function tmpDir(tag) {
 }
 
 /**
- * A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, screen? }
+ * A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, name?, screen? }
  * (mutate it to move a terminal on). Every write is recorded.
  */
 async function setup({ terms, mode = 'user-guided', projectPath = '/p', extra = {} } = {}) {
   const writes = [];
   const answered = [];
   const adapter = {
-    listTerminals: () => [{ id: 'chief', projectPath, lead: true }, ...Object.entries(terms).filter(([id]) => id !== 'chief').map(([id, t]) => ({ id, projectPath, workspace: t.workspace || 'main', cwd: projectPath }))],
+    listTerminals: () => [{ id: 'chief', projectPath, lead: true }, ...Object.entries(terms).filter(([id]) => id !== 'chief').map(([id, t]) => ({ id, projectPath, workspace: t.workspace || 'main', cwd: projectPath, ...(t.name ? { name: t.name } : {}) }))],
     status: (id) => (terms[id] ? { status: terms[id].status, agent: terms[id].agent || null, kind: terms[id].kind || null } : { status: 'ended', agent: null }),
     pasteMode: () => true,
     lastUserInputAt: () => null,
@@ -81,6 +82,59 @@ test('a send to a plain shell asks even in full auto; an agent gets it at once',
     const [card] = host.pending('chief');
     assert.equal(card.payload.shell, true);
     assert.match(card.summary, /shell command/);
+  } finally { host.close(); }
+});
+
+test('terminals are listed and read by the name the window shows, with the workspace name; the id stays the handle', async () => {
+  const terms = {
+    a: { status: 'ready', agent: 'claude', name: '1st Terminal' },
+    b: { status: 'ready', agent: null, name: '2nd Terminal', workspace: 'ws1' },
+    c: { status: 'ready', agent: 'claude', name: '1st Terminal', workspace: 'ws2' },
+    n: { status: 'ready', agent: 'claude' } // no window has named it yet
+  };
+  const names = { ws1: 'violet' };
+  const { host, call } = await setup({ terms, extra: { workspaceName: (projectPath, id) => (projectPath === '/p' ? names[id] || null : null) } });
+  try {
+    const view = (list) => Object.fromEntries(list.terminals.map((t) => [t.id, [t.workspaceName, t.name]]));
+    assert.deepEqual(view(await call('terminals_list', {})), {
+      a: ['Project folder', '1st Terminal'],
+      b: ['violet', '2nd Terminal'],
+      c: [null, '1st Terminal'], // a workspace Frame has no record of
+      n: ['Project folder', null]
+    });
+    const listed = (await call('terminals_list', {})).terminals.find((t) => t.id === 'b');
+    assert.equal(listed.workspace, 'ws1', 'the workspace id is still there');
+
+    // A close renumbers the rest and a rename wins: the next list says so.
+    terms.b.name = '1st Terminal';
+    terms.a.name = 'API server';
+    names.ws1 = 'violet-2';
+    assert.deepEqual(view(await call('terminals_list', {})).b, ['violet-2', '1st Terminal']);
+    assert.deepEqual(view(await call('terminals_list', {})).a, ['Project folder', 'API server']);
+    const read = await call('terminal_read', { id: 'b', mode: 'screen' });
+    assert.deepEqual([read.id, read.name, read.workspaceName], ['b', '1st Terminal', 'violet-2']);
+
+    // Cards name the target as the user sees it; the id still addresses it.
+    assert.equal((await call('terminal_send', { id: 'b', text: 'ls', wait: 0 })).outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.equal(card.target, 'b');
+    assert.equal(card.summary, 'Send to 1st Terminal (violet-2) — runs as a shell command');
+    assert.deepEqual([card.payload.name, card.payload.workspace, card.payload.workspaceName], ['1st Terminal', 'ws1', 'violet-2']);
+    host.decide(card.id, { decision: 'approved' });
+    await sleep(80);
+    assert.equal((await call('terminal_send', { id: 'n', text: 'hi', wait: 0 })).outcome, 'pending_approval');
+    assert.equal(host.pending('chief').find((r) => r.target === 'n').summary, 'Send to n', 'no name yet: the id');
+  } finally { host.close(); }
+});
+
+test('an answer card names the terminal and its workspace as on screen', async () => {
+  const terms = { w: { ...onPrompt(PERMISSION, 'permission'), name: 'Review', workspace: 'ws1' } };
+  const { host, call } = await setup({ terms, extra: { workspaceName: () => 'teal' } });
+  try {
+    assert.equal((await call('terminal_answer', { id: 'w', choice: 1, wait: 0 })).outcome, 'pending_approval');
+    const [card] = host.pending('chief');
+    assert.match(card.summary, /^Answer Review \(teal\): /);
+    assert.deepEqual([card.payload.name, card.payload.workspaceName], ['Review', 'teal']);
   } finally { host.close(); }
 });
 

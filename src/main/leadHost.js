@@ -14,7 +14,8 @@
  * Approvals are generic records shown as one "Chief wants to …" card.
  *
  * adapter = {
- *   listTerminals(projectPath)  → [{ id, projectPath, workspace, cwd, home?, lead?, name? }]
+ *   listTerminals(projectPath)  → [{ id, projectPath, workspace, cwd, home?, lead?, name? }]   (name: the one Frame's window shows)
+ *   workspaceName?(projectPath, workspaceId) → string|null             (as the sidebar shows it; main is MAIN_WORKSPACE_NAME)
  *   status(id)                  → { status, agent, kind?, msg? }       (ptyManager.agentStatus)
  *   pasteMode(id)               → boolean
  *   lastUserInputAt(id)         → epoch ms | null
@@ -58,6 +59,7 @@ const DEFAULT_SEND_WAIT_S = 60;
 const MAX_WAIT_S = 300;
 const SOCKET_PATH_MAX = 100;
 const TERMINAL_CAP = 9;            // per workspace; the Chief is outside it
+const MAIN_WORKSPACE_NAME = 'Project folder'; // the sidebar's name for the project's own checkout
 const SHELL_READY_MAX_MS = 6000;   // a new terminal's shell, before the CLI is typed
 const AGENT_READY_MAX_MS = 120000; // the CLI, before the prompt is pasted
 const WAITING_START_MAX_MS = 30 * 60 * 1000; // a start question the user has not answered yet
@@ -275,9 +277,22 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     try { return adapter.status(id) || { status: rules.STATUS.UNKNOWN, agent: null }; } catch (_) { return { status: rules.STATUS.UNKNOWN, agent: null }; }
   }
 
+  /** A workspace's name as Frame shows it, or null when unknown. */
+  function workspaceNameOf(projectPath, workspaceId) {
+    const ws = workspaceId || 'main';
+    if (ws === 'main') return MAIN_WORKSPACE_NAME;
+    try { return (adapter.workspaceName && adapter.workspaceName(projectPath, ws)) || null; } catch (_) { return null; }
+  }
+
+  /**
+   * One terminal as the Chief sees it: `id` is the handle every tool takes;
+   * `name` and `workspaceName` are what the user sees on screen ("2nd
+   * Terminal" in "violet"), so the Chief can say which terminal it means.
+   */
   function describe(t, orch) {
     const s = statusOf(t.id);
-    const out = { id: t.id, name: t.name || null, workspace: t.workspace || 'main', cwd: t.cwd || null, agent: s.agent || null, process: s.foreground || null, status: s.status };
+    const workspace = t.workspace || 'main';
+    const out = { id: t.id, name: t.name || null, workspace, workspaceName: workspaceNameOf(t.projectPath, workspace), cwd: t.cwd || null, agent: s.agent || null, process: s.foreground || null, status: s.status };
     if (s.kind) out.kind = s.kind;
     if (s.error) out.error = s.error;
     if (orch.has(t.id)) out.conductor = true;
@@ -580,13 +595,25 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     };
   }
 
+  /** "2nd Terminal (violet)": a terminal for an approval summary, as the user sees it (its id while the window has not named it). */
+  function targetLabel(t) {
+    const ws = t.workspace || 'main';
+    return `${t.name || t.id}${ws !== 'main' ? ` (${workspaceNameOf(t.projectPath, ws) || ws})` : ''}`;
+  }
+
+  /** The approval payload's naming fields: the target as the user sees it. */
+  function targetNames(t) {
+    const ws = t.workspace || 'main';
+    return { workspace: ws, workspaceName: workspaceNameOf(t.projectPath, ws), name: t.name || null };
+  }
+
   function toolDefinitions() {
     return [...registry.entries()].map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema }));
   }
 
   register('terminals_list', {
     approval: false,
-    description: 'List every terminal of this project on this machine (main and all workspaces) with its agent and status: ready, working, approval, busy, unknown or ended.',
+    description: 'List every terminal of this project on this machine (main and all workspaces) with its agent and status: ready, working, approval, busy, unknown or ended. `id` is the handle the other tools take; `name` and `workspaceName` are what the user sees on screen (e.g. "2nd Terminal" in "violet") — name terminals to the user that way. Names change when terminals close or are renamed: use the latest list. `name` is null while no Frame window shows the terminal.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     async run(chief) {
       const orch = orchestrationSet(chief.projectPath);
@@ -718,12 +745,11 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const lasting = promptAnswer.isLastingOption(prompt.options[choice - 1]);
 
       if (rules.needsApproval(registry.get('terminal_answer'), getMode(chief.projectPath), { lasting })) {
-        const label = t.name || t.id;
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_answer',
           target: t.id,
-          summary: `Answer ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}: ${prompt.options[choice - 1].label}${lasting ? ' — a lasting permission' : ''}`,
-          payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, workspace: t.workspace || 'main', name: t.name || null, ...(lasting ? { lasting: true } : {}) }
+          summary: `Answer ${targetLabel(t)}: ${prompt.options[choice - 1].label}${lasting ? ' — a lasting permission' : ''}`,
+          payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, ...targetNames(t), ...(lasting ? { lasting: true } : {}) }
         });
         const picked = (r) => (r.status === 'edited' ? Number(r.text) : choice);
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
@@ -772,12 +798,11 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       // No agent there: the text would run as a shell command — always the user's call (T02).
       const shellTarget = !target.agent;
       if (rules.needsApproval(registry.get('terminal_send'), getMode(chief.projectPath), { shellTarget })) {
-        const label = t.name || t.id;
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_send',
           target: t.id,
-          summary: `Send to ${label}${t.workspace && t.workspace !== 'main' ? ` (${t.workspace})` : ''}${shellTarget ? ' — runs as a shell command' : ''}`,
-          payload: { text, workspace: t.workspace || 'main', name: t.name || null, ...(shellTarget ? { shell: true } : {}) }
+          summary: `Send to ${targetLabel(t)}${shellTarget ? ' — runs as a shell command' : ''}`,
+          payload: { text, ...targetNames(t), ...(shellTarget ? { shell: true } : {}) }
         });
         const rec = await within(decided, timeLeft());
         if (!rec) {

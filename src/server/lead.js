@@ -64,7 +64,10 @@ function setup({ registerMethods, broadcast, terminals }) {
   }
 
   const adapter = {
+    // Each with the name a desktop window shows for it (terminals.label);
+    // null until a desktop has adopted it.
     listTerminals: (projectPath) => terminals.terminalsOf(projectPath),
+    workspaceName: (projectPath, id) => require('../main/workspaceManager').nameOf(projectPath, id),
     status: (id) => pty.agentStatus(toLocalId(id)),
     pasteMode: (id) => pty.pasteMode(toLocalId(id)),
     lastUserInputAt: (id) => pty.getLastUserInputAt(toLocalId(id)),

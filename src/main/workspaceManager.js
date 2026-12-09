@@ -92,6 +92,12 @@ function records(projectPath) {
   return projectRegistry.getWorkspaceRecords(projectPath);
 }
 
+/** A workspace's name by id, as its sidebar row shows it (the Chief names terminals by it), or null. */
+function nameOf(projectPath, id) {
+  const r = records(projectPath).find((w) => w && w.id === id);
+  return (r && typeof r.name === 'string' && r.name) || null;
+}
+
 function persist(projectPath, next) {
   return projectRegistry.setWorkspaceRecords(projectPath, registry.toStored(next));
 }
@@ -864,6 +870,7 @@ module.exports = {
   setupIPC,
   workspacesRoot,
   list,
+  nameOf,
   serverLocation,
   serverRoots,
   serverProject,

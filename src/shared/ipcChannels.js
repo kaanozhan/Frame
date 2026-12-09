@@ -71,6 +71,7 @@ const IPC = {
   TERMINAL_OUTPUT_ID: 'terminal-output-id',
   TERMINAL_RESIZE_ID: 'terminal-resize-id',
   TERMINAL_PROCESS_DATA: 'terminal-process-data',
+  TERMINAL_LABELS: 'terminal-labels',                // renderer → main: { labels: { [terminalId]: label|null } } — each terminal's on-screen name, sent when it changes (the Chief reports it)
   TERMINAL_FOCUS: 'terminal-focus',
   GET_AVAILABLE_SHELLS: 'get-available-shells',
   AVAILABLE_SHELLS_DATA: 'available-shells-data',

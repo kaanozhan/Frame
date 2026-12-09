@@ -289,3 +289,78 @@ test('W3: a close made while offline keeps its reason for the reconnect', () => 
   assert.equal(sent.length, 1);
   assert.match(sent[0].params.reason, /^"Kill & restart here" chosen when starting an agent — sent on reconnect/);
 });
+
+// ─── The Chief names terminals as the window does (chief-report-each-terminal-by-the-name) ───
+
+test('the labels the window sends reach the Chief\'s terminals_list; a renumber or rename shows in the next list', async () => {
+  const { createLeadHost } = require('../src/main/leadHost');
+  const a = (await create({ requestId: 'r-la', workspaceId: 'main', projectPath: '/labels', cwd: SANDBOX })).payload.terminalId;
+  const b = (await create({ requestId: 'r-lb', workspaceId: 'main', projectPath: '/labels', cwd: SANDBOX })).payload.terminalId;
+  const c = (await create({ requestId: 'r-lc', workspaceId: 'main', projectPath: '/labels', cwd: SANDBOX })).payload.terminalId;
+  const host = createLeadHost({
+    machine: 'desktop',
+    homeDir: fs.mkdtempSync(path.join(os.tmpdir(), 'frame-pty-lead-')),
+    adapter: {
+      listTerminals: (p) => pty.listTerminals(p),
+      status: (id) => pty.agentStatus(id),
+      pasteMode: () => false,
+      lastUserInputAt: () => null,
+      readScreen: async () => 'screen',
+      transcriptFor: async () => null,
+      write() {},
+      orchestrationIds: () => []
+    }
+  });
+  const chief = { chiefId: 'chief', projectPath: '/labels' };
+  const call = async (tool, args = {}) => (await host._handle(chief, { id: 1, type: 'call', tool, args })).result;
+  const names = async () => Object.fromEntries((await call('terminals_list')).terminals.map((t) => [t.id, t.name]));
+  try {
+    assert.deepEqual(await names(), { [a]: null, [b]: null, [c]: null }, 'nothing until the window says');
+    handlers[IPC.TERMINAL_LABELS]({}, { labels: { [a]: '1st Terminal', [b]: '2nd Terminal', [c]: '3rd Terminal' } });
+    assert.deepEqual(await names(), { [a]: '1st Terminal', [b]: '2nd Terminal', [c]: '3rd Terminal' });
+
+    // The 1st closes: the window renumbers the rest and sends only what changed.
+    handlers[IPC.TERMINAL_DESTROY]({}, a, 'test');
+    handlers[IPC.TERMINAL_LABELS]({}, { labels: { [b]: '1st Terminal', [c]: '2nd Terminal' } });
+    assert.deepEqual(await names(), { [b]: '1st Terminal', [c]: '2nd Terminal' });
+
+    // A rename wins; control characters never reach the Chief.
+    handlers[IPC.TERMINAL_LABELS]({}, { labels: { [c]: 'API\u001b[31m server\n' } });
+    assert.equal((await names())[c], 'API [31m server');
+    const read = await call('terminal_read', { id: c, mode: 'screen' });
+    assert.deepEqual([read.id, read.name, read.workspaceName], [c, 'API [31m server', 'Project folder'], 'the id still reads it');
+
+    // A bad payload is ignored.
+    handlers[IPC.TERMINAL_LABELS]({}, null);
+    handlers[IPC.TERMINAL_LABELS]({}, { labels: 'nope' });
+    assert.equal((await names())[b], '1st Terminal');
+  } finally {
+    host.close();
+    for (const id of [b, c]) handlers[IPC.TERMINAL_DESTROY]({}, id, 'test');
+  }
+});
+
+test('a server terminal\'s label goes to its own server by the server\'s id; nothing while it is offline', () => {
+  fakeServer.connected = true;
+  serverCalls.length = 0; gpuCalls.length = 0;
+  handlers[IPC.TERMINAL_LABELS]({}, { labels: { 'srv-kgpu.g1-9': 'violet · 2nd Terminal', 'srv-kbox.boot1-30': '1st Terminal' } });
+  assert.deepEqual(gpuCalls.map((c) => [c.method, c.params]), [['terminals.label', { terminalId: 'srv-g1-9', name: 'violet · 2nd Terminal' }]]);
+  assert.deepEqual(serverCalls.map((c) => [c.method, c.params]), [['terminals.label', { terminalId: 'srv-boot1-30', name: '1st Terminal' }]]);
+  fakeServer.connected = false;
+  serverCalls.length = 0;
+  handlers[IPC.TERMINAL_LABELS]({}, { labels: { 'srv-kbox.boot1-30': 'renamed' } });
+  assert.equal(serverCalls.length, 0);
+  fakeServer.connected = true;
+});
+
+test('an older server without terminals.label is not an error', async () => {
+  const saved = fakeServer.call;
+  let rejected = 0;
+  fakeServer.call = async () => { rejected++; throw new Error('Unknown method terminals.label'); };
+  try {
+    fakeServer.connected = true;
+    handlers[IPC.TERMINAL_LABELS]({}, { labels: { 'srv-kbox.boot1-31': '1st Terminal' } });
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(rejected, 1);
+  } finally { fakeServer.call = saved; }
+});
