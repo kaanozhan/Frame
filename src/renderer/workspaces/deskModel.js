@@ -94,15 +94,18 @@ function openPr(pr) {
 }
 
 /**
- * Which status group a workspace belongs in. Waiting agents first — that is
- * what the desk exists to surface — then working ones, then a pull request
- * ready to merge. An offline or missing workspace is idle: nothing about it
- * can be acted on from here until it comes back.
+ * Which status group a workspace belongs in. Agents waiting for approval
+ * first — that is what the desk exists to surface — then working ones, then
+ * a pull request ready to merge. An agent at its input box after a turn is not
+ * "needs you": it finished, and nothing tells a question from a done turn
+ * (Claude's report says "done" for both); a permission prompt or a question
+ * menu is (`agent-approval`). An offline or missing workspace is idle:
+ * nothing about it can be acted on from here until it comes back.
  */
 function statusOf({ summary, pr, ws } = {}) {
   if (ws && (ws.offline || ws.missing)) return 'idle';
   const s = summary || {};
-  if (n(s.approval) > 0 || n(s.input) > 0) return 'needs';
+  if (n(s.approval) > 0) return 'needs';
   if (n(s.working) > 0) return 'working';
   if (openPr(pr) && pr.state === 'open' && pr.ready) return 'ready';
   return 'idle';
@@ -125,7 +128,9 @@ function activityOf({ summary, pr, git, ws } = {}) {
   if (ws && ws.offline) return { text: 'Offline', tone: 'muted' };
   const s = summary || {};
   if (n(s.approval) > 0) return { text: 'Waiting for approval', tone: 'approval' };
-  if (n(s.input) > 0) return { text: 'Waiting for your answer', tone: 'input' };
+  // The status vocabulary's own words (laneStatus.STATUS_LABELS): a finished
+  // turn awaits the next prompt, it has not necessarily asked anything.
+  if (n(s.input) > 0) return { text: 'Awaiting input', tone: 'input' };
   if (n(s.working) > 0) return { text: 'Working', tone: 'working' };
   if (openPr(pr)) {
     const title = String(pr.title || '').trim();
@@ -141,7 +146,7 @@ function activityOf({ summary, pr, git, ws } = {}) {
 }
 
 const STATUS_GROUPS = Object.freeze([
-  { key: 'needs', label: 'Needs you', tone: 'input' },
+  { key: 'needs', label: 'Needs you', tone: 'approval' },
   { key: 'working', label: 'Working', tone: 'working' },
   { key: 'ready', label: 'Ready to merge', tone: 'ready' },
   { key: 'idle', label: 'Idle', tone: 'muted' }
@@ -210,11 +215,14 @@ function nextAction({ ws, pr, git, missingFiles = 0 } = {}) {
 
 /**
  * What waits on the user across the project, for the sidebar's Needs you
- * row. `count` is what the badge shows: terminals at a permission prompt,
- * terminals waiting at their input box, and messages the Chief wants to send
- * (approval cards). `items` lists them, approvals first. `later` holds what
- * can wait and does not count: pull requests ready to merge and queue items
- * finished and waiting for review.
+ * row. `count` is what the badge shows: terminals at a permission prompt or a
+ * question menu, and messages the Chief wants to send (approval cards).
+ * `items` lists them. An agent idle at its input box after a turn is not
+ * listed: it finished, and with readiness detected again (agent-ready-never-
+ * quiet-terminal) every finished agent would otherwise read as waiting on the
+ * user (the user's decision, 2026-12-09). `later` holds what can wait and
+ * does not count: pull requests ready to merge and queue items finished and
+ * waiting for review.
  *
  * @param {object} p
  * @param {Array<{id, name}>} p.workspaces   active records plus the main row
@@ -225,7 +233,6 @@ function nextAction({ ws, pr, git, missingFiles = 0 } = {}) {
  */
 function needsYou({ workspaces = [], summaries = null, chiefPending = 0, prs = {}, queueReview = 0 } = {}) {
   const urgent = [];
-  const asking = [];
   let count = 0;
   const chief = n(chiefPending);
   if (chief > 0) {
@@ -236,14 +243,9 @@ function needsYou({ workspaces = [], summaries = null, chiefPending = 0, prs = {
     if (!ws || ws.offline || ws.missing) continue;
     const s = (summaries && typeof summaries.get === 'function' ? summaries.get(ws.id) : null) || {};
     const approval = n(s.approval);
-    const input = n(s.input);
     if (approval > 0) {
       count += approval;
       urgent.push({ kind: 'approval', workspaceId: ws.id, label: ws.name, detail: approval === 1 ? 'An agent waits for approval' : `${approval} agents wait for approval` });
-    }
-    if (input > 0) {
-      count += input;
-      asking.push({ kind: 'input', workspaceId: ws.id, label: ws.name, detail: input === 1 ? 'An agent asked you something' : `${input} agents asked you something` });
     }
   }
   const later = [];
@@ -255,7 +257,7 @@ function needsYou({ workspaces = [], summaries = null, chiefPending = 0, prs = {
   }
   const review = n(queueReview);
   if (review > 0) later.push({ kind: 'queue', label: 'Queue', detail: `${plural(review, 'item', 'items')} to review` });
-  return { count, items: [...urgent, ...asking], later };
+  return { count, items: urgent, later };
 }
 
 module.exports = {

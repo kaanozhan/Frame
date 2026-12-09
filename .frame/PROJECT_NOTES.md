@@ -4697,3 +4697,9 @@ Context: a full-auto run started from the spec page failed with "Claude didn't b
 - Rules live in the pure `src/shared/laneSignals.js`. They are tested by replaying real, scrubbed 2.1.339 recordings (`test/fixtures/claudeStreams.js`).
 - The renderer only observes OSC 7501. The PTY owner answers the probes.
 - Screen fingerprints never use `❯` alone; Starship prompts use it.
+
+### [2026-12-09] "Needs you" lists approvals only; a finished agent is not waiting on you
+
+Context: after #259 fixed readiness detection, every Claude lane whose turn had ended turned amber ("Awaiting input"), and the sidebar's Needs you listed them all. Before the fix they had shown green "Agent working", which was the bug itself: since Claude Code 2.1.270 a finished agent never went quiet. The sidebar-redesign plan had put "approval or input" into Needs you (D3, auto-decided), and that rule had never actually been exercised. The user: "aslında düzeltmiş yani, ama menüdeki needs you kısmı yanıltıcı, bence needs approval düşmeli … sol menüdeki needs you kısmına".
+
+Decision: the sidebar's Needs you row and the Needs you workspace group count only `agent-approval` (a permission prompt or a question menu) and the Chief's approval cards. An agent at its input box after a turn is not listed. Claude's report says "done" whether the turn ended in an answer or a plain-text question, so it cannot be told from "waiting on you". Its workspace row reads "Awaiting input" (the status vocabulary), not "Waiting for your answer". Terminal and Home colors are unchanged. Reverses sidebar-redesign-agent-desk D3's "or input".

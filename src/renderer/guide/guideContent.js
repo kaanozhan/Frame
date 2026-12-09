@@ -165,7 +165,7 @@ const CHAPTERS = [
           { p: 'The sidebar is one column for the project you are in, top to bottom: the project switcher, the project\'s own rows, its workspaces, and Settings and Help at the foot.' },
           { p: 'The project\'s rows hold what belongs to the whole project:' },
           { list: [
-            'Needs you — every agent waiting for your answer or a yes, in any workspace, and the Chief\'s approvals; ready pull requests and queue reviews are listed below them.',
+            'Needs you — every agent waiting for a yes (a permission or a question with options), in any workspace, and the Chief\'s approvals; ready pull requests and queue reviews are listed below them. An agent that just finished its turn is not listed: it waits for your next prompt.',
             'Chief — the project\'s lead agent, on the machine named beside it.',
             'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
             'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'

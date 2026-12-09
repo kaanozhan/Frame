@@ -46,9 +46,12 @@ test('a non-color name gets a stable pick from the fallback palette', () => {
 
 // ─── statusOf ─────────────────────────────────────────────
 
-test('waiting agents outrank working ones, which outrank a ready PR', () => {
+test('agents waiting for approval outrank working ones, which outrank a ready PR', () => {
   assert.equal(statusOf({ summary: busy({ approval: 1, working: 2 }), pr: pr({ ready: true }) }), 'needs');
-  assert.equal(statusOf({ summary: busy({ input: 1 }) }), 'needs');
+  // A finished turn idling at the input box is not "needs you" (2026-12-09).
+  assert.equal(statusOf({ summary: busy({ input: 1 }) }), 'idle');
+  assert.equal(statusOf({ summary: busy({ input: 1, working: 1 }) }), 'working');
+  assert.equal(statusOf({ summary: busy({ input: 1 }), pr: pr({ ready: true }) }), 'ready');
   assert.equal(statusOf({ summary: busy({ working: 1 }), pr: pr({ ready: true }) }), 'working');
   assert.equal(statusOf({ summary: busy(), pr: pr({ ready: true }) }), 'ready');
   assert.equal(statusOf({ summary: busy(), pr: pr({ ready: false }) }), 'idle');
@@ -65,7 +68,7 @@ test('an offline or missing workspace is idle whatever its last state', () => {
 
 test('live agent states come before the PR and the git state', () => {
   assert.deepEqual(activityOf({ summary: busy({ approval: 1 }), pr: pr() }), { text: 'Waiting for approval', tone: 'approval' });
-  assert.deepEqual(activityOf({ summary: busy({ input: 1 }) }), { text: 'Waiting for your answer', tone: 'input' });
+  assert.deepEqual(activityOf({ summary: busy({ input: 1 }) }), { text: 'Awaiting input', tone: 'input' });
   assert.deepEqual(activityOf({ summary: busy({ working: 1 }), pr: pr() }), { text: 'Working', tone: 'working' });
 });
 
@@ -157,7 +160,7 @@ test('nothing to deliver gives no primary', () => {
 
 // ─── needsYou ─────────────────────────────────────────────
 
-test('Needs you counts approvals, questions and Chief cards, approvals first', () => {
+test('Needs you counts approvals and Chief cards — not agents idle at their input box', () => {
   const summaries = new Map([
     ['teal', busy({ input: 1 })],
     ['violet', busy({ approval: 2, working: 1 })],
@@ -168,11 +171,11 @@ test('Needs you counts approvals, questions and Chief cards, approvals first', (
     summaries,
     chiefPending: 1
   });
-  assert.equal(out.count, 4);
-  assert.deepEqual(out.items.map((i) => i.kind), ['chief', 'approval', 'input']);
+  assert.equal(out.count, 3);
+  assert.deepEqual(out.items.map((i) => i.kind), ['chief', 'approval']);
   assert.equal(out.items[1].workspaceId, 'violet');
   assert.equal(out.items[1].detail, '2 agents wait for approval');
-  assert.equal(out.items[2].detail, 'An agent asked you something');
+  assert.ok(!out.items.some((i) => i.workspaceId === 'teal'), 'teal only has a finished agent');
 });
 
 test('ready PRs and queue reviews are listed but not counted', () => {
