@@ -15,7 +15,7 @@
  *
  * adapter = {
  *   listTerminals(projectPath)  → [{ id, projectPath, workspace, cwd, home?, lead?, name? }]   (name: the one Frame's window shows)
- *   workspaceName?(projectPath, workspaceId) → string|null             (as the sidebar shows it; main is MAIN_WORKSPACE_NAME)
+ *   workspaceName?(projectPath, workspaceId) → string|null             (as the sidebar shows it; main is rules.MAIN_WORKSPACE_NAME)
  *   status(id)                  → { status, agent, kind?, msg? }       (ptyManager.agentStatus)
  *   pasteMode(id)               → boolean
  *   lastUserInputAt(id)         → epoch ms | null
@@ -59,7 +59,6 @@ const DEFAULT_SEND_WAIT_S = 60;
 const MAX_WAIT_S = 300;
 const SOCKET_PATH_MAX = 100;
 const TERMINAL_CAP = 9;            // per workspace; the Chief is outside it
-const MAIN_WORKSPACE_NAME = 'Project folder'; // the sidebar's name for the project's own checkout
 const SHELL_READY_MAX_MS = 6000;   // a new terminal's shell, before the CLI is typed
 const AGENT_READY_MAX_MS = 120000; // the CLI, before the prompt is pasted
 const WAITING_START_MAX_MS = 30 * 60 * 1000; // a start question the user has not answered yet
@@ -280,7 +279,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   /** A workspace's name as Frame shows it, or null when unknown. */
   function workspaceNameOf(projectPath, workspaceId) {
     const ws = workspaceId || 'main';
-    if (ws === 'main') return MAIN_WORKSPACE_NAME;
+    if (ws === 'main') return rules.MAIN_WORKSPACE_NAME;
     try { return (adapter.workspaceName && adapter.workspaceName(projectPath, ws)) || null; } catch (_) { return null; }
   }
 
@@ -472,13 +471,13 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   // note, not a backlog. Terminals the Chief is following in terminal_wait are
   // left out; the wait result already tells it.
 
-  const watchers = new Map(); // chiefId → { timer, snapshot, pending, batchTimer, note, waiting }
+  const watchers = new Map(); // chiefId → { timer, snapshot, pending, batchTimer, note, waiting, workspaces, names }
 
   function snapshotOf(chief) {
     const snap = new Map();
     for (const t of inScope(chief)) {
       const s = statusOf(t.id);
-      snap.set(t.id, { status: s.status, agent: s.agent || null, kind: s.kind || null, workspace: t.workspace || 'main' });
+      snap.set(t.id, { status: s.status, agent: s.agent || null, kind: s.kind || null, workspace: t.workspace || 'main', name: t.name || null });
     }
     return snap;
   }
@@ -494,9 +493,17 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     }
   }
 
+  /**
+   * A note names each terminal as the user sees it (workspace · on-screen
+   * name, id in parentheses), as of the last look — a closed terminal keeps
+   * the name it had. Workspace names are looked up only when a note is
+   * written, not on every look.
+   */
   function noteText(w, chief, events) {
     return rules.formatNote(events, {
       workspaceOf: (id) => (w.workspaces.get(id) || null),
+      workspaceNameOf: (id) => (w.workspaces.has(id) ? workspaceNameOf(chief.projectPath, w.workspaces.get(id)) : null),
+      nameOf: (id) => (w.names.get(id) || null),
       queueItemOf: (id) => queueItemOf(chief.projectPath, id)
     });
   }
@@ -527,7 +534,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     if (!w || !chief || stopped) return;
     let next;
     try { next = snapshotOf(chief); } catch (e) { log('warn', `note watcher: ${e.message}`); return; }
-    for (const [id, v] of next) w.workspaces.set(id, v.workspace);
+    for (const [id, v] of next) {
+      w.workspaces.set(id, v.workspace);
+      if (v.name) w.names.set(id, v.name);
+    }
     // An answer card whose prompt was answered or closed in its terminal is moot (T09).
     const moot = pending(chief.chiefId).filter((r) => r.action === 'terminal_answer' && statusOf(r.target).status !== rules.STATUS.APPROVAL);
     if (moot.length) cancelWhere((r) => moot.some((m) => m.id === r.id), 'The prompt was answered or closed in its terminal.');
@@ -543,7 +553,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   function startWatcher(chief) {
     stopWatcher(chief.chiefId);
-    const w = { timer: null, snapshot: null, pending: [], batchTimer: null, note: null, waiting: new Map(), workspaces: new Map() };
+    const w = { timer: null, snapshot: null, pending: [], batchTimer: null, note: null, waiting: new Map(), workspaces: new Map(), names: new Map() };
     watchers.set(chief.chiefId, w);
     watchTick(chief.chiefId); // the starting picture; nothing is news yet
     w.timer = setInterval(() => watchTick(chief.chiefId), T.notePollMs);
@@ -593,12 +603,6 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       needsApproval: (toolName) => rules.needsApproval(registry.get(toolName), getMode(chief.projectPath)),
       requestApproval: (rec) => requestApproval(chief, rec)
     };
-  }
-
-  /** "2nd Terminal (violet)": a terminal for an approval summary, as the user sees it (its id while the window has not named it). */
-  function targetLabel(t) {
-    const ws = t.workspace || 'main';
-    return `${t.name || t.id}${ws !== 'main' ? ` (${workspaceNameOf(t.projectPath, ws) || ws})` : ''}`;
   }
 
   /** The approval payload's naming fields: the target as the user sees it. */
@@ -748,7 +752,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_answer',
           target: t.id,
-          summary: `Answer ${targetLabel(t)}: ${prompt.options[choice - 1].label}${lasting ? ' — a lasting permission' : ''}`,
+          summary: rules.targetSummary({ action: 'terminal_answer', id: t.id, ...targetNames(t), answer: prompt.options[choice - 1].label, lasting }),
           payload: { question: prompt.question, options: prompt.options, choice, kind: target.kind || null, ...targetNames(t), ...(lasting ? { lasting: true } : {}) }
         });
         const picked = (r) => (r.status === 'edited' ? Number(r.text) : choice);
@@ -801,7 +805,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const { record, decided } = requestApproval(chief, {
           action: 'terminal_send',
           target: t.id,
-          summary: `Send to ${targetLabel(t)}${shellTarget ? ' — runs as a shell command' : ''}`,
+          summary: rules.targetSummary({ action: 'terminal_send', id: t.id, ...targetNames(t), shell: shellTarget }),
           payload: { text, ...targetNames(t), ...(shellTarget ? { shell: true } : {}) }
         });
         const rec = await within(decided, timeLeft());

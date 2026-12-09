@@ -123,7 +123,7 @@ test('terminals are listed and read by the name the window shows, with the works
     host.decide(card.id, { decision: 'approved' });
     await sleep(80);
     assert.equal((await call('terminal_send', { id: 'n', text: 'hi', wait: 0 })).outcome, 'pending_approval');
-    assert.equal(host.pending('chief').find((r) => r.target === 'n').summary, 'Send to n', 'no name yet: the id');
+    assert.equal(host.pending('chief').find((r) => r.target === 'n').summary, 'Send to n (Project folder)', 'no name yet: the id');
   } finally { host.close(); }
 });
 
@@ -157,7 +157,7 @@ test('event notes: one merged note once the Chief is idle, a waited terminal lef
     b: { status: 'working', agent: 'claude', workspace: 'blue' },
     c: { status: 'working', agent: 'claude' }
   };
-  const { host, call, textTo } = await setup({ terms });
+  const { host, call, textTo } = await setup({ terms, extra: { workspaceName: (p, id) => (id === 'blue' ? 'violet' : null) } });
   try {
     assert.equal(host.getNotes('/p'), true, 'on by default');
     await sleep(60);
@@ -177,15 +177,39 @@ test('event notes: one merged note once the Chief is idle, a waited terminal lef
     const notes = textTo('chief');
     assert.equal(notes.length, 1);
     assert.match(notes[0], /^\[Frame\] Terminal update/);
-    assert.match(notes[0], /- a: finished its turn/);
-    assert.match(notes[0], /- b \(workspace blue\): its agent exited/);
-    assert.doesNotMatch(notes[0], /- c:/, 'terminal_wait already reported c');
+    assert.match(notes[0], /- Project folder · unnamed terminal \(a\): finished its turn/);
+    assert.match(notes[0], /- violet · unnamed terminal \(b\): its agent exited/);
+    assert.doesNotMatch(notes[0], /\(c\)/, 'terminal_wait already reported c');
     host.setNotes('/p', false);
     terms.a = { status: 'working', agent: 'claude' };
     await sleep(60);
     terms.a = { status: 'ready', agent: 'claude' };
     await sleep(200);
     assert.equal(textTo('chief').length, 1, 'no notes while they are off');
+  } finally { host.close(); }
+});
+
+test('event notes name each terminal as on screen — workspace · name, id in parentheses; a closed one keeps its name', async () => {
+  const terms = {
+    a: { status: 'working', agent: 'claude', name: '2nd Terminal', workspace: 'ws1' },
+    b: { status: 'working', agent: 'claude', name: '1st Terminal' },
+    c: { status: 'working', agent: 'claude' }, // no window has named it yet
+    d: { status: 'working', agent: 'claude', name: '1st Terminal', workspace: 'gone' }
+  };
+  const { host, textTo } = await setup({ terms, extra: { workspaceName: (p, id) => (p === '/p' && id === 'ws1' ? 'violet' : null) } });
+  try {
+    await sleep(60);
+    terms.a = { ...terms.a, status: 'ready' };
+    terms.c = { ...terms.c, status: 'approval', kind: 'permission' };
+    terms.d = { ...terms.d, status: 'ready' };
+    delete terms.b; // closed in the window
+    await sleep(250);
+    const notes = textTo('chief');
+    assert.equal(notes.length, 1);
+    assert.match(notes[0], /^- violet · 2nd Terminal \(a\): finished its turn \(ready\)$/m);
+    assert.match(notes[0], /^- Project folder · 1st Terminal \(b\): closed$/m);
+    assert.match(notes[0], /^- Project folder · unnamed terminal \(c\): waiting on the user \(permission\)$/m);
+    assert.match(notes[0], /^- workspace gone · 1st Terminal \(d\): finished its turn \(ready\)$/m);
   } finally { host.close(); }
 });
 

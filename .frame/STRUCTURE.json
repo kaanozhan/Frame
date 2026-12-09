@@ -8316,21 +8316,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 79,
+          "line": 78,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 84,
+          "line": 83,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 110,
+          "line": 109,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8338,7 +8338,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 124,
+          "line": 123,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8347,7 +8347,7 @@
           ]
         }
       },
-      "sizeBytes": 82402,
+      "sizeBytes": 82604,
       "extraction": {
         "status": "parsed"
       },
@@ -15478,6 +15478,7 @@
       "depends": [
         "electron",
         "shared/ipcChannels",
+        "shared/leadRules",
         "state",
         "notify",
         "queueView",
@@ -15485,32 +15486,32 @@
       ],
       "functions": {
         "escapeHtml": {
-          "line": 53,
+          "line": 54,
           "params": [
             "s"
           ]
         },
         "chiefOf": {
-          "line": 57,
+          "line": 58,
           "params": [
             "projectPath"
           ]
         },
         "ensure": {
-          "line": 64,
+          "line": 65,
           "params": [
             "projectPath"
           ]
         },
         "ensureServers": {
-          "line": 85,
+          "line": 86,
           "params": [
             "projectPath"
           ],
           "purpose": "One Chief per connected server that holds this project's workspaces (T12)."
         },
         "decorate": {
-          "line": 125,
+          "line": 126,
           "params": [
             "terminalId",
             "projectPath",
@@ -15518,128 +15519,128 @@
           ]
         },
         "refreshPending": {
-          "line": 218,
+          "line": 219,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
         "render": {
-          "line": 225,
+          "line": 226,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 254,
+          "line": 255,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 264,
+          "line": 265,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 284,
+          "line": 285,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 294,
+          "line": 295,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 301,
+          "line": 302,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
         "setNotes": {
-          "line": 308,
+          "line": 309,
           "params": [
             "terminalId",
             "on"
           ]
         },
         "setMode": {
-          "line": 317,
+          "line": 318,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 326,
+          "line": 327,
           "params": [
             "terminalId"
           ]
         },
         "stopped": {
-          "line": 349,
+          "line": 350,
           "params": [
             "terminalId"
           ],
           "purpose": "The Chief's session left its terminal (back at the shell): show Start again."
         },
         "approvalTitle": {
-          "line": 359,
+          "line": 365,
           "params": [
             "rec"
           ],
-          "purpose": "\"Send to 1st Terminal (blue)\": the target as the user sees it, not its id."
+          "purpose": "\"Send to 1st Terminal (blue)\", \"Answer 2nd Terminal (Project folder)\": the"
         },
         "terminalLabel": {
-          "line": 371,
+          "line": 375,
           "params": [
             "id"
           ],
           "purpose": "The name the user sees for a terminal, else its id."
         },
         "approvalDetail": {
-          "line": 377,
+          "line": 381,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a start: where it runs, its terminal)."
         },
         "renderCards": {
-          "line": 398,
+          "line": 402,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 458,
+          "line": 462,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 476
+          "line": 480
         },
         "rememberLocation": {
-          "line": 480,
+          "line": 484,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 489,
+          "line": 493,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 494,
+          "line": 498,
           "params": [
             "projectPath",
             "key"
@@ -15647,52 +15648,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 500,
+          "line": 504,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 509,
+          "line": 513,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 519,
+          "line": 523,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 524
+          "line": 528
         },
         "pendingCount": {
-          "line": 531,
+          "line": 535,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 538,
+          "line": 542,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 553,
+          "line": 557,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 612,
+          "line": 616,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 622,
+          "line": 626,
           "params": [
             "projectPath",
             "key"
@@ -15700,19 +15701,19 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 637,
+          "line": 641,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 648,
+          "line": 652,
           "params": [
             "multiTerminalUI"
           ]
         },
         "serverKeyOf": {
-          "line": 51,
+          "line": 52,
           "params": [
             "id"
           ]
@@ -15731,7 +15732,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 33846,
+      "sizeBytes": 33913,
       "extraction": {
         "status": "parsed"
       },
@@ -15739,7 +15740,7 @@
         "description": "80776c3e6c2c0c4a",
         "purposes": {
           "approvalDetail": "3d80055e451b4a60",
-          "approvalTitle": "49608c30ed486d7d",
+          "approvalTitle": "ca83c6a2b7c7f6a3",
           "chiefAt": "19f8592afe9b1016",
           "ensureServers": "4e00771dbb6926c0",
           "locationsFor": "8f32bec0d5b5aa6f",
@@ -38236,6 +38237,8 @@
         "EVENTS",
         "statusEvents",
         "formatNote",
+        "MAIN_WORKSPACE_NAME",
+        "targetSummary",
         "workSummary",
         "deliveryGate",
         "enqueue",
@@ -38403,8 +38406,30 @@
           ],
           "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
         },
+        "workspacePlace": {
+          "line": 346,
+          "params": [
+            "workspace",
+            "workspaceName"
+          ],
+          "purpose": "Where a terminal is, as the user reads it: its workspace's name; the"
+        },
+        "targetSummary": {
+          "line": 366,
+          "params": [
+            "{ action",
+            "name = null",
+            "id = null",
+            "workspace = 'main'",
+            "workspaceName = null",
+            "answer = null",
+            "lasting = false",
+            "shell = false } = {}"
+          ],
+          "purpose": "What a send or answer card says (chief-report-each-terminal-by-the-name):"
+        },
         "formatNote": {
-          "line": 353,
+          "line": 395,
           "params": [
             "events",
             "{ workspaceOf = ("
@@ -38412,7 +38437,7 @@
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
         "workSummary": {
-          "line": 390,
+          "line": 434,
           "params": [
             "{ action",
             "kind = 'task'",
@@ -38424,7 +38449,7 @@
           "purpose": "What a Chief start says to the user (chief-delegation-without-the-queue):"
         },
         "deliveryGate": {
-          "line": 407,
+          "line": 451,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -38434,7 +38459,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 416,
+          "line": 460,
           "params": [
             "queues",
             "targetId",
@@ -38443,21 +38468,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 422,
+          "line": 466,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dequeue": {
-          "line": 427,
+          "line": 471,
           "params": [
             "queues",
             "targetId"
           ]
         },
         "dropTarget": {
-          "line": 435,
+          "line": 479,
           "params": [
             "queues",
             "targetId"
@@ -38465,7 +38490,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 21680,
+      "sizeBytes": 24268,
       "extraction": {
         "status": "parsed"
       },
@@ -38488,7 +38513,9 @@
           "scopeFilter": "90ffd7db3c5e12a9",
           "sendRefusal": "b482c90ef73af73e",
           "statusEvents": "091242f9db1ce4c2",
-          "workSummary": "5ae2e8586eb00eca"
+          "targetSummary": "cd2b0c5768d97484",
+          "workSummary": "5ae2e8586eb00eca",
+          "workspacePlace": "59f28ddbabaafc56"
         }
       }
     },
@@ -45057,7 +45084,7 @@
           "purpose": "A host on stub terminals. `terms`: id → { status, agent, kind?, workspace?, name?, screen? }"
         },
         "onPrompt": {
-          "line": 208,
+          "line": 232,
           "params": [
             "screen",
             "kind"
@@ -45065,7 +45092,7 @@
           "purpose": "A terminal on a captured prompt that leaves it once Enter arrives."
         },
         "workRig": {
-          "line": 297,
+          "line": 321,
           "params": [
             "{ terms",
             "queue = true",
@@ -45078,7 +45105,7 @@
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 28297,
+      "sizeBytes": 29807,
       "extraction": {
         "status": "parsed"
       },
@@ -45171,7 +45198,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 19322,
+      "sizeBytes": 22271,
       "extraction": {
         "status": "parsed"
       },
@@ -51950,6 +51977,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "bca526c2628f562269fba8544a46fa7b63224eb8cb000934471fc2e36f9ae610"
+    "revision": "06f9bf02a9b01fb518595f50b2707deecc5d3a6bffad642606ab6050e9d54f31"
   }
 }
