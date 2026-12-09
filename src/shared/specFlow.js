@@ -29,26 +29,52 @@ function normalizeFlowMode(status) {
   return FLOW_MODES.includes(mode) ? mode : null;
 }
 
+// What Frame does about a spec's live switch to full auto.
+const FULL_AUTO_START = 'start';
+const FULL_AUTO_OFFER = 'offer';
+
 /**
- * Whether Frame should start a full-auto run now.
+ * What Frame does when a spec switches to full auto while this window watches
+ * (full-auto-start-for-outside-written-specs).
  *
  * Only a transition this window saw happen counts: the previous snapshot of
- * the spec did not say full auto, the new one does, the spec is still at
- * `specified`, and its slug is bound to a lane in this window (the Spec Creator
- * lane that just wrote it). A spec that arrives already in full auto — a
- * project opened, a `git pull`, another window's write — never starts a run on
- * its own: a file write alone must not launch an agent with elevated
- * permissions.
+ * the spec did not say full auto, the new one does, and the spec is still at
+ * `specified`. A spec that arrives already in full auto — a project opened or
+ * switched to — has no previous snapshot and gets nothing.
+ *
+ * - `'start'` — the slug is bound to a lane in this window (the Spec Creator
+ *   lane that just wrote it): start the run, as before.
+ * - `'offer'` — not bound (a `/spec.new` typed elsewhere, a `git pull`,
+ *   another window): show the Start / Not now notice. A file write alone must
+ *   not launch an agent with elevated permissions — the click is the guard.
+ * - `null` — no live transition, a run was already started for the slug this
+ *   session, or its notice was already shown (once per spec per session).
+ *
+ * @param {object|null} prevEntry - the spec in the previous SPEC_DATA push (null when it was not in it)
+ * @param {object|null} nextEntry - the spec in the current push
+ * @param {{bound?: boolean, started?: boolean, offered?: boolean}} [seen]
+ * @returns {'start'|'offer'|null}
+ */
+function fullAutoTransitionAction(prevEntry, nextEntry, { bound = false, started = false, offered = false } = {}) {
+  if (started) return null;
+  if (!prevEntry || !nextEntry) return null;
+  if (normalizeFlowMode(prevEntry) === FLOW_FULL_AUTO) return null;
+  if (normalizeFlowMode(nextEntry) !== FLOW_FULL_AUTO) return null;
+  if (nextEntry.phase !== 'specified') return null;
+  if (bound) return FULL_AUTO_START;
+  return offered ? null : FULL_AUTO_OFFER;
+}
+
+/**
+ * Whether Frame should start a full-auto run now: a live transition (see
+ * fullAutoTransitionAction) on a slug bound to a lane in this window.
  *
  * @param {object|null} prevEntry - the spec in the previous SPEC_DATA push (null when it was not in it)
  * @param {object|null} nextEntry - the spec in the current push
  * @param {boolean} isBound - the slug is bound to a lane in this window
  */
 function shouldStartFullAuto(prevEntry, nextEntry, isBound) {
-  if (!isBound || !prevEntry || !nextEntry) return false;
-  if (normalizeFlowMode(prevEntry) === FLOW_FULL_AUTO) return false;
-  if (normalizeFlowMode(nextEntry) !== FLOW_FULL_AUTO) return false;
-  return nextEntry.phase === 'specified';
+  return fullAutoTransitionAction(prevEntry, nextEntry, { bound: !!isBound }) === FULL_AUTO_START;
 }
 
 /**
@@ -68,6 +94,26 @@ function fullAutoResumeAction(status, laneAlive) {
     label: 'Resume Full Auto…',
     hint: 'Frame continues this spec in full auto from where it stopped.'
   };
+}
+
+/**
+ * Whether Start on the full-auto notice may launch the run now
+ * (full-auto-start-for-outside-written-specs). The notice can sit on screen
+ * while things change, so the click re-checks what the offer assumed:
+ * the window is still on the project the notice was for (the launch reads the
+ * current project), no run was started for the spec this session, and the
+ * spec still has a full-auto run to resume with none live — the same rule
+ * behind Resume Full Auto…, so the two surfaces never disagree.
+ *
+ * @param {object} args
+ * @param {object|null} args.entry - the spec's latest SPEC_DATA entry
+ * @param {boolean} args.sameProject - the window is on the notice's project
+ * @param {boolean} args.started - a run was started for the slug this session
+ * @param {boolean} args.laneAlive - a live full-auto lane holds the spec
+ */
+function canStartOfferedRun({ entry = null, sameProject = false, started = false, laneAlive = false } = {}) {
+  if (!sameProject || started) return false;
+  return !!fullAutoResumeAction(entry, laneAlive);
 }
 
 /**
@@ -101,8 +147,12 @@ module.exports = {
   FLOW_STEP_BY_STEP,
   FLOW_FULL_AUTO,
   FLOW_MODES,
+  FULL_AUTO_START,
+  FULL_AUTO_OFFER,
   normalizeFlowMode,
+  fullAutoTransitionAction,
   shouldStartFullAuto,
   fullAutoResumeAction,
+  canStartOfferedRun,
   fullAutoStageLabel
 };

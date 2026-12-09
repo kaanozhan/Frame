@@ -28,6 +28,12 @@
  * that stops meaning anything after a fixed time: the Briefs view's Undo on a
  * held move to Done lives exactly as long as the hold
  * (frame-cloud-brief-manual-done D18). A later toast still replaces it.
+ *
+ * `{ dismissLabel }` words a sticky toast's dismiss: the `×` becomes a text
+ * button carrying the label — for a question with two answers, where closing
+ * is one of them: "<spec> is set to full auto. Start the run?" with Start and
+ * Not now (full-auto-start-for-outside-written-specs). Ignored without
+ * `sticky`, which is what gives a toast its dismiss.
  */
 
 const VISIBLE_ERROR_MS = 4000;
@@ -41,7 +47,7 @@ const ICONS = {
   info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
 };
 
-function show(message, type = 'info', { sticky = false, action = null, visibleMs = null } = {}) {
+function show(message, type = 'info', { sticky = false, action = null, visibleMs = null, dismissLabel = null } = {}) {
   const existing = document.querySelector('.app-toast');
   if (existing) existing.remove();
 
@@ -79,10 +85,15 @@ function show(message, type = 'info', { sticky = false, action = null, visibleMs
 
   if (sticky) {
     const close = document.createElement('button');
-    close.className = 'toast-close';
     close.type = 'button';
-    close.setAttribute('aria-label', 'Dismiss');
-    close.textContent = '×';
+    if (dismissLabel) {
+      close.className = 'toast-dismiss';
+      close.textContent = String(dismissLabel);
+    } else {
+      close.className = 'toast-close';
+      close.setAttribute('aria-label', 'Dismiss');
+      close.textContent = '×';
+    }
     close.addEventListener('click', dismiss);
     toast.appendChild(close);
   }

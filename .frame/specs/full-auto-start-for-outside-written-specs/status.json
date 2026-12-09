@@ -1,0 +1,18 @@
+{
+  "slug": "full-auto-start-for-outside-written-specs",
+  "title": "Full-auto start for outside-written specs",
+  "phase": "done",
+  "generated_task_ids": [
+    "task-spec-full-auto-start-for-outside-written-specs-T01",
+    "task-spec-full-auto-start-for-outside-written-specs-T02",
+    "task-spec-full-auto-start-for-outside-written-specs-T03",
+    "task-spec-full-auto-start-for-outside-written-specs-T04",
+    "task-spec-full-auto-start-for-outside-written-specs-T05"
+  ],
+  "ai_tool": "claude-code",
+  "created_at": "2026-12-07T12:09:38Z",
+  "updated_at": "2026-12-08T22:13:14.587Z",
+  "last_phase_at": "2026-12-08T22:13:14.587Z",
+  "flow_mode": "full-auto",
+  "implement_mode": "autonomous"
+}
