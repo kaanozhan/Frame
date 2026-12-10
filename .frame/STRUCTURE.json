@@ -798,13 +798,13 @@
       ],
       "functions": {
         "isDirectory": {
-          "line": 53,
+          "line": 55,
           "params": [
             "folder"
           ]
         },
         "createAgentSessionHost": {
-          "line": 72,
+          "line": 74,
           "params": [
             "{\n  baseDir",
             "nodePath = process.execPath",
@@ -814,7 +814,7 @@
           ]
         }
       },
-      "sizeBytes": 19012,
+      "sizeBytes": 23182,
       "extraction": {
         "status": "parsed"
       },
@@ -15733,13 +15733,13 @@
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 620,
+          "line": 616,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 630,
+          "line": 626,
           "params": [
             "projectPath",
             "key"
@@ -15747,13 +15747,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 645,
+          "line": 641,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 656,
+          "line": 652,
           "params": [
             "multiTerminalUI"
           ]
@@ -15778,7 +15778,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 34032,
+      "sizeBytes": 33913,
       "extraction": {
         "status": "parsed"
       },
@@ -28463,7 +28463,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 9762,
+      "sizeBytes": 8753,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -42534,7 +42534,7 @@
           ]
         }
       },
-      "sizeBytes": 9512,
+      "sizeBytes": 16859,
       "extraction": {
         "status": "parsed"
       },
@@ -52754,6 +52754,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "b8ccd70f005b66d935ce70e301be7bac8485f5a68874022a4ef3d0a0a1f0db75"
+    "revision": "0a31525cce8c459fcb38ffd7e96f2e6aed92ce401828331ab3fcdd722c2e267e"
   }
 }

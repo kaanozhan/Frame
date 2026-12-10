@@ -208,3 +208,146 @@ test('what a host asks to start is checked first', async () => {
     t.cleanup();
   }
 });
+
+// ─── stop, resume, exit, quit (T05) ────────────────────────
+
+test('stopping an idle session ends its process; it is stopped, not lost', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'hello' });
+    await waitFor(() => turnEnds(events) === 1, 'the turn');
+    const mcpConfig = path.join(t.baseDir, sessionId, 'mcp.json');
+    assert.ok(fs.existsSync(mcpConfig));
+    assert.deepEqual(await t.host.stop(sessionId), { ok: true });
+    assert.deepEqual(events.at(-1).type, 'stopped');
+    assert.equal(events.at(-1).reason, 'host');
+    const s = t.host.get(sessionId);
+    assert.deepEqual([s.status, s.running, s.lastError], ['stopped', false, null]);
+    assert.equal(fs.existsSync(mcpConfig), false, 'the token file goes with the process');
+    assert.equal(t.host.send(sessionId, 'more').reason, 'notRunning');
+    assert.deepEqual(await t.host.stop(sessionId), { ok: true }, 'stopping twice is fine');
+    assert.equal((await t.host.stop('65dd2782-34f5-4d2e-8a1c-dc3c39ba5439')).reason, 'unknownSession');
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('stopping mid-turn, then resuming, continues the same conversation', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'first' });
+    await waitFor(() => turnEnds(events) === 1, 'the first turn');
+    t.host.send(sessionId, 'hang');
+    await waitFor(() => texts(events).includes('thinking'), 'the hanging turn to start');
+    await t.host.stop(sessionId);
+    assert.equal(t.host.get(sessionId).status, 'stopped');
+
+    assert.deepEqual(await t.host.resume(sessionId), { ok: true });
+    assert.equal(events.at(-1).type, 'resumed');
+    assert.equal(t.host.get(sessionId).status, 'idle');
+    t.host.send(sessionId, 'history');
+    await waitFor(() => turnEnds(events) === 2, 'the resumed turn');
+    assert.equal(texts(events).at(-1), 'first | hang', 'the earlier turns are still there');
+    const launches = readJson(path.join(t.fakeDir, `${sessionId}.argv.json`));
+    assert.equal(launches.length, 2);
+    assert.equal(launches[1][launches[1].indexOf('--resume') + 1], sessionId);
+    assert.equal(launches[1].includes('--session-id'), false);
+    assert.equal(events.filter((e) => e.type === 'started').length, 2, 'one started per process');
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('after Frame quits, a new host finds the session stopped and resumes it', async () => {
+  const t = setup();
+  let second;
+  try {
+    const events = collect(t.host);
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'before quit' });
+    await waitFor(() => turnEnds(events) === 1, 'the turn');
+    t.host.close();
+    assert.equal(events.at(-1).type, 'stopped');
+    assert.equal(events.at(-1).reason, 'quit', 'recorded at once, without waiting for the exit');
+
+    second = t.make();
+    const again = collect(second);
+    assert.equal(second.get(sessionId).status, 'stopped');
+    assert.deepEqual(second.events(sessionId).map((e) => e.seq), events.map((e) => e.seq), 'the log redraws the session');
+    assert.deepEqual(await second.resume(sessionId), { ok: true });
+    second.send(sessionId, 'history');
+    await waitFor(() => turnEnds(again) === 1, 'the turn after the restart');
+    assert.equal(texts(again).at(-1), 'before quit');
+    assert.equal(again[0].seq, events.at(-1).seq + 1, 'the log continues where it was');
+  } finally {
+    t.cleanup(...(second ? [second] : []));
+  }
+});
+
+test('on load, what a crash left running is stopped and sessions idle 90 days are pruned', () => {
+  const t = setup();
+  try {
+    t.host.close();
+    const live = '65dd2782-34f5-4d2e-8a1c-dc3c39ba5439';
+    const old = '0b9f8a3e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
+    const rec = (over) => ({ host: 'shape', tool: 'claude', folder: t.folder, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), status: 'working', tools: [], policy: { allow: [], deny: [] }, lastError: null, ...over });
+    fs.writeFileSync(path.join(t.baseDir, 'sessions.json'), JSON.stringify({ version: 1, sessions: { [live]: rec(), [old]: rec({ status: 'stopped', updatedAt: '2026-01-01T00:00:00.000Z' }) } }));
+    for (const id of [live, old]) {
+      fs.mkdirSync(path.join(t.baseDir, id), { recursive: true });
+      fs.writeFileSync(path.join(t.baseDir, id, 'mcp.json'), '{}');
+    }
+    const loaded = t.make();
+    assert.equal(loaded.get(live).status, 'stopped');
+    assert.deepEqual(loaded.events(live).map((e) => [e.type, e.reason]), [['stopped', 'quit']]);
+    assert.equal(fs.existsSync(path.join(t.baseDir, live, 'mcp.json')), false, 'a dead token file is removed');
+    assert.equal(loaded.get(old), null);
+    assert.equal(fs.existsSync(path.join(t.baseDir, old)), false, 'a pruned session takes its folder with it');
+    assert.equal(readJson(path.join(t.baseDir, 'sessions.json')).sessions[live].status, 'stopped');
+    loaded.close();
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a CLI that dies on its own leaves a sentence, and the session resumes', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'hello' });
+    await waitFor(() => turnEnds(events) === 1, 'the turn');
+    t.host.send(sessionId, 'exit 3');
+    await waitFor(() => events.some((e) => e.type === 'stopped'), 'the exit');
+    const error = events.find((e) => e.type === 'error');
+    assert.deepEqual([error.reason, error.message], ['exited', 'Claude Code stopped unexpectedly (exit 3). Resume the session to continue.']);
+    assert.equal(events.at(-1).reason, 'exited');
+    assert.equal(t.host.get(sessionId).lastError.reason, 'exited');
+    assert.deepEqual(await t.host.resume(sessionId), { ok: true });
+    assert.equal(t.host.get(sessionId).lastError, null, 'a resume clears the last error');
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('resume refuses an unknown session and a missing folder, and never runs a session twice', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    assert.equal((await t.host.resume('65dd2782-34f5-4d2e-8a1c-dc3c39ba5439')).reason, 'unknownSession');
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'hello' });
+    await waitFor(() => turnEnds(events) === 1, 'the turn');
+    assert.deepEqual(await t.host.resume(sessionId), { ok: true }, 'already running');
+    await t.host.stop(sessionId);
+    const [a, b] = await Promise.all([t.host.resume(sessionId), t.host.resume(sessionId)]);
+    assert.deepEqual([a, b], [{ ok: true }, { ok: true }]);
+    t.host.send(sessionId, 'after');
+    await waitFor(() => turnEnds(events) === 2, 'a turn in the resumed process');
+    assert.equal(readJson(path.join(t.fakeDir, `${sessionId}.argv.json`)).length, 2, 'two resumes at once, one process');
+    await t.host.stop(sessionId);
+    fs.rmSync(t.folder, { recursive: true });
+    const gone = await t.host.resume(sessionId);
+    assert.deepEqual([gone.reason, gone.message], ['folderMissing', core.REASON_MESSAGES.folderMissing]);
+  } finally {
+    t.cleanup();
+  }
+});

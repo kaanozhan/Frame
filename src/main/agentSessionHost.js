@@ -48,6 +48,8 @@ const TOOL_WAIT_MS = 24 * 60 * 60 * 1000;
 /** A stdout line may carry a whole file a tool read. */
 const MAX_STDOUT_LINE = 64 * 1024 * 1024;
 const AUTH_TIMEOUT_MS = 15000;
+/** An idle session's CLI exits once its input ends; this long, then SIGTERM. */
+const STOP_GRACE_MS = 3000;
 const STDERR_TAIL = 4096;
 
 function isDirectory(folder) {
@@ -88,7 +90,8 @@ function createAgentSessionHost({
   const runDir = path.join(baseDir, 'run');
 
   let store = core.emptyStore();
-  const running = new Map();   // sessionId → { child, token, startedSeen, unknown: Set, stderr }
+  const running = new Map();   // sessionId → { child, token, startedSeen, unknown: Set, stderr, stopReason?, stopping?, endedFor? }
+  const resuming = new Map();  // sessionId → Promise of a resume in flight
   const tokens = new Map();    // token → sessionId
   const listeners = new Map(); // host → Set<listener>
   const seqs = new Map();      // sessionId → last seq written
@@ -97,11 +100,28 @@ function createAgentSessionHost({
 
   // ─── the store ─────────────────────────────────────────
 
+  /**
+   * Read the store; drop sessions idle for 90 days with their folders; and
+   * stop what the last run left running (a crash, or a quit that could not
+   * write): no process survives a restart.
+   */
   function load() {
     fs.mkdirSync(baseDir, { recursive: true });
     const { data, error } = fsSafe.readJsonWithRecovery(storeFile);
     if (error) log('warn', `could not read ${storeFile}`);
-    store = core.pruneSessions(data || core.emptyStore(), now(), Infinity);
+    const pruned = core.pruneSessions(data || core.emptyStore(), now());
+    for (const name of fs.readdirSync(baseDir)) {
+      if (core.isSessionId(name) && !pruned.sessions[name]) {
+        try { fs.rmSync(path.join(baseDir, name), { recursive: true, force: true }); } catch (_) { /* best effort */ }
+      }
+    }
+    const { store: settled, settled: ids } = core.settleOnLoad(pruned);
+    store = settled;
+    save();
+    for (const id of ids) {
+      removeMcpConfig(id);
+      emit(id, { type: 'stopped', reason: 'quit' });
+    }
   }
 
   function save() {
@@ -257,6 +277,11 @@ function createAgentSessionHost({
     return file;
   }
 
+  /** A stopped session's token is dead; its config goes with it. */
+  function removeMcpConfig(id) {
+    try { fs.unlinkSync(path.join(sessionDir(id), 'mcp.json')); } catch (_) { /* gone */ }
+  }
+
   // ─── the CLI ───────────────────────────────────────────
 
   async function childEnv() {
@@ -307,7 +332,10 @@ function createAgentSessionHost({
         emit(id, { type: 'error', reason: ev.reason, message });
         setLastError(id, ev.reason, message);
         // Signed out: nothing more can happen in this process.
-        if (ev.reason === 'signedOut') endInput(r);
+        if (ev.reason === 'signedOut') {
+          r.endedFor = 'signedOut';
+          endInput(r);
+        }
       } else {
         emit(id, ev);
       }
@@ -318,12 +346,37 @@ function createAgentSessionHost({
     try { r.child.stdin.end(); } catch (_) { /* gone */ }
   }
 
-  function onExit(id, r, code, signal) {
-    if (running.get(id) !== r) return;
+  function kill(r) {
+    try { r.child.kill('SIGTERM'); } catch (_) { /* gone */ }
+  }
+
+  /** Forget a process: its token stops working and its relay config goes. */
+  function detach(id, r) {
     running.delete(id);
     tokens.delete(r.token);
-    if (code !== 0) log('warn', `session ${id}: claude exited (${signal || code}) ${r.stderr.trim().slice(-500)}`);
-    if (record(id) && record(id).status !== 'stopped') emit(id, { type: 'stopped', reason: 'exited' });
+    clearTimeout(r.killTimer);
+    removeMcpConfig(id);
+  }
+
+  /**
+   * The process ended. Asked to (stop, quit): say so. Ended after an error
+   * already reported (signed out): just stopped. Otherwise it died on its
+   * own: an `exited` error with a sentence, and the session stays resumable.
+   */
+  function onExit(id, r, code, signal) {
+    if (running.get(id) !== r) return;
+    detach(id, r);
+    if (r.stopReason) {
+      emit(id, { type: 'stopped', reason: r.stopReason });
+      return;
+    }
+    if (!r.endedFor) {
+      const message = core.messageFor('exited', signal || code);
+      log('warn', `session ${id}: claude exited (${signal || code}) ${r.stderr.trim().slice(-500)}`);
+      emit(id, { type: 'error', reason: 'exited', message });
+      setLastError(id, 'exited', message);
+    }
+    emit(id, { type: 'stopped', reason: 'exited' });
   }
 
   /** Spawn the session's process. → `{ ok: true }` or a failure; the first stdin line is the caller's. */
@@ -381,13 +434,20 @@ function createAgentSessionHost({
    * `{ ok: true, sessionId }` or `{ ok: false, reason, message }`. Events
    * reach the host's `subscribe` listener from the first one on.
    */
+  /** The folder is there and the CLI is installed and signed in → null, or the failure to return. */
+  async function preflight(folder) {
+    if (!isDirectory(folder)) return core.failure('folderMissing');
+    const auth = await authStatus(folder, await childEnv());
+    if (auth === 'notInstalled' || auth === 'signedOut') return core.failure(auth);
+    return null;
+  }
+
   async function start(request) {
     const v = core.validateStart(request);
     if (!v.ok) return v;
     const { host, folder, prompt, tools, policy } = v.start;
-    if (!isDirectory(folder)) return core.failure('folderMissing');
-    const auth = await authStatus(folder, await childEnv());
-    if (auth === 'notInstalled' || auth === 'signedOut') return core.failure(auth);
+    const refused = await preflight(folder);
+    if (refused) return refused;
 
     const id = randomUUID();
     const at = iso();
@@ -416,6 +476,63 @@ function createAgentSessionHost({
     if (rec.status === 'working') return core.failure('busy');
     writeUser(id, text);
     return { ok: true };
+  }
+
+  /**
+   * Stop a session's process. Idle: its input ends and the CLI exits on its
+   * own (SIGTERM after a grace period). Working: SIGTERM now — the CLI keeps
+   * the conversation, and a resume continues it. → `{ ok: true }` once it is
+   * gone.
+   */
+  function stop(id) {
+    const rec = record(id);
+    if (!rec) return Promise.resolve(core.failure('unknownSession'));
+    const r = running.get(id);
+    if (!r) return Promise.resolve({ ok: true });
+    if (r.stopping) return r.stopping;
+    r.stopReason = 'host';
+    r.stopping = new Promise((resolve) => {
+      r.child.once('exit', () => resolve({ ok: true }));
+      if (rec.status === 'working') {
+        kill(r);
+      } else {
+        endInput(r);
+        r.killTimer = setTimeout(() => kill(r), STOP_GRACE_MS);
+      }
+    });
+    return r.stopping;
+  }
+
+  /**
+   * Continue a stopped session in a new process (`--resume`): its earlier
+   * turns are the CLI's, its events Frame's. The session is idle until the
+   * host sends the next message. A running session is left as it is.
+   */
+  function resume(id) {
+    if (resuming.has(id)) return resuming.get(id);
+    const job = (async () => {
+      const rec = record(id);
+      if (!rec) return core.failure('unknownSession');
+      if (running.has(id)) return { ok: true };
+      const refused = await preflight(rec.folder);
+      if (refused) return refused;
+      let launched;
+      try {
+        launched = await launch(id, { resume: true });
+      } catch (err) {
+        launched = core.failure('exited', err.message);
+      }
+      if (!launched.ok) {
+        setLastError(id, launched.reason, launched.message);
+        return launched;
+      }
+      update(id, { lastError: null });
+      emit(id, { type: 'resumed' });
+      return { ok: true };
+    })();
+    resuming.set(id, job);
+    job.finally(() => resuming.delete(id));
+    return job;
   }
 
   /** Every event of `host`'s sessions, as they happen. → unsubscribe. */
@@ -448,10 +565,15 @@ function createAgentSessionHost({
     }
   }
 
-  /** End every session process and the socket. */
+  /**
+   * Frame is quitting: end every process and record it now — the app will
+   * not wait for their exits. Each session stays resumable.
+   */
   function close() {
-    for (const r of running.values()) {
-      try { r.child.kill('SIGTERM'); } catch (_) { /* gone */ }
+    for (const [id, r] of [...running]) {
+      kill(r);
+      detach(id, r);
+      emit(id, { type: 'stopped', reason: 'quit' });
     }
     if (server) {
       try { server.close(); } catch (_) { /* closed */ }
@@ -465,6 +587,8 @@ function createAgentSessionHost({
   return {
     start,
     send,
+    stop,
+    resume,
     subscribe,
     get,
     list,

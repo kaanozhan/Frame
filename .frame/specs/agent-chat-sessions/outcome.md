@@ -26,3 +26,10 @@ Added `src/main/agentSessionHost.js` with start (validation, folder check, `auth
 _Captured: 2026-12-10 · 3 file change(s)_
 
 ---
+## T05 — Session host: stop, resume, exit, quit
+
+Added `stop`, `resume` (preflight again, `--resume`, one launch for concurrent calls), exit handling (an unrequested exit gives an `exited` error and stays resumable; one after an in-stream sign-out just stops) and the quit semantics of `close()` to `src/main/agentSessionHost.js`, plus load-time pruning (folders included), settling and dead-token cleanup; six tests added to `test/agentSessionHost.test.js`. Beyond the plan: `resume` re-runs the folder and auth preflight, so a resume fails with the same sentences a start does.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---
