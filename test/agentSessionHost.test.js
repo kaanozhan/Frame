@@ -351,3 +351,117 @@ test('resume refuses an unknown session and a missing folder, and never runs a s
     t.cleanup();
   }
 });
+
+// ─── host tools, permissions, questions (T06) ──────────────
+
+const LOOKUP = { name: 'lookup', description: 'Look up the answer stored under a key.', inputSchema: { type: 'object', properties: { key: { type: 'string' } }, required: ['key'] } };
+
+/** A host that answers every request of one kind with `answer(event)`, a tick later, as a real host would. */
+function answering(host, type, answer) {
+  host.subscribe('shape', (e) => { if (e.type === type) setImmediate(() => answer(e)); });
+}
+
+test('a host tool call reaches the host with its input, and the answer is the agent\'s tool result', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    answering(t.host, 'tool_call', (e) => {
+      const r = e.input.key === 'alpha'
+        ? t.host.answerToolCall(e.sessionId, e.requestId, { result: 'The answer is 4242.' })
+        : t.host.answerToolCall(e.sessionId, e.requestId, { error: 'No such key.' });
+      assert.deepEqual(r, { ok: true });
+    });
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'tool lookup {"key":"alpha"}', tools: [LOOKUP] });
+    await waitFor(() => turnEnds(events) === 1, 'the tool turn');
+    const use = events.find((e) => e.type === 'tool_use');
+    assert.deepEqual([use.name, use.hostTool, use.input], ['lookup', true, { key: 'alpha' }]);
+    const call = events.find((e) => e.type === 'tool_call');
+    assert.deepEqual([call.name, call.input], ['lookup', { key: 'alpha' }]);
+    const answer = events.find((e) => e.type === 'answer');
+    assert.deepEqual([answer.requestId, answer.kind, answer.isError], [call.requestId, 'tool_call', false]);
+    const result = events.find((e) => e.type === 'tool_result');
+    assert.deepEqual([result.text, result.isError], ['The answer is 4242.', false]);
+    assert.equal(texts(events).at(-1), 'tool said: The answer is 4242.');
+
+    t.host.send(sessionId, 'tool lookup {"key":"beta"}');
+    await waitFor(() => turnEnds(events) === 2, 'the refused tool turn');
+    const refused = events.filter((e) => e.type === 'tool_result').at(-1);
+    assert.deepEqual([refused.text, refused.isError], ['failed: No such key.', true]);
+
+    t.host.send(sessionId, 'tool nosuch {}');
+    await waitFor(() => turnEnds(events) === 3, 'the unknown tool turn');
+    assert.match(events.filter((e) => e.type === 'tool_result').at(-1).text, /^unknown-tool: No tool nosuch/, 'only the host\'s own tools are answered');
+
+    const argv = readJson(path.join(t.fakeDir, `${sessionId}.argv.json`))[0];
+    assert.deepEqual(argv.slice(argv.indexOf('--allowedTools')), ['--allowedTools', 'mcp__frame-session__lookup', '--disallowedTools', 'mcp__frame-session__permission_prompt']);
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a tool outside the policy does not run unless the host allows it', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    let allow = false;
+    answering(t.host, 'permission', (e) => t.host.answerPermission(e.sessionId, e.requestId, allow ? { allow: true } : { allow: false, message: 'Not now.' }));
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'write denied.txt', policy: { allow: ['Bash(git *)'], deny: ['WebFetch'] } });
+    await waitFor(() => turnEnds(events) === 1, 'the denied turn');
+    const asked = events.find((e) => e.type === 'permission');
+    assert.equal(asked.tool, 'Write');
+    assert.equal(asked.input.file_path, path.join(fs.realpathSync(t.folder), 'denied.txt'), 'the input the agent asked with');
+    assert.equal(asked.toolUseId, events.find((e) => e.type === 'tool_use').toolUseId);
+    assert.equal(fs.existsSync(path.join(t.folder, 'denied.txt')), false, 'denied: nothing ran');
+    assert.deepEqual(events.filter((e) => e.type === 'tool_result').map((e) => [e.text, e.isError]), [['Not now.', true]]);
+
+    allow = true;
+    t.host.send(sessionId, 'write allowed.txt');
+    await waitFor(() => turnEnds(events) === 2, 'the allowed turn');
+    assert.equal(fs.readFileSync(path.join(t.folder, 'allowed.txt'), 'utf8'), 'hi');
+    assert.deepEqual(events.filter((e) => e.type === 'answer').map((e) => e.allow), [false, true]);
+
+    const argv = readJson(path.join(t.fakeDir, `${sessionId}.argv.json`))[0];
+    assert.deepEqual(argv.slice(argv.indexOf('--allowedTools')), ['--allowedTools', 'Bash(git *)', '--disallowedTools', 'mcp__frame-session__permission_prompt', 'WebFetch']);
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a question with options reaches the host as one event, and the pick goes back as the answer', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    answering(t.host, 'question', (e) => t.host.answerQuestion(e.sessionId, e.requestId, { [e.questions[0].question]: e.questions[0].options[1].label }));
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'ask' });
+    await waitFor(() => turnEnds(events) === 1, 'the question turn');
+    const questions = events.filter((e) => e.type === 'question');
+    assert.equal(questions.length, 1);
+    assert.deepEqual(questions[0].questions, [{ question: 'Which color?', header: 'Color', multiSelect: false, options: [{ label: 'Red', description: 'r' }, { label: 'Blue', description: 'b' }] }]);
+    assert.equal(events.some((e) => e.type === 'permission'), false, 'a question is not a permission request');
+    assert.match(events.find((e) => e.type === 'tool_result').text, /"Which color\?"="Blue"/);
+    assert.equal(texts(events).at(-1), 'you picked Blue');
+    assert.deepEqual(events.find((e) => e.type === 'answer').answers, { 'Which color?': 'Blue' });
+    assert.deepEqual(t.host.get(sessionId).pending, []);
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a request still waiting when the session stops is settled, and its late answer is refused', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host);
+    const { sessionId } = await t.host.start({ host: 'shape', folder: t.folder, prompt: 'write waiting.txt' });
+    const asked = await waitFor(() => events.find((e) => e.type === 'permission'), 'the permission request');
+    assert.deepEqual(t.host.get(sessionId).pending, [{ requestId: asked.requestId, kind: 'permission' }]);
+    assert.equal(t.host.answerQuestion(sessionId, asked.requestId, {}).reason, 'unknownRequest', 'an answer of the wrong kind');
+    await t.host.stop(sessionId);
+    assert.deepEqual(t.host.get(sessionId).pending, []);
+    const late = t.host.answerPermission(sessionId, asked.requestId, { allow: true });
+    assert.deepEqual([late.reason, late.message], ['unknownRequest', core.REASON_MESSAGES.unknownRequest]);
+    assert.equal(fs.existsSync(path.join(t.folder, 'waiting.txt')), false);
+    assert.equal(t.host.answerToolCall('65dd2782-34f5-4d2e-8a1c-dc3c39ba5439', 'x', { result: 1 }).reason, 'unknownSession');
+  } finally {
+    t.cleanup();
+  }
+});

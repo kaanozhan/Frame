@@ -798,13 +798,13 @@
       ],
       "functions": {
         "isDirectory": {
-          "line": 55,
+          "line": 67,
           "params": [
             "folder"
           ]
         },
         "createAgentSessionHost": {
-          "line": 74,
+          "line": 86,
           "params": [
             "{\n  baseDir",
             "nodePath = process.execPath",
@@ -814,7 +814,7 @@
           ]
         }
       },
-      "sizeBytes": 23182,
+      "sizeBytes": 28232,
       "extraction": {
         "status": "parsed"
       },
@@ -42532,14 +42532,26 @@
             "what",
             "ms = 8000"
           ]
+        },
+        "answering": {
+          "line": 360,
+          "params": [
+            "host",
+            "type",
+            "answer"
+          ],
+          "purpose": "A host that answers every request of one kind with `answer(event)`, a tick later, as a real host would."
         }
       },
-      "sizeBytes": 16859,
+      "sizeBytes": 23793,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "1bf7604290d260c9"
+        "description": "1bf7604290d260c9",
+        "purposes": {
+          "answering": "6878d72701dce8d2"
+        }
       }
     },
     "test/agentSessionMcp.test": {
@@ -52754,6 +52766,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "0a31525cce8c459fcb38ffd7e96f2e6aed92ce401828331ab3fcdd722c2e267e"
+    "revision": "65b46a94939381a6ea8347c0af66819923d22436267fdcd67f0f412b9bc0ccef"
   }
 }

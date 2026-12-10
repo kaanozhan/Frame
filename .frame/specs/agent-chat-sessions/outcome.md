@@ -33,3 +33,10 @@ Added `stop`, `resume` (preflight again, `--resume`, one launch for concurrent c
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T06 — Session host: host tools, permissions, questions
+
+Routed relay calls in `src/main/agentSessionHost.js`: host tools raise `tool_call` (answered by `answerToolCall`), `permission_prompt` raises `permission` or one `question` event (answered by `answerPermission` / `answerQuestion`), answers are logged, `get()` lists waiting requests, and a stop settles them so the relay never hangs. Tests in `test/agentSessionHost.test.js` cover S3–S5 through the real relay and a real file write that happens only when allowed. No deviation from plan; the policy rules in argv were already built by T01's `args()`.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---

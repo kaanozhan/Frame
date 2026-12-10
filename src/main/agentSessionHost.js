@@ -51,6 +51,18 @@ const AUTH_TIMEOUT_MS = 15000;
 /** An idle session's CLI exits once its input ends; this long, then SIGTERM. */
 const STOP_GRACE_MS = 3000;
 const STDERR_TAIL = 4096;
+const STOPPED_MESSAGE = 'The session stopped.';
+
+/** The tool the CLI asks through (--permission-prompt-tool); listed for the CLI, hidden from the model. */
+const PERMISSION_TOOL_DEFINITION = {
+  name: claude.PERMISSION_TOOL,
+  description: 'Answers Claude Code permission prompts and questions for this session.',
+  inputSchema: {
+    type: 'object',
+    properties: { tool_name: { type: 'string' }, input: { type: 'object' }, tool_use_id: { type: 'string' } },
+    required: ['tool_name', 'input'],
+  },
+};
 
 function isDirectory(folder) {
   try {
@@ -234,15 +246,60 @@ function createAgentSessionHost({
   }
 
   /** The tools the relay lists: the host's own. */
+  /**
+   * The tools the relay lists: the host's own, and the permission tool. The
+   * CLI calls that one through --permission-prompt-tool; --disallowedTools
+   * keeps it out of the model's hands (plan D9).
+   */
   function toolDefinitions(id) {
     const rec = record(id);
-    return rec ? rec.tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) : [];
+    const own = rec ? rec.tools.map((t) => ({ name: t.name, description: t.description, inputSchema: t.inputSchema })) : [];
+    return [...own, PERMISSION_TOOL_DEFINITION];
+  }
+
+  /**
+   * Hold a relay call until the host answers it: the event goes out with a
+   * request id, and `answer*` resolves the call with the host message.
+   */
+  function waitForHost(id, kind, event, extra = {}) {
+    const r = running.get(id);
+    if (!r) return Promise.resolve(proto.hostError(null, 'stopped', STOPPED_MESSAGE));
+    const requestId = randomUUID();
+    return new Promise((resolve) => {
+      r.pending.set(requestId, { kind, resolve, ...extra });
+      emit(id, { ...event, requestId });
+    });
   }
 
   async function handle(id, req) {
     if (req.type === 'hello') return proto.hostOk(req.id, { name: SERVER_NAME, version: SERVER_VERSION });
     if (req.type === 'list') return proto.hostOk(req.id, toolDefinitions(id));
+    const withId = (res) => ({ ...res, id: req.id });
+    if (req.tool === claude.PERMISSION_TOOL) {
+      const asked = claude.permissionRequest(req.args);
+      if (asked.kind === 'question') {
+        return withId(await waitForHost(id, 'question', { type: 'question', toolUseId: asked.toolUseId, questions: asked.questions }, { input: req.args.input }));
+      }
+      if (asked.kind === 'permission') {
+        return withId(await waitForHost(id, 'permission', { type: 'permission', toolUseId: asked.toolUseId, tool: asked.tool, input: asked.input }, { input: asked.input }));
+      }
+      return proto.hostError(req.id, 'bad-request', 'The permission prompt named no tool.');
+    }
+    const rec = record(id);
+    if (rec && rec.tools.some((t) => t.name === req.tool)) {
+      return withId(await waitForHost(id, 'tool_call', { type: 'tool_call', name: req.tool, input: req.args }));
+    }
     return proto.hostError(req.id, 'unknown-tool', `No tool ${req.tool}`);
+  }
+
+  /** Answer every call still waiting on the host, so the relay is never left hanging: the session stopped. */
+  function settlePending(r) {
+    for (const p of r.pending.values()) {
+      p.resolve(p.kind === 'tool_call'
+        ? proto.hostError(null, 'stopped', STOPPED_MESSAGE)
+        : proto.hostOk(null, claude.permissionReply({ allow: false, message: STOPPED_MESSAGE })));
+    }
+    r.pending.clear();
   }
 
   /** Copy the relay and its protocol out of the app (asar) so Frame's node can run them; only when changed. */
@@ -355,6 +412,7 @@ function createAgentSessionHost({
     running.delete(id);
     tokens.delete(r.token);
     clearTimeout(r.killTimer);
+    settlePending(r);
     removeMcpConfig(id);
   }
 
@@ -406,7 +464,7 @@ function createAgentSessionHost({
     });
     if (spawned) return core.failure(spawned.code === 'ENOENT' ? 'notInstalled' : 'exited', spawned.message);
 
-    const r = { child, token, startedSeen: false, unknown: new Set(), stderr: '' };
+    const r = { child, token, startedSeen: false, unknown: new Set(), stderr: '', pending: new Map() };
     running.set(id, r);
     tokens.set(token, id);
     const reader = proto.createLineReader((line) => handleLine(id, line), {
@@ -542,9 +600,55 @@ function createAgentSessionHost({
     return () => { const set = listeners.get(host); if (set) set.delete(listener); };
   }
 
+  /** The call waiting under `requestId`, if it is of `kind`; else the failure to return. */
+  function takePending(id, requestId, kind) {
+    if (!record(id)) return { failure: core.failure('unknownSession') };
+    const r = running.get(id);
+    const p = r && r.pending.get(requestId);
+    if (!p || p.kind !== kind) return { failure: core.failure('unknownRequest') };
+    r.pending.delete(requestId);
+    return { pending: p };
+  }
+
+  /** Answer a host tool call: `{ result }` (a string, or a value sent as JSON) or `{ error }` (a message). */
+  function answerToolCall(id, requestId, answer) {
+    const { pending, failure } = takePending(id, requestId, 'tool_call');
+    if (failure) return failure;
+    const a = answer && typeof answer === 'object' ? answer : {};
+    const isError = a.error !== undefined && a.error !== null;
+    emit(id, { type: 'answer', requestId, kind: 'tool_call', isError });
+    pending.resolve(isError ? proto.hostError(null, 'failed', String(a.error)) : proto.hostOk(null, a.result === undefined ? '' : a.result));
+    return { ok: true };
+  }
+
+  /** Answer a permission request: allow runs the tool as the agent asked, deny tells it `message`. */
+  function answerPermission(id, requestId, { allow = false, message } = {}) {
+    const { pending, failure } = takePending(id, requestId, 'permission');
+    if (failure) return failure;
+    emit(id, { type: 'answer', requestId, kind: 'permission', allow: Boolean(allow) });
+    pending.resolve(proto.hostOk(null, claude.permissionReply({ allow: Boolean(allow), message, input: pending.input })));
+    return { ok: true };
+  }
+
+  /**
+   * Answer a question: `{ [question text]: label | label[] }`. Null means the
+   * user would not answer, and the agent goes on without.
+   */
+  function answerQuestion(id, requestId, answers) {
+    const { pending, failure } = takePending(id, requestId, 'question');
+    if (failure) return failure;
+    const given = answers && typeof answers === 'object' ? answers : null;
+    emit(id, { type: 'answer', requestId, kind: 'question', answers: given });
+    pending.resolve(proto.hostOk(null, claude.questionReply(pending.input, given)));
+    return { ok: true };
+  }
+
   function get(id) {
     const rec = record(id);
-    return rec ? { ...core.publicSession(id, rec), running: running.has(id) } : null;
+    if (!rec) return null;
+    const r = running.get(id);
+    const pending = r ? [...r.pending].map(([requestId, p]) => ({ requestId, kind: p.kind })) : [];
+    return { ...core.publicSession(id, rec), running: Boolean(r), pending };
   }
 
   /** A host's sessions (every session without a host), most recently active first. */
@@ -589,6 +693,9 @@ function createAgentSessionHost({
     send,
     stop,
     resume,
+    answerToolCall,
+    answerPermission,
+    answerQuestion,
     subscribe,
     get,
     list,
