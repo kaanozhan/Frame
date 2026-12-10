@@ -19,3 +19,10 @@ Added `src/templates/agentSession/session-mcp.js`, `lead-mcp.js`'s shape with `F
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T04 — Session host: start, stream, send
+
+Added `src/main/agentSessionHost.js` with start (validation, folder check, `auth status` pre-check, socket, materialized relay, 0600 `mcp.json`, spawn with `--session-id`), stream decoding into `events.jsonl` and host listeners, `send` (badRequest → notRunning → busy), `get`/`list`/`events`, plus `test/fixtures/fake-claude.js` and `test/agentSessionHost.test.js`. Deviations: `MCP_TOOL_TIMEOUT` is set by the host, not the Electron shell, so a server-run host has it too; a minimal `close()` landed here because the tests must end their processes (T05 adds the quit semantics); the relay's `call` answers unknown-tool until T06.
+
+_Captured: 2026-12-10 · 3 file change(s)_
+
+---

@@ -776,6 +776,52 @@
         }
       }
     },
+    "main/agentSessionHost": {
+      "file": "src/main/agentSessionHost.js",
+      "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions).",
+      "exports": [
+        "createAgentSessionHost",
+        "TOOL_WAIT_MS",
+        "SERVER_NAME"
+      ],
+      "depends": [
+        "fs",
+        "net",
+        "os",
+        "path",
+        "crypto",
+        "child_process",
+        "shared/leadProtocol",
+        "shared/agentSessionCore",
+        "shared/claudeHeadless",
+        "fsSafe"
+      ],
+      "functions": {
+        "isDirectory": {
+          "line": 53,
+          "params": [
+            "folder"
+          ]
+        },
+        "createAgentSessionHost": {
+          "line": 72,
+          "params": [
+            "{\n  baseDir",
+            "nodePath = process.execPath",
+            "command = { file",
+            "args",
+            "env = ("
+          ]
+        }
+      },
+      "sizeBytes": 19012,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5737b0487b83f893"
+      }
+    },
     "main/aiToolManager": {
       "file": "src/main/aiToolManager.js",
       "description": "AI Tool Manager",
@@ -42451,6 +42497,51 @@
         "description": "ae51c5361ebe891f"
       }
     },
+    "test/agentSessionHost.test": {
+      "file": "test/agentSessionHost.test.js",
+      "description": "agentSessionHost — agent sessions without a terminal, end to end",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/agentSessionHost",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {
+        "setup": {
+          "line": 21,
+          "params": [
+            "{ env = {}",
+            "command } = {}"
+          ]
+        },
+        "collect": {
+          "line": 45,
+          "params": [
+            "host",
+            "hostName = 'shape'"
+          ]
+        },
+        "waitFor": {
+          "line": 51,
+          "params": [
+            "pred",
+            "what",
+            "ms = 8000"
+          ]
+        }
+      },
+      "sizeBytes": 9512,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "1bf7604290d260c9"
+      }
+    },
     "test/agentSessionMcp.test": {
       "file": "test/agentSessionMcp.test.js",
       "description": "session-mcp.js — an agent session's stdio MCP relay (agent-chat-sessions T03).",
@@ -44219,6 +44310,65 @@
       },
       "provenance": {
         "description": "8dd65d0952ed144c"
+      }
+    },
+    "test/fixtures/fake-claude": {
+      "file": "test/fixtures/fake-claude.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "flag": {
+          "line": 33,
+          "params": [
+            "name"
+          ]
+        },
+        "mcpServer": {
+          "line": 75
+        },
+        "callTool": {
+          "line": 102,
+          "params": [
+            "name",
+            "args"
+          ],
+          "purpose": "tools/call → { text, isError }"
+        },
+        "askPermission": {
+          "line": 112,
+          "params": [
+            "toolName",
+            "input",
+            "toolUseId"
+          ]
+        },
+        "turn": {
+          "line": 122,
+          "params": [
+            "message"
+          ]
+        },
+        "readJson": {
+          "line": 54,
+          "params": [
+            "file",
+            "fallback"
+          ]
+        }
+      },
+      "sizeBytes": 9302,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "callTool": "53a3eded86e86264"
+        }
       }
     },
     "test/fixtures/fake-frame-server/index-bad": {
@@ -50719,6 +50869,11 @@
         "description": "agentRunPrep — gets a checkout ready for one agent run"
       },
       {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
         "module": "renderer/home/agentRows",
         "file": "src/renderer/home/agentRows.js",
         "description": "Which terminals Home lists, and in what order."
@@ -51292,6 +51447,18 @@
         "module": "renderer/promptsPanel",
         "file": "src/renderer/promptsPanel.js",
         "description": "Prompts Panel Module"
+      }
+    ],
+    "host": [
+      {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/leadHost",
+        "file": "src/main/leadHost.js",
+        "description": "leadHost — the Chief's host, one per machine (lead-agent spec, T07)."
       }
     ],
     "implement": [
@@ -52045,6 +52212,11 @@
     ],
     "session": [
       {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
         "module": "main/sessionRestore",
         "file": "src/main/sessionRestore.js",
         "description": "Session restore — the main-process half (restore-ai-sessions-on-relaunch)."
@@ -52508,7 +52680,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 529,
+        "parsed": 532,
         "unsupported": 104,
         "partial": 0
       }
@@ -52555,9 +52727,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 731,
+      "visitedEntries": 734,
       "traversedDirectories": 90,
-      "eligibleFiles": 633,
+      "eligibleFiles": 636,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52574,7 +52746,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 633,
+      "indexedFiles": 636,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52582,6 +52754,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "eaed9afd6563e0e914be43ffc02b54fc8299507400db026f3df837d64cc934d0"
+    "revision": "b8ccd70f005b66d935ce70e301be7bac8485f5a68874022a4ef3d0a0a1f0db75"
   }
 }
