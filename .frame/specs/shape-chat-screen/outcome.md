@@ -32,3 +32,17 @@ Added the `CLOUD_SHAPE_*` block to `src/shared/ipcChannels.js` (7 invoke, 2 push
 _Captured: 2026-12-10 · 3 file change(s)_
 
 ---
+## T04 — Pure chat transcript
+
+Wrote `src/renderer/chat/chatTranscript.js`. It takes a session's events, counts each once by seq, and gives back items (user, agent, activity, question, permission, notice, error), the status, whether the agent is working, and the request ids still live.
+- The opening prompt is hidden.
+- AskUserQuestion's own tool use is not drawn.
+- An activity settles on its result, or on a stop.
+- A stop settles live requests without an answer.
+- The status folds through `agentSessionCore.nextStatus`.
+
+Added `questionAnswers`, `answersOnClick` and `answerLines` for the view's question UI (D18). Tests are in `test/chatTranscript.test.js`.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---

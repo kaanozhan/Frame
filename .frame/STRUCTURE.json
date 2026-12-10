@@ -16107,6 +16107,94 @@
         }
       }
     },
+    "renderer/chat/chatTranscript": {
+      "file": "src/renderer/chat/chatTranscript.js",
+      "description": "chatTranscript — what an agent session's chat shows, from its events alone",
+      "exports": [
+        "ASK_USER_QUESTION",
+        "orderEvents",
+        "transcript",
+        "questionAnswers",
+        "answersOnClick",
+        "answerLines"
+      ],
+      "depends": [
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 28,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 32,
+          "params": [
+            "value"
+          ]
+        },
+        "orderEvents": {
+          "line": 37,
+          "params": [
+            "events"
+          ],
+          "purpose": "Events by seq, each once, in order: what arrives twice (the view's load racing a push) counts once."
+        },
+        "errorText": {
+          "line": 46,
+          "params": [
+            "event"
+          ]
+        },
+        "transcript": {
+          "line": 58,
+          "params": [
+            "events",
+            "{ status"
+          ],
+          "purpose": "Events → `{ items, status, working, live }`."
+        },
+        "questionAnswers": {
+          "line": 150,
+          "params": [
+            "questions",
+            "picks = {}",
+            "typed = {}"
+          ],
+          "purpose": "A question's answers as the layer takes them: `{ [question text]: label |"
+        },
+        "answersOnClick": {
+          "line": 164,
+          "params": [
+            "questions"
+          ],
+          "purpose": "One click answers it outright: a single question that takes one pick."
+        },
+        "answerLines": {
+          "line": 169,
+          "params": [
+            "questions",
+            "answers"
+          ],
+          "purpose": "How an answered question reads afterwards: \"Q — A\" lines; null answers → skipped."
+        }
+      },
+      "sizeBytes": 7227,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c299639336440662",
+        "purposes": {
+          "answerLines": "ec49c00e4cf23f72",
+          "answersOnClick": "62e96fb220fc0d38",
+          "orderEvents": "0f3f69c5e3894acc",
+          "questionAnswers": "4296bafb6fa38828",
+          "transcript": "acdcf064de64d107"
+        }
+      }
+    },
     "renderer/cheatSheet": {
       "file": "src/renderer/cheatSheet.js",
       "description": "Keyboard Shortcut Cheat Sheet",
@@ -43401,6 +43489,28 @@
         }
       }
     },
+    "test/chatTranscript.test": {
+      "file": "test/chatTranscript.test.js",
+      "description": "chatTranscript tests — a session's chat from its events (shape-chat-screen T04).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/renderer/chat/chatTranscript"
+      ],
+      "functions": {
+        "reset": {
+          "line": 16
+        }
+      },
+      "sizeBytes": 7637,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "97368cdb5fc42a3c"
+      }
+    },
     "test/claudeHeadless.test": {
       "file": "test/claudeHeadless.test.js",
       "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions T01).",
@@ -51710,6 +51820,11 @@
         "module": "main/cloud/cloudShapeChatService",
         "file": "src/main/cloud/cloudShapeChatService.js",
         "description": "cloudShapeChatService — the Electron shell around the Shape screen"
+      },
+      {
+        "module": "renderer/chat/chatTranscript",
+        "file": "src/renderer/chat/chatTranscript.js",
+        "description": "chatTranscript — what an agent session's chat shows, from its events alone"
       }
     ],
     "claude-sessions": [
@@ -53310,6 +53425,18 @@
         "description": "The guided tour's steps and rules (first-run-guided-tour spec)."
       }
     ],
+    "transcript": [
+      {
+        "module": "renderer/chat/chatTranscript",
+        "file": "src/renderer/chat/chatTranscript.js",
+        "description": "chatTranscript — what an agent session's chat shows, from its events alone"
+      },
+      {
+        "module": "shared/leadTranscript",
+        "file": "src/shared/leadTranscript.js",
+        "description": "leadTranscript — what a Claude session has been doing, from its transcript"
+      }
+    ],
     "update": [
       {
         "module": "main/updateChecker",
@@ -53443,7 +53570,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 536,
+        "parsed": 538,
         "unsupported": 104,
         "partial": 0
       }
@@ -53490,9 +53617,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 738,
-      "traversedDirectories": 90,
-      "eligibleFiles": 640,
+      "visitedEntries": 741,
+      "traversedDirectories": 91,
+      "eligibleFiles": 642,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53509,7 +53636,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 640,
+      "indexedFiles": 642,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53517,6 +53644,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "0c1fe8f1daf4c7c4cc96f2e057b847c2f2d40531e1b5c737022fa1d501babf01"
+    "revision": "f8ef9c8ee14d4be609318fd306b849a300d1ac86eb44dbc37b661655714df4af"
   }
 }
