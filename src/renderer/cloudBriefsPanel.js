@@ -441,7 +441,7 @@ function onContentClick(event) {
   }
   else if (action === 'shape-card') {
     const brief = boardBrief(Number(actionEl.dataset.number));
-    if (brief) shape(brief);
+    if (brief) shape(brief, 'board');
   }
   else if (action === 'start-card') {
     const brief = boardBrief(Number(actionEl.dataset.number));
@@ -464,7 +464,7 @@ function onContentClick(event) {
   }
   else if (action === 'go-to-shaping-card') {
     const brief = boardBrief(Number(actionEl.dataset.number));
-    if (brief) shapeScreen.open({ number: brief.number, title: brief.title });
+    if (brief) shapeScreen.open({ number: brief.number, title: brief.title, from: 'board' });
   }
   else onPartAction(actionEl);
 }
@@ -1919,17 +1919,18 @@ function discuss(brief) {
  * any brief. With Claude Code as the AI tool, the Shape screen opens and
  * main starts its session, or returns the one already open. With another
  * tool, an open Shape chat is opened rather than a second session, and
- * otherwise a Shape lane starts as before (shape-chat-screen D4).
+ * otherwise a Shape lane starts as before (shape-chat-screen D4). `from`
+ * ('board' or 'brief') is where the screen's Back returns.
  */
-function shape(brief) {
+function shape(brief, from = 'brief') {
   if (agentDispatch.enterBriefLane(brief.number)) return undefined;
   const tool = aiToolSelector.getCurrentTool();
   if (copy.shapeOpensScreen(tool ? tool.id : null)) {
-    shapeScreen.open({ number: brief.number, title: brief.title, start: true });
+    shapeScreen.open({ number: brief.number, title: brief.title, start: true, from });
     return undefined;
   }
   if (shapingChat(brief)) {
-    shapeScreen.open({ number: brief.number, title: brief.title });
+    shapeScreen.open({ number: brief.number, title: brief.title, from });
     return undefined;
   }
   return startLane(brief, { purpose: 'shape', channel: IPC.CLOUD_BRIEF_SHAPE, errorMessage: copy.shapeErrorMessage });

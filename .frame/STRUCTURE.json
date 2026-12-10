@@ -16658,6 +16658,7 @@
         "END_SHAPING_LABEL",
         "END_SHAPING_CONFIRM",
         "END_SHAPING_YES",
+        "shapeBackLabel",
         "shapeScreenHeading",
         "shapeScreenStatus",
         "proposeToolLabel",
@@ -17047,15 +17048,22 @@
           ],
           "purpose": "A card's link to a brief's open Shape chat: \"Shaping\", with the dot of"
         },
+        "shapeBackLabel": {
+          "line": 534,
+          "params": [
+            "from"
+          ],
+          "purpose": "The screen's Back, by where the user came from: the Briefs board"
+        },
         "shapeScreenHeading": {
-          "line": 530,
+          "line": 541,
           "params": [
             "number"
           ],
           "purpose": "The screen's heading: \"Shape brief #5\"."
         },
         "shapeScreenStatus": {
-          "line": 541,
+          "line": 552,
           "params": [
             "{ phase",
             "status",
@@ -17066,21 +17074,21 @@
           "purpose": "The status beside the heading, from what the screen knows:"
         },
         "proposeToolLabel": {
-          "line": 554,
+          "line": 565,
           "params": [
             "input"
           ],
           "purpose": "The chat's line for the agent's propose_parts call: \"Proposed 3 parts\"."
         },
         "proposalHeading": {
-          "line": 567,
+          "line": 578,
           "params": [
             "count"
           ],
           "purpose": "The card's heading: \"Proposed parts · 3\"."
         },
         "approveHint": {
-          "line": 572,
+          "line": 583,
           "params": [
             "number",
             "count"
@@ -17088,7 +17096,7 @@
           "purpose": "Under Approve: what it does. \"Frame writes these 3 parts to brief #5, once.\""
         },
         "shapedBanner": {
-          "line": 577,
+          "line": 588,
           "params": [
             "number",
             "count"
@@ -17096,49 +17104,49 @@
           "purpose": "The banner once the shape landed: \"Brief #5 is shaped into 3 parts. Its parts are ready to run.\""
         },
         "shapeStartError": {
-          "line": 583,
+          "line": 594,
           "params": [
             "result"
           ],
           "purpose": "The sentence for a start that failed: the layer's or main's own when it has one, else Shape's."
         },
         "startDialogTitle": {
-          "line": 594,
+          "line": 605,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading: \"Start work on brief #5\"."
         },
         "beginDialogTitle": {
-          "line": 599,
+          "line": 610,
           "params": [
             "title"
           ],
           "purpose": "The Begin dialog's heading, for one part of a started brief: \"Begin “Fix typo”\"."
         },
         "stepLabel": {
-          "line": 613,
+          "line": 624,
           "params": [
             "step"
           ],
           "purpose": "The dialog's footer while Start Work has two steps: \"Step 1 of 2 · What to work on\"."
         },
         "beginWithLabel": {
-          "line": 618,
+          "line": 629,
           "params": [
             "title"
           ],
           "purpose": "A Begin choice: \"Begin with “Login flow”\"."
         },
         "beginHint": {
-          "line": 623,
+          "line": 634,
           "params": [
             "shape"
           ],
           "purpose": "What Begin opens, by the part's shape."
         },
         "plural": {
-          "line": 647,
+          "line": 658,
           "params": [
             "n",
             "one",
@@ -17146,7 +17154,7 @@
           ]
         },
         "checkoutMeta": {
-          "line": 652,
+          "line": 663,
           "params": [
             "path",
             "branch"
@@ -17154,7 +17162,7 @@
           "purpose": "The project checkout card's meta line: its path, and the branch it is on (none on a detached HEAD)."
         },
         "placeFacts": {
-          "line": 661,
+          "line": 672,
           "params": [
             "place",
             "{ branch = '' } = {}"
@@ -17162,14 +17170,14 @@
           "purpose": "The three short facts each card lists (D9). `branch` is the checkout's"
         },
         "checkoutLock": {
-          "line": 672,
+          "line": 683,
           "params": [
             "checkout"
           ],
           "purpose": "Why the project checkout card is locked, or null (D1, D6): a begun part"
         },
         "serverCardState": {
-          "line": 689,
+          "line": 700,
           "params": [
             "servers",
             "{ localMode = false } = {}"
@@ -17177,21 +17185,21 @@
           "purpose": "The server card's state, from the saved servers (`{ key, host, status }`,"
         },
         "serverCardMeta": {
-          "line": 703,
+          "line": 714,
           "params": [
             "hosts"
           ],
           "purpose": "The server card's meta line: the connected hosts."
         },
         "serverOfflineLine": {
-          "line": 708,
+          "line": 719,
           "params": [
             "host"
           ],
           "purpose": "A saved server that is not connected, on the server card."
         },
         "serverOptionLabel": {
-          "line": 720,
+          "line": 731,
           "params": [
             "host",
             "{ offline = false } = {}"
@@ -17199,14 +17207,14 @@
           "purpose": "A server in the Server select: its host, and \"(not connected)\" while it is down."
         },
         "placePendingLine": {
-          "line": 731,
+          "line": 742,
           "params": [
             "targetBranch"
           ],
           "purpose": "The line under \"Where to work\" before a place is picked: what the branch will be set up from."
         },
         "branchPlaceLabel": {
-          "line": 738,
+          "line": 749,
           "params": [
             "place",
             "host"
@@ -17214,7 +17222,7 @@
           "purpose": "\"Branch · <this>\": where the branch row's branch goes."
         },
         "baseNote": {
-          "line": 749,
+          "line": 760,
           "params": [
             "place",
             "base",
@@ -17224,7 +17232,7 @@
           "purpose": "Where the branch is cut from, by place (D13): an `origin/` base is fetched"
         },
         "placeOutcome": {
-          "line": 772,
+          "line": 783,
           "params": [
             "place",
             "{ branch = ''",
@@ -17237,7 +17245,7 @@
           "purpose": "What starting there will do, under the branch row: the checkout switching"
         },
         "placeBranchLine": {
-          "line": 789,
+          "line": 800,
           "params": [
             "place",
             "facts = {}"
@@ -17245,7 +17253,7 @@
           "purpose": "The whole line under the branch row: the base note, then what will happen."
         },
         "startPlaceLabel": {
-          "line": 794,
+          "line": 805,
           "params": [
             "place",
             "{ host = ''",
@@ -17254,7 +17262,7 @@
           "purpose": "The Start button, naming the place (spec START LABEL): \"Start\" until one is picked, \"Starting…\" while it runs."
         },
         "beginWorkspaceName": {
-          "line": 809,
+          "line": 820,
           "params": [
             "branch",
             "taken = []"
@@ -17262,14 +17270,14 @@
           "purpose": "The name the part's new workspace will get, as workspaceManager.create"
         },
         "baseMissingLine": {
-          "line": 821,
+          "line": 832,
           "params": [
             "targetBranch"
           ],
           "purpose": "The line under the branch row when the brief's target branch is on neither this machine nor origin."
         },
         "partProblemMessage": {
-          "line": 838,
+          "line": 849,
           "params": [
             "title",
             "reason"
@@ -17277,21 +17285,21 @@
           "purpose": "A part whose definition does not parse: \"“Fix typo” has no Description section. Edit it on the web.\""
         },
         "startErrorMessage": {
-          "line": 862,
+          "line": 873,
           "params": [
             "result"
           ],
           "purpose": "The sentence for a start that was refused before anything was written. `result` is `{ reason, part?, detail? }`."
         },
         "partialMessage": {
-          "line": 899,
+          "line": 910,
           "params": [
             "result"
           ],
           "purpose": "A start that went through in the cloud and then failed locally: which step"
         },
         "startedNotice": {
-          "line": 920,
+          "line": 931,
           "params": [
             "{ mode",
             "number",
@@ -17303,7 +17311,7 @@
           "purpose": "The toast when a part was begun in its own workspace: \"Brief #5 started:"
         },
         "fetchFailedNotice": {
-          "line": 935,
+          "line": 946,
           "params": [
             "{ fetch",
             "workspace } = {}"
@@ -17311,7 +17319,7 @@
           "purpose": "The note after a start whose `origin/` base could not be fetched: the"
         },
         "sentNotice": {
-          "line": 946,
+          "line": 957,
           "params": [
             "{ sent",
             "workspace } = {}"
@@ -17319,19 +17327,19 @@
           "purpose": "The note after a server start that first sent the project there (T12), as"
         },
         "specState": {
-          "line": 972,
+          "line": 983,
           "params": [
             "spec"
           ]
         },
         "taskState": {
-          "line": 985,
+          "line": 996,
           "params": [
             "task"
           ]
         },
         "countsAsMerged": {
-          "line": 997,
+          "line": 1008,
           "params": [
             "part",
             "target"
@@ -17339,28 +17347,28 @@
           "purpose": "Whether a part counts as merged: the cloud saw it on a target"
         },
         "droppedLabel": {
-          "line": 1003,
+          "line": 1014,
           "params": [
             "reason"
           ],
           "purpose": "A dropped part's row: \"Dropped · <reason>\", or \"Dropped\" without one."
         },
         "mergedLabel": {
-          "line": 1008,
+          "line": 1019,
           "params": [
             "target"
           ],
           "purpose": "A merged part's row: \"Merged into <target>\"."
         },
         "prLabel": {
-          "line": 1021,
+          "line": 1032,
           "params": [
             "number"
           ],
           "purpose": "\"PR #7\", the number a PR row shows (and links when the server gave a URL)."
         },
         "prStatus": {
-          "line": 1034,
+          "line": 1045,
           "params": [
             "p",
             "target",
@@ -17369,7 +17377,7 @@
           "purpose": "A part's pull request as a row, while tracking is `ready` (the web's"
         },
         "partStatus": {
-          "line": 1083,
+          "line": 1094,
           "params": [
             "{ done",
             "...facts } = {}"
@@ -17377,7 +17385,7 @@
           "purpose": "Where one part of a started brief stands. `spec` is its `SPEC_DATA` entry"
         },
         "partStatusOf": {
-          "line": 1088,
+          "line": 1099,
           "params": [
             "{ part",
             "spec",
@@ -17389,7 +17397,7 @@
           ]
         },
         "partWorkspace": {
-          "line": 1118,
+          "line": 1129,
           "params": [
             "part",
             "workspaces"
@@ -17397,63 +17405,63 @@
           "purpose": "The workspace a begun part is in. A part begun on a Frame Server"
         },
         "partWorkspaceHint": {
-          "line": 1133,
+          "line": 1144,
           "params": [
             "name"
           ],
           "purpose": "The part row's workspace chip, as its tooltip: \"Switch to workspace login-flow\"."
         },
         "partWorkspaceChip": {
-          "line": 1142,
+          "line": 1153,
           "params": [
             "ws"
           ],
           "purpose": "The part row's chip for its workspace (D3): `name` on This Mac, `name ·"
         },
         "checkoutRowLabel": {
-          "line": 1155,
+          "line": 1166,
           "params": [
             "branch"
           ],
           "purpose": "A part begun in the project checkout, where a workspace chip would be"
         },
         "checkoutRowHint": {
-          "line": 1160,
+          "line": 1171,
           "params": [
             "branch"
           ],
           "purpose": "That label's tooltip."
         },
         "settingUpLabel": {
-          "line": 1165,
+          "line": 1176,
           "params": [
             "host"
           ],
           "purpose": "A part whose workspace is still being set up (D19): with its host on a server."
         },
         "runLabel": {
-          "line": 1180,
+          "line": 1191,
           "params": [
             "run"
           ],
           "purpose": "A part row's button: Begin for a part still on the brief, Run for its next step."
         },
         "runHint": {
-          "line": 1185,
+          "line": 1196,
           "params": [
             "run"
           ],
           "purpose": "What Run does for a part, as its tooltip."
         },
         "laneLine": {
-          "line": 1190,
+          "line": 1201,
           "params": [
             "laneName"
           ],
           "purpose": "A part's lane link: \"in Frame 3\"."
         },
         "partsSummary": {
-          "line": 1205,
+          "line": 1216,
           "params": [
             "statuses",
             "tracking = 'ready'"
@@ -17461,7 +17469,7 @@
           "purpose": "A started brief's line under its parts, only with more than one. While"
         },
         "partAttention": {
-          "line": 1240,
+          "line": 1251,
           "params": [
             "entries",
             "target"
@@ -17469,49 +17477,49 @@
           "purpose": "A card's attention line (the web's K2 row): the first part, in order, a"
         },
         "trackingWarning": {
-          "line": 1275,
+          "line": 1286,
           "params": [
             "tracking"
           ],
           "purpose": "The board's tracking box for a `mergeTracking` → `{ title, description }`, or null while tracking is ready."
         },
         "partNotHereMessage": {
-          "line": 1280,
+          "line": 1291,
           "params": [
             "ref"
           ],
           "purpose": "A part link whose task this folder does not hold."
         },
         "movedNotice": {
-          "line": 1299,
+          "line": 1310,
           "params": [
             "number"
           ],
           "purpose": "The Undo toast: \"Moved #5 to Done\"."
         },
         "moveToDoneTitle": {
-          "line": 1304,
+          "line": 1315,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading for a move to Done that needs a reason: \"Move #5 to Done?\"."
         },
         "moveBackTitle": {
-          "line": 1309,
+          "line": 1320,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading for a move back: \"Move #5 back to Active?\"."
         },
         "moveToDoneDescription": {
-          "line": 1314,
+          "line": 1325,
           "params": [
             "target"
           ],
           "purpose": "The move-to-Done dialog's description, naming the brief's target."
         },
         "missingPartsLine": {
-          "line": 1320,
+          "line": 1331,
           "params": [
             "count",
             "target"
@@ -17519,35 +17527,35 @@
           "purpose": "The line over the dialog's missing parts: \"1 part not merged into main.\", \"2 parts …\"."
         },
         "missingParts": {
-          "line": 1330,
+          "line": 1341,
           "params": [
             "brief"
           ],
           "purpose": "Live parts that do not count on the brief's current target: what a move to"
         },
         "needsReason": {
-          "line": 1342,
+          "line": 1353,
           "params": [
             "brief"
           ],
           "purpose": "Whether a move to Done asks for a reason: the project's merges are tracked"
         },
         "doneLine": {
-          "line": 1351,
+          "line": 1362,
           "params": [
             "brief"
           ],
           "purpose": "A Done brief's header line, as the web shows it: \"Done: reason · date\","
         },
         "moveErrorMessage": {
-          "line": 1377,
+          "line": 1388,
           "params": [
             "reason"
           ],
           "purpose": "The sentence for a move that was refused or failed."
         },
         "submitLabel": {
-          "line": 1395,
+          "line": 1406,
           "params": [
             "kind",
             "pending"
@@ -17555,34 +17563,34 @@
           "purpose": "\"Create work\" / \"Create proposal\", or \"Creating…\" while the request runs."
         },
         "createErrorMessage": {
-          "line": 1415,
+          "line": 1426,
           "params": [
             "reason"
           ],
           "purpose": "The form's sentence for a failed create's `reason`."
         },
         "milestoneStatusLabel": {
-          "line": 1432,
+          "line": 1443,
           "params": [
             "status"
           ]
         },
         "timeOf": {
-          "line": 1437,
+          "line": 1448,
           "params": [
             "iso"
           ],
           "purpose": "A timestamp as milliseconds, or null when missing or unreadable."
         },
         "startedMilestone": {
-          "line": 1448,
+          "line": 1459,
           "params": [
             "milestones"
           ],
           "purpose": "The project's started milestone, or null. A project has at most one, but an"
         },
         "briefsInMilestone": {
-          "line": 1462,
+          "line": 1473,
           "params": [
             "briefs",
             "milestoneId"
@@ -17590,7 +17598,7 @@
           "purpose": "The briefs under `milestoneId`, in the list's order."
         },
         "countsWithBriefs": {
-          "line": 1474,
+          "line": 1485,
           "params": [
             "milestone",
             "briefs"
@@ -17598,21 +17606,21 @@
           "purpose": "The milestone's counts with backlog, active and done taken from `briefs`"
         },
         "milestoneProgress": {
-          "line": 1486,
+          "line": 1497,
           "params": [
             "counts"
           ],
           "purpose": "Done over unfinished plus done: `{ done, total, percent, label }`, the"
         },
         "localToday": {
-          "line": 1498,
+          "line": 1509,
           "params": [
             "now = new Date("
           ],
           "purpose": "The viewer's calendar date as `YYYY-MM-DD`, the shape `targetDate` has."
         },
         "isOverdue": {
-          "line": 1507,
+          "line": 1518,
           "params": [
             "milestone",
             "today = localToday("
@@ -17620,28 +17628,28 @@
           "purpose": "A started milestone whose end date has passed with briefs still to finish."
         },
         "formatTargetDate": {
-          "line": 1525,
+          "line": 1536,
           "params": [
             "date"
           ],
           "purpose": "A calendar date as \"Nov 20, 2026\". It names a day, not an instant, so no time zone moves it."
         },
         "endsLine": {
-          "line": 1531,
+          "line": 1542,
           "params": [
             "targetDate"
           ],
           "purpose": "\"Ends Nov 20, 2026\", or \"No end date\"."
         },
         "targetBranchLine": {
-          "line": 1539,
+          "line": 1550,
           "params": [
             "milestone"
           ],
           "purpose": "\"Targets release/1.0\" for a milestone with a target branch of its own, or"
         },
         "milestoneSummary": {
-          "line": 1551,
+          "line": 1562,
           "params": [
             "milestone",
             "today = localToday("
@@ -17649,21 +17657,21 @@
           "purpose": "What the strip and Home's tracker draw for `milestone` (its `briefs` already"
         },
         "milestoneRowFacts": {
-          "line": 1569,
+          "line": 1580,
           "params": [
             "milestone"
           ],
           "purpose": "The detail's Milestone row after the name: its status, and its end date"
         },
         "milestoneProgressLabel": {
-          "line": 1579,
+          "line": 1590,
           "params": [
             "name"
           ],
           "purpose": "The progress bar's accessible name."
         },
         "attachmentNotice": {
-          "line": 1584,
+          "line": 1595,
           "params": [
             "number",
             "reason"
@@ -17671,7 +17679,7 @@
           "purpose": "The board's notice when a brief was created but a link was not attached."
         }
       },
-      "sizeBytes": 74475,
+      "sizeBytes": 74868,
       "extraction": {
         "status": "parsed"
       },
@@ -17763,6 +17771,7 @@
           "serverOfflineLine": "656608b0d6472bb4",
           "serverOptionLabel": "2c44cfc51bc5ec3e",
           "settingUpLabel": "d74464028aa76362",
+          "shapeBackLabel": "447f56133bc2c8e4",
           "shapeErrorMessage": "c1bf4a11c898781f",
           "shapeOpensScreen": "49d6c00003aa0947",
           "shapeScreenHeading": "9bc2fef70eb5c1c1",
@@ -18712,35 +18721,36 @@
           "purpose": "Discuss an open proposal in a new lane."
         },
         "shape": {
-          "line": 1924,
+          "line": 1925,
           "params": [
-            "brief"
+            "brief",
+            "from = 'brief'"
           ],
           "purpose": "Shape open, unshaped work. An open brief lane is entered first, as for"
         },
         "renderLaneSlots": {
-          "line": 1939,
+          "line": 1940,
           "params": [
             "number"
           ],
           "purpose": "Redraw the cards' lane controls and the detail's Discuss / Shape / Go to the lane. `number` null means any brief."
         },
         "onBriefShaped": {
-          "line": 1958,
+          "line": 1959,
           "params": [
             "payload"
           ],
           "purpose": "A Shape landed. For the open folder, a toast says so wherever the user is —"
         },
         "onBriefWritten": {
-          "line": 1971,
+          "line": 1972,
           "params": [
             "payload"
           ],
           "purpose": "A record or a shape landed: reload the board (its counts and buttons) and the brief when it is the one on screen."
         },
         "onBriefsChanged": {
-          "line": 1982,
+          "line": 1983,
           "params": [
             "payload"
           ],
@@ -18761,7 +18771,7 @@
           "UPDATE_TASK"
         ]
       },
-      "sizeBytes": 91325,
+      "sizeBytes": 91444,
       "extraction": {
         "status": "parsed"
       },
@@ -19821,87 +19831,92 @@
       ],
       "functions": {
         "init": {
-          "line": 63
+          "line": 65
         },
         "isOn": {
-          "line": 89,
+          "line": 91,
           "params": [
             "folderPath",
             "number"
           ]
         },
         "open": {
-          "line": 96,
+          "line": 101,
           "params": [
             "{ number",
             "title",
-            "start = false } = {}"
+            "start = false",
+            "from = 'brief' } = {}"
           ],
-          "purpose": "Show brief `number`'s chat; `start` asks main to start one when it has none."
+          "purpose": "Show brief `number`'s chat; `start` asks main to start one when it has"
         },
         "show": {
-          "line": 110
+          "line": 116
         },
         "hide": {
-          "line": 127
+          "line": 133
         },
         "isVisible": {
-          "line": 136
+          "line": 142
         },
         "backToBrief": {
-          "line": 141,
-          "purpose": "Back to the brief in Briefs: its detail, with Shape, Go to shaping or Start Work."
+          "line": 147,
+          "purpose": "The brief's detail in Briefs, with Shape, Go to shaping or Start Work."
+        },
+        "goBack": {
+          "line": 153,
+          "purpose": "Back where the user came from: the Briefs board, or the brief's detail."
         },
         "onProjectChange": {
-          "line": 146
+          "line": 163
         },
         "load": {
-          "line": 157
+          "line": 174
         },
         "retry": {
-          "line": 195
+          "line": 212
         },
         "invoke": {
-          "line": 203,
+          "line": 220,
           "params": [
             "channel",
             "...args"
           ]
         },
         "mountChat": {
-          "line": 211,
+          "line": 228,
           "params": [
             "events"
           ]
         },
         "unmountChat": {
-          "line": 233
+          "line": 250
         },
         "onEvent": {
-          "line": 239,
+          "line": 256,
           "params": [
             "payload"
           ],
           "purpose": "One event of a Shape session: to the chat when it is this one."
         },
         "onChanged": {
-          "line": 247,
+          "line": 264,
           "params": [
             "payload"
           ],
           "purpose": "A chat's status, proposal or end changed in main: the folder's list, then the screen when it is this chat."
         },
         "render": {
-          "line": 272
+          "line": 289
         },
         "renderStatus": {
-          "line": 283
+          "line": 307
         },
         "renderActions": {
-          "line": 304
+          "line": 328
         },
         "actionButton": {
-          "line": 318,
+          "line": 342,
           "params": [
             "action",
             "label",
@@ -19909,53 +19924,53 @@
           ]
         },
         "renderChatState": {
-          "line": 329,
+          "line": 353,
           "purpose": "Everything the chat column shows before a chat is mounted: starting, loading, a failure, an end."
         },
         "renderProposal": {
-          "line": 353,
+          "line": 377,
           "purpose": "The proposal column: a placeholder until the agent proposes, then the"
         },
         "renderApprove": {
-          "line": 400,
+          "line": 424,
           "purpose": "Approve and the line under it: what it does, why it waits, or why it was refused."
         },
         "approve": {
-          "line": 412,
+          "line": 436,
           "purpose": "Approve: main writes its own copy of revision `rev`, once; the screen sends no part."
         },
         "onProposalClick": {
-          "line": 439,
+          "line": 463,
           "params": [
             "e"
           ]
         },
         "emit": {
-          "line": 448,
+          "line": 472,
           "params": [
             "number"
           ]
         },
         "loadList": {
-          "line": 455,
+          "line": 479,
           "purpose": "Read the open folder's chats from main; listeners hear `null` (any brief)."
         },
         "chatFor": {
-          "line": 477,
+          "line": 501,
           "params": [
             "number"
           ],
           "purpose": "The open folder's chat for brief `number`, as main reported it, or null."
         },
         "onChange": {
-          "line": 482,
+          "line": 506,
           "params": [
             "fn"
           ],
           "purpose": "Call `fn(number)` when a chat of the open folder changes (`null`: the whole list). → unsubscribe."
         },
         "isShowing": {
-          "line": 488,
+          "line": 512,
           "params": [
             "folderPath",
             "number"
@@ -19963,13 +19978,13 @@
           "purpose": "The screen shows brief `number` of `folderPath`."
         },
         "onActionClick": {
-          "line": 494,
+          "line": 518,
           "params": [
             "e"
           ]
         },
         "onChatClick": {
-          "line": 514,
+          "line": 538,
           "params": [
             "e"
           ]
@@ -19982,7 +19997,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 19823,
+      "sizeBytes": 20717,
       "extraction": {
         "status": "parsed"
       },
@@ -19990,14 +20005,15 @@
         "description": "85ce8fbb11cdd036",
         "purposes": {
           "approve": "127832a0063d8c25",
-          "backToBrief": "0bb590624642722b",
+          "backToBrief": "e2e877a5b8c884e5",
           "chatFor": "d38d378c464a7949",
+          "goBack": "07625c6986e65d12",
           "isShowing": "3f74afcfac78cd3b",
           "loadList": "17354dec8215a415",
           "onChange": "d218130d494e65b1",
           "onChanged": "7d116b9df1a2fba8",
           "onEvent": "72d93027e3cdf063",
-          "open": "4d315256cd495a7c",
+          "open": "e2db0d6b66c68cb7",
           "renderApprove": "8799d702e5446d2d",
           "renderChatState": "e1fa451b0b9a4e93",
           "renderProposal": "1be068a41b8d5fc6"
@@ -44084,7 +44100,7 @@
           ]
         }
       },
-      "sizeBytes": 93041,
+      "sizeBytes": 93441,
       "extraction": {
         "status": "parsed"
       },
@@ -54091,6 +54107,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "bc08a2ab0fab94d787ce994b1d8f09853cdc06648da2464b4c0bf66b6ae50b7f"
+    "revision": "a8ca2777fd78e115542d0d3f105b08ed876bc2aa7adcb9b9f1f94e51059326b8"
   }
 }

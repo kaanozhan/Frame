@@ -12,8 +12,9 @@
  * host's contract, and dropping `.visible` routes the host back to the
  * terminals. The sidebar's Briefs row stays lit while it shows.
  *
- *   open({ number, title, start }) — show the brief's chat; `start` asks main
- *   to start one (it returns the open one when there is).
+ *   open({ number, title, start, from }) — show the brief's chat; `start` asks
+ *   main to start one (it returns the open one when there is); `from` is where
+ *   the user came from ('board' or 'brief'), where Back returns.
  *
  * It also keeps the open folder's chats, as main reports them, for the
  * Briefs board: `chatFor(number)`, `onChange(fn)`, `isShowing(folderPath,
@@ -28,6 +29,7 @@ const { escapeHtml } = require('./htmlUtils');
 const { createChatView } = require('./chat/chatView');
 
 let panelElement = null;
+let backElement = null;
 let titleElement = null;
 let briefTitleElement = null;
 let statusElement = null;
@@ -36,7 +38,7 @@ let chatElement = null;
 let proposalElement = null;
 
 let visible = false;
-// The chat on screen: { folderPath, number, title, start }.
+// The chat on screen: { folderPath, number, title, start, from }.
 let target = null;
 // 'starting' | 'loading' | 'failed' | 'ended' | 'open'
 let phase = 'loading';
@@ -73,8 +75,8 @@ function init() {
   chatElement = document.getElementById('cloud-shape-chat');
   proposalElement = document.getElementById('cloud-shape-proposal');
 
-  const back = document.getElementById('cloud-shape-back');
-  if (back) back.addEventListener('click', backToBrief);
+  backElement = document.getElementById('cloud-shape-back');
+  if (backElement) backElement.addEventListener('click', goBack);
   actionsElement.addEventListener('click', onActionClick);
   chatElement.addEventListener('click', onChatClick);
 
@@ -92,16 +94,20 @@ function isOn(folderPath, number) {
 
 // ─── Opening and closing ──────────────────────────────────────
 
-/** Show brief `number`'s chat; `start` asks main to start one when it has none. */
-function open({ number, title, start = false } = {}) {
+/**
+ * Show brief `number`'s chat; `start` asks main to start one when it has
+ * none. `from` ('board' or 'brief') is the page Back returns to.
+ */
+function open({ number, title, start = false, from = 'brief' } = {}) {
   const folderPath = state.getProjectPath();
   if (!folderPath || !Number.isInteger(number) || number < 1) return;
   const same = isOn(folderPath, number);
-  target = { folderPath, number, title: title || (same ? target.title : ''), start };
+  target = { folderPath, number, title: title || (same ? target.title : ''), start, from: from === 'board' ? 'board' : 'brief' };
   const ui = require('./terminal').getMultiTerminalUI();
   if (visible) {
     if (ui) ui.showPanel('cloudShape');
     if (!same || phase !== 'open') load();
+    else render(); // the same chat, perhaps reached from elsewhere: Back's label follows
     return;
   }
   if (ui) ui.showPanel('cloudShape');
@@ -137,10 +143,21 @@ function isVisible() {
   return visible;
 }
 
-/** Back to the brief in Briefs: its detail, with Shape, Go to shaping or Start Work. */
+/** The brief's detail in Briefs, with Shape, Go to shaping or Start Work. */
 function backToBrief() {
   if (!target) return;
   require('./cloudBriefsPanel').openBrief(target.number);
+}
+
+/** Back where the user came from: the Briefs board, or the brief's detail. */
+function goBack() {
+  if (!target) return;
+  if (target.from !== 'board') {
+    backToBrief();
+    return;
+  }
+  const ui = require('./terminal').getMultiTerminalUI();
+  if (ui) ui.showPanel('cloudBriefs');
 }
 
 function onProjectChange() {
@@ -271,6 +288,13 @@ function onChanged(payload) {
 
 function render() {
   if (!panelElement || !target) return;
+  const back = copy.shapeBackLabel(target.from);
+  if (backElement) {
+    const label = backElement.querySelector('span');
+    if (label) label.textContent = back.text;
+    backElement.title = back.title;
+    backElement.setAttribute('aria-label', back.title);
+  }
   titleElement.textContent = copy.shapeScreenHeading(target.number);
   briefTitleElement.textContent = target.title || '';
   briefTitleElement.title = target.title || '';
@@ -340,7 +364,7 @@ function renderChatState() {
     box.classList.add('cloud-shape-state-failed');
     box.append(actionButton('retry', copy.TRY_AGAIN_LABEL, 'cloud-briefs-primary-btn'));
   }
-  if (phase === 'failed' || phase === 'ended') box.append(actionButton('back', copy.BACK_TO_BRIEF_LABEL, 'cloud-briefs-web-btn'));
+  if (phase === 'failed' || phase === 'ended') box.append(actionButton('back', copy.shapeBackLabel(target.from).title, 'cloud-briefs-web-btn'));
   chatElement.replaceChildren(box);
 }
 
@@ -515,7 +539,7 @@ function onChatClick(e) {
   const b = e.target.closest('.cloud-shape-state button[data-action]');
   if (!b) return;
   if (b.dataset.action === 'retry') retry();
-  if (b.dataset.action === 'back') backToBrief();
+  if (b.dataset.action === 'back') goBack();
 }
 
 module.exports = {

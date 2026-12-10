@@ -526,6 +526,17 @@ const END_SHAPING_LABEL = 'End shaping';
 const END_SHAPING_CONFIRM = 'End this session? The conversation is discarded, and the brief can be shaped again.';
 const END_SHAPING_YES = 'End';
 
+/**
+ * The screen's Back, by where the user came from: the Briefs board
+ * (`from` 'board') or the brief's own page (anything else).
+ * → `{ text, title }`: the header's short label and the full sentence.
+ */
+function shapeBackLabel(from) {
+  return from === 'board'
+    ? { text: 'Briefs', title: 'Back to Briefs' }
+    : { text: 'Brief', title: BACK_TO_BRIEF_LABEL };
+}
+
 /** The screen's heading: "Shape brief #5". */
 function shapeScreenHeading(number) {
   return `Shape brief #${number}`;
@@ -1642,6 +1653,7 @@ module.exports = {
   END_SHAPING_LABEL,
   END_SHAPING_CONFIRM,
   END_SHAPING_YES,
+  shapeBackLabel,
   shapeScreenHeading,
   shapeScreenStatus,
   proposeToolLabel,

@@ -1472,3 +1472,9 @@ test('the Shape hint names both places and the approval', () => {
   assert.match(copy.SHAPE_HINT, /new lane with another tool/);
   assert.match(copy.SHAPE_HINT, /approve/);
 });
+
+test('shapeBackLabel returns to the board or the brief, by where the user came from', () => {
+  assert.deepEqual(copy.shapeBackLabel('board'), { text: 'Briefs', title: 'Back to Briefs' });
+  assert.deepEqual(copy.shapeBackLabel('brief'), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
+  assert.deepEqual(copy.shapeBackLabel(undefined), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
+});
