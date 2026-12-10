@@ -41280,6 +41280,58 @@
         "description": "2971c5469e2b652e"
       }
     },
+    "templates/agentSession/session-mcp": {
+      "file": "src/templates/agentSession/session-mcp.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "net",
+        "path"
+      ],
+      "functions": {
+        "failAll": {
+          "line": 43,
+          "params": [
+            "message"
+          ]
+        },
+        "connect": {
+          "line": 48
+        },
+        "host": {
+          "line": 75,
+          "params": [
+            "type",
+            "extra = {}"
+          ],
+          "purpose": "One request to the host; resolves with its response object (never rejects)."
+        },
+        "send": {
+          "line": 91,
+          "params": [
+            "msg"
+          ]
+        },
+        "handleRequest": {
+          "line": 95,
+          "params": [
+            "id",
+            "method",
+            "params"
+          ]
+        }
+      },
+      "sizeBytes": 5433,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "host": "8d941683036e5106"
+        }
+      }
+    },
     "templates/bin/implement-launch": {
       "file": "src/templates/bin/implement-launch.js",
       "description": "",
@@ -42397,6 +42449,57 @@
       },
       "provenance": {
         "description": "ae51c5361ebe891f"
+      }
+    },
+    "test/agentSessionMcp.test": {
+      "file": "test/agentSessionMcp.test.js",
+      "description": "session-mcp.js — an agent session's stdio MCP relay (agent-chat-sessions T03).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "net",
+        "os",
+        "path",
+        "child_process",
+        "src/shared/leadProtocol"
+      ],
+      "functions": {
+        "sockPath": {
+          "line": 25,
+          "params": [
+            "tag"
+          ]
+        },
+        "stubHost": {
+          "line": 32,
+          "params": [
+            "file",
+            "{ delayMs = 0 } = {}"
+          ],
+          "purpose": "A host that answers like the session host, recording what it received."
+        },
+        "runMcp": {
+          "line": 52,
+          "params": [
+            "env",
+            "requests",
+            "script = SCRIPT"
+          ],
+          "purpose": "Run the relay, send `requests`, collect one response per request id."
+        }
+      },
+      "sizeBytes": 8331,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "414acde577946672",
+        "purposes": {
+          "runMcp": "0bea0a93eb5697b6",
+          "stubHost": "9ac40c42c3cae454"
+        }
       }
     },
     "test/aiToolPathLike.test": {
@@ -51320,6 +51423,18 @@
         "description": "Workspace Manager — the main-process side of workspaces (workspaces spec)."
       }
     ],
+    "mcp": [
+      {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
+        "module": "templates/lead/lead-mcp",
+        "file": "src/templates/lead/lead-mcp.js",
+        "description": ""
+      }
+    ],
     "menu": [
       {
         "module": "main/menu",
@@ -51955,6 +52070,11 @@
         "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
       },
       {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
         "module": "templates/sample-project/src/auth/session",
         "file": "src/templates/sample-project/src/auth/session.js",
         "description": "Session middleware + requireAuth guard"
@@ -52388,7 +52508,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 527,
+        "parsed": 529,
         "unsupported": 104,
         "partial": 0
       }
@@ -52435,9 +52555,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 728,
-      "traversedDirectories": 89,
-      "eligibleFiles": 631,
+      "visitedEntries": 731,
+      "traversedDirectories": 90,
+      "eligibleFiles": 633,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52454,7 +52574,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 631,
+      "indexedFiles": 633,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52462,6 +52582,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "8cb2c97cb434f33459cefc5f6254f05a8bee71c6d7fbca8a90606abc4577e2c5"
+    "revision": "eaed9afd6563e0e914be43ffc02b54fc8299507400db026f3df837d64cc934d0"
   }
 }

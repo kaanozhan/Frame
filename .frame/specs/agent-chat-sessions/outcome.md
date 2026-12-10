@@ -12,3 +12,10 @@ Added `src/shared/agentSessionCore.js`: start validation, host-tool and policy c
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T03 — Session MCP relay
+
+Added `src/templates/agentSession/session-mcp.js`, `lead-mcp.js`'s shape with `FRAME_SESSION_SOCKET`/`FRAME_SESSION_TOKEN`, server name `frame-session` and a host-neutral unreachable message, on `leadProtocol.js` unchanged; tested in `test/agentSessionMcp.test.js` against a stub host, including a slow answer and the materialized copy. No deviation from plan.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---
