@@ -37074,6 +37074,203 @@
         }
       }
     },
+    "shared/agentSessionCore": {
+      "file": "src/shared/agentSessionCore.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions).",
+      "exports": [
+        "MAX_IDLE_MS",
+        "STATUSES",
+        "RESERVED_TOOL_NAMES",
+        "REASON_MESSAGES",
+        "isSessionId",
+        "messageFor",
+        "failure",
+        "validateHostTools",
+        "normalizePolicy",
+        "validateStart",
+        "emptyStore",
+        "normalizeRecord",
+        "getSession",
+        "addSession",
+        "updateSession",
+        "pruneSessions",
+        "settleOnLoad",
+        "publicSession",
+        "nextStatus",
+        "parseEventLog"
+      ],
+      "depends": [
+        "path"
+      ],
+      "functions": {
+        "obj": {
+          "line": 39,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 43,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 47,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isSessionId": {
+          "line": 51,
+          "params": [
+            "value"
+          ]
+        },
+        "messageFor": {
+          "line": 68,
+          "params": [
+            "reason",
+            "detail"
+          ],
+          "purpose": "The sentence for a reason. `detail` is the field (badRequest), the exit code (exited) or the CLI's own text (cliError)."
+        },
+        "failure": {
+          "line": 77,
+          "params": [
+            "reason",
+            "detail",
+            "extra = {}"
+          ],
+          "purpose": "`{ ok: false, reason, message }`, plus the field or index when there is one."
+        },
+        "validateHostTools": {
+          "line": 84,
+          "params": [
+            "tools"
+          ],
+          "purpose": "The host's tools as MCP definitions. The first bad one refuses them all, naming its index."
+        },
+        "rules": {
+          "line": 103,
+          "params": [
+            "list"
+          ]
+        },
+        "normalizePolicy": {
+          "line": 115,
+          "params": [
+            "policy"
+          ],
+          "purpose": "`{ allow, deny }` in Claude Code's rule syntax (`Edit`, `Bash(git *)`), both optional."
+        },
+        "validateStart": {
+          "line": 128,
+          "params": [
+            "request"
+          ],
+          "purpose": "What a host passed to start → `{ ok: true, start }` or a badRequest naming"
+        },
+        "emptyStore": {
+          "line": 145
+        },
+        "normalizeRecord": {
+          "line": 150,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored record, or null when anything is missing or malformed."
+        },
+        "getSession": {
+          "line": 167,
+          "params": [
+            "store",
+            "id"
+          ],
+          "purpose": "The record for an id, or null."
+        },
+        "addSession": {
+          "line": 174,
+          "params": [
+            "store",
+            "id",
+            "record"
+          ],
+          "purpose": "The store with one more session; a bad id or record leaves it as it was."
+        },
+        "updateSession": {
+          "line": 182,
+          "params": [
+            "store",
+            "id",
+            "patch"
+          ],
+          "purpose": "The store with `patch` merged into one record; an unknown id or a bad result leaves it as it was."
+        },
+        "pruneSessions": {
+          "line": 189,
+          "params": [
+            "store",
+            "now = Date.now("
+          ],
+          "purpose": "Without records idle past `maxIdleMs`, malformed ones or bad ids. Any shape in → a valid store out."
+        },
+        "settleOnLoad": {
+          "line": 204,
+          "params": [
+            "store"
+          ],
+          "purpose": "At load no process survives from the last run, so a record still"
+        },
+        "publicSession": {
+          "line": 218,
+          "params": [
+            "id",
+            "record"
+          ],
+          "purpose": "A record as hosts see it: its id with it, tools and policy included."
+        },
+        "nextStatus": {
+          "line": 225,
+          "params": [
+            "status",
+            "event"
+          ],
+          "purpose": "The status after an event: a message starts a turn, its end makes the session idle."
+        },
+        "parseEventLog": {
+          "line": 236,
+          "params": [
+            "text"
+          ],
+          "purpose": "events.jsonl → its events, in order; a torn or bad line is skipped."
+        }
+      },
+      "sizeBytes": 10852,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "db4ec7ab48f21bc6",
+        "purposes": {
+          "addSession": "9153b94afbfaf431",
+          "failure": "4c8aefa2a08a4824",
+          "getSession": "6dfaa45978ec2e6e",
+          "messageFor": "6d2d36ba682672be",
+          "nextStatus": "cee6e3639d2f2612",
+          "normalizePolicy": "6996fff3c37753b4",
+          "normalizeRecord": "0b306fd1077445bf",
+          "parseEventLog": "261422b23ebd11f4",
+          "pruneSessions": "b11285cfab7236c4",
+          "publicSession": "e46442a60f802f59",
+          "settleOnLoad": "62c87dfdeb44b569",
+          "updateSession": "9d8909a0bb5d9a35",
+          "validateHostTools": "5a1c43d4c685c02f",
+          "validateStart": "37f8c0fff77857ce"
+        }
+      }
+    },
     "shared/analyticsUi": {
       "file": "src/shared/analyticsUi.js",
       "description": "Analytics UI — one switch that hides the analytics UI for now, to be",
@@ -42174,6 +42371,32 @@
       },
       "provenance": {
         "description": "a806f9f813564656"
+      }
+    },
+    "test/agentSessionCore.test": {
+      "file": "test/agentSessionCore.test.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/agentSessionCore",
+        "src/shared/claudeHeadless"
+      ],
+      "functions": {
+        "record": {
+          "line": 19,
+          "params": [
+            "over = {}"
+          ]
+        }
+      },
+      "sizeBytes": 7584,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "ae51c5361ebe891f"
       }
     },
     "test/aiToolPathLike.test": {
@@ -50396,6 +50619,11 @@
         "module": "renderer/home/agentRows",
         "file": "src/renderer/home/agentRows.js",
         "description": "Which terminals Home lists, and in what order."
+      },
+      {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
       }
     ],
     "ai-tool": [
@@ -51722,6 +51950,11 @@
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
       },
       {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
+      },
+      {
         "module": "templates/sample-project/src/auth/session",
         "file": "src/templates/sample-project/src/auth/session.js",
         "description": "Session middleware + requireAuth guard"
@@ -52155,7 +52388,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 525,
+        "parsed": 527,
         "unsupported": 104,
         "partial": 0
       }
@@ -52202,9 +52435,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 726,
+      "visitedEntries": 728,
       "traversedDirectories": 89,
-      "eligibleFiles": 629,
+      "eligibleFiles": 631,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52221,7 +52454,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 629,
+      "indexedFiles": 631,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52229,6 +52462,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "88b9bdaee65b5111a218d7fd8959523aef7a4d39e55d082296fc9b3e1a045e47"
+    "revision": "8cb2c97cb434f33459cefc5f6254f05a8bee71c6d7fbca8a90606abc4577e2c5"
   }
 }

@@ -5,3 +5,10 @@ Added `src/shared/claudeHeadless.js` (argv, stdin line, `decodeLine` into sessio
 _Captured: 2026-12-10 · 3 file change(s)_
 
 ---
+## T02 — Pure session core
+
+Added `src/shared/agentSessionCore.js`: start validation, host-tool and policy checks, the `sessions.json` store with 90-day pruning and `settleOnLoad`, `nextStatus`, `parseEventLog` and the reason sentences, tested in `test/agentSessionCore.test.js`. Beyond the plan's list it adds `unknownRequest` (an answer to a request already settled), `publicSession`, and refuses policy rules starting with `-` so a rule can never become a CLI flag.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---
