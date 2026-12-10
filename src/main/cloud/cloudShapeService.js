@@ -138,11 +138,6 @@ function stageCommand() {
 
 // ─── Shape ────────────────────────────────────────────────────
 
-/** Open work whose parts were never written: the one brief Shape starts on. */
-function isShapeable(brief) {
-  return brief.kind === 'work' && brief.status !== 'closed' && !brief.shapedAt;
-}
-
 /**
  * Start shaping an open, unshaped work brief with `toolId`. The full prompt
  * is written to a file; what comes back is the one line the lane is sent.
@@ -158,7 +153,7 @@ async function shape(folderPath, number, toolId) {
   if (!tool) return { ok: false, reason: 'unknownTool' };
   const detail = await cloudBriefsService.get(folderPath, number);
   if (!detail.ok) return { ok: false, reason: detail.reason };
-  if (!isShapeable(detail.brief)) return { ok: false, reason: 'notShapeable' };
+  if (!core.isShapeable(detail.brief)) return { ok: false, reason: 'notShapeable' };
   if (!stageCommand()) return { ok: false, reason: 'other' };
 
   const shapeId = core.newShapeId();

@@ -3742,9 +3742,15 @@
         "promptInstruction",
         "stalePromptFiles",
         "validateShapeInput",
+        "briefBlock",
+        "readAndDecideSteps",
+        "partFieldLines",
         "buildShapePrompt",
         "shapeThrough",
+        "shapeParts",
         "handleShapeRequest",
+        "isShapeable",
+        "fieldMessage",
         "replyMessage"
       ],
       "depends": [
@@ -3865,8 +3871,25 @@
           ],
           "purpose": "The exact command the agent runs to shape, with the parts as JSON on stdin."
         },
+        "briefBlock": {
+          "line": 207,
+          "params": [
+            "brief",
+            "events",
+            "meId = ''"
+          ],
+          "purpose": "The brief as fenced data, with the line that labels it as such. Shared by"
+        },
+        "readAndDecideSteps": {
+          "line": 221,
+          "purpose": "Steps 1 and 2 of shaping, the same wherever the agent runs: read the brief,"
+        },
+        "partFieldLines": {
+          "line": 237,
+          "purpose": "What step 3 asks of each part — title, key, shape, type and a definition in"
+        },
         "buildShapePrompt": {
-          "line": 208,
+          "line": 264,
           "params": [
             "{ brief",
             "events",
@@ -3877,7 +3900,7 @@
           "purpose": "The prompt a Shape lane starts with. Every brief field is fenced and"
         },
         "shapeThrough": {
-          "line": 274,
+          "line": 305,
           "params": [
             "call",
             "{ id",
@@ -3885,16 +3908,33 @@
           ],
           "purpose": "Shape a brief through `call`, keeping the server's refusal: `call` reduces"
         },
+        "shapeParts": {
+          "line": 328,
+          "params": [
+            "{ folderPath",
+            "number",
+            "parts }",
+            "deps"
+          ],
+          "purpose": "Write `parts` as brief `number`'s shape — the one write path of the lane's"
+        },
         "handleShapeRequest": {
-          "line": 295,
+          "line": 347,
           "params": [
             "request",
             "deps"
           ],
           "purpose": "A bus request (`{ shapeId, parts }`) → what happened. `deps` is"
         },
+        "isShapeable": {
+          "line": 355,
+          "params": [
+            "brief"
+          ],
+          "purpose": "Open work whose parts were never written: the one brief Shape starts on, in a lane or on the screen."
+        },
         "fieldMessage": {
-          "line": 326,
+          "line": 375,
           "params": [
             "field",
             "index"
@@ -3902,14 +3942,14 @@
           "purpose": "The sentence for a refused part, naming it by its 1-based place in the list."
         },
         "replyMessage": {
-          "line": 340,
+          "line": 389,
           "params": [
             "result"
           ],
           "purpose": "A handled request → the sentence the command prints."
         }
       },
-      "sizeBytes": 18159,
+      "sizeBytes": 19860,
       "extraction": {
         "status": "parsed"
       },
@@ -3917,17 +3957,22 @@
         "description": "62510e40f38e183f",
         "purposes": {
           "addShape": "63805314d342bb7f",
+          "briefBlock": "49394ef7619cbeb4",
           "buildShapePrompt": "ae79ca6b3f09bd64",
           "fieldMessage": "3fe9124ed1d72aeb",
           "getShape": "d8438cb7c8630865",
           "handleShapeRequest": "164996b471ac1531",
+          "isShapeable": "5fdc72d9446df270",
           "newShapeId": "6c75bff74d9dd707",
           "normalizeEntry": "aadd462addecc5ba",
+          "partFieldLines": "7d7a87f8fc310173",
           "promptFileName": "63d9fb46b534f2fa",
           "promptInstruction": "4bd61fd07e22e132",
           "pruneShapes": "61b540a8ed068ade",
+          "readAndDecideSteps": "3cb5237ec98367ab",
           "replyMessage": "b14e4daad69766ec",
           "shapeCommand": "278aaadd46f53e02",
+          "shapeParts": "db3dc632dfe072e8",
           "shapeThrough": "ae27a57e1a63256a",
           "stalePromptFiles": "4d7b3800e787a0d9",
           "validateShapeInput": "b7f0b34a57ad1f54"
@@ -3994,15 +4039,8 @@
           "line": 126,
           "purpose": "Copy the command next to the bus, only when it changed. → staged?"
         },
-        "isShapeable": {
-          "line": 142,
-          "params": [
-            "brief"
-          ],
-          "purpose": "Open work whose parts were never written: the one brief Shape starts on."
-        },
         "shape": {
-          "line": 152,
+          "line": 147,
           "params": [
             "folderPath",
             "number",
@@ -4011,14 +4049,14 @@
           "purpose": "Start shaping an open, unshaped work brief with `toolId`. The full prompt"
         },
         "writeReply": {
-          "line": 182,
+          "line": 177,
           "params": [
             "name",
             "reply"
           ]
         },
         "pushShaped": {
-          "line": 193,
+          "line": 188,
           "params": [
             "folderPath",
             "number",
@@ -4026,47 +4064,47 @@
           ]
         },
         "workCall": {
-          "line": 204,
+          "line": 199,
           "params": [
             "fn"
           ],
           "purpose": "`call`, refused locally without `work`: the request's own checks (unknown"
         },
         "handleFile": {
-          "line": 209,
+          "line": 204,
           "params": [
             "name"
           ],
           "purpose": "Claim one request by renaming it, handle it, answer it. A claimed request is never handled twice."
         },
         "drain": {
-          "line": 247
+          "line": 242
         },
         "sweep": {
-          "line": 260,
+          "line": 255,
           "purpose": "Remove what a crash or a killed command left: claimed requests, tmp files, uncollected replies."
         },
         "startWatcher": {
-          "line": 276
+          "line": 271
         },
         "stopWatcher": {
-          "line": 296
+          "line": 291
         },
         "followSession": {
-          "line": 305,
+          "line": 300,
           "params": [
             "publicState"
           ],
           "purpose": "Watch the bus while signed in, and only then."
         },
         "init": {
-          "line": 310,
+          "line": 305,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 326,
+          "line": 321,
           "params": [
             "ipcMain"
           ]
@@ -4080,7 +4118,7 @@
           "CLOUD_BRIEF_SHAPED"
         ]
       },
-      "sizeBytes": 12289,
+      "sizeBytes": 12101,
       "extraction": {
         "status": "parsed"
       },
@@ -4089,7 +4127,6 @@
         "purposes": {
           "followSession": "63a7d4021c5374ca",
           "handleFile": "3864f5de1851ce9b",
-          "isShapeable": "02f517bf5fd14f34",
           "removeStalePrompts": "47397a9791b963a1",
           "shape": "e1d19694f2b0fb6f",
           "stageCommand": "1daf0048f3df8927",
@@ -43417,7 +43454,7 @@
           "purpose": "deps with a fake server: `shape` answers brief.shape, `get` answers brief.getByNumber."
         }
       },
-      "sizeBytes": 17115,
+      "sizeBytes": 20135,
       "extraction": {
         "status": "parsed"
       },
@@ -52876,6 +52913,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "53d5e3f444a9b4ec274a1e5b57f4870c4518eb4a0245552f814890df87c5a4c4"
+    "revision": "8ecba5af224960021877edfb2b5c7ec9ef18c99c9592d6394f37a6c9f7191b15"
   }
 }
