@@ -40,3 +40,10 @@ Routed relay calls in `src/main/agentSessionHost.js`: host tools raise `tool_cal
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T07 — Electron shell and app wiring
+
+Added `src/main/agentSessionsService.js` (userData base, Frame's binary for the relay, `envPath.childEnv()` for the CLI, re-exported host API that answers `unavailable` before init or after quit) and wired `src/main/index.js`: `init()` beside the window-independent services, `shutdown()` in `will-quit`. Deviations: `MCP_TOOL_TIMEOUT` comes from the host (see T04), not this shell; the `unavailable` answer is the shell's own, outside the core's reasons. Verified by syntax checks, a smoke load under a stubbed `electron`, and the session tests; the app itself was not launched.
+
+_Captured: 2026-12-10 · 2 file change(s)_
+
+---

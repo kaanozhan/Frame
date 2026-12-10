@@ -57,6 +57,7 @@ const cloudDoneService = require('./cloud/cloudDoneService');
 const leadManager = require('./leadManager');
 const queueManager = require('./queueManager');
 const structureLifecycle = require('./structureLifecycle');
+const agentSessionsService = require('./agentSessionsService');
 
 // The running app keeps each open Frame checkout's STRUCTURE.json current
 // (in projects that opt in — scripts/structure-switch.js).
@@ -394,6 +395,10 @@ function init() {
   analytics.trackAppStarted();
   analytics.startActiveTimer();
 
+  // Agent sessions (no terminal): main-process hosts call it directly, so it
+  // needs no window. Loading settles sessions a crash left running.
+  agentSessionsService.init();
+
   // Setup IPC handlers
   setupAllIPC();
 }
@@ -488,6 +493,7 @@ app.on('before-quit', (e) => {
 app.on('will-quit', () => {
   structureLifecycle.disposeAll();
   leadManager.shutdown();
+  agentSessionsService.shutdown();
   // Close the SSH tunnel; server terminals keep running on the server.
   serverConnection.disconnect({ forget: false, quiet: true });
 });

@@ -822,6 +822,100 @@
         "description": "5737b0487b83f893"
       }
     },
+    "main/agentSessionsService": {
+      "file": "src/main/agentSessionsService.js",
+      "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07).",
+      "exports": [
+        "init",
+        "shutdown",
+        "start",
+        "request) => h.start(request)",
+        "Promise.resolve(UNAVAILABLE))",
+        "send",
+        "id",
+        "text) => h.send(id",
+        "text)",
+        "UNAVAILABLE)",
+        "stop",
+        "id) => h.stop(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "resume",
+        "id) => h.resume(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "answerToolCall",
+        "id",
+        "requestId",
+        "answer) => h.answerToolCall(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerPermission",
+        "id",
+        "requestId",
+        "answer) => h.answerPermission(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerQuestion",
+        "id",
+        "requestId",
+        "answers) => h.answerQuestion(id",
+        "requestId",
+        "answers)",
+        "UNAVAILABLE)",
+        "get",
+        "id) => h.get(id)",
+        "null)",
+        "list",
+        "hostName) => h.list(hostName)",
+        "[])",
+        "events",
+        "id) => h.events(id)",
+        "[])",
+        "subscribe",
+        "hostName",
+        "listener) => h.subscribe(hostName",
+        "listener)",
+        "() => {"
+      ],
+      "depends": [
+        "path",
+        "electron",
+        "agentSessionHost",
+        "envPath",
+        "logger"
+      ],
+      "functions": {
+        "init": {
+          "line": 22,
+          "purpose": "Build the host. Loading it settles what the last run left running and prunes old sessions."
+        },
+        "shutdown": {
+          "line": 39,
+          "purpose": "Frame is quitting: every running session is recorded as stopped and its process ended."
+        },
+        "withHost": {
+          "line": 47,
+          "params": [
+            "fn",
+            "fallback"
+          ],
+          "purpose": "Call the host, or answer that there is none (before init, after quit)."
+        }
+      },
+      "sizeBytes": 2583,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b6a75d7e9ae30731",
+        "purposes": {
+          "init": "2de6916b05768859",
+          "shutdown": "167a931e1c05956e",
+          "withHost": "2b0aa1f78ccd7150"
+        }
+      }
+    },
     "main/aiToolManager": {
       "file": "src/main/aiToolManager.js",
       "description": "AI Tool Manager",
@@ -8060,31 +8154,32 @@
         "leadManager",
         "queueManager",
         "structureLifecycle",
+        "agentSessionsService",
         "child_process",
         "sendFiles"
       ],
       "functions": {
         "confirmQuitWithLiveAgents": {
-          "line": 74,
+          "line": 75,
           "purpose": "Quitting (or closing the window) tears down every PTY — killing running"
         },
         "createWindow": {
-          "line": 92,
+          "line": 93,
           "purpose": "Create main application window"
         },
         "probeCoreDeps": {
-          "line": 215
+          "line": 216
         },
         "setupAllIPC": {
-          "line": 245,
+          "line": 246,
           "purpose": "Setup all IPC handlers"
         },
         "init": {
-          "line": 356,
+          "line": 357,
           "purpose": "Initialize application"
         },
         "initModulesWithWindow": {
-          "line": 404,
+          "line": 409,
           "params": [
             "window"
           ],
@@ -8107,7 +8202,7 @@
           "MAIN_PROCESS_ERROR"
         ]
       },
-      "sizeBytes": 19170,
+      "sizeBytes": 19448,
       "extraction": {
         "status": "parsed"
       },
@@ -50886,6 +50981,11 @@
         "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
       },
       {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "renderer/home/agentRows",
         "file": "src/renderer/home/agentRows.js",
         "description": "Which terminals Home lists, and in what order."
@@ -52197,6 +52297,11 @@
     ],
     "service": [
       {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "main/cloud/cloudBriefsService",
         "file": "src/main/cloud/cloudBriefsService.js",
         "description": "cloudBriefsService — the Electron shell around reading and creating Frame"
@@ -52265,6 +52370,11 @@
       }
     ],
     "sessions": [
+      {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
       {
         "module": "main/codexSessionsManager",
         "file": "src/main/codexSessionsManager.js",
@@ -52692,7 +52802,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 532,
+        "parsed": 533,
         "unsupported": 104,
         "partial": 0
       }
@@ -52739,9 +52849,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 734,
+      "visitedEntries": 735,
       "traversedDirectories": 90,
-      "eligibleFiles": 636,
+      "eligibleFiles": 637,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52758,7 +52868,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 636,
+      "indexedFiles": 637,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52766,6 +52876,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "65b46a94939381a6ea8347c0af66819923d22436267fdcd67f0f412b9bc0ccef"
+    "revision": "53d5e3f444a9b4ec274a1e5b57f4870c4518eb4a0245552f814890df87c5a4c4"
   }
 }
