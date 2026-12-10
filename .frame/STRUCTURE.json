@@ -4264,6 +4264,232 @@
         }
       }
     },
+    "main/cloud/cloudShapeChatService": {
+      "file": "src/main/cloud/cloudShapeChatService.js",
+      "description": "cloudShapeChatService — the Electron shell around the Shape screen",
+      "exports": [
+        "init",
+        "setupIPC",
+        "start",
+        "view",
+        "send",
+        "answer",
+        "approve",
+        "end",
+        "list"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "electron",
+        "../shared/ipcChannels",
+        "fsSafe",
+        "logger",
+        "cloudProjectsService",
+        "cloudBriefsService",
+        "agentSessionsService",
+        "cloudShape",
+        "cloudShapeChat"
+      ],
+      "functions": {
+        "storeFile": {
+          "line": 48
+        },
+        "now": {
+          "line": 52
+        },
+        "keyOf": {
+          "line": 56,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "obj": {
+          "line": 60,
+          "params": [
+            "value"
+          ]
+        },
+        "load": {
+          "line": 67,
+          "purpose": "Read the store, dropping chats idle for 90 days and those whose session the layer no longer has."
+        },
+        "save": {
+          "line": 76
+        },
+        "push": {
+          "line": 87,
+          "params": [
+            "channel",
+            "payload"
+          ]
+        },
+        "stateOf": {
+          "line": 92,
+          "params": [
+            "sessionId",
+            "chat"
+          ],
+          "purpose": "What the screen and the board show of a chat, without its events."
+        },
+        "pushChanged": {
+          "line": 98,
+          "params": [
+            "sessionId"
+          ]
+        },
+        "pushGone": {
+          "line": 104,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "onProposal": {
+          "line": 111,
+          "params": [
+            "sessionId",
+            "chat",
+            "event"
+          ],
+          "purpose": "The agent proposed: keep a valid set as the latest revision and show it; tell the agent what was wrong otherwise."
+        },
+        "onSessionEvent": {
+          "line": 129,
+          "params": [
+            "event"
+          ],
+          "purpose": "Every event of a Shape session: to the screen, then whatever Shape does about it."
+        },
+        "fail": {
+          "line": 150,
+          "params": [
+            "reason",
+            "message"
+          ]
+        },
+        "viewOf": {
+          "line": 154,
+          "params": [
+            "{ sessionId",
+            "chat }"
+          ]
+        },
+        "start": {
+          "line": 165,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Open the brief's chat, starting its session when it has none: the folder"
+        },
+        "view": {
+          "line": 202,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's chat as the screen draws it. → `{ ok: true, view }` or `{ ok: false, reason: 'noChat' }`."
+        },
+        "send": {
+          "line": 208,
+          "params": [
+            "folderPath",
+            "number",
+            "text"
+          ],
+          "purpose": "The user's next message. A stopped session (a restart, an exit) is resumed first, in the same conversation."
+        },
+        "answer": {
+          "line": 220,
+          "params": [
+            "folderPath",
+            "number",
+            "given"
+          ],
+          "purpose": "The user's answer to a question (`answers`, or null to skip) or a permission (`allow`), on this brief's session only."
+        },
+        "workCall": {
+          "line": 231,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`call`, refused locally without `work`, as the lane's write is."
+        },
+        "approve": {
+          "line": 242,
+          "params": [
+            "folderPath",
+            "number",
+            "rev"
+          ],
+          "purpose": "Approve: write the chat's stored proposal, revision `rev`, as the brief's"
+        },
+        "end": {
+          "line": 281,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "End shaping: the session stops and the chat is forgotten, so the brief can be shaped afresh."
+        },
+        "list": {
+          "line": 292,
+          "params": [
+            "folderPath"
+          ],
+          "purpose": "The folder's chats as the board sees them."
+        },
+        "init": {
+          "line": 296,
+          "params": [
+            "window"
+          ]
+        },
+        "setupIPC": {
+          "line": 304,
+          "params": [
+            "ipcMain"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_SHAPE_START",
+          "CLOUD_SHAPE_VIEW",
+          "CLOUD_SHAPE_SEND",
+          "CLOUD_SHAPE_ANSWER",
+          "CLOUD_SHAPE_APPROVE",
+          "CLOUD_SHAPE_END",
+          "CLOUD_SHAPE_LIST"
+        ],
+        "emits": [
+          "channel"
+        ]
+      },
+      "sizeBytes": 14205,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "2438bedb703424e0",
+        "purposes": {
+          "answer": "9e698528d7d7b8c7",
+          "approve": "fcb20f5e16beb851",
+          "end": "7f0f1d6bd4d7b628",
+          "list": "2f09be7245f9414e",
+          "load": "e3be46466011986d",
+          "onProposal": "37b00a28a997f449",
+          "onSessionEvent": "38a76d78d3dbd3b8",
+          "send": "162cffdb88e0fa01",
+          "start": "2285651e66faed23",
+          "stateOf": "80e6b962ad4b3804",
+          "view": "30de7566f4e16f0c",
+          "workCall": "88a13e060cb85787"
+        }
+      }
+    },
     "main/cloud/cloudShapeService": {
       "file": "src/main/cloud/cloudShapeService.js",
       "description": "cloudShapeService — the Electron shell around shaping a Frame Cloud work",
@@ -8471,6 +8697,7 @@
         "cloud/cloudBriefsService",
         "cloud/cloudDiscussionsService",
         "cloud/cloudShapeService",
+        "cloud/cloudShapeChatService",
         "cloud/cloudStartService",
         "cloud/cloudDoneService",
         "leadManager",
@@ -8482,26 +8709,26 @@
       ],
       "functions": {
         "confirmQuitWithLiveAgents": {
-          "line": 75,
+          "line": 76,
           "purpose": "Quitting (or closing the window) tears down every PTY — killing running"
         },
         "createWindow": {
-          "line": 93,
+          "line": 94,
           "purpose": "Create main application window"
         },
         "probeCoreDeps": {
-          "line": 216
+          "line": 217
         },
         "setupAllIPC": {
-          "line": 246,
+          "line": 247,
           "purpose": "Setup all IPC handlers"
         },
         "init": {
-          "line": 357,
+          "line": 359,
           "purpose": "Initialize application"
         },
         "initModulesWithWindow": {
-          "line": 409,
+          "line": 411,
           "params": [
             "window"
           ],
@@ -8524,7 +8751,7 @@
           "MAIN_PROCESS_ERROR"
         ]
       },
-      "sizeBytes": 19448,
+      "sizeBytes": 19700,
       "extraction": {
         "status": "parsed"
       },
@@ -38819,7 +39046,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 29815,
+      "sizeBytes": 31455,
       "extraction": {
         "status": "parsed"
       },
@@ -51263,6 +51490,51 @@
         "name": "cloud-brief-move-undo",
         "direction": "",
         "description": ""
+      },
+      "CLOUD_SHAPE_START": {
+        "name": "cloud-shape-start",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_VIEW": {
+        "name": "cloud-shape-view",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_SEND": {
+        "name": "cloud-shape-send",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_ANSWER": {
+        "name": "cloud-shape-answer",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_APPROVE": {
+        "name": "cloud-shape-approve",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_END": {
+        "name": "cloud-shape-end",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_LIST": {
+        "name": "cloud-shape-list",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_EVENT": {
+        "name": "cloud-shape-event",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_CHANGED": {
+        "name": "cloud-shape-changed",
+        "direction": "",
+        "description": ""
       }
     }
   },
@@ -51426,6 +51698,18 @@
         "module": "renderer/cloudBriefsPanel",
         "file": "src/renderer/cloudBriefsPanel.js",
         "description": "Cloud Briefs Panel"
+      }
+    ],
+    "chat": [
+      {
+        "module": "main/cloud/cloudShapeChat",
+        "file": "src/main/cloud/cloudShapeChat.js",
+        "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
       }
     ],
     "claude-sessions": [
@@ -52659,6 +52943,11 @@
         "description": "cloudDoneService — the Electron shell around reporting a started brief's"
       },
       {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
+      },
+      {
         "module": "main/cloud/cloudShapeService",
         "file": "src/main/cloud/cloudShapeService.js",
         "description": "cloudShapeService — the Electron shell around shaping a Frame Cloud work"
@@ -52750,6 +53039,11 @@
         "module": "main/cloud/cloudShapeChat",
         "file": "src/main/cloud/cloudShapeChat.js",
         "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
       },
       {
         "module": "main/cloud/cloudShapeService",
@@ -53149,7 +53443,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 535,
+        "parsed": 536,
         "unsupported": 104,
         "partial": 0
       }
@@ -53196,9 +53490,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 737,
+      "visitedEntries": 738,
       "traversedDirectories": 90,
-      "eligibleFiles": 639,
+      "eligibleFiles": 640,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53215,7 +53509,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 639,
+      "indexedFiles": 640,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53223,6 +53517,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2ee5260db076ce17441aad4d2cd72022a6844c83726e0646cec395bc8863bd89"
+    "revision": "0c1fe8f1daf4c7c4cc96f2e057b847c2f2d40531e1b5c737022fa1d501babf01"
   }
 }

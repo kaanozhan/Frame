@@ -18,3 +18,17 @@ Beyond the plan's list: `chatsOf` (a folder's chats, for the board) and the `HOS
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T03 — Shape chat service, channels and wiring
+
+Wrote `src/main/cloud/cloudShapeChatService.js`, the session layer's `shape` host. It owns `<userData>/cloud-shapes/chats.json` (pruned on load) and does the following:
+- answers `propose_parts` at once;
+- stops the session on the `turn_end` after an Approve;
+- starts a chat only for a connected folder, a role with `work`, and open unshaped work, with one start per brief in flight;
+- resumes a stopped session on the next message;
+- approves by writing main's stored proposal through `shapeParts` with a local role check, then pushes `CLOUD_BRIEF_SHAPED`.
+
+Added the `CLOUD_SHAPE_*` block to `src/shared/ipcChannels.js` (7 invoke, 2 push) and wired `setupIPC` and `init` in `src/main/index.js` after `agentSessionsService.init()`. No unit test, per the plan's posture for Electron shells. Instead a smoke run against a stubbed `electron` and a fake session layer drove start, proposal (valid and refused), a stale Approve, a successful Approve (one `brief.getByNumber` + one `brief.shape`, the agent told, the stop after its turn), a second Approve refused, and End.
+
+_Captured: 2026-12-10 · 3 file change(s)_
+
+---

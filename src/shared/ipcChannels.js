@@ -369,6 +369,20 @@ const IPC = {
   CLOUD_BRIEF_SHAPE: 'cloud-brief-shape',               // renderer → main (invoke): (path, number, toolId) → { ok, prompt } | { ok: false, reason }
   CLOUD_BRIEF_SHAPED: 'cloud-brief-shaped',             // main → renderer: { folderPath, number, count }
 
+  // The Shape screen (shape-chat-screen spec). With Claude, Shape opens a
+  // screen instead of a lane: the agent runs on the session layer (host
+  // 'shape'), proposes through a tool, and Approve writes main's stored
+  // proposal. The renderer names a chat by folder and brief number only.
+  CLOUD_SHAPE_START: 'cloud-shape-start',               // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason, message? }
+  CLOUD_SHAPE_VIEW: 'cloud-shape-view',                 // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason: 'noChat' }
+  CLOUD_SHAPE_SEND: 'cloud-shape-send',                 // renderer → main (invoke): (path, number, text) → { ok } | { ok: false, reason, message }
+  CLOUD_SHAPE_ANSWER: 'cloud-shape-answer',             // renderer → main (invoke): (path, number, { requestId, kind, answers?, allow? }) → { ok } | { ok: false, reason, message }
+  CLOUD_SHAPE_APPROVE: 'cloud-shape-approve',           // renderer → main (invoke): (path, number, rev) → { ok, count } | { ok: false, reason, message }
+  CLOUD_SHAPE_END: 'cloud-shape-end',                   // renderer → main (invoke): (path, number) → { ok }
+  CLOUD_SHAPE_LIST: 'cloud-shape-list',                 // renderer → main (invoke): (path) → [{ number, status, needsYou, hasProposal, shaped }]
+  CLOUD_SHAPE_EVENT: 'cloud-shape-event',               // main → renderer: { folderPath, number, event } — one session event
+  CLOUD_SHAPE_CHANGED: 'cloud-shape-changed',           // main → renderer: { folderPath, number, summary, state } — null summary: the chat ended
+
   // Frame Cloud brief start (frame-cloud-brief-start spec). Prepare fills the
   // Start Work dialog; start re-checks everything in main, calls brief.start,
   // then stashes, branches and writes every part into the folder.
