@@ -234,8 +234,56 @@
 
 .chief-nav-icon {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
   flex-shrink: 0;
   color: var(--accent-primary);
+}
+
+/* The Chief row stands out from the other project rows: a larger mark and
+   a label 30% larger than the rows' 13px. */
+.chief-nav-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.chief-row .desk-row-label {
+  flex: none;
+  font-size: 17px;
+}
+
+/* Mark and label sit in the middle of the row; the machine note, the
+   running dot and the pending badge stay at its right edge. Equal side
+   columns keep the middle one truly centred. */
+.chief-row .chief-open-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 6px;
+}
+
+.chief-row-title {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chief-row-meta {
+  grid-column: 3;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.chief-row-meta .desk-row-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chief-nav-dot {
