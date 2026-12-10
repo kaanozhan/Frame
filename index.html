@@ -352,19 +352,19 @@
         </div>
 
         <!-- Project rows (sidebar-redesign-agent-desk): what belongs to the
-             whole project — Needs you, the Chief, the Queue, then Specs ·
+             whole project — the Chief, Needs you, the Queue, then Specs ·
              Tasks · Sessions · GitHub. -->
         <div id="project-rows" class="project-rows">
-          <!-- Needs you: what waits on the user across the project — agents at
-               a permission prompt or their input box, the Chief's approval
-               cards — with ready PRs and queue reviews listed below them.
-               needsYou.js renders it. -->
-          <div id="needs-you-wrap" class="desk-row-wrap needs-you-wrap" hidden></div>
           <!-- Chief (lead-agent): the project's lead terminal — a row that opens
                it, with the machine it runs on and a menu of where else it can
                run (this Mac, each connected server that holds the project).
                chiefLane.js renders it. -->
           <div id="chief-nav-wrap" class="desk-row-wrap chief-nav-wrap" hidden></div>
+          <!-- Needs you: what waits on the user across the project — agents at
+               a permission prompt or their input box, the Chief's approval
+               cards — with ready PRs and queue reviews listed below them.
+               needsYou.js renders it. -->
+          <div id="needs-you-wrap" class="desk-row-wrap needs-you-wrap" hidden></div>
           <!-- The Queue row and the Specs · Tasks · Sessions · GitHub tiles
                (project-dropdown spec's project panel; projectListUI.js builds
                them). With no project the sidebar shows none of this and Home
