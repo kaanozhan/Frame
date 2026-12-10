@@ -713,6 +713,29 @@
       </aside>
     </div>
 
+    <!-- The Shape screen (shape-chat-screen spec). A page of the Briefs view:
+         shaping a work brief with Claude Code, as a chat beside the parts it
+         proposes. Hosted in the center by multiTerminalUI (cloudShapeScreen.js);
+         the sidebar's Briefs row stays lit while it shows. -->
+    <div id="cloud-shape-panel">
+      <div class="view-header">
+        <div class="view-header-title cloud-shape-heading">
+          <button id="cloud-shape-back" class="specs-dashboard-detail-back" tabindex="-1" title="Back to the brief">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Brief</span>
+          </button>
+          <h2 id="cloud-shape-title">Shape</h2>
+          <span id="cloud-shape-brief-title" class="cloud-shape-brief-title"></span>
+          <span id="cloud-shape-status" class="cloud-shape-status"></span>
+        </div>
+        <div id="cloud-shape-actions" class="view-header-actions cloud-shape-actions"></div>
+      </div>
+      <div class="cloud-shape-body">
+        <section id="cloud-shape-chat" class="cloud-shape-chat" aria-label="Conversation"></section>
+        <aside id="cloud-shape-proposal" class="cloud-shape-proposal" aria-label="Proposed parts"></aside>
+      </div>
+    </div>
+
     <!-- Prompts Panel -->
     <div id="prompts-panel">
       <div id="prompts-header" class="dock-view-header">

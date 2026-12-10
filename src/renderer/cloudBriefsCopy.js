@@ -491,6 +491,56 @@ function shapeErrorMessage(reason) {
   return SHAPE_MESSAGES[reason] || 'Shaping could not start. Try again.';
 }
 
+// ─── The Shape screen (shape-chat-screen) ─────────────────────
+
+const SHAPE_SCREEN_TITLE = 'Shape';
+const SHAPE_STARTING = 'Starting Claude Code…';
+const SHAPE_LOADING = 'Loading the conversation…';
+const SHAPE_CHAT_EMPTY = 'Claude Code is reading the brief and the code.';
+const SHAPE_CHAT_PLACEHOLDER = 'Ask for a change, or tell the agent what you think…';
+const SHAPE_CHAT_ENDED = 'This shaping session has ended. Shape the brief again to start a new one.';
+const TRY_AGAIN_LABEL = 'Try again';
+const BACK_TO_BRIEF_LABEL = 'Back to the brief';
+const END_SHAPING_LABEL = 'End shaping';
+const END_SHAPING_CONFIRM = 'End this session? The conversation is discarded, and the brief can be shaped again.';
+const END_SHAPING_YES = 'End';
+
+/** The screen's heading: "Shape brief #5". */
+function shapeScreenHeading(number) {
+  return `Shape brief #${number}`;
+}
+
+/**
+ * The status beside the heading, from what the screen knows:
+ * `phase` ('starting' | 'loading' | 'failed' | 'ended' | 'open'), and for an
+ * open chat the session `status`, whether the agent is `working`, how many
+ * requests are `live`, and whether the brief was `shaped`.
+ * → `{ text, tone }`, tone one of '' | 'working' | 'input' | 'done'.
+ */
+function shapeScreenStatus({ phase, status, working, live, shaped } = {}) {
+  if (phase === 'starting') return { text: 'Starting', tone: 'working' };
+  if (phase === 'loading') return { text: '', tone: '' };
+  if (phase === 'failed') return { text: 'Not started', tone: '' };
+  if (phase === 'ended') return { text: 'Ended', tone: '' };
+  if (shaped) return { text: 'Shaped', tone: 'done' };
+  if (live > 0) return { text: 'Waiting for you', tone: 'input' };
+  if (working || status === 'working') return { text: 'Working', tone: 'working' };
+  if (status === 'stopped') return { text: 'Paused', tone: '' };
+  return { text: 'Your turn', tone: 'input' };
+}
+
+/** The chat's line for the agent's propose_parts call: "Proposed 3 parts". */
+function proposeToolLabel(input) {
+  const parts = input && Array.isArray(input.parts) ? input.parts.length : 0;
+  return parts > 0 ? `Proposed ${parts} ${parts === 1 ? 'part' : 'parts'}` : 'Proposed parts';
+}
+
+/** The sentence for a start that failed: the layer's or main's own when it has one, else Shape's. */
+function shapeStartError(result) {
+  const r = result || {};
+  return (typeof r.message === 'string' && r.message) || shapeErrorMessage(r.reason);
+}
+
 // ─── Start Work ───────────────────────────────────────────────
 
 const START_WORK_LABEL = 'Start Work';
@@ -1535,6 +1585,21 @@ module.exports = {
   shapeErrorMessage,
   shapedNotice,
   OPEN_BRIEF_LABEL,
+  SHAPE_SCREEN_TITLE,
+  SHAPE_STARTING,
+  SHAPE_LOADING,
+  SHAPE_CHAT_EMPTY,
+  SHAPE_CHAT_PLACEHOLDER,
+  SHAPE_CHAT_ENDED,
+  TRY_AGAIN_LABEL,
+  BACK_TO_BRIEF_LABEL,
+  END_SHAPING_LABEL,
+  END_SHAPING_CONFIRM,
+  END_SHAPING_YES,
+  shapeScreenHeading,
+  shapeScreenStatus,
+  proposeToolLabel,
+  shapeStartError,
   partCountLabel,
   START_WORK_LABEL,
   START_WORK_HINT,

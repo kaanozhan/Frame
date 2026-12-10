@@ -343,7 +343,8 @@ const BRIEFS_ROW = {
   view: 'cloud-briefs',
   label: 'Briefs',
   open: ui => ui.showPanel('cloudBriefs'),
-  surfaces: ['panel:cloudBriefs'],
+  // The Shape screen is a page of Briefs: the row stays lit on it (shape-chat-screen D1).
+  surfaces: ['panel:cloudBriefs', 'panel:cloudShape'],
   available: () => require('./cloudBriefsPanel').isAvailable()
 };
 

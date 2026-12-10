@@ -1404,3 +1404,38 @@ test('start-places T05: a part being set up reads so, with its host; dropped and
   assert.equal(copy.checkoutRowLabel('feat/export-api'), 'project checkout · feat/export-api');
   assert.equal(copy.checkoutRowHint('feat/export-api'), 'This part runs in the project checkout, on feat/export-api.');
 });
+
+// ─── The Shape screen (shape-chat-screen) ─────────────────────
+
+test('shapeScreenStatus reads what the screen knows, in order of what matters', () => {
+  const s = (o) => copy.shapeScreenStatus(o);
+  assert.deepEqual(s({ phase: 'starting' }), { text: 'Starting', tone: 'working' });
+  assert.deepEqual(s({ phase: 'loading' }), { text: '', tone: '' });
+  assert.deepEqual(s({ phase: 'failed' }), { text: 'Not started', tone: '' });
+  assert.deepEqual(s({ phase: 'ended' }), { text: 'Ended', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', live: 1, shaped: true }), { text: 'Shaped', tone: 'done' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', live: 1 }), { text: 'Waiting for you', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', working: true, live: 0 }), { text: 'Working', tone: 'working' });
+  assert.deepEqual(s({ phase: 'open', status: 'stopped', live: 0 }), { text: 'Paused', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', live: 0 }), { text: 'Your turn', tone: 'input' });
+  assert.deepEqual(s(), { text: 'Your turn', tone: 'input' });
+});
+
+test('the Shape screen\'s heading, tool line and start errors', () => {
+  assert.equal(copy.shapeScreenHeading(5), 'Shape brief #5');
+  assert.equal(copy.proposeToolLabel({ parts: [{}, {}, {}] }), 'Proposed 3 parts');
+  assert.equal(copy.proposeToolLabel({ parts: [{}] }), 'Proposed 1 part');
+  assert.equal(copy.proposeToolLabel({}), 'Proposed parts');
+  assert.equal(copy.shapeStartError({ ok: false, reason: 'notInstalled', message: 'Claude Code is not installed.' }), 'Claude Code is not installed.');
+  assert.equal(copy.shapeStartError({ ok: false, reason: 'notShapeable' }), copy.shapeErrorMessage('notShapeable'));
+  assert.equal(copy.shapeStartError(null), copy.shapeErrorMessage('other'));
+});
+
+test('the Shape screen\'s words', () => {
+  assert.equal(copy.SHAPE_STARTING, 'Starting Claude Code…');
+  assert.equal(copy.END_SHAPING_LABEL, 'End shaping');
+  assert.match(copy.END_SHAPING_CONFIRM, /discarded/);
+  assert.equal(copy.TRY_AGAIN_LABEL, 'Try again');
+  assert.equal(copy.BACK_TO_BRIEF_LABEL, 'Back to the brief');
+  assert.match(copy.SHAPE_CHAT_ENDED, /Shape the brief again/);
+});

@@ -59,3 +59,20 @@ Added `src/renderer/styles/components/chat-view.css`, imported in `main.css`. No
 _Captured: 2026-12-10 · 3 file change(s)_
 
 ---
+## T06 — Mount the Shape screen
+
+Added `#cloud-shape-panel` to `index.html`, `PANEL_REGISTRY.cloudShape` to `multiTerminalUI.js`, and `panel:cloudShape` to the Briefs row's surfaces so the row stays lit. Wrote `src/renderer/cloudShapeScreen.js`:
+- `open({ number, title, start })`, `show` and `hide`;
+- on show it starts or views the chat, keeping events pushed before the start answered;
+- a failed start shows the layer's sentence with Try again and Back to the brief;
+- the header shows "Shape brief #N", the title and a status;
+- End shaping is confirmed inline, then returns to the brief;
+- an end pushed from main shows "ended";
+- a project switch leaves for Briefs;
+- the chat view is mounted with Shape's adapter (`propose_parts` reads "Proposed N parts").
+
+Also initialised it in `src/renderer/index.js`, wrote `cloud-shape.css` (imported in `main.css`), and added the screen's words to `cloudBriefsCopy.js` with tests. Beyond the plan: a bare `showPanel('cloudShape')` without `open` routes to Briefs instead of drawing an empty page. A smoke run in a hidden Electron window with the real markup and CSS covered the failed start, Try again, the early event, Send's refusal, End and its confirm, the ended state, re-show viewing, and the project switch.
+
+_Captured: 2026-12-10 · 9 file change(s)_
+
+---

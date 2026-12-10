@@ -52,6 +52,7 @@ const cloudHub = require('./cloudHub');
 const cloudHubTabs = require('./cloudHubTabs');
 const cloudProjectMark = require('./cloudProjectMark');
 const cloudBriefsPanel = require('./cloudBriefsPanel');
+const cloudShapeScreen = require('./cloudShapeScreen');
 const feedbackPanel = require('./feedbackPanel');
 const analyticsNotice = require('./analyticsNotice');
 const healthNotice = require('./healthNotice');
@@ -377,6 +378,8 @@ function init() {
   appHeader.bindCloudEntry(cloudHub);
   cloudProjectMark.init(cloudHub);
   cloudBriefsPanel.init(cloudHub);
+  // The Shape screen, a page of Briefs (shape-chat-screen).
+  cloudShapeScreen.init();
   feedbackPanel.init();
   // The notice is about what Frame sends home — Privacy lives in Frame's
   // own settings, not the project's.
