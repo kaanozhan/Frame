@@ -1452,3 +1452,23 @@ test('the proposal card\'s heading, Approve hint and shaped banner', () => {
   assert.match(copy.APPROVE_WAIT_WORKING, /working/);
   assert.match(copy.PROPOSAL_EMPTY, /Nothing is written until you approve/);
 });
+
+test('shapeOpensScreen: Claude Code opens the Shape screen, any other tool a lane', () => {
+  assert.equal(copy.shapeOpensScreen('claude'), true);
+  for (const other of ['codex', 'gemini', null, undefined, '']) assert.equal(copy.shapeOpensScreen(other), false, String(other));
+});
+
+test('shapingChatLabel reads "Shaping" with the dot of what the chat waits on', () => {
+  assert.deepEqual(copy.shapingChatLabel({ status: 'idle', needsYou: true }), { text: 'Shaping', tone: 'input', title: 'Shaping · waiting for you' });
+  assert.deepEqual(copy.shapingChatLabel({ status: 'working', needsYou: true }).tone, 'input');
+  assert.deepEqual(copy.shapingChatLabel({ status: 'working', needsYou: false }), { text: 'Shaping', tone: 'working', title: 'Shaping · Claude Code is working' });
+  assert.equal(copy.shapingChatLabel({ status: 'stopped', needsYou: false }).tone, '');
+  assert.match(copy.shapingChatLabel({ status: 'stopped' }).title, /paused/);
+  assert.deepEqual(copy.shapingChatLabel(null), { text: 'Shaping', tone: '', title: 'Shaping' });
+});
+
+test('the Shape hint names both places and the approval', () => {
+  assert.match(copy.SHAPE_HINT, /Shape screen with Claude Code/);
+  assert.match(copy.SHAPE_HINT, /new lane with another tool/);
+  assert.match(copy.SHAPE_HINT, /approve/);
+});

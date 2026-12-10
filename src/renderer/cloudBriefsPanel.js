@@ -59,6 +59,8 @@ const cloudBriefsForm = require('./cloudBriefsForm');
 const cloudStartDialog = require('./cloudStartDialog');
 const agentDispatch = require('./agentDispatch');
 const aiToolSelector = require('./aiToolSelector');
+// The Shape screen, a page of Briefs (shape-chat-screen): Shape with Claude Code opens it.
+const shapeScreen = require('./cloudShapeScreen');
 const notify = require('./notify');
 
 // homeData requires this module, so it is required lazily.
@@ -179,6 +181,8 @@ function init(cloudHub) {
   // A brief lane's activity moves the dots and the header button; a record
   // or a shape that landed reloads the brief it belongs to.
   agentDispatch.onBriefLaneActivity(renderLaneSlots);
+  // ...and so does an open Shape chat's: started, waiting, ended.
+  shapeScreen.onChange(renderLaneSlots);
   // A started brief's part rows follow the folder's specs and tasks and
   // their lanes.
   ipcRenderer.on(IPC.SPEC_DATA, (event, { projectPath, specs }) => onLocalData(projectPath, { specs }));
@@ -458,6 +462,10 @@ function onContentClick(event) {
   else if (action === 'go-to-lane') {
     agentDispatch.enterBriefLane(Number(actionEl.dataset.number));
   }
+  else if (action === 'go-to-shaping-card') {
+    const brief = boardBrief(Number(actionEl.dataset.number));
+    if (brief) shapeScreen.open({ number: brief.number, title: brief.title });
+  }
   else onPartAction(actionEl);
 }
 
@@ -694,6 +702,11 @@ function renderCardActions(brief) {
   if (lane) {
     return `<button type="button" class="cloud-briefs-lane-link" data-action="go-to-lane" data-number="${n}" title="${escapeHtml(goToLaneLabel(lane))}" tabindex="-1">${agentDispatch.briefStatusDotHtml(n)}<span>${escapeHtml(copy.laneLabel(lane.purpose, lane.name))}</span></button>${move}`;
   }
+  const chat = shapingChat(brief);
+  if (chat) {
+    const label = copy.shapingChatLabel(chat);
+    return `<button type="button" class="cloud-briefs-lane-link" data-action="go-to-shaping-card" data-number="${n}" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}<span>${escapeHtml(label.text)}</span></button>${move}`;
+  }
   if (move) return move;
   if (copy.workStage({ brief, laneOpen: false }) === 'shape') return shapeButton(n, 'shape-card');
   const stage = copy.proposalStage({ brief, laneOpen: false, discussionCount: brief.discussionCount });
@@ -703,6 +716,22 @@ function renderCardActions(brief) {
   return `${fresh ? `<button type="button" class="cloud-briefs-new-comments" data-action="open-comments" data-number="${n}" tabindex="-1">${escapeHtml(fresh)}</button>` : ''}
     ${moveToWorkButton(n, 'move-to-work-card')}
     ${discussButton(n, 'secondary', 'discuss-card')}`;
+}
+
+/**
+ * The open Shape chat of a brief that is still open, unshaped work, or null
+ * (shape-chat-screen D22). A chat whose brief was shaped, or that ended,
+ * gives the card back its Shape or Start Work.
+ */
+function shapingChat(brief) {
+  if (copy.workStage({ brief, laneOpen: false }) !== 'shape') return null;
+  const chat = shapeScreen.chatFor(brief.number);
+  return chat && !chat.shaped ? chat : null;
+}
+
+/** The status dot of an open Shape chat, as a lane's. */
+function shapingDotHtml(label) {
+  return label.tone ? `<span class="spec-activity-dot ${label.tone}" title="${escapeHtml(label.title)}"></span>` : '';
 }
 
 /** "Go to discussion" or "Go to shaping", by the open lane's purpose. */
@@ -903,6 +932,8 @@ function onDetailClick(event) {
     // a part row: open, run or enter its lane
   } else if (action === 'go-to-brief-lane') {
     if (detail) agentDispatch.enterBriefLane(detail.number);
+  } else if (action === 'go-to-shaping') {
+    if (detail && detail.result) shapeScreen.open({ number: detail.number, title: detail.result.brief.title });
   } else if (action === 'link') {
     event.preventDefault();
     const url = actionEl.dataset.url || '';
@@ -1340,6 +1371,11 @@ function renderDiscussAction(brief, events) {
   const move = moveButton(brief, 'move');
   if (lane) {
     return `<button type="button" class="cloud-briefs-web-btn cloud-briefs-discuss-btn" data-action="go-to-brief-lane" title="${escapeHtml(copy.laneLabel(lane.purpose, lane.name))}" tabindex="-1">${agentDispatch.briefStatusDotHtml(brief.number)}${escapeHtml(goToLaneLabel(lane))}</button>${move}`;
+  }
+  const chat = shapingChat(brief);
+  if (chat) {
+    const label = copy.shapingChatLabel(chat);
+    return `<button type="button" class="cloud-briefs-web-btn cloud-briefs-discuss-btn" data-action="go-to-shaping" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}${escapeHtml(copy.GO_TO_SHAPING_LABEL)}</button>${move}`;
   }
   if (move) return move;
   if (copy.workStage({ brief, laneOpen: false }) === 'shape') return shapeButton(brief.number, 'shape');
@@ -1878,8 +1914,24 @@ function discuss(brief) {
   return startLane(brief, { purpose: 'discuss', channel: IPC.CLOUD_BRIEF_DISCUSS, errorMessage: copy.discussErrorMessage });
 }
 
-/** Shape open, unshaped work in a new lane. */
+/**
+ * Shape open, unshaped work. An open brief lane is entered first, as for
+ * any brief. With Claude Code as the AI tool, the Shape screen opens and
+ * main starts its session, or returns the one already open. With another
+ * tool, an open Shape chat is opened rather than a second session, and
+ * otherwise a Shape lane starts as before (shape-chat-screen D4).
+ */
 function shape(brief) {
+  if (agentDispatch.enterBriefLane(brief.number)) return undefined;
+  const tool = aiToolSelector.getCurrentTool();
+  if (copy.shapeOpensScreen(tool ? tool.id : null)) {
+    shapeScreen.open({ number: brief.number, title: brief.title, start: true });
+    return undefined;
+  }
+  if (shapingChat(brief)) {
+    shapeScreen.open({ number: brief.number, title: brief.title });
+    return undefined;
+  }
   return startLane(brief, { purpose: 'shape', channel: IPC.CLOUD_BRIEF_SHAPE, errorMessage: copy.shapeErrorMessage });
 }
 
@@ -1906,9 +1958,12 @@ function renderLaneSlots(number) {
 function onBriefShaped(payload) {
   const { folderPath, number, count } = payload || {};
   if (!folderPath || folderPath !== state.getProjectPath() || !Number.isInteger(number)) return;
-  notify.success(copy.shapedNotice(number, count), {
-    action: { label: copy.OPEN_BRIEF_LABEL, onClick: () => openBrief(number) },
-  });
+  // On the Shape screen for that brief, its banner says the same thing (shape-chat-screen D9).
+  if (!shapeScreen.isShowing(folderPath, number)) {
+    notify.success(copy.shapedNotice(number, count), {
+      action: { label: copy.OPEN_BRIEF_LABEL, onClick: () => openBrief(number) },
+    });
+  }
   onBriefWritten(payload);
 }
 

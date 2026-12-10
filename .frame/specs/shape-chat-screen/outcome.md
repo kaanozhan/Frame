@@ -89,3 +89,15 @@ It also keeps the open folder's chats from `CLOUD_SHAPE_LIST` and `CLOUD_SHAPE_C
 _Captured: 2026-12-10 · 4 file change(s)_
 
 ---
+## T08 — Route Shape from the Briefs view
+
+`src/renderer/cloudBriefsPanel.js` now routes Shape:
+- an open brief lane is entered first;
+- with Claude Code (`copy.shapeOpensScreen`), Shape opens the Shape screen and main starts the session or returns the open one;
+- with another tool, an open chat opens the screen, and otherwise a lane starts as before.
+
+While a brief is open, unshaped work with an open chat, the card shows "Shaping" with its status dot and the detail shows Go to shaping. Both open the screen and redraw on `cloudShapeScreen.onChange`. The shaped toast is skipped while the screen shows that brief. In `cloudBriefsCopy.js`, added `shapeOpensScreen` and `shapingChatLabel` and reworded `SHAPE_HINT`, with tests. A smoke run of the real panel in a hidden Electron window, with stubbed neighbours, covered each route, the Shaping link and its dot, the card after a shaped chat, the lane precedence, and the toast skip.
+
+_Captured: 2026-12-10 · 3 file change(s)_
+
+---

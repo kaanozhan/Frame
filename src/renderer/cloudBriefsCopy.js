@@ -457,7 +457,7 @@ function laneLabel(purpose, laneName) {
 }
 
 const SHAPE_LABEL = 'Shape';
-const SHAPE_HINT = 'Split this work into specs and tasks with an AI agent in a new lane. It writes the parts once you approve them.';
+const SHAPE_HINT = 'Split this work into specs and tasks with an AI agent: on a Shape screen with Claude Code, in a new lane with another tool. The parts are written once you approve them.';
 const GO_TO_SHAPING_LABEL = 'Go to shaping';
 
 const SHAPE_MESSAGES = {
@@ -492,6 +492,27 @@ function shapeErrorMessage(reason) {
 }
 
 // ─── The Shape screen (shape-chat-screen) ─────────────────────
+
+/**
+ * Shape opens the Shape screen for Claude Code, the one tool the session
+ * layer runs; any other tool shapes in a terminal lane as before (D4).
+ */
+function shapeOpensScreen(toolId) {
+  return toolId === 'claude';
+}
+
+/**
+ * A card's link to a brief's open Shape chat: "Shaping", with the dot of
+ * what it waits on. `summary` is main's `{ status, needsYou }`.
+ * → `{ text, tone, title }`, tone one of '' | 'working' | 'input'.
+ */
+function shapingChatLabel(summary) {
+  const s = summary || {};
+  if (s.needsYou) return { text: 'Shaping', tone: 'input', title: 'Shaping · waiting for you' };
+  if (s.status === 'working') return { text: 'Shaping', tone: 'working', title: 'Shaping · Claude Code is working' };
+  if (s.status === 'stopped') return { text: 'Shaping', tone: '', title: 'Shaping · paused until your next message' };
+  return { text: 'Shaping', tone: '', title: 'Shaping' };
+}
 
 const SHAPE_SCREEN_TITLE = 'Shape';
 const SHAPE_STARTING = 'Starting Claude Code…';
@@ -1608,6 +1629,8 @@ module.exports = {
   shapeErrorMessage,
   shapedNotice,
   OPEN_BRIEF_LABEL,
+  shapeOpensScreen,
+  shapingChatLabel,
   SHAPE_SCREEN_TITLE,
   SHAPE_STARTING,
   SHAPE_LOADING,
