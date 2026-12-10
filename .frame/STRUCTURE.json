@@ -37090,6 +37090,163 @@
         "description": "145f8d8c7f064495"
       }
     },
+    "shared/claudeHeadless": {
+      "file": "src/shared/claudeHeadless.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions,",
+      "exports": [
+        "CAPTURED_VERSION",
+        "SERVER_KEY",
+        "PERMISSION_TOOL",
+        "PERMISSION_TOOL_NAME",
+        "AUTH_STATUS_ARGS",
+        "hostToolName",
+        "fromHostToolName",
+        "args",
+        "encodeUserMessage",
+        "decodeLine",
+        "permissionRequest",
+        "permissionReply",
+        "questionReply",
+        "parseAuthStatus"
+      ],
+      "depends": [],
+      "functions": {
+        "obj": {
+          "line": 32,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 36,
+          "params": [
+            "value"
+          ]
+        },
+        "hostToolName": {
+          "line": 41,
+          "params": [
+            "name"
+          ],
+          "purpose": "A host tool's name as the agent sees it."
+        },
+        "fromHostToolName": {
+          "line": 46,
+          "params": [
+            "mcpName"
+          ],
+          "purpose": "The host tool behind an MCP tool name, or null when the tool is not the session's."
+        },
+        "args": {
+          "line": 60,
+          "params": [
+            "{ sessionId",
+            "resume = false",
+            "mcpConfigPath",
+            "hostTools = []",
+            "allow = []",
+            "deny = [] } = {}"
+          ],
+          "purpose": "The argv after `claude` for one session process. A new session pins its id"
+        },
+        "encodeUserMessage": {
+          "line": 75,
+          "params": [
+            "text"
+          ],
+          "purpose": "One user message as the stdin line that starts a turn."
+        },
+        "resultText": {
+          "line": 80,
+          "params": [
+            "content"
+          ],
+          "purpose": "The text of a tool result's content: a string, text blocks, or the tools a ToolSearch loaded."
+        },
+        "unknown": {
+          "line": 91,
+          "params": [
+            "type",
+            "subtype"
+          ]
+        },
+        "decodeAssistant": {
+          "line": 95,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeUser": {
+          "line": 117,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeLine": {
+          "line": 138,
+          "params": [
+            "line"
+          ],
+          "purpose": "One parsed stdout line → the session events it carries, in order. An"
+        },
+        "normalizeQuestions": {
+          "line": 154,
+          "params": [
+            "questions"
+          ]
+        },
+        "permissionRequest": {
+          "line": 170,
+          "params": [
+            "callArgs"
+          ],
+          "purpose": "What the CLI asked through `permission_prompt` (`{ tool_name, input,"
+        },
+        "permissionReply": {
+          "line": 180,
+          "params": [
+            "{ allow",
+            "message",
+            "input } = {}"
+          ],
+          "purpose": "The permission tool's reply: run the tool as asked, or refuse it with a message the agent reads."
+        },
+        "questionReply": {
+          "line": 190,
+          "params": [
+            "input",
+            "answers"
+          ],
+          "purpose": "The reply to an AskUserQuestion: allowed, with the picks in"
+        },
+        "parseAuthStatus": {
+          "line": 206,
+          "params": [
+            "stdout"
+          ],
+          "purpose": "`claude auth status --json` → 'signedIn' | 'signedOut' | 'unknown'. Only"
+        }
+      },
+      "sizeBytes": 8746,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "84041f10bf4808e3",
+        "purposes": {
+          "args": "4691f7ac0fc4ad67",
+          "decodeLine": "0257419c0a25ab8f",
+          "encodeUserMessage": "eb977131416ac842",
+          "fromHostToolName": "5c5a403803de014e",
+          "hostToolName": "b0e8941a5610effc",
+          "parseAuthStatus": "91cc61281ff5f679",
+          "permissionReply": "a7842b4e01a0dd3b",
+          "permissionRequest": "bcf24cb324c82180",
+          "questionReply": "6d89dd15bb220db6",
+          "resultText": "91d86dbb142c4856"
+        }
+      }
+    },
     "shared/cloudMoveHold": {
       "file": "src/shared/cloudMoveHold.js",
       "description": "cloudMoveHold — the 5-second Undo window on a move to Done.",
@@ -42171,6 +42328,25 @@
         }
       }
     },
+    "test/claudeHeadless.test": {
+      "file": "test/claudeHeadless.test.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions T01).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/claudeHeadless",
+        "fixtures/claudeHeadless"
+      ],
+      "functions": {},
+      "sizeBytes": 9871,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0f7904c5e1ba16f8"
+      }
+    },
     "test/claudeSessions.test": {
       "file": "test/claudeSessions.test.js",
       "description": "Claude sessions tests (sessions-from-transcripts).",
@@ -43294,6 +43470,82 @@
       },
       "provenance": {
         "description": "1f35f244df9d4926"
+      }
+    },
+    "test/fixtures/claudeHeadless": {
+      "file": "test/fixtures/claudeHeadless.js",
+      "description": "Claude Code 2.1.341 in headless mode, as an agent session sees it",
+      "exports": [
+        "\"version\"",
+        "\"args\"",
+        "\"--input-format\"",
+        "\"stream-json\"",
+        "\"--output-format\"",
+        "\"stream-json\"",
+        "\"--verbose\"",
+        "\"--model\"",
+        "\"haiku\"",
+        "\"--session-id\"",
+        "\"65dd2782-34f5-4d2e-8a1c-dc3c39ba5439\"",
+        "\"--mcp-config\"",
+        "\"/tmp/frame-capture/mcp.json\"",
+        "\"--strict-mcp-config\"",
+        "\"--permission-mode\"",
+        "\"default\"",
+        "\"--permission-prompt-tool\"",
+        "\"mcp__frame-session__permission_prompt\"",
+        "\"--allowedTools\"",
+        "\"mcp__frame-session__lookup\"",
+        "\"--disallowedTools\"",
+        "\"mcp__frame-session__permission_prompt\"]",
+        "\"turns\"",
+        "\"lines\"",
+        "\"subtype\"",
+        "\"cwd\"",
+        "\"session_id\"",
+        "\"tools\"",
+        "\"AskUserQuestion\"",
+        "\"Bash\"",
+        "\"CronCreate\"",
+        "\"CronDelete\"",
+        "\"CronList\"",
+        "\"DesignSync\"",
+        "\"Edit\"",
+        "\"EnterPlanMode\"",
+        "\"EnterWorktree\"",
+        "\"ExitPlanMode\"",
+        "\"ExitWorktree\"",
+        "\"ListAgents\"",
+        "\"McpTaskCheck\"",
+        "\"Monitor\"",
+        "\"NotebookEdit\"",
+        "\"PushNotification\"",
+        "\"Read\"",
+        "\"RemoteTrigger\"",
+        "\"ReportFindings\"",
+        "\"ScheduleWakeup\"",
+        "\"SendMessage\"",
+        "\"SendToProject\"",
+        "\"SendToProjectContext\"",
+        "\"Skill\"",
+        "\"TaskStop\"",
+        "\"ToolSearch\"",
+        "\"WebSearch\"",
+        "\"Workflow\"",
+        "\"Write\"",
+        "\"mcp__frame-session__lookup\"]",
+        "\"mcp_servers\"",
+        "\"status\"",
+        "\"source\""
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 43557,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0a8a39123c246cd3"
       }
     },
     "test/fixtures/claudePrompts": {
@@ -51903,7 +52155,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 522,
+        "parsed": 525,
         "unsupported": 104,
         "partial": 0
       }
@@ -51950,9 +52202,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 723,
+      "visitedEntries": 726,
       "traversedDirectories": 89,
-      "eligibleFiles": 626,
+      "eligibleFiles": 629,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51969,7 +52221,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 626,
+      "indexedFiles": 629,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51977,6 +52229,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d5f75d0214419c94e9af8ebef292f9bb545c379a370edf2c758327d55a1a4273"
+    "revision": "88b9bdaee65b5111a218d7fd8959523aef7a4d39e55d082296fc9b3e1a045e47"
   }
 }
