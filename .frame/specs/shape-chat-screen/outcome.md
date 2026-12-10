@@ -46,3 +46,16 @@ Added `questionAnswers`, `answersOnClick` and `answerLines` for the view's quest
 _Captured: 2026-12-10 · 2 file change(s)_
 
 ---
+## T05 — Host-neutral chat view
+
+Wrote `src/renderer/chat/chatView.js`. `createChatView(container, adapter)` draws `chatTranscript` items, keyed by seq, so an event that arrives twice is drawn once and only a changed item is redrawn. Agent and user text go in through `textContent`, never as HTML. It covers:
+- questions as clickable options (one click for a single single-select question, otherwise picks plus "Send answers"), a typed answer, and Skip;
+- Allow/Deny for permissions;
+- a composer: Enter sends, Shift+Enter adds a line, and Send is blocked while the agent works;
+- a notice for refusals, and `setLocked` for a closed chat.
+
+Added `src/renderer/styles/components/chat-view.css`, imported in `main.css`. No unit test, as the project has no DOM harness. Instead a smoke run in a hidden Electron window checked the escaping, the de-duplication, a refused answer, Allow, Send and the lock.
+
+_Captured: 2026-12-10 · 3 file change(s)_
+
+---

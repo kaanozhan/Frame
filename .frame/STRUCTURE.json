@@ -16195,6 +16195,71 @@
         }
       }
     },
+    "renderer/chat/chatView": {
+      "file": "src/renderer/chat/chatView.js",
+      "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05).",
+      "exports": [
+        "createChatView",
+        "toolDetail"
+      ],
+      "depends": [
+        "chatTranscript"
+      ],
+      "functions": {
+        "el": {
+          "line": 28,
+          "params": [
+            "tag",
+            "className",
+            "text"
+          ]
+        },
+        "button": {
+          "line": 35,
+          "params": [
+            "className",
+            "text",
+            "onClick"
+          ]
+        },
+        "str": {
+          "line": 42,
+          "params": [
+            "value"
+          ]
+        },
+        "toolDetail": {
+          "line": 47,
+          "params": [
+            "input"
+          ],
+          "purpose": "The one input field that says what a tool was used on."
+        },
+        "defaultToolLabel": {
+          "line": 55,
+          "params": [
+            "item"
+          ]
+        },
+        "createChatView": {
+          "line": 60,
+          "params": [
+            "container",
+            "adapter = {}"
+          ]
+        }
+      },
+      "sizeBytes": 13754,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "912a8a823b9f881f",
+        "purposes": {
+          "toolDetail": "3785d695efa5f3db"
+        }
+      }
+    },
     "renderer/cheatSheet": {
       "file": "src/renderer/cheatSheet.js",
       "description": "Keyboard Shortcut Cheat Sheet",
@@ -29177,6 +29242,18 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/chat-view.css": {
+      "file": "src/renderer/styles/components/chat-view.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 7596,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/cheat-sheet.css": {
       "file": "src/renderer/styles/components/cheat-sheet.css",
       "description": "",
@@ -29663,7 +29740,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4232,
+      "sizeBytes": 4338,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -51825,6 +51902,11 @@
         "module": "renderer/chat/chatTranscript",
         "file": "src/renderer/chat/chatTranscript.js",
         "description": "chatTranscript — what an agent session's chat shows, from its events alone"
+      },
+      {
+        "module": "renderer/chat/chatView",
+        "file": "src/renderer/chat/chatView.js",
+        "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05)."
       }
     ],
     "claude-sessions": [
@@ -53451,6 +53533,11 @@
     ],
     "view": [
       {
+        "module": "renderer/chat/chatView",
+        "file": "src/renderer/chat/chatView.js",
+        "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05)."
+      },
+      {
         "module": "renderer/decisionsView",
         "file": "src/renderer/decisionsView.js",
         "description": "Decisions View Module"
@@ -53570,8 +53657,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 538,
-        "unsupported": 104,
+        "parsed": 539,
+        "unsupported": 105,
         "partial": 0
       }
     },
@@ -53617,9 +53704,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 741,
+      "visitedEntries": 743,
       "traversedDirectories": 91,
-      "eligibleFiles": 642,
+      "eligibleFiles": 644,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53636,7 +53723,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 642,
+      "indexedFiles": 644,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53644,6 +53731,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f8ef9c8ee14d4be609318fd306b849a300d1ac86eb44dbc37b661655714df4af"
+    "revision": "9328160d9d3281c97c1c100ceecc2e7567cef6b3b1e38765a5a6da9841983d2a"
   }
 }
