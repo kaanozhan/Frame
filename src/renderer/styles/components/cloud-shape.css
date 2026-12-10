@@ -157,3 +157,116 @@
     border-top: 1px solid var(--border-subtle);
   }
 }
+
+/* ─── The proposal card ────────────────────────────────────── */
+
+.cloud-shape-proposal-empty {
+  padding: var(--space-lg);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.cloud-shape-proposal-head {
+  padding: var(--space-md) var(--space-lg) var(--space-sm);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cloud-shape-part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.cloud-shape-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cloud-shape-part-index {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-part-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cloud-shape-part-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cloud-shape-part-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-approve {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.cloud-shape-approve-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cloud-shape-approve-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-approve-error {
+  color: var(--error);
+}
+
+.cloud-shape-shaped {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: var(--space-md) var(--space-lg) 0;
+  padding: var(--space-md);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-md);
+  background: var(--success-subtle);
+}
+
+.cloud-shape-shaped p {
+  margin: 0;
+  line-height: 1.5;
+}

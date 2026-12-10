@@ -14,12 +14,17 @@
  *
  *   open({ number, title, start }) — show the brief's chat; `start` asks main
  *   to start one (it returns the open one when there is).
+ *
+ * It also keeps the open folder's chats, as main reports them, for the
+ * Briefs board: `chatFor(number)`, `onChange(fn)`, `isShowing(folderPath,
+ * number)`, `loadList()`.
  */
 
 const { ipcRenderer } = require('electron');
 const { IPC } = require('../shared/ipcChannels');
 const state = require('./state');
 const copy = require('./cloudBriefsCopy');
+const { escapeHtml } = require('./htmlUtils');
 const { createChatView } = require('./chat/chatView');
 
 let panelElement = null;
@@ -43,6 +48,17 @@ let chat = null;
 let early = [];
 let confirmingEnd = false;
 let loadSeq = 0;
+// Approve: in flight, and the last refusal's sentence (cleared by a new proposal).
+let approving = false;
+let approveError = '';
+// What the parts list was last drawn for, so a status change keeps open definitions open.
+let drawnProposal = null;
+
+// The open folder's chats: number → { number, status, needsYou, hasProposal, shaped }.
+let chats = new Map();
+let listPath = null;
+let listSeq = 0;
+const listeners = new Set();
 
 function init() {
   panelElement = document.getElementById('cloud-shape-panel');
@@ -64,8 +80,10 @@ function init() {
 
   ipcRenderer.on(IPC.CLOUD_SHAPE_EVENT, (event, payload) => onEvent(payload));
   ipcRenderer.on(IPC.CLOUD_SHAPE_CHANGED, (event, payload) => onChanged(payload));
-  // Another folder opened: this chat belongs to the one before.
+  proposalElement.addEventListener('click', onProposalClick);
+  // Another folder opened: this chat belongs to the one before, and the list is the new folder's.
   state.onProjectChange(onProjectChange);
+  loadList();
 }
 
 function isOn(folderPath, number) {
@@ -126,6 +144,7 @@ function backToBrief() {
 }
 
 function onProjectChange() {
+  loadList();
   if (!visible || !target || target.folderPath === state.getProjectPath()) return;
   const briefs = require('./cloudBriefsPanel');
   const ui = require('./terminal').getMultiTerminalUI();
@@ -141,6 +160,9 @@ async function load() {
   unmountChat();
   view = null;
   confirmingEnd = false;
+  approving = false;
+  approveError = '';
+  drawnProposal = null;
   phase = start ? 'starting' : 'loading';
   render();
   let result;
@@ -193,13 +215,18 @@ function mountChat(events) {
     answerQuestion: (requestId, answers) => invoke(IPC.CLOUD_SHAPE_ANSWER, { requestId, kind: 'question', answers }),
     answerPermission: (requestId, allow) => invoke(IPC.CLOUD_SHAPE_ANSWER, { requestId, kind: 'permission', allow }),
     toolLabel: (item) => (item.hostTool && item.name === 'propose_parts' ? copy.proposeToolLabel(item.input) : null),
-    onState: () => renderStatus(),
+    onState: () => {
+      renderStatus();
+      renderApprove();
+    },
     placeholder: copy.SHAPE_CHAT_PLACEHOLDER,
     emptyText: copy.SHAPE_CHAT_EMPTY,
   });
   chat.setEvents([...(Array.isArray(events) ? events : []), ...early]);
   early = [];
+  if (view && view.shaped) chat.setLocked(copy.SHAPED_CHAT_LOCKED);
   renderStatus();
+  renderApprove();
   chat.focus();
 }
 
@@ -216,9 +243,14 @@ function onEvent(payload) {
   else early.push(event);
 }
 
-/** A chat's status, proposal or end changed in main. */
+/** A chat's status, proposal or end changed in main: the folder's list, then the screen when it is this chat. */
 function onChanged(payload) {
   const { folderPath, number, summary, state: next } = payload || {};
+  if (folderPath && folderPath === listPath && Number.isInteger(number)) {
+    if (summary) chats.set(number, summary);
+    else chats.delete(number);
+    emit(number);
+  }
   if (!isOn(folderPath, number) || !visible) return;
   if (!summary) {
     // Ended (here or elsewhere): nothing is left to show.
@@ -229,7 +261,9 @@ function onChanged(payload) {
     return;
   }
   if (phase !== 'open' || !view || !next) return;
+  const wasShaped = Boolean(view.shaped);
   view = { ...view, ...next };
+  if (!wasShaped && view.shaped && chat) chat.setLocked(copy.SHAPED_CHAT_LOCKED);
   render();
 }
 
@@ -269,7 +303,8 @@ function renderStatus() {
 
 function renderActions() {
   actionsElement.replaceChildren();
-  if (phase !== 'open') return;
+  // A shaped brief's session closes itself after the agent's last turn (D9): nothing to end.
+  if (phase !== 'open' || (view && view.shaped)) return;
   if (confirmingEnd) {
     const line = document.createElement('span');
     line.className = 'cloud-shape-confirm';
@@ -309,9 +344,149 @@ function renderChatState() {
   chatElement.replaceChildren(box);
 }
 
-/** The proposal column (shape-chat-screen T07 draws the parts). */
+/**
+ * The proposal column: a placeholder until the agent proposes, then the
+ * parts (read-only: changes are asked for in the chat) with Approve, then
+ * the shaped banner. Redrawn only when the proposal or the shape changes;
+ * Approve's row follows the agent's status on its own.
+ */
 function renderProposal() {
-  proposalElement.replaceChildren();
+  if (phase !== 'open' || !view) {
+    drawnProposal = null;
+    proposalElement.replaceChildren();
+    return;
+  }
+  const p = view.proposal;
+  const key = `${p ? p.rev : 0}:${view.shaped ? view.shaped.count : ''}`;
+  if (key === drawnProposal) {
+    renderApprove();
+    return;
+  }
+  if (drawnProposal !== null && !drawnProposal.startsWith(`${p ? p.rev : 0}:`)) approveError = '';
+  drawnProposal = key;
+  const banner = view.shaped ? `
+    <div class="cloud-shape-shaped" role="status">
+      <p>${escapeHtml(copy.shapedBanner(target.number, view.shaped.count))}</p>
+      <button type="button" class="cloud-briefs-primary-btn" data-action="open-brief" tabindex="-1">${escapeHtml(copy.OPEN_BRIEF_LABEL)}</button>
+    </div>` : '';
+  if (!p) {
+    proposalElement.innerHTML = `${banner}<div class="cloud-shape-proposal-empty">${escapeHtml(copy.PROPOSAL_EMPTY)}</div>`;
+    return;
+  }
+  proposalElement.innerHTML = `${banner}
+    <div class="cloud-shape-proposal-head">${escapeHtml(copy.proposalHeading(p.parts.length))}</div>
+    <ol class="cloud-shape-parts">${p.parts.map((part, i) => `
+      <li class="cloud-shape-part">
+        <div class="cloud-shape-part-head">
+          <span class="cloud-shape-part-index">${i + 1}</span>
+          <span class="cloud-shape-part-title">${escapeHtml(part.title)}</span>
+        </div>
+        <div class="cloud-shape-part-meta">
+          <span class="cloud-briefs-chip">${escapeHtml(part.shape)}</span>
+          <span class="cloud-briefs-chip">${escapeHtml(part.type)}</span>
+          ${part.key ? `<span class="cloud-shape-part-key">${escapeHtml(part.key)}</span>` : ''}
+        </div>
+        ${part.definition ? `<details class="cloud-briefs-part-definition">
+          <summary>${escapeHtml(copy.PART_DEFINITION_LABEL)}</summary>
+          <p class="cloud-briefs-text">${escapeHtml(part.definition)}</p>
+        </details>` : ''}
+      </li>`).join('')}
+    </ol>
+    ${view.shaped ? '' : '<div class="cloud-shape-approve"></div>'}`;
+  renderApprove();
+}
+
+/** Approve and the line under it: what it does, why it waits, or why it was refused. */
+function renderApprove() {
+  const row = proposalElement && proposalElement.querySelector('.cloud-shape-approve');
+  if (!row || !view || !view.proposal || view.shaped) return;
+  const working = (chat ? chat.state().status : view.status) === 'working';
+  const disabled = approving || working;
+  const line = approveError || (working ? copy.APPROVE_WAIT_WORKING : copy.approveHint(target.number, view.proposal.parts.length));
+  row.innerHTML = `
+    <button type="button" class="cloud-briefs-primary-btn cloud-shape-approve-btn" data-action="approve" tabindex="-1"${disabled ? ' disabled' : ''}>${escapeHtml(approving ? copy.APPROVING_LABEL : copy.APPROVE_LABEL)}</button>
+    <p class="cloud-shape-approve-line${approveError ? ' cloud-shape-approve-error' : ''}">${escapeHtml(line)}</p>`;
+}
+
+/** Approve: main writes its own copy of revision `rev`, once; the screen sends no part. */
+async function approve() {
+  if (approving || !view || !view.proposal || view.shaped) return;
+  const { folderPath, number } = target;
+  const rev = view.proposal.rev;
+  approving = true;
+  approveError = '';
+  renderApprove();
+  let result;
+  try {
+    result = await ipcRenderer.invoke(IPC.CLOUD_SHAPE_APPROVE, folderPath, number, rev);
+  } catch (err) {
+    console.error('cloudShapeScreen: approve failed', err);
+    result = { ok: false, message: copy.shapeErrorMessage('other') };
+  }
+  approving = false;
+  if (!isOn(folderPath, number) || !view) return;
+  if (result && result.ok) {
+    // The CHANGED push carries the same; drawing now does not wait for it.
+    view = { ...view, shaped: { count: result.count } };
+    if (chat) chat.setLocked(copy.SHAPED_CHAT_LOCKED);
+    render();
+    return;
+  }
+  approveError = (result && result.message) || copy.shapeErrorMessage(result && result.reason);
+  renderApprove();
+}
+
+function onProposalClick(e) {
+  const b = e.target.closest('button[data-action]');
+  if (!b || !target) return;
+  if (b.dataset.action === 'approve') approve();
+  if (b.dataset.action === 'open-brief') backToBrief();
+}
+
+// ─── The open folder's chats, for the Briefs board ───────────
+
+function emit(number) {
+  for (const fn of listeners) {
+    try { fn(number); } catch (err) { console.error('cloudShapeScreen: a listener threw', err); }
+  }
+}
+
+/** Read the open folder's chats from main; listeners hear `null` (any brief). */
+async function loadList() {
+  const seq = ++listSeq;
+  const path = state.getProjectPath();
+  listPath = path || null;
+  chats = new Map();
+  if (!path) {
+    emit(null);
+    return;
+  }
+  let list;
+  try {
+    list = await ipcRenderer.invoke(IPC.CLOUD_SHAPE_LIST, path);
+  } catch (err) {
+    console.error('cloudShapeScreen: could not list the chats', err);
+    list = [];
+  }
+  if (seq !== listSeq) return;
+  chats = new Map((Array.isArray(list) ? list : []).filter((c) => c && Number.isInteger(c.number)).map((c) => [c.number, c]));
+  emit(null);
+}
+
+/** The open folder's chat for brief `number`, as main reported it, or null. */
+function chatFor(number) {
+  return chats.get(number) || null;
+}
+
+/** Call `fn(number)` when a chat of the open folder changes (`null`: the whole list). → unsubscribe. */
+function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** The screen shows brief `number` of `folderPath`. */
+function isShowing(folderPath, number) {
+  return visible && isOn(folderPath, number);
 }
 
 // ─── Actions ──────────────────────────────────────────────────
@@ -349,4 +524,8 @@ module.exports = {
   show,
   hide,
   isVisible,
+  isShowing,
+  chatFor,
+  onChange,
+  loadList,
 };

@@ -76,3 +76,16 @@ Also initialised it in `src/renderer/index.js`, wrote `cloud-shape.css` (importe
 _Captured: 2026-12-10 · 9 file change(s)_
 
 ---
+## T07 — Proposal card, Approve and open chats
+
+`src/renderer/cloudShapeScreen.js` now draws the proposal column:
+- a placeholder until the agent proposes;
+- the parts with their index, title, shape and type chips, the key when there is one, and a collapsed, escaped definition, redrawn only when the revision or the shape changes so open definitions stay open;
+- Approve, which is disabled with the reason while the agent works, sends only the revision, and shows main's refusal sentence;
+- once shaped: the banner with Open brief, the chat locked, and End shaping hidden.
+
+It also keeps the open folder's chats from `CLOUD_SHAPE_LIST` and `CLOUD_SHAPE_CHANGED`, through `chatFor`, `onChange`, `isShowing` and `loadList`, and reloads them on a project change. The card's styles are in `cloud-shape.css`, and its words, with tests, in `cloudBriefsCopy.js`. A smoke run in a hidden Electron window covered the listed chat, the placeholder, the escaped definition, Approve held then open (with a definition kept open), a stale refusal, a successful Approve with banner and lock, Open brief, and the list after an end.
+
+_Captured: 2026-12-10 · 4 file change(s)_
+
+---

@@ -1439,3 +1439,16 @@ test('the Shape screen\'s words', () => {
   assert.equal(copy.BACK_TO_BRIEF_LABEL, 'Back to the brief');
   assert.match(copy.SHAPE_CHAT_ENDED, /Shape the brief again/);
 });
+
+test('the proposal card\'s heading, Approve hint and shaped banner', () => {
+  assert.equal(copy.proposalHeading(3), 'Proposed parts · 3');
+  assert.equal(copy.proposalHeading(0), 'Proposed parts');
+  assert.equal(copy.approveHint(5, 3), 'Frame writes these 3 parts to brief #5, once.');
+  assert.equal(copy.approveHint(5, 1), 'Frame writes this part to brief #5, once.');
+  assert.equal(copy.shapedBanner(5, 3), 'Brief #5 is shaped into 3 parts. Its parts are ready to run.');
+  assert.equal(copy.shapedBanner(5, 1), 'Brief #5 is shaped into 1 part. It is ready to run.');
+  assert.equal(copy.shapedBanner(5), 'Brief #5 is shaped. Its parts are ready to run.');
+  assert.equal(copy.APPROVE_LABEL, 'Approve');
+  assert.match(copy.APPROVE_WAIT_WORKING, /working/);
+  assert.match(copy.PROPOSAL_EMPTY, /Nothing is written until you approve/);
+});

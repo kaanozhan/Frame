@@ -535,6 +535,29 @@ function proposeToolLabel(input) {
   return parts > 0 ? `Proposed ${parts} ${parts === 1 ? 'part' : 'parts'}` : 'Proposed parts';
 }
 
+// The proposal card (shape-chat-screen T07).
+const PROPOSAL_EMPTY = 'The parts the agent proposes show here. Nothing is written until you approve them.';
+const APPROVE_LABEL = 'Approve';
+const APPROVING_LABEL = 'Approving…';
+const APPROVE_WAIT_WORKING = 'The agent is working. Approve once it has finished.';
+const SHAPED_CHAT_LOCKED = 'The brief is shaped. This conversation is closed.';
+
+/** The card's heading: "Proposed parts · 3". */
+function proposalHeading(count) {
+  return Number.isInteger(count) && count > 0 ? `Proposed parts · ${count}` : 'Proposed parts';
+}
+
+/** Under Approve: what it does. "Frame writes these 3 parts to brief #5, once." */
+function approveHint(number, count) {
+  return `Frame writes ${count === 1 ? 'this part' : `these ${count} parts`} to brief #${number}, once.`;
+}
+
+/** The banner once the shape landed: "Brief #5 is shaped into 3 parts. Its parts are ready to run." */
+function shapedBanner(number, count) {
+  if (!Number.isInteger(count) || count < 1) return `Brief #${number} is shaped. Its parts are ready to run.`;
+  return `Brief #${number} is shaped into ${count} ${count === 1 ? 'part' : 'parts'}. ${count === 1 ? 'It is' : 'Its parts are'} ready to run.`;
+}
+
 /** The sentence for a start that failed: the layer's or main's own when it has one, else Shape's. */
 function shapeStartError(result) {
   const r = result || {};
@@ -1600,6 +1623,14 @@ module.exports = {
   shapeScreenStatus,
   proposeToolLabel,
   shapeStartError,
+  PROPOSAL_EMPTY,
+  APPROVE_LABEL,
+  APPROVING_LABEL,
+  APPROVE_WAIT_WORKING,
+  SHAPED_CHAT_LOCKED,
+  proposalHeading,
+  approveHint,
+  shapedBanner,
   partCountLabel,
   START_WORK_LABEL,
   START_WORK_HINT,
