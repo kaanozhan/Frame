@@ -3979,6 +3979,291 @@
         }
       }
     },
+    "main/cloud/cloudShapeChat": {
+      "file": "src/main/cloud/cloudShapeChat.js",
+      "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen).",
+      "exports": [
+        "HOST",
+        "MAX_AGE_MS",
+        "TOOL_NAME",
+        "PROPOSE_TOOL",
+        "SHAPE_POLICY",
+        "CHAT_MESSAGES",
+        "emptyStore",
+        "normalizeChat",
+        "getChat",
+        "addChat",
+        "chatsOf",
+        "chatFor",
+        "setProposal",
+        "markShaped",
+        "setCloseAfterTurn",
+        "removeChat",
+        "pruneChats",
+        "buildShapeSessionPrompt",
+        "receiveProposal",
+        "proposalToolResult",
+        "approveRefusal",
+        "approvedMessage",
+        "chatSummary",
+        "chatView",
+        "messageFor"
+      ],
+      "depends": [
+        "cloudShape",
+        "cloudBriefs",
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 76,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 80,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 84,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isIso": {
+          "line": 88,
+          "params": [
+            "value"
+          ]
+        },
+        "plural": {
+          "line": 92,
+          "params": [
+            "count",
+            "word"
+          ]
+        },
+        "emptyStore": {
+          "line": 98
+        },
+        "normalizeProposal": {
+          "line": 102,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeShaped": {
+          "line": 110,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeChat": {
+          "line": 117,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored chat, or null when anything it needs is missing or malformed."
+        },
+        "getChat": {
+          "line": 134,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The chat of a session, or null."
+        },
+        "withChat": {
+          "line": 140,
+          "params": [
+            "store",
+            "sessionId",
+            "chat"
+          ]
+        },
+        "addChat": {
+          "line": 148,
+          "params": [
+            "store",
+            "sessionId",
+            "{ folderPath",
+            "number",
+            "title",
+            "at }"
+          ],
+          "purpose": "The store with one more chat: `chat` is `{ folderPath, number, title, at }`. A bad one leaves it as it was."
+        },
+        "updateChat": {
+          "line": 154,
+          "params": [
+            "store",
+            "sessionId",
+            "patch",
+            "at"
+          ]
+        },
+        "chatsOf": {
+          "line": 161,
+          "params": [
+            "store",
+            "folderPath"
+          ],
+          "purpose": "Every chat of a folder, most recently touched first: `[{ sessionId, chat }]`."
+        },
+        "chatFor": {
+          "line": 170,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The chat shaping brief `number` in `folderPath` — one per brief — or null."
+        },
+        "setProposal": {
+          "line": 178,
+          "params": [
+            "store",
+            "sessionId",
+            "parts",
+            "at"
+          ],
+          "purpose": "The store with `parts` as the chat's latest proposal, one revision on."
+        },
+        "markShaped": {
+          "line": 187,
+          "params": [
+            "store",
+            "sessionId",
+            "{ at",
+            "count }"
+          ],
+          "purpose": "The store with the chat's brief recorded as shaped into `count` parts."
+        },
+        "setCloseAfterTurn": {
+          "line": 192,
+          "params": [
+            "store",
+            "sessionId",
+            "closeAfterTurn",
+            "at"
+          ],
+          "purpose": "The store with the chat set to stop its session once the agent's current turn ends."
+        },
+        "removeChat": {
+          "line": 197,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The store without the chat."
+        },
+        "pruneChats": {
+          "line": 207,
+          "params": [
+            "store",
+            "knownSessionIds",
+            "now = Date.now("
+          ],
+          "purpose": "Without chats idle past 90 days, malformed ones, or ones whose session the"
+        },
+        "buildShapeSessionPrompt": {
+          "line": 225,
+          "params": [
+            "{ brief",
+            "events",
+            "meId = '' }"
+          ],
+          "purpose": "The prompt the Shape screen's session starts with. Today's shaping rules"
+        },
+        "receiveProposal": {
+          "line": 264,
+          "params": [
+            "input"
+          ],
+          "purpose": "A `propose_parts` call's input → `{ ok: true, parts }`, or `{ ok: false,"
+        },
+        "proposalToolResult": {
+          "line": 273,
+          "params": [
+            "count"
+          ],
+          "purpose": "What the agent reads once its proposal is on screen."
+        },
+        "approveRefusal": {
+          "line": 285,
+          "params": [
+            "{ chat",
+            "rev",
+            "sessionStatus }"
+          ],
+          "purpose": "Why Approve cannot write yet, or null when it can: there must be a chat,"
+        },
+        "approvedMessage": {
+          "line": 295,
+          "params": [
+            "number",
+            "count"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, once the shape landed."
+        },
+        "chatSummary": {
+          "line": 306,
+          "params": [
+            "chat",
+            "session"
+          ],
+          "purpose": "A chat for the board: its status and whether it waits on the user — a"
+        },
+        "chatView": {
+          "line": 321,
+          "params": [
+            "chat",
+            "session",
+            "events"
+          ],
+          "purpose": "Everything the Shape screen draws for a chat. The session id stays in main."
+        },
+        "messageFor": {
+          "line": 348,
+          "params": [
+            "reason",
+            "extra = {}"
+          ],
+          "purpose": "The sentence for a reason: Shape's screen first, then the write's own (\"Not shaped: …\")."
+        }
+      },
+      "sizeBytes": 15625,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "41ef56706072f589",
+        "purposes": {
+          "addChat": "e57f0280525d5e41",
+          "approveRefusal": "868d4dfbe407b1dd",
+          "approvedMessage": "1d557bb58322565a",
+          "buildShapeSessionPrompt": "3a83d1d5c8a1b677",
+          "chatFor": "c9075c7f7b355ebc",
+          "chatSummary": "6292b9b7c88d0dd2",
+          "chatView": "b59ceacd55944ef4",
+          "chatsOf": "052a17eb4ccefada",
+          "getChat": "34182c327e63970f",
+          "markShaped": "c928c03a0273d288",
+          "messageFor": "ba8a082ac30d5509",
+          "normalizeChat": "06a11ec0ea778495",
+          "proposalToolResult": "f4b4442a9cd3775f",
+          "pruneChats": "005f72b258d6af90",
+          "receiveProposal": "534a480d94606e6c",
+          "removeChat": "d030459593ec16bf",
+          "setCloseAfterTurn": "0c27b26019c3e04a",
+          "setProposal": "8485d06520e95f4c"
+        }
+      }
+    },
     "main/cloud/cloudShapeService": {
       "file": "src/main/cloud/cloudShapeService.js",
       "description": "cloudShapeService — the Electron shell around shaping a Frame Cloud work",
@@ -43465,6 +43750,26 @@
         }
       }
     },
+    "test/cloudShapeChat.test": {
+      "file": "test/cloudShapeChat.test.js",
+      "description": "cloudShapeChat tests — the pure core of the Shape screen (shape-chat-screen T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/main/cloud/cloudShapeChat",
+        "src/main/cloud/cloudShape",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {},
+      "sizeBytes": 12182,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0c0a86a5805d71e3"
+      }
+    },
     "test/cloudStart.test": {
       "file": "test/cloudStart.test.js",
       "description": "cloudStart — slug and branch suggestion, the definition parsers, ref",
@@ -52442,6 +52747,11 @@
         "description": "cloudShape — the pure core of shaping a Frame Cloud work brief."
       },
       {
+        "module": "main/cloud/cloudShapeChat",
+        "file": "src/main/cloud/cloudShapeChat.js",
+        "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
+      },
+      {
         "module": "main/cloud/cloudShapeService",
         "file": "src/main/cloud/cloudShapeService.js",
         "description": "cloudShapeService — the Electron shell around shaping a Frame Cloud work"
@@ -52839,7 +53149,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 533,
+        "parsed": 535,
         "unsupported": 104,
         "partial": 0
       }
@@ -52886,9 +53196,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 735,
+      "visitedEntries": 737,
       "traversedDirectories": 90,
-      "eligibleFiles": 637,
+      "eligibleFiles": 639,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52905,7 +53215,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 637,
+      "indexedFiles": 639,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52913,6 +53223,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "8ecba5af224960021877edfb2b5c7ec9ef18c99c9592d6394f37a6c9f7191b15"
+    "revision": "2ee5260db076ce17441aad4d2cd72022a6844c83726e0646cec395bc8863bd89"
   }
 }
