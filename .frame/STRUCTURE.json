@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-11",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -16530,13 +16530,13 @@
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 616,
+          "line": 620,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 626,
+          "line": 630,
           "params": [
             "projectPath",
             "key"
@@ -16544,13 +16544,13 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 641,
+          "line": 645,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 652,
+          "line": 656,
           "params": [
             "multiTerminalUI"
           ]
@@ -16575,7 +16575,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 33913,
+      "sizeBytes": 34032,
       "extraction": {
         "status": "parsed"
       },
@@ -29619,7 +29619,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 8753,
+      "sizeBytes": 9762,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -54107,6 +54107,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "a8ca2777fd78e115542d0d3f105b08ed876bc2aa7adcb9b9f1f94e51059326b8"
+    "revision": "ac48d0dd2c41fffb8828e3bfa2ee356c1ef1d759c9f5624e5e00e911fe5757dd"
   }
 }
