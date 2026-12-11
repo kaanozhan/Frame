@@ -425,6 +425,8 @@ const DISCUSS_MESSAGES = {
   unauthorized: REASON_MESSAGES.unauthorized,
   noWorkspace: REASON_MESSAGES.noWorkspace,
   roleForbidden: ROLE_FORBIDDEN,
+  discussionOpen: 'This brief already has an open discussion. Go to it, or end it first.',
+  noComment: 'That comment is no longer on the brief.',
 };
 
 /** The sentence for a Discuss that could not start. */
@@ -594,6 +596,147 @@ function shapedBanner(number, count) {
 function shapeStartError(result) {
   const r = result || {};
   return (typeof r.message === 'string' && r.message) || shapeErrorMessage(r.reason);
+}
+
+// ─── The Discuss screen (discuss-chat-screen) ─────────────────
+
+/**
+ * Discuss opens the Discuss screen for Claude Code, the one tool the session
+ * layer runs; any other tool discusses in a terminal lane as before.
+ */
+function discussOpensScreen(toolId) {
+  return toolId === 'claude';
+}
+
+/**
+ * A card's link to a brief's open discussion: "Discussing", with the dot of
+ * what it waits on. `summary` is main's `{ status, needsYou }`.
+ * → `{ text, tone, title }`, tone one of '' | 'working' | 'input'.
+ */
+function discussingChatLabel(summary) {
+  const s = summary || {};
+  if (s.needsYou) return { text: 'Discussing', tone: 'input', title: 'Discussing · waiting for you' };
+  if (s.status === 'working') return { text: 'Discussing', tone: 'working', title: 'Discussing · Claude Code is working' };
+  if (s.status === 'stopped') return { text: 'Discussing', tone: '', title: 'Discussing · paused until your next message' };
+  return { text: 'Discussing', tone: '', title: 'Discussing' };
+}
+
+/**
+ * The screen's timeline: the brief's discussion records (lane or screen) and
+ * its comments, newest first; a comment is `isNew` when someone else added it
+ * after the latest record. → `[{ kind: 'record' | 'comment', id, at, date,
+ * actor, provider, text, isNew }]`. Entries without text are left out.
+ */
+function discussTimeline(brief, events, meId) {
+  const b = brief || {};
+  const fresh = newCommentIds(b.comments, events, meId);
+  const records = (Array.isArray(events) ? events : [])
+    .filter((e) => e && e.event === 'discussion-recorded')
+    .map((e) => {
+      const data = e.data && typeof e.data === 'object' ? e.data : {};
+      return {
+        kind: 'record', id: e.id, at: e.at, date: formatDate(e.at), actor: actorLabel(e.actorId, meId),
+        provider: eventText(data.provider), text: eventText(data.summary), isNew: false,
+      };
+    });
+  const comments = (Array.isArray(b.comments) ? b.comments : [])
+    .filter((c) => c && typeof c.text === 'string')
+    .map((c) => ({
+      kind: 'comment', id: c.id, at: c.createdAt, date: formatDate(c.createdAt), actor: actorLabel(c.authorId, meId),
+      provider: '', text: c.text.trim(), isNew: fresh.has(c.id),
+    }));
+  const time = (item) => {
+    const t = Date.parse(item.at);
+    return Number.isNaN(t) ? 0 : t;
+  };
+  return [...records, ...comments].filter((item) => item.text).sort((a, b2) => time(b2) - time(a));
+}
+
+const DISCUSS_STARTING = 'Starting Claude Code…';
+const DISCUSS_LOADING = 'Loading the conversation…';
+const DISCUSS_CHAT_EMPTY = 'Claude Code is reading the brief.';
+const DISCUSS_CHAT_PLACEHOLDER = 'Reply, or tell the agent what you think…';
+const DISCUSS_CHAT_ENDED = 'This discussion has ended. Its conversation stays here to read.';
+const END_DISCUSSION_LABEL = 'End discussion';
+const END_DISCUSSION_CONFIRM = 'End this discussion? Its conversation stays here to read. Anything not recorded stays off the brief.';
+const END_DISCUSSION_YES = 'End';
+
+/** The screen's Back, as the Shape screen's: to the board or to the brief. */
+function discussBackLabel(from) {
+  return shapeBackLabel(from);
+}
+
+/** The screen's heading: "Discuss brief #5". */
+function discussScreenHeading(number) {
+  return `Discuss brief #${number}`;
+}
+
+/**
+ * The status beside the heading, from what the screen knows:
+ * `phase` ('starting' | 'loading' | 'failed' | 'ended' | 'open'), and for an
+ * open discussion the session `status`, whether the agent is `working`, how
+ * many requests are `live`, and whether a record waits (`hasProposal`).
+ * → `{ text, tone }`, tone one of '' | 'working' | 'input'.
+ */
+function discussScreenStatus({ phase, status, working, live, hasProposal } = {}) {
+  if (phase === 'starting') return { text: 'Starting', tone: 'working' };
+  if (phase === 'loading') return { text: '', tone: '' };
+  if (phase === 'failed') return { text: 'Not started', tone: '' };
+  if (phase === 'ended') return { text: 'Ended', tone: '' };
+  if (live > 0) return { text: 'Waiting for you', tone: 'input' };
+  if (working || status === 'working') return { text: 'Working', tone: 'working' };
+  if (hasProposal) return { text: 'Record waiting', tone: 'input' };
+  if (status === 'stopped') return { text: 'Paused', tone: '' };
+  return { text: 'Your turn', tone: 'input' };
+}
+
+/** The chat's line for the agent's propose_record call. */
+function recordToolLabel() {
+  return 'Proposed a record';
+}
+
+/** The sentence for a start that failed: the layer's or main's own when it has one, else Discuss's. */
+function discussStartError(result) {
+  const r = result || {};
+  return (typeof r.message === 'string' && r.message) || discussErrorMessage(r.reason);
+}
+
+// The record card and the timeline (discuss-chat-screen T07).
+const RECORD_CARD_TITLE = 'Proposed record';
+const RECORD_EMPTY = 'The record the agent proposes shows here. Nothing reaches the brief until you record it.';
+const RECORD_CHANGE_HINT = 'To change it, ask in the chat.';
+const RECORD_LABEL = 'Record';
+const RECORDING_LABEL = 'Recording…';
+const RECORD_WAIT_WORKING = 'The agent is working. Record once it has finished.';
+const TIMELINE_TITLE = 'Timeline';
+const TIMELINE_EMPTY = 'No records or comments yet.';
+const TIMELINE_RECORD = 'Record';
+const TIMELINE_COMMENT = 'Comment';
+const TIMELINE_NEW = 'New';
+const TIMELINE_OPENED_ON = 'Opened on';
+const ASK_ABOUT_LABEL = 'Ask about this';
+const ASK_ABOUT_HINT = 'Bring this comment into the discussion.';
+const REDISCUSS_FROM_LABEL = 'Re-discuss from this';
+const REDISCUSS_FROM_HINT = 'Start a new discussion that opens on this comment.';
+
+/** Under Record: what it does. "Frame adds this record to brief #5." */
+function recordHint(number) {
+  return `Frame adds this record to brief #${number}.`;
+}
+
+/** A timeline entry's byline: "Dec 9, 2026 · You · Claude Code". */
+function timelineByline(item) {
+  const i = item || {};
+  return [i.date, i.actor, i.provider].filter(Boolean).join(' · ');
+}
+
+/** A folded earlier discussion: "Discussion of Dec 9, 2026 · 1 record · 6 messages". */
+function earlierDiscussionLine({ createdAt, recordedCount, messageCount } = {}) {
+  const date = formatDate(createdAt);
+  const parts = [date ? `Discussion of ${date}` : 'Earlier discussion'];
+  if (Number.isInteger(recordedCount)) parts.push(recordedCount === 0 ? 'nothing recorded' : `${recordedCount} ${recordedCount === 1 ? 'record' : 'records'}`);
+  if (Number.isInteger(messageCount)) parts.push(`${messageCount} ${messageCount === 1 ? 'message' : 'messages'}`);
+  return parts.join(' · ');
 }
 
 // ─── Start Work ───────────────────────────────────────────────
@@ -1658,6 +1801,41 @@ module.exports = {
   shapeScreenStatus,
   proposeToolLabel,
   shapeStartError,
+  discussOpensScreen,
+  discussingChatLabel,
+  discussTimeline,
+  DISCUSS_STARTING,
+  DISCUSS_LOADING,
+  DISCUSS_CHAT_EMPTY,
+  DISCUSS_CHAT_PLACEHOLDER,
+  DISCUSS_CHAT_ENDED,
+  END_DISCUSSION_LABEL,
+  END_DISCUSSION_CONFIRM,
+  END_DISCUSSION_YES,
+  discussBackLabel,
+  discussScreenHeading,
+  discussScreenStatus,
+  recordToolLabel,
+  discussStartError,
+  RECORD_CARD_TITLE,
+  RECORD_EMPTY,
+  RECORD_CHANGE_HINT,
+  RECORD_LABEL,
+  RECORDING_LABEL,
+  RECORD_WAIT_WORKING,
+  TIMELINE_TITLE,
+  TIMELINE_EMPTY,
+  TIMELINE_RECORD,
+  TIMELINE_COMMENT,
+  TIMELINE_NEW,
+  TIMELINE_OPENED_ON,
+  ASK_ABOUT_LABEL,
+  ASK_ABOUT_HINT,
+  REDISCUSS_FROM_LABEL,
+  REDISCUSS_FROM_HINT,
+  recordHint,
+  timelineByline,
+  earlierDiscussionLine,
   PROPOSAL_EMPTY,
   APPROVE_LABEL,
   APPROVING_LABEL,

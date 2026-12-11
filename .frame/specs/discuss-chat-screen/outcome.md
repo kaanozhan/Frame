@@ -49,3 +49,17 @@ _Captured: 2026-12-11 · 3 file change(s)_
 _Captured: 2026-12-11 · 1 file change(s)_
 
 ---
+
+## T05 — The Discuss screen's copy and timeline model
+
+Added the Discuss screen section to `src/renderer/cloudBriefsCopy.js`:
+- `discussOpensScreen`, `discussingChatLabel`, and `discussTimeline`, which merges records (any provider) and comments newest first, with New marks from `newCommentIds`;
+- `discussScreenStatus`, which adds "Record waiting";
+- the heading, Back, status and start-error helpers, the record card and timeline words, `timelineByline` and `earlierDiscussionLine`;
+- the `discussionOpen` and `noComment` sentences in `discussErrorMessage`.
+
+`discussBackLabel` reuses `shapeBackLabel` rather than copying it. Added the tests to `test/cloudBriefsCopy.test.js`.
+
+_Captured: 2026-12-11 · 2 file change(s)_
+
+---

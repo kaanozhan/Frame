@@ -1478,3 +1478,80 @@ test('shapeBackLabel returns to the board or the brief, by where the user came f
   assert.deepEqual(copy.shapeBackLabel('brief'), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
   assert.deepEqual(copy.shapeBackLabel(undefined), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
 });
+
+// ─── The Discuss screen (discuss-chat-screen T05) ─────────────
+
+test('discussOpensScreen opens the screen for Claude Code only', () => {
+  assert.equal(copy.discussOpensScreen('claude'), true);
+  for (const tool of ['codex', 'gemini', '', null, undefined]) assert.equal(copy.discussOpensScreen(tool), false);
+});
+
+test('discussingChatLabel reads "Discussing" with the dot of what the discussion waits on', () => {
+  assert.deepEqual(copy.discussingChatLabel({ status: 'idle', needsYou: true }), { text: 'Discussing', tone: 'input', title: 'Discussing · waiting for you' });
+  assert.deepEqual(copy.discussingChatLabel({ status: 'working' }), { text: 'Discussing', tone: 'working', title: 'Discussing · Claude Code is working' });
+  assert.equal(copy.discussingChatLabel({ status: 'stopped' }).title, 'Discussing · paused until your next message');
+  assert.deepEqual(copy.discussingChatLabel(null), { text: 'Discussing', tone: '', title: 'Discussing' });
+});
+
+test('discussTimeline merges records and comments newest first and marks comments after the last record', () => {
+  const events = [
+    { id: 'e1', at: '2026-11-12T12:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: 'Monday 09:00.', provider: 'Claude Code' } },
+    { id: 'e2', at: '2026-11-13T12:00:00.000Z', actorId: ME, event: 'created', data: {} },
+    { id: 'e3', at: '2026-12-09T12:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: ' Only touched briefs. ', provider: 'Codex CLI' } },
+    { id: 'e4', at: '2026-12-09T13:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: '   ' } },
+  ];
+  const brief = {
+    comments: [
+      { id: 'c1', authorId: OTHER, text: 'Monday 10:30?', createdAt: '2026-11-14T12:00:00.000Z' },
+      { id: 'c2', authorId: OTHER, text: 'No email on an empty week.', createdAt: '2026-12-10T12:00:00.000Z' },
+      { id: 'c3', authorId: ME, text: 'My own note', createdAt: '2026-12-10T13:00:00.000Z' },
+      { id: 'c4', authorId: OTHER, text: '  ', createdAt: '2026-12-10T14:00:00.000Z' },
+    ],
+  };
+  const items = copy.discussTimeline(brief, events, ME);
+  assert.deepEqual(items.map((i) => [i.kind, i.id, i.isNew]), [
+    ['comment', 'c3', false], ['comment', 'c2', true], ['record', 'e3', false], ['comment', 'c1', false], ['record', 'e1', false],
+  ]);
+  assert.deepEqual(items[2], {
+    kind: 'record', id: 'e3', at: '2026-12-09T12:00:00.000Z', date: 'Dec 9, 2026', actor: 'You', provider: 'Codex CLI', text: 'Only touched briefs.', isNew: false,
+  });
+  assert.equal(items[1].actor, 'A workspace member');
+  assert.equal(copy.timelineByline(items[2]), 'Dec 9, 2026 · You · Codex CLI');
+  assert.equal(copy.timelineByline(items[1]), 'Dec 10, 2026 · A workspace member');
+  assert.deepEqual(copy.discussTimeline(null, null, ME), []);
+});
+
+test('discussScreenStatus reads what the Discuss screen knows, in order of what matters', () => {
+  const s = (o) => copy.discussScreenStatus(o);
+  assert.deepEqual(s({ phase: 'starting' }), { text: 'Starting', tone: 'working' });
+  assert.deepEqual(s({ phase: 'loading' }), { text: '', tone: '' });
+  assert.deepEqual(s({ phase: 'failed' }), { text: 'Not started', tone: '' });
+  assert.deepEqual(s({ phase: 'ended', live: 1 }), { text: 'Ended', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', live: 1, hasProposal: true }), { text: 'Waiting for you', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', hasProposal: true }), { text: 'Working', tone: 'working' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', hasProposal: true }), { text: 'Record waiting', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'stopped' }), { text: 'Paused', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle' }), { text: 'Your turn', tone: 'input' });
+});
+
+test('the Discuss screen names itself, its Back, its record and its folded discussions', () => {
+  assert.equal(copy.discussScreenHeading(5), 'Discuss brief #5');
+  assert.deepEqual(copy.discussBackLabel('board'), { text: 'Briefs', title: 'Back to Briefs' });
+  assert.deepEqual(copy.discussBackLabel('brief'), { text: 'Brief', title: 'Back to the brief' });
+  assert.equal(copy.recordToolLabel({ summary: 'x' }), 'Proposed a record');
+  assert.equal(copy.recordHint(5), 'Frame adds this record to brief #5.');
+  assert.equal(copy.earlierDiscussionLine({ createdAt: '2026-12-09T12:00:00.000Z', recordedCount: 1, messageCount: 6 }), 'Discussion of Dec 9, 2026 · 1 record · 6 messages');
+  assert.equal(copy.earlierDiscussionLine({ createdAt: '2026-12-09T12:00:00.000Z', recordedCount: 0, messageCount: 1 }), 'Discussion of Dec 9, 2026 · nothing recorded · 1 message');
+  assert.equal(copy.earlierDiscussionLine({}), 'Earlier discussion');
+  for (const sentence of [copy.DISCUSS_CHAT_ENDED, copy.END_DISCUSSION_CONFIRM, copy.RECORD_EMPTY, copy.RECORD_CHANGE_HINT, copy.ASK_ABOUT_HINT, copy.REDISCUSS_FROM_HINT]) {
+    assert.ok(typeof sentence === 'string' && sentence.endsWith('.'), sentence);
+  }
+});
+
+test('a Discuss that could not start says why, including an open discussion and a vanished comment', () => {
+  assert.equal(copy.discussErrorMessage('discussionOpen'), 'This brief already has an open discussion. Go to it, or end it first.');
+  assert.equal(copy.discussErrorMessage('noComment'), 'That comment is no longer on the brief.');
+  assert.equal(copy.discussStartError({ reason: 'notInstalled', message: 'Claude Code is not installed.' }), 'Claude Code is not installed.');
+  assert.equal(copy.discussStartError({ reason: 'notAnOpenProposal' }), 'Only an open proposal can be discussed.');
+  assert.equal(copy.discussStartError(null), 'The discussion could not start. Try again.');
+});
