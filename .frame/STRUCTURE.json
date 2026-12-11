@@ -2312,6 +2312,9 @@
         "stalePromptFiles",
         "validateRecordInput",
         "buildDiscussPrompt",
+        "discussOpener",
+        "discussSteps",
+        "recordSummary",
         "handleRecordRequest",
         "replyMessage",
         "shared with Shape's prompt (cloudShape.js).\n  briefData",
@@ -2450,16 +2453,17 @@
           "purpose": "The brief's `discussion-recorded` events, newest first, reduced to what the prompt shows."
         },
         "commentLines": {
-          "line": 173,
+          "line": 175,
           "params": [
             "brief",
             "events",
-            "meId"
+            "meId",
+            "focusId = ''"
           ],
-          "purpose": "The brief's comments, oldest first, each with who and when; `isNew` for"
+          "purpose": "The brief's comments, oldest first, each with its id, who and when; `isNew`"
         },
         "briefData": {
-          "line": 189,
+          "line": 193,
           "params": [
             "brief",
             "events",
@@ -2468,7 +2472,7 @@
           "purpose": "The brief as data: number, title, description, links, earlier records and comments."
         },
         "recordCommand": {
-          "line": 215,
+          "line": 220,
           "params": [
             "commandPath",
             "discussionId",
@@ -2476,8 +2480,31 @@
           ],
           "purpose": "The exact command the agent runs to record, with the summary on stdin."
         },
+        "discussPreamble": {
+          "line": 233,
+          "params": [
+            "brief",
+            "events",
+            "comments"
+          ],
+          "purpose": "The opening lines: what the agent is for, then the brief fenced as data. `comments` from commentLines."
+        },
+        "discussOpener": {
+          "line": 251,
+          "params": [
+            "comments"
+          ],
+          "purpose": "Step 1: where the conversation starts. On the comment it was opened on"
+        },
+        "discussSteps": {
+          "line": 266,
+          "params": [
+            "recordStep"
+          ],
+          "purpose": "Steps 2–6. `recordStep` is step 5's sentence: how this kind of discussion records what has settled."
+        },
         "buildDiscussPrompt": {
-          "line": 230,
+          "line": 286,
           "params": [
             "{ brief",
             "events",
@@ -2489,7 +2516,7 @@
           "purpose": "The prompt a Discuss lane starts with. Every brief field is fenced and"
         },
         "recordThrough": {
-          "line": 291,
+          "line": 329,
           "params": [
             "call",
             "input"
@@ -2497,29 +2524,41 @@
           "purpose": "Record a discussion through `call`, keeping the server's refusal: `call`"
         },
         "writeUpTitle": {
-          "line": 305,
+          "line": 343,
           "params": [
             "now"
           ],
           "purpose": "The Links title a recorded write-up gets: \"Discussion write-up (2026-09-21)\"."
         },
+        "recordSummary": {
+          "line": 356,
+          "params": [
+            "{ folderPath",
+            "number",
+            "summary",
+            "url",
+            "provider }",
+            "deps"
+          ],
+          "purpose": "Record a discussion on a brief — the one write path of a lane's command and"
+        },
         "handleRecordRequest": {
-          "line": 317,
+          "line": 380,
           "params": [
             "request",
             "deps"
           ],
-          "purpose": "A bus request → what happened. `deps` is"
+          "purpose": "A bus request → what happened. `deps` is recordSummary's plus `store`, the"
         },
         "replyMessage": {
-          "line": 359,
+          "line": 406,
           "params": [
             "result"
           ],
           "purpose": "A handled request → the sentence the command prints."
         }
       },
-      "sizeBytes": 18159,
+      "sizeBytes": 20289,
       "extraction": {
         "status": "parsed"
       },
@@ -2529,17 +2568,21 @@
           "addDiscussion": "66f494e4416d0612",
           "briefData": "ae5a4a34d6bbc754",
           "buildDiscussPrompt": "fff07f78b46ef223",
-          "commentLines": "d84e77fedaf54f8a",
+          "commentLines": "0d031715669e3f33",
+          "discussOpener": "1a1e3b188ac4473e",
+          "discussPreamble": "2e9fc87d8a40fff0",
+          "discussSteps": "8b9ab5bf7a13174e",
           "earlierRecords": "7d28326f6ca89e63",
           "fence": "f9bae82c449a519f",
           "getDiscussion": "d8438cb7c8630865",
-          "handleRecordRequest": "d2f1aeee3b43eecb",
+          "handleRecordRequest": "3333dd815c693360",
           "newDiscussionId": "f82f8ddacce654b2",
           "normalizeEntry": "aadd462addecc5ba",
           "promptFileName": "d5eed95e248780fc",
           "promptInstruction": "a27e75fe2e9d76ad",
           "pruneDiscussions": "61b540a8ed068ade",
           "recordCommand": "2e0d468a5d2ff6a1",
+          "recordSummary": "6217db37d98846f7",
           "recordThrough": "91d4a29a36d5d31e",
           "replyMessage": "b14e4daad69766ec",
           "shellQuote": "8224c41756ba9204",
@@ -44208,12 +44251,13 @@
       "depends": [
         "node:test",
         "node:assert/strict",
+        "crypto",
         "src/main/cloud/cloudDiscussions",
         "src/main/cloud/cloudProjects"
       ],
       "functions": {
         "fakeDeps": {
-          "line": 170,
+          "line": 171,
           "params": [
             "{ get = ok({ id",
             "number",
@@ -44224,7 +44268,7 @@
           "purpose": "deps with a fake server: `record` answers brief.recordDiscussion, `get` answers brief.getByNumber."
         }
       },
-      "sizeBytes": 17736,
+      "sizeBytes": 23937,
       "extraction": {
         "status": "parsed"
       },
@@ -54107,6 +54151,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ac48d0dd2c41fffb8828e3bfa2ee356c1ef1d759c9f5624e5e00e911fe5757dd"
+    "revision": "d53c2cc562da64a54599e2f5ffda16e4f0d2db70850317a85d9eed4cf2648fd7"
   }
 }
