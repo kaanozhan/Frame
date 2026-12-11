@@ -22,12 +22,17 @@
  *
  * An ended discussion stays on screen to read, its composer locked; a new
  * one folds it above itself.
+ *
+ * It also keeps the open folder's discussions, as main reports them, for the
+ * Briefs board: `chatFor(number)` (the open one), `hasKept(number)`,
+ * `onChange(fn)`, `isShowing(folderPath, number)`, `loadList()`.
  */
 
 const { ipcRenderer } = require('electron');
 const { IPC } = require('../shared/ipcChannels');
 const state = require('./state');
 const copy = require('./cloudBriefsCopy');
+const { escapeHtml } = require('./htmlUtils');
 const { createChatView } = require('./chat/chatView');
 
 let panelElement = null;
@@ -55,6 +60,23 @@ const unfolded = new Map();
 let early = [];
 let confirmingEnd = false;
 let loadSeq = 0;
+// Record: in flight, and the last refusal's sentence (cleared by a new proposal).
+let recording = false;
+let recordError = '';
+// What the record card was last drawn for, so a status change redraws only its button row.
+let drawnRecord = null;
+// The brief behind the timeline: { brief, events, meId }, read through CLOUD_BRIEF_GET.
+let briefData = null;
+let briefSeq = 0;
+// Ask about this: the comments in flight, and the last refusal per comment.
+const asking = new Set();
+const askErrors = new Map();
+
+// The open folder's discussions: number → { number, open, status, needsYou, hasProposal, kept }.
+let chats = new Map();
+let listPath = null;
+let listSeq = 0;
+const listeners = new Set();
 
 function init() {
   panelElement = document.getElementById('cloud-discuss-panel');
@@ -75,11 +97,15 @@ function init() {
   actionsElement.addEventListener('click', onActionClick);
   currentElement.addEventListener('click', onStateClick);
   earlierElement.addEventListener('click', onEarlierClick);
+  sideElement.addEventListener('click', onSideClick);
 
   ipcRenderer.on(IPC.CLOUD_DISCUSS_EVENT, (event, payload) => onEvent(payload));
   ipcRenderer.on(IPC.CLOUD_DISCUSS_CHANGED, (event, payload) => onChanged(payload));
-  // Another folder opened: this discussion belongs to the one before.
+  // A record landed (here, in a lane, or another Frame): the timeline reads the brief again.
+  ipcRenderer.on(IPC.CLOUD_BRIEF_DISCUSSION_RECORDED, (event, payload) => onRecorded(payload));
+  // Another folder opened: this discussion belongs to the one before, and the list is the new folder's.
   state.onProjectChange(onProjectChange);
+  loadList();
 }
 
 function isOn(folderPath, number) {
@@ -163,6 +189,7 @@ function goBack() {
 }
 
 function onProjectChange() {
+  loadList();
   if (!visible || !target || target.folderPath === state.getProjectPath()) return;
   const briefs = require('./cloudBriefsPanel');
   const ui = require('./terminal').getMultiTerminalUI();
@@ -178,6 +205,12 @@ async function load() {
   unmountAll();
   view = null;
   confirmingEnd = false;
+  recording = false;
+  recordError = '';
+  drawnRecord = null;
+  asking.clear();
+  askErrors.clear();
+  if (!isBriefOf(briefData, folderPath, number)) briefData = null;
   phase = start ? 'starting' : 'loading';
   render();
   let result;
@@ -205,6 +238,11 @@ async function load() {
   phase = view.current.open ? 'open' : 'ended';
   render();
   mountCurrent(view.current.events);
+  loadBrief();
+}
+
+function isBriefOf(data, folderPath, number) {
+  return Boolean(data) && data.folderPath === folderPath && data.number === number;
 }
 
 function retry() {
@@ -243,7 +281,7 @@ function mountCurrent(events) {
     toolLabel,
     onState: () => {
       renderStatus();
-      renderSide();
+      renderRecordRow();
     },
     placeholder: copy.DISCUSS_CHAT_PLACEHOLDER,
     emptyText: copy.DISCUSS_CHAT_EMPTY,
@@ -286,12 +324,18 @@ function onEvent(payload) {
 }
 
 /**
- * A brief's discussions changed in main. On screen: a new discussion, or one
- * gone, reloads; the current one ending locks it; anything else (status,
- * proposal) redraws.
+ * A brief's discussions changed in main: the folder's list, then the screen
+ * when it shows this brief. On screen: a new discussion, or one gone,
+ * reloads; the current one ending locks it; anything else (status, proposal)
+ * redraws.
  */
 function onChanged(payload) {
-  const { folderPath, number, state: next } = payload || {};
+  const { folderPath, number, summary, state: next } = payload || {};
+  if (folderPath && folderPath === listPath && Number.isInteger(number)) {
+    if (summary) chats.set(number, summary);
+    else chats.delete(number);
+    emit(number);
+  }
   if (!isOn(folderPath, number) || !visible) return;
   if (phase !== 'open' && phase !== 'ended') return;
   if (!next || !view || next.current.key !== view.current.key || next.earlier.length !== view.earlier.length) {
@@ -445,10 +489,256 @@ function toggleFold(fold) {
   if (toggle) toggle.setAttribute('aria-expanded', 'true');
 }
 
-/** The side column: the proposed record and the brief's timeline (T07). */
+// ─── The side column: the proposed record and the timeline ───
+
+/**
+ * The record card while the discussion is open, and the brief's timeline
+ * under it while a discussion shows. Each part redraws only when what it
+ * shows changed; Record's row follows the agent's status on its own.
+ */
 function renderSide() {
   if (!sideElement) return;
-  sideElement.replaceChildren();
+  if (phase !== 'open' && phase !== 'ended') {
+    drawnRecord = null;
+    sideElement.replaceChildren();
+    return;
+  }
+  if (!sideElement.querySelector('.cloud-discuss-record-box')) {
+    const recordBox = document.createElement('div');
+    recordBox.className = 'cloud-discuss-record-box';
+    const timelineBox = document.createElement('section');
+    timelineBox.className = 'cloud-discuss-timeline-box';
+    timelineBox.setAttribute('aria-label', copy.TIMELINE_TITLE);
+    sideElement.replaceChildren(recordBox, timelineBox);
+    drawnRecord = null;
+  }
+  renderRecord();
+  renderTimeline();
+}
+
+/** The proposed record: a placeholder until the agent proposes, then the summary with Record. */
+function renderRecord() {
+  const box = sideElement && sideElement.querySelector('.cloud-discuss-record-box');
+  if (!box) return;
+  if (phase !== 'open' || !view) {
+    drawnRecord = null;
+    box.replaceChildren();
+    return;
+  }
+  const p = view.current.proposal;
+  const key = p ? String(p.rev) : '0';
+  if (key === drawnRecord) {
+    renderRecordRow();
+    return;
+  }
+  if (drawnRecord !== null) recordError = '';
+  drawnRecord = key;
+  if (!p) {
+    box.innerHTML = `<div class="cloud-discuss-record">
+      <div class="cloud-discuss-side-head">${escapeHtml(copy.RECORD_CARD_TITLE)}</div>
+      <p class="cloud-discuss-record-empty">${escapeHtml(copy.RECORD_EMPTY)}</p>
+    </div>`;
+    return;
+  }
+  box.innerHTML = `<div class="cloud-discuss-record cloud-discuss-record-waiting">
+      <div class="cloud-discuss-side-head">${escapeHtml(copy.RECORD_CARD_TITLE)}</div>
+      <p class="cloud-discuss-record-text">${escapeHtml(p.summary)}</p>
+      <p class="cloud-discuss-record-hint">${escapeHtml(copy.RECORD_CHANGE_HINT)}</p>
+      <div class="cloud-discuss-record-row"></div>
+    </div>`;
+  renderRecordRow();
+}
+
+/** Record and the line under it: what it does, why it waits, or why it was refused. */
+function renderRecordRow() {
+  const row = sideElement && sideElement.querySelector('.cloud-discuss-record-row');
+  if (!row || !view || !view.current.proposal || phase !== 'open') return;
+  const working = (chat ? chat.state().status : view.current.status) === 'working';
+  const disabled = recording || working;
+  const line = recordError || (working ? copy.RECORD_WAIT_WORKING : copy.recordHint(target.number));
+  row.innerHTML = `
+    <button type="button" class="cloud-briefs-primary-btn cloud-discuss-record-btn" data-action="record" tabindex="-1"${disabled ? ' disabled' : ''}>${escapeHtml(recording ? copy.RECORDING_LABEL : copy.RECORD_LABEL)}</button>
+    <p class="cloud-discuss-record-line${recordError ? ' cloud-discuss-record-error' : ''}">${escapeHtml(line)}</p>`;
+}
+
+/** Record: main writes its own copy of revision `rev`, once; the screen sends no summary. */
+async function record() {
+  if (recording || phase !== 'open' || !view || !view.current.proposal) return;
+  const { folderPath, number } = target;
+  const rev = view.current.proposal.rev;
+  recording = true;
+  recordError = '';
+  renderRecordRow();
+  let result;
+  try {
+    result = await ipcRenderer.invoke(IPC.CLOUD_DISCUSS_RECORD, folderPath, number, rev);
+  } catch (err) {
+    console.error('cloudDiscussScreen: record failed', err);
+    result = { ok: false, message: copy.discussErrorMessage('other') };
+  }
+  recording = false;
+  if (!isOn(folderPath, number) || !view) return;
+  if (result && result.ok) {
+    // The CHANGED push carries the same; drawing now does not wait for it.
+    if (view.current.proposal && view.current.proposal.rev === rev) {
+      view = { ...view, current: { ...view.current, proposal: null, recordedCount: (view.current.recordedCount || 0) + 1 } };
+    }
+    render();
+    return;
+  }
+  recordError = (result && result.message) || copy.discussErrorMessage(result && result.reason);
+  renderRecordRow();
+}
+
+/** Read the brief behind the timeline: its records and comments. A failure leaves the last one drawn. */
+async function loadBrief() {
+  if (!target) return;
+  const seq = ++briefSeq;
+  const { folderPath, number } = target;
+  let result;
+  try {
+    result = await ipcRenderer.invoke(IPC.CLOUD_BRIEF_GET, folderPath, number);
+  } catch (err) {
+    console.error('cloudDiscussScreen: could not read the brief', err);
+    result = null;
+  }
+  if (seq !== briefSeq || !isOn(folderPath, number)) return;
+  if (!result || !result.ok) return;
+  briefData = { folderPath, number, brief: result.brief, events: result.events, meId: result.meId };
+  if (result.brief && result.brief.title) target.title = result.brief.title;
+  renderTimeline();
+}
+
+function onRecorded(payload) {
+  const { folderPath, number } = payload || {};
+  if (visible && isOn(folderPath, number) && (phase === 'open' || phase === 'ended')) loadBrief();
+}
+
+/**
+ * The brief's records and comments, newest first. A new comment carries
+ * Ask about this while the discussion is open, and Re-discuss from this once
+ * it has ended and the brief is still an open proposal.
+ */
+function renderTimeline() {
+  const box = sideElement && sideElement.querySelector('.cloud-discuss-timeline-box');
+  if (!box) return;
+  if (!isBriefOf(briefData, target.folderPath, target.number)) {
+    box.innerHTML = `<div class="cloud-discuss-side-head">${escapeHtml(copy.TIMELINE_TITLE)}</div>
+      <p class="cloud-discuss-timeline-empty">${escapeHtml(copy.DISCUSS_LOADING)}</p>`;
+    return;
+  }
+  const { brief, events, meId } = briefData;
+  const items = copy.discussTimeline(brief, events, meId);
+  const openProposal = Boolean(brief) && brief.kind === 'proposal' && brief.status !== 'closed';
+  const openedOn = view && view.current.openedOn;
+  const action = phase === 'open'
+    ? { name: 'ask', label: copy.ASK_ABOUT_LABEL, hint: copy.ASK_ABOUT_HINT }
+    : (openProposal ? { name: 'rediscuss-from', label: copy.REDISCUSS_FROM_LABEL, hint: copy.REDISCUSS_FROM_HINT } : null);
+  const entry = (item) => {
+    const chips = [
+      item.isNew ? `<span class="cloud-discuss-chip cloud-discuss-chip-new">${escapeHtml(copy.TIMELINE_NEW)}</span>` : '',
+      item.kind === 'comment' && openedOn && item.id === openedOn ? `<span class="cloud-discuss-chip">${escapeHtml(copy.TIMELINE_OPENED_ON)}</span>` : '',
+    ].join('');
+    const canAct = action && item.kind === 'comment' && item.isNew;
+    const busy = asking.has(item.id);
+    const error = askErrors.get(item.id);
+    return `<li class="cloud-discuss-item cloud-discuss-item-${item.kind}${item.isNew ? ' cloud-discuss-item-new' : ''}">
+        <div class="cloud-discuss-item-head">
+          <span class="cloud-discuss-item-kind">${escapeHtml(item.kind === 'record' ? copy.TIMELINE_RECORD : copy.TIMELINE_COMMENT)}</span>
+          ${chips}
+          <span class="cloud-discuss-item-byline">${escapeHtml(copy.timelineByline(item))}</span>
+        </div>
+        <p class="cloud-discuss-item-text">${escapeHtml(item.text)}</p>
+        ${canAct ? `<div class="cloud-discuss-item-actions">
+          <button type="button" class="cloud-briefs-web-btn" data-action="${action.name}" data-comment="${escapeHtml(String(item.id))}" title="${escapeHtml(action.hint)}" tabindex="-1"${busy ? ' disabled' : ''}>${escapeHtml(action.label)}</button>
+        </div>` : ''}
+        ${error ? `<p class="cloud-discuss-item-error">${escapeHtml(error)}</p>` : ''}
+      </li>`;
+  };
+  box.innerHTML = `<div class="cloud-discuss-side-head">${escapeHtml(copy.TIMELINE_TITLE)}</div>
+    ${items.length
+    ? `<ol class="cloud-discuss-timeline">${items.map(entry).join('')}</ol>`
+    : `<p class="cloud-discuss-timeline-empty">${escapeHtml(copy.TIMELINE_EMPTY)}</p>`}`;
+}
+
+/** Ask about this: main frames the comment as data and sends it into the open discussion. */
+async function ask(commentId) {
+  if (!commentId || asking.has(commentId) || phase !== 'open') return;
+  const { folderPath, number } = target;
+  asking.add(commentId);
+  askErrors.delete(commentId);
+  renderTimeline();
+  const result = await invoke(IPC.CLOUD_DISCUSS_ASK, commentId);
+  asking.delete(commentId);
+  if (!isOn(folderPath, number)) return;
+  if (!result || !result.ok) askErrors.set(commentId, (result && result.message) || copy.discussErrorMessage(result && result.reason));
+  renderTimeline();
+}
+
+/** Re-discuss from this: a new discussion of this brief that opens on one comment. */
+function rediscussFrom(commentId) {
+  if (!commentId || phase !== 'ended' || !target) return;
+  open({ number: target.number, title: target.title, start: true, commentId, from: target.from });
+}
+
+function onSideClick(e) {
+  const b = e.target.closest('button[data-action]');
+  if (!b || !target) return;
+  if (b.dataset.action === 'record') record();
+  else if (b.dataset.action === 'ask') ask(b.dataset.comment);
+  else if (b.dataset.action === 'rediscuss-from') rediscussFrom(b.dataset.comment);
+}
+
+// ─── The open folder's discussions, for the Briefs board ─────
+
+function emit(number) {
+  for (const fn of listeners) {
+    try { fn(number); } catch (err) { console.error('cloudDiscussScreen: a listener threw', err); }
+  }
+}
+
+/** Read the open folder's discussions from main; listeners hear `null` (any brief). */
+async function loadList() {
+  const seq = ++listSeq;
+  const path = state.getProjectPath();
+  listPath = path || null;
+  chats = new Map();
+  if (!path) {
+    emit(null);
+    return;
+  }
+  let list;
+  try {
+    list = await ipcRenderer.invoke(IPC.CLOUD_DISCUSS_LIST, path);
+  } catch (err) {
+    console.error('cloudDiscussScreen: could not list the discussions', err);
+    list = [];
+  }
+  if (seq !== listSeq) return;
+  chats = new Map((Array.isArray(list) ? list : []).filter((c) => c && Number.isInteger(c.number)).map((c) => [c.number, c]));
+  emit(null);
+}
+
+/** The open folder's open discussion of brief `number`, as main reported it, or null. */
+function chatFor(number) {
+  const c = chats.get(number);
+  return c && c.open ? c : null;
+}
+
+/** Brief `number` of the open folder has a discussion kept on the screen, open or ended. */
+function hasKept(number) {
+  return chats.has(number);
+}
+
+/** Call `fn(number)` when a discussion of the open folder changes (`null`: the whole list). → unsubscribe. */
+function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/** The screen shows brief `number` of `folderPath`. */
+function isShowing(folderPath, number) {
+  return visible && isOn(folderPath, number);
 }
 
 // ─── Actions ──────────────────────────────────────────────────
@@ -495,4 +785,9 @@ module.exports = {
   show,
   hide,
   isVisible,
+  isShowing,
+  chatFor,
+  hasKept,
+  onChange,
+  loadList,
 };

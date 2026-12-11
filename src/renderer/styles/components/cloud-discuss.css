@@ -134,3 +134,160 @@
   flex: 1 1 auto;
   min-height: 120px;
 }
+
+/* ─── The side column: the proposed record, then the timeline ─ */
+
+.cloud-discuss-side-head {
+  padding: var(--space-md) var(--space-lg) var(--space-sm);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.cloud-discuss-record-box:empty {
+  display: none;
+}
+
+.cloud-discuss-record {
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: var(--space-md);
+}
+
+.cloud-discuss-record-empty {
+  margin: 0;
+  padding: 0 var(--space-lg);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.cloud-discuss-record-text {
+  margin: 0 var(--space-lg);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cloud-discuss-record-hint {
+  margin: 6px var(--space-lg) 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.cloud-discuss-record-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--space-md);
+  padding: 0 var(--space-lg);
+}
+
+.cloud-discuss-record-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cloud-discuss-record-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+
+.cloud-discuss-record-error {
+  color: var(--error);
+}
+
+.cloud-discuss-timeline-empty {
+  margin: 0;
+  padding: 0 var(--space-lg) var(--space-lg);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.cloud-discuss-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-lg) var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cloud-discuss-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.cloud-discuss-item-record {
+  border-left-color: var(--success);
+}
+
+.cloud-discuss-item-new {
+  border-left-color: var(--accent-primary);
+}
+
+.cloud-discuss-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cloud-discuss-item-kind {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cloud-discuss-chip {
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
+}
+
+.cloud-discuss-chip-new {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.cloud-discuss-item-text {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cloud-discuss-item-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.cloud-discuss-item-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cloud-discuss-item-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--error);
+}

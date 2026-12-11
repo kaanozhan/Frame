@@ -86,3 +86,31 @@ Deviations:
 _Captured: 2026-12-11 · 7 file change(s)_
 
 ---
+
+## T07 — The record card, the timeline and the board's discussions
+
+`src/renderer/cloudDiscussScreen.js` now draws the side column while a discussion shows.
+
+Record card (open discussion only):
+- shows a placeholder until the agent proposes, then the proposed summary as escaped plain text with "To change it, ask in the chat.";
+- Record is disabled while recording or while the agent works;
+- under Record sits its hint, the wait sentence, or main's refusal sentence. A new revision clears the refusal;
+- Record sends only the revision number.
+
+Timeline:
+- built from `CLOUD_BRIEF_GET` through `copy.discussTimeline`;
+- reloaded after a load and on `CLOUD_BRIEF_DISCUSSION_RECORDED` for this brief;
+- records and comments newest first, with New and "Opened on" chips;
+- a new comment carries "Ask about this" while the discussion is open (`CLOUD_DISCUSS_ASK`, its refusal shown under the comment). Once the discussion has ended and the brief is still an open proposal, it carries "Re-discuss from this" (a start with `commentId`).
+
+Board API: `loadList`, `chatFor` (open discussions only), `hasKept`, `onChange` and `isShowing`. These follow `CLOUD_DISCUSS_LIST` and `CLOUD_DISCUSS_CHANGED`, and the list reloads on a project change.
+
+Styles were added to `cloud-discuss.css`.
+
+Deviations:
+- "Re-discuss from this" is hidden when the brief is no longer an open proposal, so a press never hits main's `notAnOpenProposal` and replaces the readable conversation with a failure.
+- Not run in the app: checked with `node --check` and a review only.
+
+_Captured: 2026-12-11 · 2 file change(s)_
+
+---

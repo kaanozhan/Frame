@@ -19756,30 +19756,36 @@
         "open",
         "show",
         "hide",
-        "isVisible"
+        "isVisible",
+        "isShowing",
+        "chatFor",
+        "hasKept",
+        "onChange",
+        "loadList"
       ],
       "depends": [
         "electron",
         "shared/ipcChannels",
         "state",
         "cloudBriefsCopy",
+        "htmlUtils",
         "chat/chatView",
         "terminal",
         "cloudBriefsPanel"
       ],
       "functions": {
         "init": {
-          "line": 59
+          "line": 81
         },
         "isOn": {
-          "line": 85,
+          "line": 111,
           "params": [
             "folderPath",
             "number"
           ]
         },
         "open": {
-          "line": 96,
+          "line": 122,
           "params": [
             "{ number",
             "title",
@@ -19790,89 +19796,97 @@
           "purpose": "Show brief `number`'s discussions; `start` asks main to start one when none"
         },
         "show": {
-          "line": 118
-        },
-        "hide": {
-          "line": 135
-        },
-        "isVisible": {
           "line": 144
         },
+        "hide": {
+          "line": 161
+        },
+        "isVisible": {
+          "line": 170
+        },
         "backToBrief": {
-          "line": 149,
+          "line": 175,
           "purpose": "The brief's detail in Briefs."
         },
         "goBack": {
-          "line": 155,
+          "line": 181,
           "purpose": "Back where the user came from: the Briefs board, or the brief's detail."
         },
         "onProjectChange": {
-          "line": 165
+          "line": 191
         },
         "load": {
-          "line": 175
+          "line": 202
+        },
+        "isBriefOf": {
+          "line": 244,
+          "params": [
+            "data",
+            "folderPath",
+            "number"
+          ]
         },
         "retry": {
-          "line": 210
+          "line": 248
         },
         "invoke": {
-          "line": 218,
+          "line": 256,
           "params": [
             "channel",
             "...args"
           ]
         },
         "toolLabel": {
-          "line": 226,
+          "line": 264,
           "params": [
             "item"
           ]
         },
         "readOnlyAdapter": {
-          "line": 231,
+          "line": 269,
           "purpose": "A read-only chat: an ended discussion's, current or folded."
         },
         "mountCurrent": {
-          "line": 236,
+          "line": 274,
           "params": [
             "events"
           ]
         },
         "unmountCurrent": {
-          "line": 258
+          "line": 296
         },
         "unmountAll": {
-          "line": 263
+          "line": 301
         },
         "lockCurrent": {
-          "line": 274,
+          "line": 312,
           "purpose": "The current discussion ended (here, after Move to Work, or before Shape): keep it to read."
         },
         "onEvent": {
-          "line": 281,
+          "line": 319,
           "params": [
             "payload"
           ],
           "purpose": "One event of a Discuss session: to the current chat when it is this brief's."
         },
         "onChanged": {
-          "line": 293,
+          "line": 332,
           "params": [
             "payload"
           ],
-          "purpose": "A brief's discussions changed in main. On screen: a new discussion, or one"
+          "purpose": "A brief's discussions changed in main: the folder's list, then the screen"
         },
         "render": {
-          "line": 313
+          "line": 357
         },
         "renderStatus": {
-          "line": 332
+          "line": 376
         },
         "renderActions": {
-          "line": 353
+          "line": 397
         },
         "actionButton": {
-          "line": 366,
+          "line": 410,
           "params": [
             "action",
             "label",
@@ -19880,38 +19894,123 @@
           ]
         },
         "renderChatState": {
-          "line": 377,
+          "line": 421,
           "purpose": "Everything the chat column shows before a chat is mounted: starting, loading, a failure, no discussion."
         },
         "renderEarlier": {
-          "line": 399,
+          "line": 443,
           "purpose": "The brief's earlier discussions, oldest first, each one line that unfolds"
         },
         "toggleFold": {
-          "line": 423,
+          "line": 467,
           "params": [
             "fold"
           ],
           "purpose": "Unfold an earlier discussion into a read-only chat, or fold it again."
         },
         "renderSide": {
-          "line": 449,
-          "purpose": "The side column: the proposed record and the brief's timeline (T07)."
+          "line": 499,
+          "purpose": "The record card while the discussion is open, and the brief's timeline"
+        },
+        "renderRecord": {
+          "line": 520,
+          "purpose": "The proposed record: a placeholder until the agent proposes, then the summary with Record."
+        },
+        "renderRecordRow": {
+          "line": 553,
+          "purpose": "Record and the line under it: what it does, why it waits, or why it was refused."
+        },
+        "record": {
+          "line": 565,
+          "purpose": "Record: main writes its own copy of revision `rev`, once; the screen sends no summary."
+        },
+        "loadBrief": {
+          "line": 594,
+          "purpose": "Read the brief behind the timeline: its records and comments. A failure leaves the last one drawn."
+        },
+        "onRecorded": {
+          "line": 612,
+          "params": [
+            "payload"
+          ]
+        },
+        "renderTimeline": {
+          "line": 622,
+          "purpose": "The brief's records and comments, newest first. A new comment carries"
+        },
+        "ask": {
+          "line": 665,
+          "params": [
+            "commentId"
+          ],
+          "purpose": "Ask about this: main frames the comment as data and sends it into the open discussion."
+        },
+        "rediscussFrom": {
+          "line": 679,
+          "params": [
+            "commentId"
+          ],
+          "purpose": "Re-discuss from this: a new discussion of this brief that opens on one comment."
+        },
+        "onSideClick": {
+          "line": 684,
+          "params": [
+            "e"
+          ]
+        },
+        "emit": {
+          "line": 694,
+          "params": [
+            "number"
+          ]
+        },
+        "loadList": {
+          "line": 701,
+          "purpose": "Read the open folder's discussions from main; listeners hear `null` (any brief)."
+        },
+        "chatFor": {
+          "line": 723,
+          "params": [
+            "number"
+          ],
+          "purpose": "The open folder's open discussion of brief `number`, as main reported it, or null."
+        },
+        "hasKept": {
+          "line": 729,
+          "params": [
+            "number"
+          ],
+          "purpose": "Brief `number` of the open folder has a discussion kept on the screen, open or ended."
+        },
+        "onChange": {
+          "line": 734,
+          "params": [
+            "fn"
+          ],
+          "purpose": "Call `fn(number)` when a discussion of the open folder changes (`null`: the whole list). → unsubscribe."
+        },
+        "isShowing": {
+          "line": 740,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The screen shows brief `number` of `folderPath`."
         },
         "onActionClick": {
-          "line": 456,
+          "line": 746,
           "params": [
             "e"
           ]
         },
         "onStateClick": {
-          "line": 478,
+          "line": 768,
           "params": [
             "e"
           ]
         },
         "onEarlierClick": {
-          "line": 485,
+          "line": 775,
           "params": [
             "e"
           ]
@@ -19920,27 +20019,40 @@
       "ipc": {
         "listens": [
           "CLOUD_DISCUSS_EVENT",
-          "CLOUD_DISCUSS_CHANGED"
+          "CLOUD_DISCUSS_CHANGED",
+          "CLOUD_BRIEF_DISCUSSION_RECORDED"
         ],
         "emits": []
       },
-      "sizeBytes": 18323,
+      "sizeBytes": 30763,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "b110244843a88a40",
         "purposes": {
+          "ask": "92fa4266744c53ab",
           "backToBrief": "ff234b5c59832f42",
+          "chatFor": "8e52037b029edc66",
           "goBack": "07625c6986e65d12",
+          "hasKept": "b2be0fe96be79da8",
+          "isShowing": "3f74afcfac78cd3b",
+          "loadBrief": "9e3a5c254c4a8f1d",
+          "loadList": "3f899e2917d8bdc4",
           "lockCurrent": "f9f846df757fc19a",
-          "onChanged": "89f57f019e3547a2",
+          "onChange": "d667f8f7df537957",
+          "onChanged": "58508a459626311e",
           "onEvent": "2203f3537752ae7b",
           "open": "159e9b2a8722288e",
           "readOnlyAdapter": "48bf4a02ea2b2c87",
+          "record": "f44721cccbd808f1",
+          "rediscussFrom": "09d0060669a0fcdf",
           "renderChatState": "d4b01fa6b9e09f35",
           "renderEarlier": "36fa13a6b6da3a6b",
-          "renderSide": "cfcb44576e7baa02",
+          "renderRecord": "b7d70c9d8b823029",
+          "renderRecordRow": "387eb349e50f527d",
+          "renderSide": "39fe75d7c416b8cc",
+          "renderTimeline": "f896b44bde9e8ad6",
           "toggleFold": "02ceb667d9fcfd48"
         }
       }
@@ -30629,7 +30741,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 2911,
+      "sizeBytes": 6005,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -55221,6 +55333,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "211c5e413af8f935eca95d66cd4ae10b9a2aa7be65145f0ea4be353d8c6c16bd"
+    "revision": "2c3f0a5ec1126441cf6a3869180cd4edfea6deba01d533bf2f80e89ccf8df34a"
   }
 }
