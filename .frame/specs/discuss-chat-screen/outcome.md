@@ -114,3 +114,30 @@ Deviations:
 _Captured: 2026-12-11 · 2 file change(s)_
 
 ---
+
+## T08 — Route Discuss from the Briefs view
+
+`src/renderer/cloudBriefsPanel.js` now requires `cloudDiscussScreen` and redraws the lane slots on its `onChange`.
+
+`discuss(brief, from)` runs these checks in order:
+1. An open brief lane is entered.
+2. An open screen discussion is opened (viewed, not started again).
+3. With Claude Code, the screen opens and main starts a discussion. With no `commentId`, the prompt opens on all new comments, which is the brief page's Re-discuss.
+4. Any other tool starts the lane as before.
+
+`discussingChat(brief)` returns the open screen discussion of a brief that is still an open proposal.
+
+While a discussion is open:
+- the card shows "Discussing" with its status dot (`go-to-discussion-card`);
+- the detail shows "Go to discussion" with the dot (`go-to-discussion`);
+- the Re-discuss row above the comments is not drawn.
+
+The card's "N new comments" opens the Discuss screen when the brief has a kept screen discussion. Otherwise it opens the Comments tab, as before.
+
+Deviation: while a discussion is open, Move to Work stays beside "Discussing" / "Go to discussion" once something is recorded. D3 says Move to Work, wherever it is done, ends the open discussion, so it has to be reachable while one is open. Without this, T09's Move to Work half would have no way to happen.
+
+Not run in the app: checked with `node --check` and a review only.
+
+_Captured: 2026-12-11 · 1 file change(s)_
+
+---

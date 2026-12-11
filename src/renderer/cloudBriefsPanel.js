@@ -61,6 +61,7 @@ const agentDispatch = require('./agentDispatch');
 const aiToolSelector = require('./aiToolSelector');
 // The Shape screen, a page of Briefs (shape-chat-screen): Shape with Claude Code opens it.
 const shapeScreen = require('./cloudShapeScreen');
+const discussScreen = require('./cloudDiscussScreen');
 const notify = require('./notify');
 
 // homeData requires this module, so it is required lazily.
@@ -183,6 +184,8 @@ function init(cloudHub) {
   agentDispatch.onBriefLaneActivity(renderLaneSlots);
   // ...and so does an open Shape chat's: started, waiting, ended.
   shapeScreen.onChange(renderLaneSlots);
+  // ...and an open or kept Discuss screen discussion's (discuss-chat-screen D20).
+  discussScreen.onChange(renderLaneSlots);
   // A started brief's part rows follow the folder's specs and tasks and
   // their lanes.
   ipcRenderer.on(IPC.SPEC_DATA, (event, { projectPath, specs }) => onLocalData(projectPath, { specs }));
@@ -437,7 +440,12 @@ function onContentClick(event) {
   }
   else if (action === 'discuss-card') {
     const brief = boardBrief(Number(actionEl.dataset.number));
-    if (brief) discuss(brief);
+    if (brief) discuss(brief, 'board');
+  }
+  else if (action === 'go-to-discussion-card') {
+    // An open discussion, or (from "N new comments") the brief's kept ones with their timeline.
+    const brief = boardBrief(Number(actionEl.dataset.number));
+    if (brief) discussScreen.open({ number: brief.number, title: brief.title, from: 'board' });
   }
   else if (action === 'shape-card') {
     const brief = boardBrief(Number(actionEl.dataset.number));
@@ -684,11 +692,14 @@ function renderCard(brief, milestoneIndex) {
 /**
  * A card's controls. An open brief lane of either purpose comes first — one
  * lane per brief — as "Discussing in <lane>" or "Shaping in <lane>", which
- * enters it. Otherwise, by the proposal's stage:
+ * enters it; then an open Shape chat, and an open Discuss screen discussion
+ * as "Discussing" with its dot (with Move to Work once something is
+ * recorded). Otherwise, by the proposal's stage:
  *   discuss    → primary Discuss (nothing recorded yet)
  *   decide     → primary Move to Work, secondary Discuss — and, when someone
  *                commented after the latest record, "N new comments" first,
- *                which opens the Comments tab
+ *                which opens the Comments tab, or the Discuss screen when
+ *                the brief has a discussion kept there
  * and for work, primary Shape while it is open and unshaped; Move to Done on
  * Active work and Move back to Active on Done work, beside an open lane's
  * link rather than instead of it (D9); nothing for a shaped, unstarted or an
@@ -707,13 +718,22 @@ function renderCardActions(brief) {
     const label = copy.shapingChatLabel(chat);
     return `<button type="button" class="cloud-briefs-lane-link" data-action="go-to-shaping-card" data-number="${n}" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}<span>${escapeHtml(label.text)}</span></button>${move}`;
   }
+  const discussion = discussingChat(brief);
+  if (discussion) {
+    const label = copy.discussingChatLabel(discussion);
+    // Move to Work stays offered once something is recorded; it ends the discussion (D3).
+    const decide = copy.proposalStage({ brief, laneOpen: false, discussionCount: brief.discussionCount }) === 'decide';
+    return `<button type="button" class="cloud-briefs-lane-link" data-action="go-to-discussion-card" data-number="${n}" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}<span>${escapeHtml(label.text)}</span></button>${decide ? moveToWorkButton(n, 'move-to-work-card') : ''}`;
+  }
   if (move) return move;
   if (copy.workStage({ brief, laneOpen: false }) === 'shape') return shapeButton(n, 'shape-card');
   const stage = copy.proposalStage({ brief, laneOpen: false, discussionCount: brief.discussionCount });
   if (stage === 'discuss') return discussButton(n, 'primary', 'discuss-card');
   if (stage !== 'decide') return '';
   const fresh = copy.newCommentsLabel(brief.newCommentCount);
-  return `${fresh ? `<button type="button" class="cloud-briefs-new-comments" data-action="open-comments" data-number="${n}" tabindex="-1">${escapeHtml(fresh)}</button>` : ''}
+  // With a discussion kept on the Discuss screen, the new comments are read on its timeline (D20).
+  const freshAction = discussScreen.hasKept(n) ? 'go-to-discussion-card' : 'open-comments';
+  return `${fresh ? `<button type="button" class="cloud-briefs-new-comments" data-action="${freshAction}" data-number="${n}" tabindex="-1">${escapeHtml(fresh)}</button>` : ''}
     ${moveToWorkButton(n, 'move-to-work-card')}
     ${discussButton(n, 'secondary', 'discuss-card')}`;
 }
@@ -729,7 +749,17 @@ function shapingChat(brief) {
   return chat && !chat.shaped ? chat : null;
 }
 
-/** The status dot of an open Shape chat, as a lane's. */
+/**
+ * The open Discuss screen discussion of a brief that is still an open
+ * proposal, or null (discuss-chat-screen D20). While it is open the card and
+ * the detail lead to it, and Discuss and Re-discuss are not offered.
+ */
+function discussingChat(brief) {
+  if (!brief || brief.kind !== 'proposal' || brief.status === 'closed') return null;
+  return discussScreen.chatFor(brief.number);
+}
+
+/** The status dot of an open Shape chat or Discuss screen discussion, as a lane's. */
 function shapingDotHtml(label) {
   return label.tone ? `<span class="spec-activity-dot ${label.tone}" title="${escapeHtml(label.title)}"></span>` : '';
 }
@@ -920,6 +950,8 @@ function onDetailClick(event) {
     openMilestoneOnWeb(actionEl.dataset.milestoneId);
   } else if (action === 'discuss') {
     if (detail && detail.result) discuss(detail.result.brief);
+  } else if (action === 'go-to-discussion') {
+    if (detail && detail.result) discussScreen.open({ number: detail.number, title: detail.result.brief.title });
   } else if (action === 'shape') {
     if (detail && detail.result) shape(detail.result.brief);
   } else if (action === 'start-work') {
@@ -1377,6 +1409,13 @@ function renderDiscussAction(brief, events) {
     const label = copy.shapingChatLabel(chat);
     return `<button type="button" class="cloud-briefs-web-btn cloud-briefs-discuss-btn" data-action="go-to-shaping" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}${escapeHtml(copy.GO_TO_SHAPING_LABEL)}</button>${move}`;
   }
+  const discussion = discussingChat(brief);
+  if (discussion) {
+    const label = copy.discussingChatLabel(discussion);
+    // Move to Work stays offered once something is recorded; it ends the discussion (D3).
+    const decide = copy.proposalStage({ brief, laneOpen: false, discussionCount: copy.discussionRecords(events).length }) === 'decide';
+    return `${decide ? moveToWorkButton(brief.number, 'move-to-work') : ''}<button type="button" class="cloud-briefs-web-btn cloud-briefs-discuss-btn" data-action="go-to-discussion" title="${escapeHtml(label.title)}" tabindex="-1">${shapingDotHtml(label)}${escapeHtml(copy.GO_TO_DISCUSSION_LABEL)}</button>`;
+  }
   if (move) return move;
   if (copy.workStage({ brief, laneOpen: false }) === 'shape') return shapeButton(brief.number, 'shape');
   const discussionCount = copy.discussionRecords(events).length;
@@ -1395,7 +1434,7 @@ function renderRediscuss(brief, events, meId) {
   const lane = agentDispatch.getBriefLaneInfo(brief.number);
   const stage = copy.proposalStage({ brief, laneOpen: Boolean(lane), discussionCount: copy.discussionRecords(events).length });
   const count = copy.newCommentIds(brief.comments, events, meId).size;
-  if (stage !== 'decide' || count === 0) return '';
+  if (stage !== 'decide' || count === 0 || discussingChat(brief)) return '';
   return `<div class="cloud-briefs-rediscuss">
       <span>${escapeHtml(copy.newCommentsLabel(count))} since the last discussion.</span>
       ${discussButton(brief.number, 'primary', 'discuss', copy.REDISCUSS_LABEL, copy.REDISCUSS_HINT)}
@@ -1909,8 +1948,26 @@ async function startLane(brief, { purpose, channel, errorMessage }) {
   }
 }
 
-/** Discuss an open proposal in a new lane. */
-function discuss(brief) {
+/**
+ * Discuss an open proposal. An open brief lane is entered first, as for any
+ * brief, and an open Discuss screen discussion is opened rather than a second
+ * session. With Claude Code as the AI tool, the Discuss screen opens and main
+ * starts a discussion, its prompt opening on the new comments when there are
+ * (Re-discuss); with another tool, a Discuss lane starts as before
+ * (discuss-chat-screen D1). `from` ('board' or 'brief') is where the
+ * screen's Back returns.
+ */
+function discuss(brief, from = 'brief') {
+  if (agentDispatch.enterBriefLane(brief.number)) return undefined;
+  if (discussingChat(brief)) {
+    discussScreen.open({ number: brief.number, title: brief.title, from });
+    return undefined;
+  }
+  const tool = aiToolSelector.getCurrentTool();
+  if (copy.discussOpensScreen(tool ? tool.id : null)) {
+    discussScreen.open({ number: brief.number, title: brief.title, start: true, from });
+    return undefined;
+  }
   return startLane(brief, { purpose: 'discuss', channel: IPC.CLOUD_BRIEF_DISCUSS, errorMessage: copy.discussErrorMessage });
 }
 
