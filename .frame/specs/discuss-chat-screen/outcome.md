@@ -141,3 +141,19 @@ Not run in the app: checked with `node --check` and a review only.
 _Captured: 2026-12-11 · 1 file change(s)_
 
 ---
+
+## T09 — End the open discussion after Move to Work and before Shape
+
+`src/renderer/cloudBriefsPanel.js` gains `endDiscussion(number)`, which calls `CLOUD_DISCUSS_END` for the open folder. Main answers ok when the brief has no open discussion, so the renderer's list, which may lag, is not consulted. A failure is logged and does not stop the caller.
+
+It is called in two places:
+- after `CLOUD_BRIEF_DECIDE` succeeds (Move to Work);
+- at the start of `shape()`, after an open lane is entered and before the Shape screen or lane opens. `shape()` is now async; its callers ignore its value.
+
+The ended conversation stays on the Discuss screen to read. If the screen is showing it, the CHANGED push locks it.
+
+Not run in the app: checked with `node --check` and a review only. All targeted test files pass (261/261): cloudDiscussions, cloudDiscussChat, cloudBriefsCopy, recordDiscussion, cloudShape, cloudShapeChat.
+
+_Captured: 2026-12-11 · 1 file change(s)_
+
+---

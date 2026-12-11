@@ -19344,14 +19344,14 @@
           ]
         },
         "moveDirection": {
-          "line": 1536,
+          "line": 1538,
           "params": [
             "brief"
           ],
           "purpose": "Where a brief's move goes: 'done' for Active work, 'active' for Done work, null for anything else."
         },
         "moveButton": {
-          "line": 1549,
+          "line": 1551,
           "params": [
             "brief",
             "action"
@@ -19359,14 +19359,14 @@
           "purpose": "Move to Done on Active work, Move back to Active on Done work, and the"
         },
         "movingKey": {
-          "line": 1560,
+          "line": 1562,
           "params": [
             "path",
             "number"
           ]
         },
         "isMoving": {
-          "line": 1565,
+          "line": 1567,
           "params": [
             "number",
             "path = state.getProjectPath("
@@ -19374,14 +19374,14 @@
           "purpose": "Whether brief `number` of the open folder (or of `path`) has a move to Done on its way."
         },
         "moveBrief": {
-          "line": 1575,
+          "line": 1577,
           "params": [
             "brief"
           ],
           "purpose": "A move button was pressed. The panel decides from its last read (D5): a"
         },
         "invokeMove": {
-          "line": 1585,
+          "line": 1587,
           "params": [
             "path",
             "number",
@@ -19389,14 +19389,14 @@
           ]
         },
         "holdMoveToDone": {
-          "line": 1602,
+          "line": 1604,
           "params": [
             "brief"
           ],
           "purpose": "A move to Done with nothing to explain (D1, D3, D17, D18): the card shows"
         },
         "undoHeldMove": {
-          "line": 1637,
+          "line": 1639,
           "params": [
             "path",
             "number"
@@ -19404,7 +19404,7 @@
           "purpose": "Undo on the toast: main cancels the held move, whose invoke then answers `undone`."
         },
         "reaskWithReason": {
-          "line": 1649,
+          "line": 1651,
           "params": [
             "path",
             "number"
@@ -19412,7 +19412,7 @@
           "purpose": "A move sent without a reason came back `REASON_REQUIRED`: the panel's view"
         },
         "redrawMove": {
-          "line": 1672,
+          "line": 1674,
           "params": [
             "path",
             "number"
@@ -19420,7 +19420,7 @@
           "purpose": "Redraw what a held move changes: the board (its overlay) and the brief's controls."
         },
         "markDone": {
-          "line": 1679,
+          "line": 1681,
           "params": [
             "path",
             "number"
@@ -19428,7 +19428,7 @@
           "purpose": "The cached board brief is Done now (main said so); the re-read confirms it."
         },
         "reloadAfterMove": {
-          "line": 1689,
+          "line": 1691,
           "params": [
             "path",
             "number"
@@ -19436,7 +19436,7 @@
           "purpose": "A move landed or was refused as stale: the board, and the brief when it is the one on screen, read again."
         },
         "renderMissingParts": {
-          "line": 1698,
+          "line": 1700,
           "params": [
             "brief",
             "missing"
@@ -19444,7 +19444,7 @@
           "purpose": "\"2 parts not merged into main.\", then each missing part with its row's status."
         },
         "openMoveDialog": {
-          "line": 1717,
+          "line": 1719,
           "params": [
             "{ brief",
             "to }"
@@ -19452,23 +19452,23 @@
           "purpose": "The reason dialog, for both directions (D20), built like Move to Work's:"
         },
         "closeMoveDialog": {
-          "line": 1759
+          "line": 1761
         },
         "confirmMove": {
-          "line": 1765,
+          "line": 1767,
           "params": [
             "reason"
           ]
         },
         "startWork": {
-          "line": 1793,
+          "line": 1795,
           "params": [
             "brief"
           ],
           "purpose": "Open the Start Work dialog on open, shaped, unstarted work."
         },
         "openStartDialog": {
-          "line": 1798,
+          "line": 1800,
           "params": [
             "number",
             "partId"
@@ -19476,14 +19476,14 @@
           "purpose": "The Start Work dialog, or Begin on part `partId` of a started brief."
         },
         "openBeginLane": {
-          "line": 1831,
+          "line": 1833,
           "params": [
             "result"
           ],
           "purpose": "Begin: a lane on the chosen part, in the workspace Start Work created for"
         },
         "selectBegunWorkspace": {
-          "line": 1868,
+          "line": 1870,
           "params": [
             "path",
             "workspace",
@@ -19492,14 +19492,14 @@
           "purpose": "Select the begun part's new workspace, wait for its setup script, and"
         },
         "reloadAfterStart": {
-          "line": 1904,
+          "line": 1906,
           "params": [
             "number"
           ],
           "purpose": "The brief is started in the cloud: reload the board (the card moves to Active) and the brief when it is on screen."
         },
         "startLane": {
-          "line": 1915,
+          "line": 1917,
           "params": [
             "brief",
             "{ purpose",
@@ -19509,7 +19509,7 @@
           "purpose": "Open a lane with the current AI tool and hand it main's prompt for"
         },
         "discuss": {
-          "line": 1960,
+          "line": 1962,
           "params": [
             "brief",
             "from = 'brief'"
@@ -19517,36 +19517,43 @@
           "purpose": "Discuss an open proposal. An open brief lane is entered first, as for any"
         },
         "shape": {
-          "line": 1982,
+          "line": 1985,
           "params": [
             "brief",
             "from = 'brief'"
           ],
           "purpose": "Shape open, unshaped work. An open brief lane is entered first, as for"
         },
+        "endDiscussion": {
+          "line": 2008,
+          "params": [
+            "number"
+          ],
+          "purpose": "End brief `number`'s open Discuss screen discussion in the open folder, if"
+        },
         "renderLaneSlots": {
-          "line": 1997,
+          "line": 2019,
           "params": [
             "number"
           ],
           "purpose": "Redraw the cards' lane controls and the detail's Discuss / Shape / Go to the lane. `number` null means any brief."
         },
         "onBriefShaped": {
-          "line": 2016,
+          "line": 2038,
           "params": [
             "payload"
           ],
           "purpose": "A Shape landed. For the open folder, a toast says so wherever the user is —"
         },
         "onBriefWritten": {
-          "line": 2029,
+          "line": 2051,
           "params": [
             "payload"
           ],
           "purpose": "A record or a shape landed: reload the board (its counts and buttons) and the brief when it is the one on screen."
         },
         "onBriefsChanged": {
-          "line": 2040,
+          "line": 2062,
           "params": [
             "payload"
           ],
@@ -19567,7 +19574,7 @@
           "UPDATE_TASK"
         ]
       },
-      "sizeBytes": 95143,
+      "sizeBytes": 96145,
       "extraction": {
         "status": "parsed"
       },
@@ -19580,6 +19587,7 @@
           "discuss": "24aa397000fcc268",
           "discussButton": "e8643808dd5b88f2",
           "discussingChat": "73c13f1b6b15820e",
+          "endDiscussion": "22657972a0f73877",
           "enterPartLane": "6716eb83ca6a7a18",
           "goToLaneLabel": "395997a194178d0f",
           "handOffMilestone": "628a6b2402415843",
@@ -55343,6 +55351,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "06f218ffef7f6d21e5fb4fd5d76ced273300e87d22a957128309d31606a8e603"
+    "revision": "fb155a430f37e75a448a024423356b3bd6c5ee6116cfde7e4bc70ee76c75a5af"
   }
 }

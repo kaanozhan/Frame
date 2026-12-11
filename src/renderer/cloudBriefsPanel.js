@@ -1509,6 +1509,8 @@ async function confirmMoveToWork(priority) {
   }
   dialog.pending = false;
   if (result && result.ok) {
+    // A work brief keeps no open discussion: it would stand beside Shape's session (D19).
+    endDiscussion(dialog.number);
     closeMoveToWork();
     load();
     if (detail && detail.number === dialog.number) loadDetail();
@@ -1976,11 +1978,15 @@ function discuss(brief, from = 'brief') {
  * any brief. With Claude Code as the AI tool, the Shape screen opens and
  * main starts its session, or returns the one already open. With another
  * tool, an open Shape chat is opened rather than a second session, and
- * otherwise a Shape lane starts as before (shape-chat-screen D4). `from`
- * ('board' or 'brief') is where the screen's Back returns.
+ * otherwise a Shape lane starts as before (shape-chat-screen D4). A Discuss
+ * screen discussion still open on the brief ends first. `from` ('board' or
+ * 'brief') is where the screen's Back returns.
  */
-function shape(brief, from = 'brief') {
+async function shape(brief, from = 'brief') {
   if (agentDispatch.enterBriefLane(brief.number)) return undefined;
+  // A discussion left open (the brief moved to work on the web, say) ends first:
+  // one open session per brief, whatever its purpose (discuss-chat-screen D19).
+  await endDiscussion(brief.number);
   const tool = aiToolSelector.getCurrentTool();
   if (copy.shapeOpensScreen(tool ? tool.id : null)) {
     shapeScreen.open({ number: brief.number, title: brief.title, start: true, from });
@@ -1991,6 +1997,22 @@ function shape(brief, from = 'brief') {
     return undefined;
   }
   return startLane(brief, { purpose: 'shape', channel: IPC.CLOUD_BRIEF_SHAPE, errorMessage: copy.shapeErrorMessage });
+}
+
+/**
+ * End brief `number`'s open Discuss screen discussion in the open folder, if
+ * it has one; its conversation stays on the Discuss screen to read. Main
+ * answers ok when there is none, so the folder's list, which may lag, is not
+ * consulted. A failure is logged and does not stop the caller.
+ */
+async function endDiscussion(number) {
+  const path = state.getProjectPath();
+  if (!path || !Number.isInteger(number)) return;
+  try {
+    await ipcRenderer.invoke(IPC.CLOUD_DISCUSS_END, path, number);
+  } catch (err) {
+    console.error('cloudBriefsPanel: could not end the discussion', err);
+  }
 }
 
 /** Redraw the cards' lane controls and the detail's Discuss / Shape / Go to the lane. `number` null means any brief. */
