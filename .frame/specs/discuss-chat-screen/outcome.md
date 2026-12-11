@@ -63,3 +63,26 @@ Added the Discuss screen section to `src/renderer/cloudBriefsCopy.js`:
 _Captured: 2026-12-11 · 2 file change(s)_
 
 ---
+
+## T06 — Mount the Discuss screen
+
+Added the `#cloud-discuss-panel` markup to `index.html`; its header reuses the Shape screen's classes. Registered it in PANEL_REGISTRY as `cloudDiscuss`. Added it to the Briefs row's surfaces in `projectListUI`, so the row stays lit while it shows.
+
+`src/renderer/cloudDiscussScreen.js` has:
+- open/show/hide and Back to where the screen was opened from;
+- start or view through `CLOUD_DISCUSS_START`/`VIEW`, with `commentId` passed for Re-discuss from one comment;
+- the starting, loading and failed states, plus a "none" state (no discussion kept), with Try again and Back;
+- End discussion with an inline confirm;
+- the current chat through `chatView`; an ended discussion is mounted read-only and locked with `DISCUSS_CHAT_ENDED`;
+- earlier discussions as folded lines (`earlierDiscussionLine`) that unfold into read-only, locked chat views.
+
+`renderer/index.js` calls `init()`. `cloud-discuss.css` is imported from `main.css`.
+
+Deviations:
+- A CHANGED push whose current key or earlier count differs reloads the view, because a new discussion folds the old one. Any other push merges the state but keeps the loaded message count, since pushes carry no events.
+- The side column is an empty stub until T07.
+- Not run in the app: checked with `node --check` and a copy-name check only.
+
+_Captured: 2026-12-11 · 7 file change(s)_
+
+---

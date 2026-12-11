@@ -374,7 +374,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 138158,
+      "sizeBytes": 139935,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -19748,6 +19748,203 @@
         }
       }
     },
+    "renderer/cloudDiscussScreen": {
+      "file": "src/renderer/cloudDiscussScreen.js",
+      "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec).",
+      "exports": [
+        "init",
+        "open",
+        "show",
+        "hide",
+        "isVisible"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "cloudBriefsCopy",
+        "chat/chatView",
+        "terminal",
+        "cloudBriefsPanel"
+      ],
+      "functions": {
+        "init": {
+          "line": 59
+        },
+        "isOn": {
+          "line": 85,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "open": {
+          "line": 96,
+          "params": [
+            "{ number",
+            "title",
+            "start = false",
+            "commentId = null",
+            "from = 'brief' } = {}"
+          ],
+          "purpose": "Show brief `number`'s discussions; `start` asks main to start one when none"
+        },
+        "show": {
+          "line": 118
+        },
+        "hide": {
+          "line": 135
+        },
+        "isVisible": {
+          "line": 144
+        },
+        "backToBrief": {
+          "line": 149,
+          "purpose": "The brief's detail in Briefs."
+        },
+        "goBack": {
+          "line": 155,
+          "purpose": "Back where the user came from: the Briefs board, or the brief's detail."
+        },
+        "onProjectChange": {
+          "line": 165
+        },
+        "load": {
+          "line": 175
+        },
+        "retry": {
+          "line": 210
+        },
+        "invoke": {
+          "line": 218,
+          "params": [
+            "channel",
+            "...args"
+          ]
+        },
+        "toolLabel": {
+          "line": 226,
+          "params": [
+            "item"
+          ]
+        },
+        "readOnlyAdapter": {
+          "line": 231,
+          "purpose": "A read-only chat: an ended discussion's, current or folded."
+        },
+        "mountCurrent": {
+          "line": 236,
+          "params": [
+            "events"
+          ]
+        },
+        "unmountCurrent": {
+          "line": 258
+        },
+        "unmountAll": {
+          "line": 263
+        },
+        "lockCurrent": {
+          "line": 274,
+          "purpose": "The current discussion ended (here, after Move to Work, or before Shape): keep it to read."
+        },
+        "onEvent": {
+          "line": 281,
+          "params": [
+            "payload"
+          ],
+          "purpose": "One event of a Discuss session: to the current chat when it is this brief's."
+        },
+        "onChanged": {
+          "line": 293,
+          "params": [
+            "payload"
+          ],
+          "purpose": "A brief's discussions changed in main. On screen: a new discussion, or one"
+        },
+        "render": {
+          "line": 313
+        },
+        "renderStatus": {
+          "line": 332
+        },
+        "renderActions": {
+          "line": 353
+        },
+        "actionButton": {
+          "line": 366,
+          "params": [
+            "action",
+            "label",
+            "className"
+          ]
+        },
+        "renderChatState": {
+          "line": 377,
+          "purpose": "Everything the chat column shows before a chat is mounted: starting, loading, a failure, no discussion."
+        },
+        "renderEarlier": {
+          "line": 399,
+          "purpose": "The brief's earlier discussions, oldest first, each one line that unfolds"
+        },
+        "toggleFold": {
+          "line": 423,
+          "params": [
+            "fold"
+          ],
+          "purpose": "Unfold an earlier discussion into a read-only chat, or fold it again."
+        },
+        "renderSide": {
+          "line": 449,
+          "purpose": "The side column: the proposed record and the brief's timeline (T07)."
+        },
+        "onActionClick": {
+          "line": 456,
+          "params": [
+            "e"
+          ]
+        },
+        "onStateClick": {
+          "line": 478,
+          "params": [
+            "e"
+          ]
+        },
+        "onEarlierClick": {
+          "line": 485,
+          "params": [
+            "e"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_DISCUSS_EVENT",
+          "CLOUD_DISCUSS_CHANGED"
+        ],
+        "emits": []
+      },
+      "sizeBytes": 18323,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b110244843a88a40",
+        "purposes": {
+          "backToBrief": "ff234b5c59832f42",
+          "goBack": "07625c6986e65d12",
+          "lockCurrent": "f9f846df757fc19a",
+          "onChanged": "89f57f019e3547a2",
+          "onEvent": "2203f3537752ae7b",
+          "open": "159e9b2a8722288e",
+          "readOnlyAdapter": "48bf4a02ea2b2c87",
+          "renderChatState": "d4b01fa6b9e09f35",
+          "renderEarlier": "36fa13a6b6da3a6b",
+          "renderSide": "cfcb44576e7baa02",
+          "toggleFold": "02ceb667d9fcfd48"
+        }
+      }
+    },
     "renderer/cloudEarlyAccess": {
       "file": "src/renderer/cloudEarlyAccess.js",
       "description": "cloudEarlyAccess — the words the Frame Cloud window says while the server",
@@ -24911,6 +25108,7 @@
         "cloudProjectMark",
         "cloudBriefsPanel",
         "cloudShapeScreen",
+        "cloudDiscussScreen",
         "feedbackPanel",
         "analyticsNotice",
         "healthNotice",
@@ -24938,42 +25136,42 @@
       ],
       "functions": {
         "init": {
-          "line": 70,
+          "line": 71,
           "purpose": "Initialize all modules"
         },
         "setupButtonHandlers": {
-          "line": 412,
+          "line": 415,
           "purpose": "Setup button click handlers"
         },
         "setupSidebarStrip": {
-          "line": 549,
+          "line": 552,
           "purpose": "The collapsed strip's view and foot buttons (sidebar-redesign-agent-desk"
         },
         "setupProjectSwitcher": {
-          "line": 571,
+          "line": 574,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 721,
+          "line": 724,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 760,
+          "line": 763,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 800,
+          "line": 803,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1424,
+          "line": 1427,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1449,
+          "line": 1452,
           "params": [
             "err"
           ],
@@ -24995,7 +25193,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 55299,
+      "sizeBytes": 55453,
       "extraction": {
         "status": "parsed"
       },
@@ -25500,6 +25698,7 @@
         "sessionsPanel",
         "cloudBriefsPanel",
         "cloudShapeScreen",
+        "cloudDiscussScreen",
         "githubPanel",
         "workspaceHeader",
         "specsDashboard",
@@ -25515,7 +25714,7 @@
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 43218,
+      "sizeBytes": 43398,
       "extraction": {
         "status": "parsed"
       },
@@ -26619,7 +26818,7 @@
           "REMOVE_PROJECT_FROM_REGISTRY"
         ]
       },
-      "sizeBytes": 22274,
+      "sizeBytes": 22311,
       "extraction": {
         "status": "parsed"
       },
@@ -30424,6 +30623,18 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/cloud-discuss.css": {
+      "file": "src/renderer/styles/components/cloud-discuss.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 2911,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/cloud-hub.css": {
       "file": "src/renderer/styles/components/cloud-hub.css",
       "description": "",
@@ -30886,7 +31097,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4445,
+      "sizeBytes": 4558,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -53290,6 +53501,11 @@
         "module": "main/cloud/cloudDiscussChatService",
         "file": "src/main/cloud/cloudDiscussChatService.js",
         "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
+      },
+      {
+        "module": "renderer/cloudDiscussScreen",
+        "file": "src/renderer/cloudDiscussScreen.js",
+        "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec)."
       }
     ],
     "discussions": [
@@ -54246,6 +54462,11 @@
     ],
     "screen": [
       {
+        "module": "renderer/cloudDiscussScreen",
+        "file": "src/renderer/cloudDiscussScreen.js",
+        "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec)."
+      },
+      {
         "module": "renderer/cloudShapeScreen",
         "file": "src/renderer/cloudShapeScreen.js",
         "description": "cloudShapeScreen — the Shape screen (shape-chat-screen spec)."
@@ -54926,8 +55147,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 543,
-        "unsupported": 106,
+        "parsed": 544,
+        "unsupported": 107,
         "partial": 0
       }
     },
@@ -54973,9 +55194,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 748,
+      "visitedEntries": 750,
       "traversedDirectories": 91,
-      "eligibleFiles": 649,
+      "eligibleFiles": 651,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54992,7 +55213,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 649,
+      "indexedFiles": 651,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -55000,6 +55221,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "321aa7a1cfc6dfca9595a7745bd555a1325e3dd475b64be6d9341c3df378c4af"
+    "revision": "211c5e413af8f935eca95d66cd4ae10b9a2aa7be65145f0ea4be353d8c6c16bd"
   }
 }

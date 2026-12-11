@@ -1,0 +1,136 @@
+/* ==================== THE DISCUSS SCREEN ====================
+ * A page of the Briefs view (discuss-chat-screen spec, cloudDiscussScreen.js):
+ * the chat with the discussing agent on the left, with earlier discussions of
+ * the brief folded above it; the proposed record and the brief's timeline of
+ * records and comments on the right. The header and the chat column's state
+ * box reuse the Shape screen's classes (cloud-shape.css).
+ */
+
+#cloud-discuss-panel {
+  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+#cloud-discuss-panel.visible {
+  display: flex;
+}
+
+#cloud-discuss-panel:not(.visible) {
+  pointer-events: none;
+}
+
+/* ─── Body: chat | record + timeline ───────────────────────── */
+
+.cloud-discuss-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.cloud-discuss-chat {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cloud-discuss-current {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cloud-discuss-current > .chat-view {
+  flex: 1 1 auto;
+}
+
+.cloud-discuss-side {
+  flex: 0 0 clamp(300px, 36%, 460px);
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.cloud-discuss-side:empty {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .cloud-discuss-body {
+    flex-direction: column;
+  }
+
+  .cloud-discuss-side {
+    flex: 0 0 auto;
+    max-height: 45%;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* ─── Earlier discussions, folded ──────────────────────────── */
+
+.cloud-discuss-earlier {
+  flex: none;
+  max-height: 45%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-lg) 0;
+}
+
+.cloud-discuss-earlier:empty {
+  display: none;
+}
+
+.cloud-discuss-fold {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.cloud-discuss-fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  background: none;
+  border: none;
+  padding: 6px var(--space-md);
+  cursor: pointer;
+  text-align: left;
+}
+
+.cloud-discuss-fold-toggle:hover {
+  color: var(--text-secondary);
+}
+
+.cloud-discuss-fold-toggle::before {
+  content: '▸';
+  flex: none;
+  transition: transform 0.12s ease;
+}
+
+.cloud-discuss-fold.open .cloud-discuss-fold-toggle::before {
+  transform: rotate(90deg);
+}
+
+.cloud-discuss-fold-body {
+  max-height: 320px;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.cloud-discuss-fold-body > .chat-view {
+  flex: 1 1 auto;
+  min-height: 120px;
+}
