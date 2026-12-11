@@ -383,6 +383,22 @@ const IPC = {
   CLOUD_SHAPE_EVENT: 'cloud-shape-event',               // main → renderer: { folderPath, number, event } — one session event
   CLOUD_SHAPE_CHANGED: 'cloud-shape-changed',           // main → renderer: { folderPath, number, summary, state } — null summary: the chat ended
 
+  // The Discuss screen (discuss-chat-screen spec). With Claude, Discuss opens
+  // a screen instead of a lane: the agent runs on the session layer (host
+  // 'discuss'), proposes a record through a tool, and Record writes main's
+  // stored summary. A brief keeps its ended discussions to read. The renderer
+  // names a discussion by folder and brief number only.
+  CLOUD_DISCUSS_START: 'cloud-discuss-start',           // renderer → main (invoke): (path, number, { commentId? }) → { ok, view } | { ok: false, reason, message? }
+  CLOUD_DISCUSS_VIEW: 'cloud-discuss-view',             // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason: 'noChat' }
+  CLOUD_DISCUSS_SEND: 'cloud-discuss-send',             // renderer → main (invoke): (path, number, text) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_ANSWER: 'cloud-discuss-answer',         // renderer → main (invoke): (path, number, { requestId, kind, answers?, allow? }) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_RECORD: 'cloud-discuss-record',         // renderer → main (invoke): (path, number, rev) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_ASK: 'cloud-discuss-ask',               // renderer → main (invoke): (path, number, commentId) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_END: 'cloud-discuss-end',               // renderer → main (invoke): (path, number) → { ok }
+  CLOUD_DISCUSS_LIST: 'cloud-discuss-list',             // renderer → main (invoke): (path) → [{ number, open, status, needsYou, hasProposal, kept }]
+  CLOUD_DISCUSS_EVENT: 'cloud-discuss-event',           // main → renderer: { folderPath, number, event } — one event of the open discussion
+  CLOUD_DISCUSS_CHANGED: 'cloud-discuss-changed',       // main → renderer: { folderPath, number, summary, state } — null summary: no discussion left
+
   // Frame Cloud brief start (frame-cloud-brief-start spec). Prepare fills the
   // Start Work dialog; start re-checks everything in main, calls brief.start,
   // then stashes, branches and writes every part into the folder.

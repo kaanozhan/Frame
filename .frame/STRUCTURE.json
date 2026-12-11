@@ -2642,6 +2642,273 @@
         }
       }
     },
+    "main/cloud/cloudDiscussChatService": {
+      "file": "src/main/cloud/cloudDiscussChatService.js",
+      "description": "cloudDiscussChatService — the Electron shell around the Discuss screen",
+      "exports": [
+        "init",
+        "setupIPC",
+        "start",
+        "view",
+        "send",
+        "answer",
+        "record",
+        "ask",
+        "end",
+        "list",
+        "hasOpen"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "electron",
+        "../shared/ipcChannels",
+        "fsSafe",
+        "logger",
+        "aiToolManager",
+        "cloudProjectsService",
+        "cloudBriefsService",
+        "agentSessionsService",
+        "cloudDiscussions",
+        "cloudDiscussChat"
+      ],
+      "functions": {
+        "storeFile": {
+          "line": 53
+        },
+        "now": {
+          "line": 57
+        },
+        "keyOf": {
+          "line": 61,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "obj": {
+          "line": 65,
+          "params": [
+            "value"
+          ]
+        },
+        "provider": {
+          "line": 70,
+          "purpose": "The provider a screen record carries: the Claude tool's display name, as a Claude lane records it."
+        },
+        "load": {
+          "line": 78,
+          "purpose": "Read the store, dropping chats idle for 90 days and those whose session the layer no longer has."
+        },
+        "save": {
+          "line": 87
+        },
+        "push": {
+          "line": 98,
+          "params": [
+            "channel",
+            "payload"
+          ]
+        },
+        "viewOf": {
+          "line": 102,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "stateOf": {
+          "line": 107,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "What the board and the screen show of a brief's discussions, without their events."
+        },
+        "pushChanged": {
+          "line": 114,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "onProposal": {
+          "line": 126,
+          "params": [
+            "sessionId",
+            "chat",
+            "event"
+          ],
+          "purpose": "The agent proposed a record: keep a valid one as the latest revision and show it; tell the agent what was wrong otherwise."
+        },
+        "onSessionEvent": {
+          "line": 144,
+          "params": [
+            "event"
+          ],
+          "purpose": "Every event of a Discuss session: to the screen, then whatever Discuss does about it."
+        },
+        "fail": {
+          "line": 159,
+          "params": [
+            "reason",
+            "message"
+          ]
+        },
+        "sendTo": {
+          "line": 164,
+          "params": [
+            "sessionId",
+            "text"
+          ],
+          "purpose": "A message to the open discussion's agent, resuming its session first when it stopped (a restart, an exit)."
+        },
+        "tellIfIdle": {
+          "line": 175,
+          "params": [
+            "sessionId",
+            "text"
+          ],
+          "purpose": "Tell the agent, as the user, what Record did — only when it is there and listening."
+        },
+        "start": {
+          "line": 188,
+          "params": [
+            "folderPath",
+            "number",
+            "options"
+          ],
+          "purpose": "Open the brief's discussion, starting a session when none is open: the"
+        },
+        "view": {
+          "line": 227,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's discussions as the screen draws them, none started. → `{ ok: true, view }` or `{ ok: false, reason: 'noChat' }`."
+        },
+        "send": {
+          "line": 233,
+          "params": [
+            "folderPath",
+            "number",
+            "text"
+          ],
+          "purpose": "The user's next message to the open discussion."
+        },
+        "answer": {
+          "line": 240,
+          "params": [
+            "folderPath",
+            "number",
+            "given"
+          ],
+          "purpose": "The user's answer to a question (`answers`, or null to skip) or a permission (`allow`), on this brief's open session only."
+        },
+        "workCall": {
+          "line": 251,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`call`, refused locally without `work`, as the lane's write is."
+        },
+        "record": {
+          "line": 262,
+          "params": [
+            "folderPath",
+            "number",
+            "rev"
+          ],
+          "purpose": "Record: write the open discussion's stored proposal, revision `rev`, on the"
+        },
+        "ask": {
+          "line": 299,
+          "params": [
+            "folderPath",
+            "number",
+            "commentId"
+          ],
+          "purpose": "Bring a comment of the brief into the open discussion, as the user's message with the comment fenced as data."
+        },
+        "end": {
+          "line": 310,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "End the open discussion: the session stops and the conversation stays to read. Also after Move to Work and before Shape."
+        },
+        "list": {
+          "line": 321,
+          "params": [
+            "folderPath"
+          ],
+          "purpose": "The folder's briefs with discussions, as the board sees them."
+        },
+        "hasOpen": {
+          "line": 326,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Whether the brief has an open discussion on the screen: the lane path refuses to open beside it."
+        },
+        "init": {
+          "line": 330,
+          "params": [
+            "window"
+          ]
+        },
+        "setupIPC": {
+          "line": 338,
+          "params": [
+            "ipcMain"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_DISCUSS_START",
+          "CLOUD_DISCUSS_VIEW",
+          "CLOUD_DISCUSS_SEND",
+          "CLOUD_DISCUSS_ANSWER",
+          "CLOUD_DISCUSS_RECORD",
+          "CLOUD_DISCUSS_ASK",
+          "CLOUD_DISCUSS_END",
+          "CLOUD_DISCUSS_LIST"
+        ],
+        "emits": [
+          "channel"
+        ]
+      },
+      "sizeBytes": 16185,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "8fd05c3746697559",
+        "purposes": {
+          "answer": "cd3ec814c2002d54",
+          "ask": "79f490d47aec64d3",
+          "end": "6cb797154de042d2",
+          "hasOpen": "f8f8563a01cde633",
+          "list": "5c703e833fa40a10",
+          "load": "e3be46466011986d",
+          "onProposal": "3dda34f3284a5c08",
+          "onSessionEvent": "4bc5d62a0d8fc947",
+          "provider": "21554f126ea21c65",
+          "record": "216e15e5e6acba94",
+          "send": "bf8b7d76a8c0f5eb",
+          "sendTo": "bb3864d2382cb157",
+          "start": "bc059b237ac9b056",
+          "stateOf": "f4e63d7cdc48307f",
+          "tellIfIdle": "7b427f21159e8247",
+          "view": "7d2f61c91fa72b7a",
+          "workCall": "88a13e060cb85787"
+        }
+      }
+    },
     "main/cloud/cloudDiscussions": {
       "file": "src/main/cloud/cloudDiscussions.js",
       "description": "cloudDiscussions — the pure core of discussing a Frame Cloud proposal.",
@@ -9088,6 +9355,7 @@
         "cloud/cloudDiscussionsService",
         "cloud/cloudShapeService",
         "cloud/cloudShapeChatService",
+        "cloud/cloudDiscussChatService",
         "cloud/cloudStartService",
         "cloud/cloudDoneService",
         "leadManager",
@@ -9099,26 +9367,26 @@
       ],
       "functions": {
         "confirmQuitWithLiveAgents": {
-          "line": 76,
+          "line": 77,
           "purpose": "Quitting (or closing the window) tears down every PTY — killing running"
         },
         "createWindow": {
-          "line": 94,
+          "line": 95,
           "purpose": "Create main application window"
         },
         "probeCoreDeps": {
-          "line": 217
+          "line": 218
         },
         "setupAllIPC": {
-          "line": 247,
+          "line": 248,
           "purpose": "Setup all IPC handlers"
         },
         "init": {
-          "line": 359,
+          "line": 361,
           "purpose": "Initialize application"
         },
         "initModulesWithWindow": {
-          "line": 411,
+          "line": 413,
           "params": [
             "window"
           ],
@@ -9141,7 +9409,7 @@
           "MAIN_PROCESS_ERROR"
         ]
       },
-      "sizeBytes": 19700,
+      "sizeBytes": 19930,
       "extraction": {
         "status": "parsed"
       },
@@ -39960,7 +40228,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 31455,
+      "sizeBytes": 33355,
       "extraction": {
         "status": "parsed"
       },
@@ -52500,6 +52768,56 @@
         "name": "cloud-shape-changed",
         "direction": "",
         "description": ""
+      },
+      "CLOUD_DISCUSS_START": {
+        "name": "cloud-discuss-start",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_VIEW": {
+        "name": "cloud-discuss-view",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_SEND": {
+        "name": "cloud-discuss-send",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_ANSWER": {
+        "name": "cloud-discuss-answer",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_RECORD": {
+        "name": "cloud-discuss-record",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_ASK": {
+        "name": "cloud-discuss-ask",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_END": {
+        "name": "cloud-discuss-end",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_LIST": {
+        "name": "cloud-discuss-list",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_EVENT": {
+        "name": "cloud-discuss-event",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_CHANGED": {
+        "name": "cloud-discuss-changed",
+        "direction": "",
+        "description": ""
       }
     }
   },
@@ -52672,6 +52990,11 @@
         "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen)."
       },
       {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
+      },
+      {
         "module": "main/cloud/cloudShapeChat",
         "file": "src/main/cloud/cloudShapeChat.js",
         "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
@@ -52826,6 +53149,18 @@
         "module": "renderer/statusBar/noticeTrayModel",
         "file": "src/renderer/statusBar/noticeTrayModel.js",
         "description": "Notice tray model — pure (status-bar-notice-tray spec, D6)."
+      }
+    ],
+    "discuss": [
+      {
+        "module": "main/cloud/cloudDiscussChat",
+        "file": "src/main/cloud/cloudDiscussChat.js",
+        "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
       }
     ],
     "discussions": [
@@ -53925,6 +54260,11 @@
         "description": "cloudBriefsService — the Electron shell around reading and creating Frame"
       },
       {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
+      },
+      {
         "module": "main/cloud/cloudDiscussionsService",
         "file": "src/main/cloud/cloudDiscussionsService.js",
         "description": "cloudDiscussionsService — the Electron shell around discussing a Frame"
@@ -54457,7 +54797,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 542,
+        "parsed": 543,
         "unsupported": 106,
         "partial": 0
       }
@@ -54504,9 +54844,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 747,
+      "visitedEntries": 748,
       "traversedDirectories": 91,
-      "eligibleFiles": 648,
+      "eligibleFiles": 649,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54523,7 +54863,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 648,
+      "indexedFiles": 649,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54531,6 +54871,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "45e60fd89e56c43f09ea97ef0a23e696b2c96dbfc0a207baec7b84adbb98adf0"
+    "revision": "42cbbd4697ee68d7f2c293075e1e353dec365aaccdbeea5a2c511e6e9eeecdcd"
   }
 }

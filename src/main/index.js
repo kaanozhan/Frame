@@ -53,6 +53,7 @@ const cloudBriefsService = require('./cloud/cloudBriefsService');
 const cloudDiscussionsService = require('./cloud/cloudDiscussionsService');
 const cloudShapeService = require('./cloud/cloudShapeService');
 const cloudShapeChatService = require('./cloud/cloudShapeChatService');
+const cloudDiscussChatService = require('./cloud/cloudDiscussChatService');
 const cloudStartService = require('./cloud/cloudStartService');
 const cloudDoneService = require('./cloud/cloudDoneService');
 const leadManager = require('./leadManager');
@@ -284,6 +285,7 @@ function setupAllIPC() {
   cloudDiscussionsService.setupIPC(ipcMain);
   cloudShapeService.setupIPC(ipcMain);
   cloudShapeChatService.setupIPC(ipcMain);
+  cloudDiscussChatService.setupIPC(ipcMain);
   cloudStartService.setupIPC(ipcMain);
 
   // Git status (file tree decoration polling)
@@ -430,6 +432,8 @@ function initModulesWithWindow(window) {
   cloudShapeService.init(window);
   // The Shape screen: after agentSessionsService.init() (in init()), whose host it subscribes to.
   cloudShapeChatService.init(window);
+  // The Discuss screen: likewise after agentSessionsService.init().
+  cloudDiscussChatService.init(window);
   cloudStartService.init(window);
   cloudDoneService.init(window);
   leadManager.init(window);

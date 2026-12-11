@@ -27,3 +27,17 @@ Added `test/cloudDiscussChat.test.js`.
 _Captured: 2026-12-11 · 2 file change(s)_
 
 ---
+
+## T03 — Discuss chat service, channels and wiring
+
+Wrote `src/main/cloud/cloudDiscussChatService.js`. It owns `<userData>/cloud-discuss-chats/chats.json`, subscribes to host `discuss`, and answers `propose_record` at once. It has the start/view/send/answer/record/ask/end/list handlers and `hasOpen`. It pushes `CLOUD_DISCUSS_EVENT` / `CLOUD_DISCUSS_CHANGED`, and `CLOUD_BRIEF_DISCUSSION_RECORDED` on a landed record.
+
+Added the ten `CLOUD_DISCUSS_*` channels to `src/shared/ipcChannels.js` and wired the service in `src/main/index.js` after the Shape screen's.
+
+Record writes through `recordSummary` with the Claude tool's display name as provider. It tells an idle, running agent the outcome, including a refusal, and the discussion carries on.
+
+`CHANGED` carries the brief's summary plus the view without events (`state`). There are no unit tests, by D10. Instead, a scripted run against stubbed Electron, session layer and Cloud covered: start, a second start reusing the open chat, bad and good proposals, stale/working/duplicate Record, a landed record, ask, end, and Re-discuss from one comment.
+
+_Captured: 2026-12-11 · 3 file change(s)_
+
+---
