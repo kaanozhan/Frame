@@ -3225,35 +3225,36 @@
         "cloudSession",
         "cloudProjectsService",
         "cloudBriefsService",
+        "cloudDiscussChatService",
         "cloudDiscussions",
         "cloudBriefs",
         "../templates/bin/record-discussion"
       ],
       "functions": {
         "baseDir": {
-          "line": 58
+          "line": 59
         },
         "busDir": {
-          "line": 62
+          "line": 63
         },
         "repliesDir": {
-          "line": 66
+          "line": 67
         },
         "commandPath": {
-          "line": 70
+          "line": 71
         },
         "promptsDir": {
-          "line": 74
+          "line": 75
         },
         "loadStore": {
-          "line": 80
+          "line": 81
         },
         "removeStalePrompts": {
-          "line": 91,
+          "line": 92,
           "purpose": "Delete the prompt files of discussions the store no longer holds."
         },
         "writePrompt": {
-          "line": 100,
+          "line": 101,
           "params": [
             "discussionId",
             "prompt"
@@ -3261,14 +3262,14 @@
           "purpose": "Write a discussion's prompt atomically. → its path, or null."
         },
         "saveStore": {
-          "line": 113
+          "line": 114
         },
         "stageCommand": {
-          "line": 126,
+          "line": 127,
           "purpose": "Copy the command next to the bus, only when it changed. → staged?"
         },
         "discuss": {
-          "line": 146,
+          "line": 147,
           "params": [
             "folderPath",
             "number",
@@ -3277,61 +3278,61 @@
           "purpose": "Start a discussion of an open proposal with `toolId`. The full prompt is"
         },
         "writeReply": {
-          "line": 184,
+          "line": 187,
           "params": [
             "name",
             "reply"
           ]
         },
         "pushRecorded": {
-          "line": 195,
+          "line": 198,
           "params": [
             "folderPath",
             "number"
           ]
         },
         "workCall": {
-          "line": 206,
+          "line": 209,
           "params": [
             "fn"
           ],
           "purpose": "`call`, refused locally without `work`: the request's own checks (unknown"
         },
         "handleFile": {
-          "line": 211,
+          "line": 214,
           "params": [
             "name"
           ],
           "purpose": "Claim one request by renaming it, handle it, answer it. A claimed request is never handled twice."
         },
         "drain": {
-          "line": 249
+          "line": 252
         },
         "sweep": {
-          "line": 262,
+          "line": 265,
           "purpose": "Remove what a crash or a killed command left: claimed requests, tmp files, uncollected replies."
         },
         "startWatcher": {
-          "line": 278
+          "line": 281
         },
         "stopWatcher": {
-          "line": 298
+          "line": 301
         },
         "followSession": {
-          "line": 307,
+          "line": 310,
           "params": [
             "publicState"
           ],
           "purpose": "Watch the bus while signed in, and only then."
         },
         "init": {
-          "line": 312,
+          "line": 315,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 328,
+          "line": 331,
           "params": [
             "ipcMain"
           ]
@@ -3345,7 +3346,7 @@
           "CLOUD_BRIEF_DISCUSSION_RECORDED"
         ]
       },
-      "sizeBytes": 12283,
+      "sizeBytes": 12561,
       "extraction": {
         "status": "parsed"
       },
@@ -54871,6 +54872,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "42cbbd4697ee68d7f2c293075e1e353dec365aaccdbeea5a2c511e6e9eeecdcd"
+    "revision": "9eb7862b1d795454e39ddaaf8fa8038935958924f8eb893c223ea1422eb6c6a6"
   }
 }

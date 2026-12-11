@@ -41,3 +41,11 @@ Record writes through `recordSummary` with the Claude tool's display name as pro
 _Captured: 2026-12-11 · 3 file change(s)_
 
 ---
+
+## T04 — Lane refuses beside an open screen discussion
+
+`discuss()` in `src/main/cloud/cloudDiscussionsService.js` now returns `{ ok: false, reason: 'discussionOpen' }` when `cloudDiscussChatService.hasOpen` reports an open screen discussion for the brief. The check comes after the tool check and before the brief is read, so no prompt or discussion id is issued. The renderer's sentence for the reason lands with the copy in T05; until then it reads as the generic "could not start".
+
+_Captured: 2026-12-11 · 1 file change(s)_
+
+---

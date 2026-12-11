@@ -35,6 +35,7 @@ const aiToolManager = require('../aiToolManager');
 const cloudSession = require('./cloudSession');
 const cloudProjectsService = require('./cloudProjectsService');
 const cloudBriefsService = require('./cloudBriefsService');
+const cloudDiscussChatService = require('./cloudDiscussChatService');
 const core = require('./cloudDiscussions');
 const { LIMITS } = require('./cloudBriefs');
 const { WAIT_MS } = require('../../templates/bin/record-discussion');
@@ -150,6 +151,8 @@ async function discuss(folderPath, number, toolId) {
   if (forbidden) return forbidden;
   const tool = typeof toolId === 'string' ? aiToolManager.getAvailableTools()[toolId] : null;
   if (!tool) return { ok: false, reason: 'unknownTool' };
+  // One open session per brief (discuss-chat-screen D19): not a lane beside an open Discuss screen.
+  if (cloudDiscussChatService.hasOpen(folderPath, number)) return { ok: false, reason: 'discussionOpen' };
   const detail = await cloudBriefsService.get(folderPath, number);
   if (!detail.ok) return { ok: false, reason: detail.reason };
   if (detail.brief.kind !== 'proposal' || detail.brief.status === 'closed') return { ok: false, reason: 'notAnOpenProposal' };
