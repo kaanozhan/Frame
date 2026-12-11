@@ -48,7 +48,11 @@ const terminalChipNotice = require('./terminalChipNotice');
 // modal for now.
 const PANEL_REGISTRY = {
   sessions: { elementId: 'sessions-panel', module: () => require('./sessionsPanel') },
-  cloudBriefs: { elementId: 'cloud-briefs-panel', module: () => require('./cloudBriefsPanel') }
+  cloudBriefs: { elementId: 'cloud-briefs-panel', module: () => require('./cloudBriefsPanel') },
+  // The Shape screen, a page of the Briefs view (shape-chat-screen spec).
+  cloudShape: { elementId: 'cloud-shape-panel', module: () => require('./cloudShapeScreen') },
+  // The Discuss screen, a page of the Briefs view (discuss-chat-screen spec).
+  cloudDiscuss: { elementId: 'cloud-discuss-panel', module: () => require('./cloudDiscussScreen') }
 };
 
 // Workspace views and the GitHub page, hosted in the center

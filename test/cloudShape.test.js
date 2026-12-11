@@ -335,3 +335,55 @@ test('replyMessage names the role when the workspace role cannot shape', () => {
   assert.match(message, /^Not shaped: your role /);
   assert.match(message, /An admin can change your role\.$/);
 });
+
+// ─── shapeParts: the one write path of the lane and the screen ─
+
+test('shapeParts re-reads the brief and sends exactly one brief.shape with the parts in order', async () => {
+  const { deps, sent } = fakeDeps();
+  const parts = [{ ...PART, key: 'offline-store' }, { title: 'Docs', shape: 'task', type: 'docs', definition: 'Write it' }];
+  const r = await core.shapeParts({ folderPath: '/work/app', number: 7, parts }, deps);
+  assert.deepEqual(r, { ok: true, folderPath: '/work/app', number: 7, count: 2 });
+  assert.deepEqual(sent.map((s) => s.name), ['brief.getByNumber', 'brief.shape']);
+  assert.deepEqual(sent[0].input, { projectSlug: 'my-app', number: 7 });
+  assert.deepEqual(sent[1].input, { id: 'b7', parts: [{ ...PART, key: 'offline-store' }, parts[1]] });
+});
+
+test('shapeParts sends nothing for a bad part or a folder no longer connected', async () => {
+  const cases = [
+    [{ parts: [] }, {}, { ok: false, reason: 'badRequest', field: 'parts' }],
+    [{ parts: [{ ...PART, type: 'chore' }] }, {}, { ok: false, reason: 'badRequest', field: 'type', index: 0 }],
+    [{ parts: 'nope' }, {}, { ok: false, reason: 'badRequest', field: 'parts' }],
+    [{ parts: [PART] }, { connected: false }, { ok: false, reason: 'notConnected' }],
+  ];
+  for (const [request, opts, expected] of cases) {
+    const { deps, sent } = fakeDeps(opts);
+    assert.deepEqual(await core.shapeParts({ folderPath: '/work/app', number: 7, ...request }, deps), expected, JSON.stringify(request));
+    assert.equal(sent.length, 0);
+  }
+});
+
+test('shapeParts keeps each server refusal, and its sentence names it', async () => {
+  for (const [code, reason] of [['NOT_WORK', 'notWork'], ['ALREADY_CLOSED', 'alreadyClosed'], ['ALREADY_SHAPED', 'alreadyShaped'], ['BRIEF_NOT_FOUND', 'notFound']]) {
+    const { deps, sent } = fakeDeps({ shape: refusal(code) });
+    const r = await core.shapeParts({ folderPath: '/work/app', number: 7, parts: [PART] }, deps);
+    assert.deepEqual(r, { ok: false, reason }, code);
+    assert.equal(sent.filter((s) => s.name === 'brief.shape').length, 1);
+    assert.match(core.replyMessage(r), /^Not shaped: /);
+  }
+});
+
+test('isShapeable holds for open unshaped work only', () => {
+  assert.equal(core.isShapeable({ kind: 'work', status: 'backlog', shapedAt: null }), true);
+  assert.equal(core.isShapeable({ kind: 'work', status: 'active' }), true);
+  assert.equal(core.isShapeable({ kind: 'proposal', status: 'backlog' }), false);
+  assert.equal(core.isShapeable({ kind: 'work', status: 'closed' }), false);
+  assert.equal(core.isShapeable({ kind: 'work', status: 'backlog', shapedAt: '2026-12-01T00:00:00.000Z' }), false);
+  assert.equal(core.isShapeable(null), false);
+});
+
+test('the shared prompt pieces are the ones buildShapePrompt is made of', () => {
+  const prompt = core.buildShapePrompt(PROMPT);
+  for (const line of [...core.briefBlock(BRIEF, EVENTS, 'u-me'), ...core.readAndDecideSteps(), ...core.partFieldLines()]) {
+    assert.ok(prompt.includes(line), line.slice(0, 60));
+  }
+});

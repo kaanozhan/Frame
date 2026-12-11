@@ -369,6 +369,36 @@ const IPC = {
   CLOUD_BRIEF_SHAPE: 'cloud-brief-shape',               // renderer → main (invoke): (path, number, toolId) → { ok, prompt } | { ok: false, reason }
   CLOUD_BRIEF_SHAPED: 'cloud-brief-shaped',             // main → renderer: { folderPath, number, count }
 
+  // The Shape screen (shape-chat-screen spec). With Claude, Shape opens a
+  // screen instead of a lane: the agent runs on the session layer (host
+  // 'shape'), proposes through a tool, and Approve writes main's stored
+  // proposal. The renderer names a chat by folder and brief number only.
+  CLOUD_SHAPE_START: 'cloud-shape-start',               // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason, message? }
+  CLOUD_SHAPE_VIEW: 'cloud-shape-view',                 // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason: 'noChat' }
+  CLOUD_SHAPE_SEND: 'cloud-shape-send',                 // renderer → main (invoke): (path, number, text) → { ok } | { ok: false, reason, message }
+  CLOUD_SHAPE_ANSWER: 'cloud-shape-answer',             // renderer → main (invoke): (path, number, { requestId, kind, answers?, allow? }) → { ok } | { ok: false, reason, message }
+  CLOUD_SHAPE_APPROVE: 'cloud-shape-approve',           // renderer → main (invoke): (path, number, rev) → { ok, count } | { ok: false, reason, message }
+  CLOUD_SHAPE_END: 'cloud-shape-end',                   // renderer → main (invoke): (path, number) → { ok }
+  CLOUD_SHAPE_LIST: 'cloud-shape-list',                 // renderer → main (invoke): (path) → [{ number, status, needsYou, hasProposal, shaped }]
+  CLOUD_SHAPE_EVENT: 'cloud-shape-event',               // main → renderer: { folderPath, number, event } — one session event
+  CLOUD_SHAPE_CHANGED: 'cloud-shape-changed',           // main → renderer: { folderPath, number, summary, state } — null summary: the chat ended
+
+  // The Discuss screen (discuss-chat-screen spec). With Claude, Discuss opens
+  // a screen instead of a lane: the agent runs on the session layer (host
+  // 'discuss'), proposes a record through a tool, and Record writes main's
+  // stored summary. A brief keeps its ended discussions to read. The renderer
+  // names a discussion by folder and brief number only.
+  CLOUD_DISCUSS_START: 'cloud-discuss-start',           // renderer → main (invoke): (path, number, { commentId? }) → { ok, view } | { ok: false, reason, message? }
+  CLOUD_DISCUSS_VIEW: 'cloud-discuss-view',             // renderer → main (invoke): (path, number) → { ok, view } | { ok: false, reason: 'noChat' }
+  CLOUD_DISCUSS_SEND: 'cloud-discuss-send',             // renderer → main (invoke): (path, number, text) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_ANSWER: 'cloud-discuss-answer',         // renderer → main (invoke): (path, number, { requestId, kind, answers?, allow? }) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_RECORD: 'cloud-discuss-record',         // renderer → main (invoke): (path, number, rev) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_ASK: 'cloud-discuss-ask',               // renderer → main (invoke): (path, number, commentId) → { ok } | { ok: false, reason, message }
+  CLOUD_DISCUSS_END: 'cloud-discuss-end',               // renderer → main (invoke): (path, number) → { ok }
+  CLOUD_DISCUSS_LIST: 'cloud-discuss-list',             // renderer → main (invoke): (path) → [{ number, open, status, needsYou, hasProposal, kept }]
+  CLOUD_DISCUSS_EVENT: 'cloud-discuss-event',           // main → renderer: { folderPath, number, event } — one event of the open discussion
+  CLOUD_DISCUSS_CHANGED: 'cloud-discuss-changed',       // main → renderer: { folderPath, number, summary, state } — null summary: no discussion left
+
   // Frame Cloud brief start (frame-cloud-brief-start spec). Prepare fills the
   // Start Work dialog; start re-checks everything in main, calls brief.start,
   // then stashes, branches and writes every part into the folder.

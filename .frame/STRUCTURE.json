@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-11",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -374,7 +374,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 136743,
+      "sizeBytes": 139935,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -773,6 +773,146 @@
           "prepareIn": "807d616e3424fb4f",
           "provisionHidden": "b5474976097dba67",
           "runtimeDir": "2926e181a43b8269"
+        }
+      }
+    },
+    "main/agentSessionHost": {
+      "file": "src/main/agentSessionHost.js",
+      "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions).",
+      "exports": [
+        "createAgentSessionHost",
+        "TOOL_WAIT_MS",
+        "SERVER_NAME"
+      ],
+      "depends": [
+        "fs",
+        "net",
+        "os",
+        "path",
+        "crypto",
+        "child_process",
+        "shared/leadProtocol",
+        "shared/agentSessionCore",
+        "shared/claudeHeadless",
+        "fsSafe"
+      ],
+      "functions": {
+        "isDirectory": {
+          "line": 67,
+          "params": [
+            "folder"
+          ]
+        },
+        "createAgentSessionHost": {
+          "line": 86,
+          "params": [
+            "{\n  baseDir",
+            "nodePath = process.execPath",
+            "command = { file",
+            "args",
+            "env = ("
+          ]
+        }
+      },
+      "sizeBytes": 28232,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5737b0487b83f893"
+      }
+    },
+    "main/agentSessionsService": {
+      "file": "src/main/agentSessionsService.js",
+      "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07).",
+      "exports": [
+        "init",
+        "shutdown",
+        "start",
+        "request) => h.start(request)",
+        "Promise.resolve(UNAVAILABLE))",
+        "send",
+        "id",
+        "text) => h.send(id",
+        "text)",
+        "UNAVAILABLE)",
+        "stop",
+        "id) => h.stop(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "resume",
+        "id) => h.resume(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "answerToolCall",
+        "id",
+        "requestId",
+        "answer) => h.answerToolCall(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerPermission",
+        "id",
+        "requestId",
+        "answer) => h.answerPermission(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerQuestion",
+        "id",
+        "requestId",
+        "answers) => h.answerQuestion(id",
+        "requestId",
+        "answers)",
+        "UNAVAILABLE)",
+        "get",
+        "id) => h.get(id)",
+        "null)",
+        "list",
+        "hostName) => h.list(hostName)",
+        "[])",
+        "events",
+        "id) => h.events(id)",
+        "[])",
+        "subscribe",
+        "hostName",
+        "listener) => h.subscribe(hostName",
+        "listener)",
+        "() => {"
+      ],
+      "depends": [
+        "path",
+        "electron",
+        "agentSessionHost",
+        "envPath",
+        "logger"
+      ],
+      "functions": {
+        "init": {
+          "line": 22,
+          "purpose": "Build the host. Loading it settles what the last run left running and prunes old sessions."
+        },
+        "shutdown": {
+          "line": 39,
+          "purpose": "Frame is quitting: every running session is recorded as stopped and its process ended."
+        },
+        "withHost": {
+          "line": 47,
+          "params": [
+            "fn",
+            "fallback"
+          ],
+          "purpose": "Call the host, or answer that there is none (before init, after quit)."
+        }
+      },
+      "sizeBytes": 2583,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b6a75d7e9ae30731",
+        "purposes": {
+          "init": "2de6916b05768859",
+          "shutdown": "167a931e1c05956e",
+          "withHost": "2b0aa1f78ccd7150"
         }
       }
     },
@@ -2155,6 +2295,620 @@
         }
       }
     },
+    "main/cloud/cloudDiscussChat": {
+      "file": "src/main/cloud/cloudDiscussChat.js",
+      "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen).",
+      "exports": [
+        "HOST",
+        "MAX_AGE_MS",
+        "TOOL_NAME",
+        "RECORD_TOOL",
+        "DISCUSS_POLICY",
+        "CHAT_MESSAGES",
+        "emptyStore",
+        "normalizeChat",
+        "getChat",
+        "addChat",
+        "chatsOf",
+        "chatsForBrief",
+        "chatFor",
+        "setProposal",
+        "markRecorded",
+        "endChat",
+        "pruneChats",
+        "buildDiscussSessionPrompt",
+        "receiveRecordProposal",
+        "proposalToolResult",
+        "recordRefusal",
+        "recordedMessage",
+        "refusedMessage",
+        "findComment",
+        "commentMessage",
+        "messageCount",
+        "briefSummary",
+        "summariesOf",
+        "chatView",
+        "messageFor",
+        "recordMessage"
+      ],
+      "depends": [
+        "cloudDiscussions",
+        "cloudBriefs",
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 69,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 73,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 77,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isIso": {
+          "line": 81,
+          "params": [
+            "value"
+          ]
+        },
+        "emptyStore": {
+          "line": 87
+        },
+        "normalizeProposal": {
+          "line": 91,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeRecorded": {
+          "line": 99,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeChat": {
+          "line": 107,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored chat, or null when anything it needs is missing or malformed."
+        },
+        "getChat": {
+          "line": 125,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The chat of a session, or null."
+        },
+        "withChat": {
+          "line": 131,
+          "params": [
+            "store",
+            "sessionId",
+            "chat"
+          ]
+        },
+        "chatsOf": {
+          "line": 143,
+          "params": [
+            "store",
+            "folderPath"
+          ],
+          "purpose": "Every chat of a folder, most recently touched first: `[{ sessionId, chat }]`."
+        },
+        "chatsForBrief": {
+          "line": 152,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Every chat of one brief, oldest first: `[{ sessionId, chat }]`."
+        },
+        "chatFor": {
+          "line": 159,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's open discussion — at most one — or null."
+        },
+        "addChat": {
+          "line": 167,
+          "params": [
+            "store",
+            "sessionId",
+            "{ folderPath",
+            "number",
+            "title",
+            "openedOn = null",
+            "at }"
+          ],
+          "purpose": "The store with one more, open chat: `{ folderPath, number, title, openedOn?, at }`."
+        },
+        "updateChat": {
+          "line": 174,
+          "params": [
+            "store",
+            "sessionId",
+            "patch",
+            "at"
+          ]
+        },
+        "lastRev": {
+          "line": 181,
+          "params": [
+            "chat"
+          ],
+          "purpose": "The highest revision this chat has used, proposed or recorded."
+        },
+        "setProposal": {
+          "line": 190,
+          "params": [
+            "store",
+            "sessionId",
+            "summary",
+            "at"
+          ],
+          "purpose": "The store with `summary` as the open chat's proposed record, one revision"
+        },
+        "markRecorded": {
+          "line": 199,
+          "params": [
+            "store",
+            "sessionId",
+            "{ rev",
+            "at }"
+          ],
+          "purpose": "The store with the proposal at `rev` recorded: it leaves the card and joins `recorded`."
+        },
+        "endChat": {
+          "line": 207,
+          "params": [
+            "store",
+            "sessionId",
+            "at"
+          ],
+          "purpose": "The store with the chat ended: kept to read, never resumed. A proposal left on it goes."
+        },
+        "pruneChats": {
+          "line": 217,
+          "params": [
+            "store",
+            "knownSessionIds",
+            "now = Date.now("
+          ],
+          "purpose": "Without chats idle past 90 days, malformed ones, or ones whose session the"
+        },
+        "buildDiscussSessionPrompt": {
+          "line": 235,
+          "params": [
+            "{ brief",
+            "events",
+            "meId = ''",
+            "focusCommentId = '' }"
+          ],
+          "purpose": "The prompt the Discuss screen's session starts with: the lane's rules"
+        },
+        "receiveRecordProposal": {
+          "line": 271,
+          "params": [
+            "input"
+          ],
+          "purpose": "A `propose_record` call's input → `{ ok: true, summary }`, or `{ ok: false,"
+        },
+        "proposalToolResult": {
+          "line": 281,
+          "purpose": "What the agent reads once its proposal is on screen."
+        },
+        "recordRefusal": {
+          "line": 294,
+          "params": [
+            "{ chat",
+            "rev",
+            "sessionStatus }"
+          ],
+          "purpose": "Why Record cannot write yet, or null when it can: there must be an open"
+        },
+        "recordedMessage": {
+          "line": 305,
+          "params": [
+            "number"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, once the record landed."
+        },
+        "refusedMessage": {
+          "line": 310,
+          "params": [
+            "sentence"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, when Record was refused."
+        },
+        "findComment": {
+          "line": 317,
+          "params": [
+            "brief",
+            "events",
+            "meId",
+            "commentId"
+          ],
+          "purpose": "The brief's comment `commentId` as the prompt sees it (`{ id, date, who, text, … }`), or null."
+        },
+        "commentMessage": {
+          "line": 323,
+          "params": [
+            "comment"
+          ],
+          "purpose": "The user's message that asks about a comment: its text fenced and labelled as data."
+        },
+        "messageCount": {
+          "line": 338,
+          "params": [
+            "events"
+          ],
+          "purpose": "How many messages the user and the agent exchanged: the host's opening prompt is not one."
+        },
+        "briefSummary": {
+          "line": 351,
+          "params": [
+            "store",
+            "folderPath",
+            "number",
+            "sessionOf"
+          ],
+          "purpose": "A brief's discussions for the board, or null when it has none: whether one"
+        },
+        "summariesOf": {
+          "line": 364,
+          "params": [
+            "store",
+            "folderPath",
+            "sessionOf"
+          ],
+          "purpose": "Every brief of a folder that has discussions, as briefSummary sees it."
+        },
+        "chatView": {
+          "line": 376,
+          "params": [
+            "store",
+            "folderPath",
+            "number",
+            "{ sessionOf",
+            "eventsOf }"
+          ],
+          "purpose": "Everything the Discuss screen draws for a brief, or null when it has no"
+        },
+        "messageFor": {
+          "line": 432,
+          "params": [
+            "reason"
+          ],
+          "purpose": "The sentence for a reason outside a write: the screen's own, else a plain retry."
+        },
+        "recordMessage": {
+          "line": 437,
+          "params": [
+            "reason",
+            "extra = {}"
+          ],
+          "purpose": "The sentence for a Record that did not write: Record's own, the screen's, then the write's (\"Not recorded: …\")."
+        }
+      },
+      "sizeBytes": 20356,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "a1e54fb5750c29c7",
+        "purposes": {
+          "addChat": "1a7b5c93d53be5fd",
+          "briefSummary": "1c3fbd232d41d718",
+          "buildDiscussSessionPrompt": "2112db6e014de8ed",
+          "chatFor": "d3d47969d17b193d",
+          "chatView": "70bf487a414d05e8",
+          "chatsForBrief": "4821bffb6c7c0758",
+          "chatsOf": "052a17eb4ccefada",
+          "commentMessage": "b161c78c70734593",
+          "endChat": "d07e3c932f14b889",
+          "findComment": "5faca341edb1ea19",
+          "getChat": "34182c327e63970f",
+          "lastRev": "2c2fca7e8c423a40",
+          "markRecorded": "a39b0cc458108307",
+          "messageCount": "02ee1d60ba19b009",
+          "messageFor": "022e302850087c4a",
+          "normalizeChat": "06a11ec0ea778495",
+          "proposalToolResult": "f4b4442a9cd3775f",
+          "pruneChats": "005f72b258d6af90",
+          "receiveRecordProposal": "f87b1831298db5e9",
+          "recordMessage": "293838300a406b6e",
+          "recordRefusal": "fd11f8da7de12630",
+          "recordedMessage": "9aa2294b68c21953",
+          "refusedMessage": "8359f9c65ca8290a",
+          "setProposal": "1bf50e27d2a31627",
+          "summariesOf": "ea572bb73177b2fb"
+        }
+      }
+    },
+    "main/cloud/cloudDiscussChatService": {
+      "file": "src/main/cloud/cloudDiscussChatService.js",
+      "description": "cloudDiscussChatService — the Electron shell around the Discuss screen",
+      "exports": [
+        "init",
+        "setupIPC",
+        "start",
+        "view",
+        "send",
+        "answer",
+        "record",
+        "ask",
+        "end",
+        "list",
+        "hasOpen"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "electron",
+        "../shared/ipcChannels",
+        "fsSafe",
+        "logger",
+        "aiToolManager",
+        "cloudProjectsService",
+        "cloudBriefsService",
+        "agentSessionsService",
+        "cloudDiscussions",
+        "cloudDiscussChat"
+      ],
+      "functions": {
+        "storeFile": {
+          "line": 53
+        },
+        "now": {
+          "line": 57
+        },
+        "keyOf": {
+          "line": 61,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "obj": {
+          "line": 65,
+          "params": [
+            "value"
+          ]
+        },
+        "provider": {
+          "line": 70,
+          "purpose": "The provider a screen record carries: the Claude tool's display name, as a Claude lane records it."
+        },
+        "load": {
+          "line": 78,
+          "purpose": "Read the store, dropping chats idle for 90 days and those whose session the layer no longer has."
+        },
+        "save": {
+          "line": 87
+        },
+        "push": {
+          "line": 98,
+          "params": [
+            "channel",
+            "payload"
+          ]
+        },
+        "viewOf": {
+          "line": 102,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "stateOf": {
+          "line": 107,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "What the board and the screen show of a brief's discussions, without their events."
+        },
+        "pushChanged": {
+          "line": 114,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "onProposal": {
+          "line": 126,
+          "params": [
+            "sessionId",
+            "chat",
+            "event"
+          ],
+          "purpose": "The agent proposed a record: keep a valid one as the latest revision and show it; tell the agent what was wrong otherwise."
+        },
+        "onSessionEvent": {
+          "line": 144,
+          "params": [
+            "event"
+          ],
+          "purpose": "Every event of a Discuss session: to the screen, then whatever Discuss does about it."
+        },
+        "fail": {
+          "line": 159,
+          "params": [
+            "reason",
+            "message"
+          ]
+        },
+        "sendTo": {
+          "line": 164,
+          "params": [
+            "sessionId",
+            "text"
+          ],
+          "purpose": "A message to the open discussion's agent, resuming its session first when it stopped (a restart, an exit)."
+        },
+        "tellIfIdle": {
+          "line": 175,
+          "params": [
+            "sessionId",
+            "text"
+          ],
+          "purpose": "Tell the agent, as the user, what Record did — only when it is there and listening."
+        },
+        "start": {
+          "line": 188,
+          "params": [
+            "folderPath",
+            "number",
+            "options"
+          ],
+          "purpose": "Open the brief's discussion, starting a session when none is open: the"
+        },
+        "view": {
+          "line": 227,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's discussions as the screen draws them, none started. → `{ ok: true, view }` or `{ ok: false, reason: 'noChat' }`."
+        },
+        "send": {
+          "line": 233,
+          "params": [
+            "folderPath",
+            "number",
+            "text"
+          ],
+          "purpose": "The user's next message to the open discussion."
+        },
+        "answer": {
+          "line": 240,
+          "params": [
+            "folderPath",
+            "number",
+            "given"
+          ],
+          "purpose": "The user's answer to a question (`answers`, or null to skip) or a permission (`allow`), on this brief's open session only."
+        },
+        "workCall": {
+          "line": 251,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`call`, refused locally without `work`, as the lane's write is."
+        },
+        "record": {
+          "line": 262,
+          "params": [
+            "folderPath",
+            "number",
+            "rev"
+          ],
+          "purpose": "Record: write the open discussion's stored proposal, revision `rev`, on the"
+        },
+        "ask": {
+          "line": 299,
+          "params": [
+            "folderPath",
+            "number",
+            "commentId"
+          ],
+          "purpose": "Bring a comment of the brief into the open discussion, as the user's message with the comment fenced as data."
+        },
+        "end": {
+          "line": 310,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "End the open discussion: the session stops and the conversation stays to read. Also after Move to Work and before Shape."
+        },
+        "list": {
+          "line": 321,
+          "params": [
+            "folderPath"
+          ],
+          "purpose": "The folder's briefs with discussions, as the board sees them."
+        },
+        "hasOpen": {
+          "line": 326,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Whether the brief has an open discussion on the screen: the lane path refuses to open beside it."
+        },
+        "init": {
+          "line": 330,
+          "params": [
+            "window"
+          ]
+        },
+        "setupIPC": {
+          "line": 338,
+          "params": [
+            "ipcMain"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_DISCUSS_START",
+          "CLOUD_DISCUSS_VIEW",
+          "CLOUD_DISCUSS_SEND",
+          "CLOUD_DISCUSS_ANSWER",
+          "CLOUD_DISCUSS_RECORD",
+          "CLOUD_DISCUSS_ASK",
+          "CLOUD_DISCUSS_END",
+          "CLOUD_DISCUSS_LIST"
+        ],
+        "emits": [
+          "channel"
+        ]
+      },
+      "sizeBytes": 16185,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "8fd05c3746697559",
+        "purposes": {
+          "answer": "cd3ec814c2002d54",
+          "ask": "79f490d47aec64d3",
+          "end": "6cb797154de042d2",
+          "hasOpen": "f8f8563a01cde633",
+          "list": "5c703e833fa40a10",
+          "load": "e3be46466011986d",
+          "onProposal": "3dda34f3284a5c08",
+          "onSessionEvent": "4bc5d62a0d8fc947",
+          "provider": "21554f126ea21c65",
+          "record": "216e15e5e6acba94",
+          "send": "bf8b7d76a8c0f5eb",
+          "sendTo": "bb3864d2382cb157",
+          "start": "bc059b237ac9b056",
+          "stateOf": "f4e63d7cdc48307f",
+          "tellIfIdle": "7b427f21159e8247",
+          "view": "7d2f61c91fa72b7a",
+          "workCall": "88a13e060cb85787"
+        }
+      }
+    },
     "main/cloud/cloudDiscussions": {
       "file": "src/main/cloud/cloudDiscussions.js",
       "description": "cloudDiscussions — the pure core of discussing a Frame Cloud proposal.",
@@ -2172,6 +2926,9 @@
         "stalePromptFiles",
         "validateRecordInput",
         "buildDiscussPrompt",
+        "discussOpener",
+        "discussSteps",
+        "recordSummary",
         "handleRecordRequest",
         "replyMessage",
         "shared with Shape's prompt (cloudShape.js).\n  briefData",
@@ -2310,16 +3067,17 @@
           "purpose": "The brief's `discussion-recorded` events, newest first, reduced to what the prompt shows."
         },
         "commentLines": {
-          "line": 173,
+          "line": 175,
           "params": [
             "brief",
             "events",
-            "meId"
+            "meId",
+            "focusId = ''"
           ],
-          "purpose": "The brief's comments, oldest first, each with who and when; `isNew` for"
+          "purpose": "The brief's comments, oldest first, each with its id, who and when; `isNew`"
         },
         "briefData": {
-          "line": 189,
+          "line": 193,
           "params": [
             "brief",
             "events",
@@ -2328,7 +3086,7 @@
           "purpose": "The brief as data: number, title, description, links, earlier records and comments."
         },
         "recordCommand": {
-          "line": 215,
+          "line": 220,
           "params": [
             "commandPath",
             "discussionId",
@@ -2336,8 +3094,31 @@
           ],
           "purpose": "The exact command the agent runs to record, with the summary on stdin."
         },
+        "discussPreamble": {
+          "line": 233,
+          "params": [
+            "brief",
+            "events",
+            "comments"
+          ],
+          "purpose": "The opening lines: what the agent is for, then the brief fenced as data. `comments` from commentLines."
+        },
+        "discussOpener": {
+          "line": 251,
+          "params": [
+            "comments"
+          ],
+          "purpose": "Step 1: where the conversation starts. On the comment it was opened on"
+        },
+        "discussSteps": {
+          "line": 266,
+          "params": [
+            "recordStep"
+          ],
+          "purpose": "Steps 2–6. `recordStep` is step 5's sentence: how this kind of discussion records what has settled."
+        },
         "buildDiscussPrompt": {
-          "line": 230,
+          "line": 286,
           "params": [
             "{ brief",
             "events",
@@ -2349,7 +3130,7 @@
           "purpose": "The prompt a Discuss lane starts with. Every brief field is fenced and"
         },
         "recordThrough": {
-          "line": 291,
+          "line": 329,
           "params": [
             "call",
             "input"
@@ -2357,29 +3138,41 @@
           "purpose": "Record a discussion through `call`, keeping the server's refusal: `call`"
         },
         "writeUpTitle": {
-          "line": 305,
+          "line": 343,
           "params": [
             "now"
           ],
           "purpose": "The Links title a recorded write-up gets: \"Discussion write-up (2026-09-21)\"."
         },
+        "recordSummary": {
+          "line": 356,
+          "params": [
+            "{ folderPath",
+            "number",
+            "summary",
+            "url",
+            "provider }",
+            "deps"
+          ],
+          "purpose": "Record a discussion on a brief — the one write path of a lane's command and"
+        },
         "handleRecordRequest": {
-          "line": 317,
+          "line": 380,
           "params": [
             "request",
             "deps"
           ],
-          "purpose": "A bus request → what happened. `deps` is"
+          "purpose": "A bus request → what happened. `deps` is recordSummary's plus `store`, the"
         },
         "replyMessage": {
-          "line": 359,
+          "line": 406,
           "params": [
             "result"
           ],
           "purpose": "A handled request → the sentence the command prints."
         }
       },
-      "sizeBytes": 18159,
+      "sizeBytes": 20289,
       "extraction": {
         "status": "parsed"
       },
@@ -2389,17 +3182,21 @@
           "addDiscussion": "66f494e4416d0612",
           "briefData": "ae5a4a34d6bbc754",
           "buildDiscussPrompt": "fff07f78b46ef223",
-          "commentLines": "d84e77fedaf54f8a",
+          "commentLines": "0d031715669e3f33",
+          "discussOpener": "1a1e3b188ac4473e",
+          "discussPreamble": "2e9fc87d8a40fff0",
+          "discussSteps": "8b9ab5bf7a13174e",
           "earlierRecords": "7d28326f6ca89e63",
           "fence": "f9bae82c449a519f",
           "getDiscussion": "d8438cb7c8630865",
-          "handleRecordRequest": "d2f1aeee3b43eecb",
+          "handleRecordRequest": "3333dd815c693360",
           "newDiscussionId": "f82f8ddacce654b2",
           "normalizeEntry": "aadd462addecc5ba",
           "promptFileName": "d5eed95e248780fc",
           "promptInstruction": "a27e75fe2e9d76ad",
           "pruneDiscussions": "61b540a8ed068ade",
           "recordCommand": "2e0d468a5d2ff6a1",
+          "recordSummary": "6217db37d98846f7",
           "recordThrough": "91d4a29a36d5d31e",
           "replyMessage": "b14e4daad69766ec",
           "shellQuote": "8224c41756ba9204",
@@ -2428,35 +3225,36 @@
         "cloudSession",
         "cloudProjectsService",
         "cloudBriefsService",
+        "cloudDiscussChatService",
         "cloudDiscussions",
         "cloudBriefs",
         "../templates/bin/record-discussion"
       ],
       "functions": {
         "baseDir": {
-          "line": 58
+          "line": 59
         },
         "busDir": {
-          "line": 62
+          "line": 63
         },
         "repliesDir": {
-          "line": 66
+          "line": 67
         },
         "commandPath": {
-          "line": 70
+          "line": 71
         },
         "promptsDir": {
-          "line": 74
+          "line": 75
         },
         "loadStore": {
-          "line": 80
+          "line": 81
         },
         "removeStalePrompts": {
-          "line": 91,
+          "line": 92,
           "purpose": "Delete the prompt files of discussions the store no longer holds."
         },
         "writePrompt": {
-          "line": 100,
+          "line": 101,
           "params": [
             "discussionId",
             "prompt"
@@ -2464,14 +3262,14 @@
           "purpose": "Write a discussion's prompt atomically. → its path, or null."
         },
         "saveStore": {
-          "line": 113
+          "line": 114
         },
         "stageCommand": {
-          "line": 126,
+          "line": 127,
           "purpose": "Copy the command next to the bus, only when it changed. → staged?"
         },
         "discuss": {
-          "line": 146,
+          "line": 147,
           "params": [
             "folderPath",
             "number",
@@ -2480,61 +3278,61 @@
           "purpose": "Start a discussion of an open proposal with `toolId`. The full prompt is"
         },
         "writeReply": {
-          "line": 184,
+          "line": 187,
           "params": [
             "name",
             "reply"
           ]
         },
         "pushRecorded": {
-          "line": 195,
+          "line": 198,
           "params": [
             "folderPath",
             "number"
           ]
         },
         "workCall": {
-          "line": 206,
+          "line": 209,
           "params": [
             "fn"
           ],
           "purpose": "`call`, refused locally without `work`: the request's own checks (unknown"
         },
         "handleFile": {
-          "line": 211,
+          "line": 214,
           "params": [
             "name"
           ],
           "purpose": "Claim one request by renaming it, handle it, answer it. A claimed request is never handled twice."
         },
         "drain": {
-          "line": 249
+          "line": 252
         },
         "sweep": {
-          "line": 262,
+          "line": 265,
           "purpose": "Remove what a crash or a killed command left: claimed requests, tmp files, uncollected replies."
         },
         "startWatcher": {
-          "line": 278
+          "line": 281
         },
         "stopWatcher": {
-          "line": 298
+          "line": 301
         },
         "followSession": {
-          "line": 307,
+          "line": 310,
           "params": [
             "publicState"
           ],
           "purpose": "Watch the bus while signed in, and only then."
         },
         "init": {
-          "line": 312,
+          "line": 315,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 328,
+          "line": 331,
           "params": [
             "ipcMain"
           ]
@@ -2548,7 +3346,7 @@
           "CLOUD_BRIEF_DISCUSSION_RECORDED"
         ]
       },
-      "sizeBytes": 12283,
+      "sizeBytes": 12561,
       "extraction": {
         "status": "parsed"
       },
@@ -3602,9 +4400,15 @@
         "promptInstruction",
         "stalePromptFiles",
         "validateShapeInput",
+        "briefBlock",
+        "readAndDecideSteps",
+        "partFieldLines",
         "buildShapePrompt",
         "shapeThrough",
+        "shapeParts",
         "handleShapeRequest",
+        "isShapeable",
+        "fieldMessage",
         "replyMessage"
       ],
       "depends": [
@@ -3725,8 +4529,25 @@
           ],
           "purpose": "The exact command the agent runs to shape, with the parts as JSON on stdin."
         },
+        "briefBlock": {
+          "line": 207,
+          "params": [
+            "brief",
+            "events",
+            "meId = ''"
+          ],
+          "purpose": "The brief as fenced data, with the line that labels it as such. Shared by"
+        },
+        "readAndDecideSteps": {
+          "line": 221,
+          "purpose": "Steps 1 and 2 of shaping, the same wherever the agent runs: read the brief,"
+        },
+        "partFieldLines": {
+          "line": 237,
+          "purpose": "What step 3 asks of each part — title, key, shape, type and a definition in"
+        },
         "buildShapePrompt": {
-          "line": 208,
+          "line": 264,
           "params": [
             "{ brief",
             "events",
@@ -3737,7 +4558,7 @@
           "purpose": "The prompt a Shape lane starts with. Every brief field is fenced and"
         },
         "shapeThrough": {
-          "line": 274,
+          "line": 305,
           "params": [
             "call",
             "{ id",
@@ -3745,16 +4566,33 @@
           ],
           "purpose": "Shape a brief through `call`, keeping the server's refusal: `call` reduces"
         },
+        "shapeParts": {
+          "line": 328,
+          "params": [
+            "{ folderPath",
+            "number",
+            "parts }",
+            "deps"
+          ],
+          "purpose": "Write `parts` as brief `number`'s shape — the one write path of the lane's"
+        },
         "handleShapeRequest": {
-          "line": 295,
+          "line": 347,
           "params": [
             "request",
             "deps"
           ],
           "purpose": "A bus request (`{ shapeId, parts }`) → what happened. `deps` is"
         },
+        "isShapeable": {
+          "line": 355,
+          "params": [
+            "brief"
+          ],
+          "purpose": "Open work whose parts were never written: the one brief Shape starts on, in a lane or on the screen."
+        },
         "fieldMessage": {
-          "line": 326,
+          "line": 375,
           "params": [
             "field",
             "index"
@@ -3762,14 +4600,14 @@
           "purpose": "The sentence for a refused part, naming it by its 1-based place in the list."
         },
         "replyMessage": {
-          "line": 340,
+          "line": 389,
           "params": [
             "result"
           ],
           "purpose": "A handled request → the sentence the command prints."
         }
       },
-      "sizeBytes": 18159,
+      "sizeBytes": 19860,
       "extraction": {
         "status": "parsed"
       },
@@ -3777,20 +4615,536 @@
         "description": "62510e40f38e183f",
         "purposes": {
           "addShape": "63805314d342bb7f",
+          "briefBlock": "49394ef7619cbeb4",
           "buildShapePrompt": "ae79ca6b3f09bd64",
           "fieldMessage": "3fe9124ed1d72aeb",
           "getShape": "d8438cb7c8630865",
           "handleShapeRequest": "164996b471ac1531",
+          "isShapeable": "5fdc72d9446df270",
           "newShapeId": "6c75bff74d9dd707",
           "normalizeEntry": "aadd462addecc5ba",
+          "partFieldLines": "7d7a87f8fc310173",
           "promptFileName": "63d9fb46b534f2fa",
           "promptInstruction": "4bd61fd07e22e132",
           "pruneShapes": "61b540a8ed068ade",
+          "readAndDecideSteps": "3cb5237ec98367ab",
           "replyMessage": "b14e4daad69766ec",
           "shapeCommand": "278aaadd46f53e02",
+          "shapeParts": "db3dc632dfe072e8",
           "shapeThrough": "ae27a57e1a63256a",
           "stalePromptFiles": "4d7b3800e787a0d9",
           "validateShapeInput": "b7f0b34a57ad1f54"
+        }
+      }
+    },
+    "main/cloud/cloudShapeChat": {
+      "file": "src/main/cloud/cloudShapeChat.js",
+      "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen).",
+      "exports": [
+        "HOST",
+        "MAX_AGE_MS",
+        "TOOL_NAME",
+        "PROPOSE_TOOL",
+        "SHAPE_POLICY",
+        "CHAT_MESSAGES",
+        "emptyStore",
+        "normalizeChat",
+        "getChat",
+        "addChat",
+        "chatsOf",
+        "chatFor",
+        "setProposal",
+        "markShaped",
+        "setCloseAfterTurn",
+        "removeChat",
+        "pruneChats",
+        "buildShapeSessionPrompt",
+        "receiveProposal",
+        "proposalToolResult",
+        "approveRefusal",
+        "approvedMessage",
+        "chatSummary",
+        "chatView",
+        "messageFor"
+      ],
+      "depends": [
+        "cloudShape",
+        "cloudBriefs",
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 76,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 80,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 84,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isIso": {
+          "line": 88,
+          "params": [
+            "value"
+          ]
+        },
+        "plural": {
+          "line": 92,
+          "params": [
+            "count",
+            "word"
+          ]
+        },
+        "emptyStore": {
+          "line": 98
+        },
+        "normalizeProposal": {
+          "line": 102,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeShaped": {
+          "line": 110,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeChat": {
+          "line": 117,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored chat, or null when anything it needs is missing or malformed."
+        },
+        "getChat": {
+          "line": 134,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The chat of a session, or null."
+        },
+        "withChat": {
+          "line": 140,
+          "params": [
+            "store",
+            "sessionId",
+            "chat"
+          ]
+        },
+        "addChat": {
+          "line": 148,
+          "params": [
+            "store",
+            "sessionId",
+            "{ folderPath",
+            "number",
+            "title",
+            "at }"
+          ],
+          "purpose": "The store with one more chat: `chat` is `{ folderPath, number, title, at }`. A bad one leaves it as it was."
+        },
+        "updateChat": {
+          "line": 154,
+          "params": [
+            "store",
+            "sessionId",
+            "patch",
+            "at"
+          ]
+        },
+        "chatsOf": {
+          "line": 161,
+          "params": [
+            "store",
+            "folderPath"
+          ],
+          "purpose": "Every chat of a folder, most recently touched first: `[{ sessionId, chat }]`."
+        },
+        "chatFor": {
+          "line": 170,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The chat shaping brief `number` in `folderPath` — one per brief — or null."
+        },
+        "setProposal": {
+          "line": 178,
+          "params": [
+            "store",
+            "sessionId",
+            "parts",
+            "at"
+          ],
+          "purpose": "The store with `parts` as the chat's latest proposal, one revision on."
+        },
+        "markShaped": {
+          "line": 187,
+          "params": [
+            "store",
+            "sessionId",
+            "{ at",
+            "count }"
+          ],
+          "purpose": "The store with the chat's brief recorded as shaped into `count` parts."
+        },
+        "setCloseAfterTurn": {
+          "line": 192,
+          "params": [
+            "store",
+            "sessionId",
+            "closeAfterTurn",
+            "at"
+          ],
+          "purpose": "The store with the chat set to stop its session once the agent's current turn ends."
+        },
+        "removeChat": {
+          "line": 197,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The store without the chat."
+        },
+        "pruneChats": {
+          "line": 207,
+          "params": [
+            "store",
+            "knownSessionIds",
+            "now = Date.now("
+          ],
+          "purpose": "Without chats idle past 90 days, malformed ones, or ones whose session the"
+        },
+        "buildShapeSessionPrompt": {
+          "line": 225,
+          "params": [
+            "{ brief",
+            "events",
+            "meId = '' }"
+          ],
+          "purpose": "The prompt the Shape screen's session starts with. Today's shaping rules"
+        },
+        "receiveProposal": {
+          "line": 264,
+          "params": [
+            "input"
+          ],
+          "purpose": "A `propose_parts` call's input → `{ ok: true, parts }`, or `{ ok: false,"
+        },
+        "proposalToolResult": {
+          "line": 273,
+          "params": [
+            "count"
+          ],
+          "purpose": "What the agent reads once its proposal is on screen."
+        },
+        "approveRefusal": {
+          "line": 285,
+          "params": [
+            "{ chat",
+            "rev",
+            "sessionStatus }"
+          ],
+          "purpose": "Why Approve cannot write yet, or null when it can: there must be a chat,"
+        },
+        "approvedMessage": {
+          "line": 295,
+          "params": [
+            "number",
+            "count"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, once the shape landed."
+        },
+        "chatSummary": {
+          "line": 306,
+          "params": [
+            "chat",
+            "session"
+          ],
+          "purpose": "A chat for the board: its status and whether it waits on the user — a"
+        },
+        "chatView": {
+          "line": 321,
+          "params": [
+            "chat",
+            "session",
+            "events"
+          ],
+          "purpose": "Everything the Shape screen draws for a chat. The session id stays in main."
+        },
+        "messageFor": {
+          "line": 348,
+          "params": [
+            "reason",
+            "extra = {}"
+          ],
+          "purpose": "The sentence for a reason: Shape's screen first, then the write's own (\"Not shaped: …\")."
+        }
+      },
+      "sizeBytes": 15625,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "41ef56706072f589",
+        "purposes": {
+          "addChat": "e57f0280525d5e41",
+          "approveRefusal": "868d4dfbe407b1dd",
+          "approvedMessage": "1d557bb58322565a",
+          "buildShapeSessionPrompt": "3a83d1d5c8a1b677",
+          "chatFor": "c9075c7f7b355ebc",
+          "chatSummary": "6292b9b7c88d0dd2",
+          "chatView": "b59ceacd55944ef4",
+          "chatsOf": "052a17eb4ccefada",
+          "getChat": "34182c327e63970f",
+          "markShaped": "c928c03a0273d288",
+          "messageFor": "ba8a082ac30d5509",
+          "normalizeChat": "06a11ec0ea778495",
+          "proposalToolResult": "f4b4442a9cd3775f",
+          "pruneChats": "005f72b258d6af90",
+          "receiveProposal": "534a480d94606e6c",
+          "removeChat": "d030459593ec16bf",
+          "setCloseAfterTurn": "0c27b26019c3e04a",
+          "setProposal": "8485d06520e95f4c"
+        }
+      }
+    },
+    "main/cloud/cloudShapeChatService": {
+      "file": "src/main/cloud/cloudShapeChatService.js",
+      "description": "cloudShapeChatService — the Electron shell around the Shape screen",
+      "exports": [
+        "init",
+        "setupIPC",
+        "start",
+        "view",
+        "send",
+        "answer",
+        "approve",
+        "end",
+        "list"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "electron",
+        "../shared/ipcChannels",
+        "fsSafe",
+        "logger",
+        "cloudProjectsService",
+        "cloudBriefsService",
+        "agentSessionsService",
+        "cloudShape",
+        "cloudShapeChat"
+      ],
+      "functions": {
+        "storeFile": {
+          "line": 48
+        },
+        "now": {
+          "line": 52
+        },
+        "keyOf": {
+          "line": 56,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "obj": {
+          "line": 60,
+          "params": [
+            "value"
+          ]
+        },
+        "load": {
+          "line": 67,
+          "purpose": "Read the store, dropping chats idle for 90 days and those whose session the layer no longer has."
+        },
+        "save": {
+          "line": 76
+        },
+        "push": {
+          "line": 87,
+          "params": [
+            "channel",
+            "payload"
+          ]
+        },
+        "stateOf": {
+          "line": 92,
+          "params": [
+            "sessionId",
+            "chat"
+          ],
+          "purpose": "What the screen and the board show of a chat, without its events."
+        },
+        "pushChanged": {
+          "line": 98,
+          "params": [
+            "sessionId"
+          ]
+        },
+        "pushGone": {
+          "line": 104,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "onProposal": {
+          "line": 111,
+          "params": [
+            "sessionId",
+            "chat",
+            "event"
+          ],
+          "purpose": "The agent proposed: keep a valid set as the latest revision and show it; tell the agent what was wrong otherwise."
+        },
+        "onSessionEvent": {
+          "line": 129,
+          "params": [
+            "event"
+          ],
+          "purpose": "Every event of a Shape session: to the screen, then whatever Shape does about it."
+        },
+        "fail": {
+          "line": 150,
+          "params": [
+            "reason",
+            "message"
+          ]
+        },
+        "viewOf": {
+          "line": 154,
+          "params": [
+            "{ sessionId",
+            "chat }"
+          ]
+        },
+        "start": {
+          "line": 165,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Open the brief's chat, starting its session when it has none: the folder"
+        },
+        "view": {
+          "line": 202,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's chat as the screen draws it. → `{ ok: true, view }` or `{ ok: false, reason: 'noChat' }`."
+        },
+        "send": {
+          "line": 208,
+          "params": [
+            "folderPath",
+            "number",
+            "text"
+          ],
+          "purpose": "The user's next message. A stopped session (a restart, an exit) is resumed first, in the same conversation."
+        },
+        "answer": {
+          "line": 220,
+          "params": [
+            "folderPath",
+            "number",
+            "given"
+          ],
+          "purpose": "The user's answer to a question (`answers`, or null to skip) or a permission (`allow`), on this brief's session only."
+        },
+        "workCall": {
+          "line": 231,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`call`, refused locally without `work`, as the lane's write is."
+        },
+        "approve": {
+          "line": 242,
+          "params": [
+            "folderPath",
+            "number",
+            "rev"
+          ],
+          "purpose": "Approve: write the chat's stored proposal, revision `rev`, as the brief's"
+        },
+        "end": {
+          "line": 281,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "End shaping: the session stops and the chat is forgotten, so the brief can be shaped afresh."
+        },
+        "list": {
+          "line": 292,
+          "params": [
+            "folderPath"
+          ],
+          "purpose": "The folder's chats as the board sees them."
+        },
+        "init": {
+          "line": 296,
+          "params": [
+            "window"
+          ]
+        },
+        "setupIPC": {
+          "line": 304,
+          "params": [
+            "ipcMain"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_SHAPE_START",
+          "CLOUD_SHAPE_VIEW",
+          "CLOUD_SHAPE_SEND",
+          "CLOUD_SHAPE_ANSWER",
+          "CLOUD_SHAPE_APPROVE",
+          "CLOUD_SHAPE_END",
+          "CLOUD_SHAPE_LIST"
+        ],
+        "emits": [
+          "channel"
+        ]
+      },
+      "sizeBytes": 14205,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "2438bedb703424e0",
+        "purposes": {
+          "answer": "9e698528d7d7b8c7",
+          "approve": "fcb20f5e16beb851",
+          "end": "7f0f1d6bd4d7b628",
+          "list": "2f09be7245f9414e",
+          "load": "e3be46466011986d",
+          "onProposal": "37b00a28a997f449",
+          "onSessionEvent": "38a76d78d3dbd3b8",
+          "send": "162cffdb88e0fa01",
+          "start": "2285651e66faed23",
+          "stateOf": "80e6b962ad4b3804",
+          "view": "30de7566f4e16f0c",
+          "workCall": "88a13e060cb85787"
         }
       }
     },
@@ -3854,15 +5208,8 @@
           "line": 126,
           "purpose": "Copy the command next to the bus, only when it changed. → staged?"
         },
-        "isShapeable": {
-          "line": 142,
-          "params": [
-            "brief"
-          ],
-          "purpose": "Open work whose parts were never written: the one brief Shape starts on."
-        },
         "shape": {
-          "line": 152,
+          "line": 147,
           "params": [
             "folderPath",
             "number",
@@ -3871,14 +5218,14 @@
           "purpose": "Start shaping an open, unshaped work brief with `toolId`. The full prompt"
         },
         "writeReply": {
-          "line": 182,
+          "line": 177,
           "params": [
             "name",
             "reply"
           ]
         },
         "pushShaped": {
-          "line": 193,
+          "line": 188,
           "params": [
             "folderPath",
             "number",
@@ -3886,47 +5233,47 @@
           ]
         },
         "workCall": {
-          "line": 204,
+          "line": 199,
           "params": [
             "fn"
           ],
           "purpose": "`call`, refused locally without `work`: the request's own checks (unknown"
         },
         "handleFile": {
-          "line": 209,
+          "line": 204,
           "params": [
             "name"
           ],
           "purpose": "Claim one request by renaming it, handle it, answer it. A claimed request is never handled twice."
         },
         "drain": {
-          "line": 247
+          "line": 242
         },
         "sweep": {
-          "line": 260,
+          "line": 255,
           "purpose": "Remove what a crash or a killed command left: claimed requests, tmp files, uncollected replies."
         },
         "startWatcher": {
-          "line": 276
+          "line": 271
         },
         "stopWatcher": {
-          "line": 296
+          "line": 291
         },
         "followSession": {
-          "line": 305,
+          "line": 300,
           "params": [
             "publicState"
           ],
           "purpose": "Watch the bus while signed in, and only then."
         },
         "init": {
-          "line": 310,
+          "line": 305,
           "params": [
             "window"
           ]
         },
         "setupIPC": {
-          "line": 326,
+          "line": 321,
           "params": [
             "ipcMain"
           ]
@@ -3940,7 +5287,7 @@
           "CLOUD_BRIEF_SHAPED"
         ]
       },
-      "sizeBytes": 12289,
+      "sizeBytes": 12101,
       "extraction": {
         "status": "parsed"
       },
@@ -3949,7 +5296,6 @@
         "purposes": {
           "followSession": "63a7d4021c5374ca",
           "handleFile": "3864f5de1851ce9b",
-          "isShapeable": "02f517bf5fd14f34",
           "removeStalePrompts": "47397a9791b963a1",
           "shape": "e1d19694f2b0fb6f",
           "stageCommand": "1daf0048f3df8927",
@@ -8009,36 +9355,39 @@
         "cloud/cloudBriefsService",
         "cloud/cloudDiscussionsService",
         "cloud/cloudShapeService",
+        "cloud/cloudShapeChatService",
+        "cloud/cloudDiscussChatService",
         "cloud/cloudStartService",
         "cloud/cloudDoneService",
         "leadManager",
         "queueManager",
         "structureLifecycle",
+        "agentSessionsService",
         "child_process",
         "sendFiles"
       ],
       "functions": {
         "confirmQuitWithLiveAgents": {
-          "line": 74,
+          "line": 77,
           "purpose": "Quitting (or closing the window) tears down every PTY — killing running"
         },
         "createWindow": {
-          "line": 92,
+          "line": 95,
           "purpose": "Create main application window"
         },
         "probeCoreDeps": {
-          "line": 215
+          "line": 218
         },
         "setupAllIPC": {
-          "line": 245,
+          "line": 248,
           "purpose": "Setup all IPC handlers"
         },
         "init": {
-          "line": 356,
+          "line": 361,
           "purpose": "Initialize application"
         },
         "initModulesWithWindow": {
-          "line": 404,
+          "line": 413,
           "params": [
             "window"
           ],
@@ -8061,7 +9410,7 @@
           "MAIN_PROCESS_ERROR"
         ]
       },
-      "sizeBytes": 19170,
+      "sizeBytes": 19930,
       "extraction": {
         "status": "parsed"
       },
@@ -15417,6 +16766,159 @@
         }
       }
     },
+    "renderer/chat/chatTranscript": {
+      "file": "src/renderer/chat/chatTranscript.js",
+      "description": "chatTranscript — what an agent session's chat shows, from its events alone",
+      "exports": [
+        "ASK_USER_QUESTION",
+        "orderEvents",
+        "transcript",
+        "questionAnswers",
+        "answersOnClick",
+        "answerLines"
+      ],
+      "depends": [
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 28,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 32,
+          "params": [
+            "value"
+          ]
+        },
+        "orderEvents": {
+          "line": 37,
+          "params": [
+            "events"
+          ],
+          "purpose": "Events by seq, each once, in order: what arrives twice (the view's load racing a push) counts once."
+        },
+        "errorText": {
+          "line": 46,
+          "params": [
+            "event"
+          ]
+        },
+        "transcript": {
+          "line": 58,
+          "params": [
+            "events",
+            "{ status"
+          ],
+          "purpose": "Events → `{ items, status, working, live }`."
+        },
+        "questionAnswers": {
+          "line": 150,
+          "params": [
+            "questions",
+            "picks = {}",
+            "typed = {}"
+          ],
+          "purpose": "A question's answers as the layer takes them: `{ [question text]: label |"
+        },
+        "answersOnClick": {
+          "line": 164,
+          "params": [
+            "questions"
+          ],
+          "purpose": "One click answers it outright: a single question that takes one pick."
+        },
+        "answerLines": {
+          "line": 169,
+          "params": [
+            "questions",
+            "answers"
+          ],
+          "purpose": "How an answered question reads afterwards: \"Q — A\" lines; null answers → skipped."
+        }
+      },
+      "sizeBytes": 7227,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c299639336440662",
+        "purposes": {
+          "answerLines": "ec49c00e4cf23f72",
+          "answersOnClick": "62e96fb220fc0d38",
+          "orderEvents": "0f3f69c5e3894acc",
+          "questionAnswers": "4296bafb6fa38828",
+          "transcript": "acdcf064de64d107"
+        }
+      }
+    },
+    "renderer/chat/chatView": {
+      "file": "src/renderer/chat/chatView.js",
+      "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05).",
+      "exports": [
+        "createChatView",
+        "toolDetail"
+      ],
+      "depends": [
+        "chatTranscript"
+      ],
+      "functions": {
+        "el": {
+          "line": 28,
+          "params": [
+            "tag",
+            "className",
+            "text"
+          ]
+        },
+        "button": {
+          "line": 35,
+          "params": [
+            "className",
+            "text",
+            "onClick"
+          ]
+        },
+        "str": {
+          "line": 42,
+          "params": [
+            "value"
+          ]
+        },
+        "toolDetail": {
+          "line": 47,
+          "params": [
+            "input"
+          ],
+          "purpose": "The one input field that says what a tool was used on."
+        },
+        "defaultToolLabel": {
+          "line": 55,
+          "params": [
+            "item"
+          ]
+        },
+        "createChatView": {
+          "line": 60,
+          "params": [
+            "container",
+            "adapter = {}"
+          ]
+        }
+      },
+      "sizeBytes": 13754,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "912a8a823b9f881f",
+        "purposes": {
+          "toolDetail": "3785d695efa5f3db"
+        }
+      }
+    },
     "renderer/cheatSheet": {
       "file": "src/renderer/cheatSheet.js",
       "description": "Keyboard Shortcut Cheat Sheet",
@@ -15802,6 +17304,67 @@
         "shapeErrorMessage",
         "shapedNotice",
         "OPEN_BRIEF_LABEL",
+        "shapeOpensScreen",
+        "shapingChatLabel",
+        "SHAPE_SCREEN_TITLE",
+        "SHAPE_STARTING",
+        "SHAPE_LOADING",
+        "SHAPE_CHAT_EMPTY",
+        "SHAPE_CHAT_PLACEHOLDER",
+        "SHAPE_CHAT_ENDED",
+        "TRY_AGAIN_LABEL",
+        "BACK_TO_BRIEF_LABEL",
+        "END_SHAPING_LABEL",
+        "END_SHAPING_CONFIRM",
+        "END_SHAPING_YES",
+        "shapeBackLabel",
+        "shapeScreenHeading",
+        "shapeScreenStatus",
+        "proposeToolLabel",
+        "shapeStartError",
+        "discussOpensScreen",
+        "discussingChatLabel",
+        "discussTimeline",
+        "DISCUSS_STARTING",
+        "DISCUSS_LOADING",
+        "DISCUSS_CHAT_EMPTY",
+        "DISCUSS_CHAT_PLACEHOLDER",
+        "DISCUSS_CHAT_ENDED",
+        "END_DISCUSSION_LABEL",
+        "END_DISCUSSION_CONFIRM",
+        "END_DISCUSSION_YES",
+        "discussBackLabel",
+        "discussScreenHeading",
+        "discussScreenStatus",
+        "recordToolLabel",
+        "discussStartError",
+        "RECORD_CARD_TITLE",
+        "RECORD_EMPTY",
+        "RECORD_CHANGE_HINT",
+        "RECORD_LABEL",
+        "RECORDING_LABEL",
+        "RECORD_WAIT_WORKING",
+        "TIMELINE_TITLE",
+        "TIMELINE_EMPTY",
+        "TIMELINE_RECORD",
+        "TIMELINE_COMMENT",
+        "TIMELINE_NEW",
+        "TIMELINE_OPENED_ON",
+        "ASK_ABOUT_LABEL",
+        "ASK_ABOUT_HINT",
+        "REDISCUSS_FROM_LABEL",
+        "REDISCUSS_FROM_HINT",
+        "recordHint",
+        "timelineByline",
+        "earlierDiscussionLine",
+        "PROPOSAL_EMPTY",
+        "APPROVE_LABEL",
+        "APPROVING_LABEL",
+        "APPROVE_WAIT_WORKING",
+        "SHAPED_CHAT_LOCKED",
+        "proposalHeading",
+        "approveHint",
+        "shapedBanner",
         "partCountLabel",
         "START_WORK_LABEL",
         "START_WORK_HINT",
@@ -16121,14 +17684,14 @@
           "purpose": "The brief's discussion records, newest first (`brief.events` is oldest"
         },
         "discussErrorMessage": {
-          "line": 431,
+          "line": 433,
           "params": [
             "reason"
           ],
           "purpose": "The sentence for a Discuss that could not start."
         },
         "workStage": {
-          "line": 445,
+          "line": 447,
           "params": [
             "{ brief",
             "laneOpen }"
@@ -16136,7 +17699,7 @@
           "purpose": "Where a work brief stands, which decides its work control:"
         },
         "laneLabel": {
-          "line": 454,
+          "line": 456,
           "params": [
             "purpose",
             "laneName"
@@ -16144,14 +17707,14 @@
           "purpose": "A brief lane's link: \"Discussing in <lane>\" or \"Shaping in <lane>\". A lane without a purpose is a Discuss lane."
         },
         "partCountLabel": {
-          "line": 475,
+          "line": 477,
           "params": [
             "counts"
           ],
           "purpose": "A shaped card's parts: \"1 spec\", \"2 specs · 1 task\"; '' for none or unknown."
         },
         "shapedNotice": {
-          "line": 482,
+          "line": 484,
           "params": [
             "number",
             "count"
@@ -16159,49 +17722,207 @@
           "purpose": "The toast when a Shape landed: \"Brief #5 was shaped into 2 parts and is ready to run.\"; the count is left out when unknown."
         },
         "shapeErrorMessage": {
-          "line": 490,
+          "line": 492,
           "params": [
             "reason"
           ],
           "purpose": "The sentence for a Shape that could not start."
         },
+        "shapeOpensScreen": {
+          "line": 502,
+          "params": [
+            "toolId"
+          ],
+          "purpose": "Shape opens the Shape screen for Claude Code, the one tool the session"
+        },
+        "shapingChatLabel": {
+          "line": 511,
+          "params": [
+            "summary"
+          ],
+          "purpose": "A card's link to a brief's open Shape chat: \"Shaping\", with the dot of"
+        },
+        "shapeBackLabel": {
+          "line": 536,
+          "params": [
+            "from"
+          ],
+          "purpose": "The screen's Back, by where the user came from: the Briefs board"
+        },
+        "shapeScreenHeading": {
+          "line": 543,
+          "params": [
+            "number"
+          ],
+          "purpose": "The screen's heading: \"Shape brief #5\"."
+        },
+        "shapeScreenStatus": {
+          "line": 554,
+          "params": [
+            "{ phase",
+            "status",
+            "working",
+            "live",
+            "shaped } = {}"
+          ],
+          "purpose": "The status beside the heading, from what the screen knows:"
+        },
+        "proposeToolLabel": {
+          "line": 567,
+          "params": [
+            "input"
+          ],
+          "purpose": "The chat's line for the agent's propose_parts call: \"Proposed 3 parts\"."
+        },
+        "proposalHeading": {
+          "line": 580,
+          "params": [
+            "count"
+          ],
+          "purpose": "The card's heading: \"Proposed parts · 3\"."
+        },
+        "approveHint": {
+          "line": 585,
+          "params": [
+            "number",
+            "count"
+          ],
+          "purpose": "Under Approve: what it does. \"Frame writes these 3 parts to brief #5, once.\""
+        },
+        "shapedBanner": {
+          "line": 590,
+          "params": [
+            "number",
+            "count"
+          ],
+          "purpose": "The banner once the shape landed: \"Brief #5 is shaped into 3 parts. Its parts are ready to run.\""
+        },
+        "shapeStartError": {
+          "line": 596,
+          "params": [
+            "result"
+          ],
+          "purpose": "The sentence for a start that failed: the layer's or main's own when it has one, else Shape's."
+        },
+        "discussOpensScreen": {
+          "line": 607,
+          "params": [
+            "toolId"
+          ],
+          "purpose": "Discuss opens the Discuss screen for Claude Code, the one tool the session"
+        },
+        "discussingChatLabel": {
+          "line": 616,
+          "params": [
+            "summary"
+          ],
+          "purpose": "A card's link to a brief's open discussion: \"Discussing\", with the dot of"
+        },
+        "discussTimeline": {
+          "line": 630,
+          "params": [
+            "brief",
+            "events",
+            "meId"
+          ],
+          "purpose": "The screen's timeline: the brief's discussion records (lane or screen) and"
+        },
+        "discussBackLabel": {
+          "line": 665,
+          "params": [
+            "from"
+          ],
+          "purpose": "The screen's Back, as the Shape screen's: to the board or to the brief."
+        },
+        "discussScreenHeading": {
+          "line": 670,
+          "params": [
+            "number"
+          ],
+          "purpose": "The screen's heading: \"Discuss brief #5\"."
+        },
+        "discussScreenStatus": {
+          "line": 681,
+          "params": [
+            "{ phase",
+            "status",
+            "working",
+            "live",
+            "hasProposal } = {}"
+          ],
+          "purpose": "The status beside the heading, from what the screen knows:"
+        },
+        "recordToolLabel": {
+          "line": 694,
+          "purpose": "The chat's line for the agent's propose_record call."
+        },
+        "discussStartError": {
+          "line": 699,
+          "params": [
+            "result"
+          ],
+          "purpose": "The sentence for a start that failed: the layer's or main's own when it has one, else Discuss's."
+        },
+        "recordHint": {
+          "line": 723,
+          "params": [
+            "number"
+          ],
+          "purpose": "Under Record: what it does. \"Frame adds this record to brief #5.\""
+        },
+        "timelineByline": {
+          "line": 728,
+          "params": [
+            "item"
+          ],
+          "purpose": "A timeline entry's byline: \"Dec 9, 2026 · You · Claude Code\"."
+        },
+        "earlierDiscussionLine": {
+          "line": 734,
+          "params": [
+            "{ createdAt",
+            "recordedCount",
+            "messageCount } = {}"
+          ],
+          "purpose": "A folded earlier discussion: \"Discussion of Dec 9, 2026 · 1 record · 6 messages\"."
+        },
         "startDialogTitle": {
-          "line": 500,
+          "line": 748,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading: \"Start work on brief #5\"."
         },
         "beginDialogTitle": {
-          "line": 505,
+          "line": 753,
           "params": [
             "title"
           ],
           "purpose": "The Begin dialog's heading, for one part of a started brief: \"Begin “Fix typo”\"."
         },
         "stepLabel": {
-          "line": 519,
+          "line": 767,
           "params": [
             "step"
           ],
           "purpose": "The dialog's footer while Start Work has two steps: \"Step 1 of 2 · What to work on\"."
         },
         "beginWithLabel": {
-          "line": 524,
+          "line": 772,
           "params": [
             "title"
           ],
           "purpose": "A Begin choice: \"Begin with “Login flow”\"."
         },
         "beginHint": {
-          "line": 529,
+          "line": 777,
           "params": [
             "shape"
           ],
           "purpose": "What Begin opens, by the part's shape."
         },
         "plural": {
-          "line": 553,
+          "line": 801,
           "params": [
             "n",
             "one",
@@ -16209,7 +17930,7 @@
           ]
         },
         "checkoutMeta": {
-          "line": 558,
+          "line": 806,
           "params": [
             "path",
             "branch"
@@ -16217,7 +17938,7 @@
           "purpose": "The project checkout card's meta line: its path, and the branch it is on (none on a detached HEAD)."
         },
         "placeFacts": {
-          "line": 567,
+          "line": 815,
           "params": [
             "place",
             "{ branch = '' } = {}"
@@ -16225,14 +17946,14 @@
           "purpose": "The three short facts each card lists (D9). `branch` is the checkout's"
         },
         "checkoutLock": {
-          "line": 578,
+          "line": 826,
           "params": [
             "checkout"
           ],
           "purpose": "Why the project checkout card is locked, or null (D1, D6): a begun part"
         },
         "serverCardState": {
-          "line": 595,
+          "line": 843,
           "params": [
             "servers",
             "{ localMode = false } = {}"
@@ -16240,21 +17961,21 @@
           "purpose": "The server card's state, from the saved servers (`{ key, host, status }`,"
         },
         "serverCardMeta": {
-          "line": 609,
+          "line": 857,
           "params": [
             "hosts"
           ],
           "purpose": "The server card's meta line: the connected hosts."
         },
         "serverOfflineLine": {
-          "line": 614,
+          "line": 862,
           "params": [
             "host"
           ],
           "purpose": "A saved server that is not connected, on the server card."
         },
         "serverOptionLabel": {
-          "line": 626,
+          "line": 874,
           "params": [
             "host",
             "{ offline = false } = {}"
@@ -16262,14 +17983,14 @@
           "purpose": "A server in the Server select: its host, and \"(not connected)\" while it is down."
         },
         "placePendingLine": {
-          "line": 637,
+          "line": 885,
           "params": [
             "targetBranch"
           ],
           "purpose": "The line under \"Where to work\" before a place is picked: what the branch will be set up from."
         },
         "branchPlaceLabel": {
-          "line": 644,
+          "line": 892,
           "params": [
             "place",
             "host"
@@ -16277,7 +17998,7 @@
           "purpose": "\"Branch · <this>\": where the branch row's branch goes."
         },
         "baseNote": {
-          "line": 655,
+          "line": 903,
           "params": [
             "place",
             "base",
@@ -16287,7 +18008,7 @@
           "purpose": "Where the branch is cut from, by place (D13): an `origin/` base is fetched"
         },
         "placeOutcome": {
-          "line": 678,
+          "line": 926,
           "params": [
             "place",
             "{ branch = ''",
@@ -16300,7 +18021,7 @@
           "purpose": "What starting there will do, under the branch row: the checkout switching"
         },
         "placeBranchLine": {
-          "line": 695,
+          "line": 943,
           "params": [
             "place",
             "facts = {}"
@@ -16308,7 +18029,7 @@
           "purpose": "The whole line under the branch row: the base note, then what will happen."
         },
         "startPlaceLabel": {
-          "line": 700,
+          "line": 948,
           "params": [
             "place",
             "{ host = ''",
@@ -16317,7 +18038,7 @@
           "purpose": "The Start button, naming the place (spec START LABEL): \"Start\" until one is picked, \"Starting…\" while it runs."
         },
         "beginWorkspaceName": {
-          "line": 715,
+          "line": 963,
           "params": [
             "branch",
             "taken = []"
@@ -16325,14 +18046,14 @@
           "purpose": "The name the part's new workspace will get, as workspaceManager.create"
         },
         "baseMissingLine": {
-          "line": 727,
+          "line": 975,
           "params": [
             "targetBranch"
           ],
           "purpose": "The line under the branch row when the brief's target branch is on neither this machine nor origin."
         },
         "partProblemMessage": {
-          "line": 744,
+          "line": 992,
           "params": [
             "title",
             "reason"
@@ -16340,21 +18061,21 @@
           "purpose": "A part whose definition does not parse: \"“Fix typo” has no Description section. Edit it on the web.\""
         },
         "startErrorMessage": {
-          "line": 768,
+          "line": 1016,
           "params": [
             "result"
           ],
           "purpose": "The sentence for a start that was refused before anything was written. `result` is `{ reason, part?, detail? }`."
         },
         "partialMessage": {
-          "line": 805,
+          "line": 1053,
           "params": [
             "result"
           ],
           "purpose": "A start that went through in the cloud and then failed locally: which step"
         },
         "startedNotice": {
-          "line": 826,
+          "line": 1074,
           "params": [
             "{ mode",
             "number",
@@ -16366,7 +18087,7 @@
           "purpose": "The toast when a part was begun in its own workspace: \"Brief #5 started:"
         },
         "fetchFailedNotice": {
-          "line": 841,
+          "line": 1089,
           "params": [
             "{ fetch",
             "workspace } = {}"
@@ -16374,7 +18095,7 @@
           "purpose": "The note after a start whose `origin/` base could not be fetched: the"
         },
         "sentNotice": {
-          "line": 852,
+          "line": 1100,
           "params": [
             "{ sent",
             "workspace } = {}"
@@ -16382,19 +18103,19 @@
           "purpose": "The note after a server start that first sent the project there (T12), as"
         },
         "specState": {
-          "line": 878,
+          "line": 1126,
           "params": [
             "spec"
           ]
         },
         "taskState": {
-          "line": 891,
+          "line": 1139,
           "params": [
             "task"
           ]
         },
         "countsAsMerged": {
-          "line": 903,
+          "line": 1151,
           "params": [
             "part",
             "target"
@@ -16402,28 +18123,28 @@
           "purpose": "Whether a part counts as merged: the cloud saw it on a target"
         },
         "droppedLabel": {
-          "line": 909,
+          "line": 1157,
           "params": [
             "reason"
           ],
           "purpose": "A dropped part's row: \"Dropped · <reason>\", or \"Dropped\" without one."
         },
         "mergedLabel": {
-          "line": 914,
+          "line": 1162,
           "params": [
             "target"
           ],
           "purpose": "A merged part's row: \"Merged into <target>\"."
         },
         "prLabel": {
-          "line": 927,
+          "line": 1175,
           "params": [
             "number"
           ],
           "purpose": "\"PR #7\", the number a PR row shows (and links when the server gave a URL)."
         },
         "prStatus": {
-          "line": 940,
+          "line": 1188,
           "params": [
             "p",
             "target",
@@ -16432,7 +18153,7 @@
           "purpose": "A part's pull request as a row, while tracking is `ready` (the web's"
         },
         "partStatus": {
-          "line": 989,
+          "line": 1237,
           "params": [
             "{ done",
             "...facts } = {}"
@@ -16440,7 +18161,7 @@
           "purpose": "Where one part of a started brief stands. `spec` is its `SPEC_DATA` entry"
         },
         "partStatusOf": {
-          "line": 994,
+          "line": 1242,
           "params": [
             "{ part",
             "spec",
@@ -16452,7 +18173,7 @@
           ]
         },
         "partWorkspace": {
-          "line": 1024,
+          "line": 1272,
           "params": [
             "part",
             "workspaces"
@@ -16460,63 +18181,63 @@
           "purpose": "The workspace a begun part is in. A part begun on a Frame Server"
         },
         "partWorkspaceHint": {
-          "line": 1039,
+          "line": 1287,
           "params": [
             "name"
           ],
           "purpose": "The part row's workspace chip, as its tooltip: \"Switch to workspace login-flow\"."
         },
         "partWorkspaceChip": {
-          "line": 1048,
+          "line": 1296,
           "params": [
             "ws"
           ],
           "purpose": "The part row's chip for its workspace (D3): `name` on This Mac, `name ·"
         },
         "checkoutRowLabel": {
-          "line": 1061,
+          "line": 1309,
           "params": [
             "branch"
           ],
           "purpose": "A part begun in the project checkout, where a workspace chip would be"
         },
         "checkoutRowHint": {
-          "line": 1066,
+          "line": 1314,
           "params": [
             "branch"
           ],
           "purpose": "That label's tooltip."
         },
         "settingUpLabel": {
-          "line": 1071,
+          "line": 1319,
           "params": [
             "host"
           ],
           "purpose": "A part whose workspace is still being set up (D19): with its host on a server."
         },
         "runLabel": {
-          "line": 1086,
+          "line": 1334,
           "params": [
             "run"
           ],
           "purpose": "A part row's button: Begin for a part still on the brief, Run for its next step."
         },
         "runHint": {
-          "line": 1091,
+          "line": 1339,
           "params": [
             "run"
           ],
           "purpose": "What Run does for a part, as its tooltip."
         },
         "laneLine": {
-          "line": 1096,
+          "line": 1344,
           "params": [
             "laneName"
           ],
           "purpose": "A part's lane link: \"in Frame 3\"."
         },
         "partsSummary": {
-          "line": 1111,
+          "line": 1359,
           "params": [
             "statuses",
             "tracking = 'ready'"
@@ -16524,7 +18245,7 @@
           "purpose": "A started brief's line under its parts, only with more than one. While"
         },
         "partAttention": {
-          "line": 1146,
+          "line": 1394,
           "params": [
             "entries",
             "target"
@@ -16532,49 +18253,49 @@
           "purpose": "A card's attention line (the web's K2 row): the first part, in order, a"
         },
         "trackingWarning": {
-          "line": 1181,
+          "line": 1429,
           "params": [
             "tracking"
           ],
           "purpose": "The board's tracking box for a `mergeTracking` → `{ title, description }`, or null while tracking is ready."
         },
         "partNotHereMessage": {
-          "line": 1186,
+          "line": 1434,
           "params": [
             "ref"
           ],
           "purpose": "A part link whose task this folder does not hold."
         },
         "movedNotice": {
-          "line": 1205,
+          "line": 1453,
           "params": [
             "number"
           ],
           "purpose": "The Undo toast: \"Moved #5 to Done\"."
         },
         "moveToDoneTitle": {
-          "line": 1210,
+          "line": 1458,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading for a move to Done that needs a reason: \"Move #5 to Done?\"."
         },
         "moveBackTitle": {
-          "line": 1215,
+          "line": 1463,
           "params": [
             "number"
           ],
           "purpose": "The dialog's heading for a move back: \"Move #5 back to Active?\"."
         },
         "moveToDoneDescription": {
-          "line": 1220,
+          "line": 1468,
           "params": [
             "target"
           ],
           "purpose": "The move-to-Done dialog's description, naming the brief's target."
         },
         "missingPartsLine": {
-          "line": 1226,
+          "line": 1474,
           "params": [
             "count",
             "target"
@@ -16582,35 +18303,35 @@
           "purpose": "The line over the dialog's missing parts: \"1 part not merged into main.\", \"2 parts …\"."
         },
         "missingParts": {
-          "line": 1236,
+          "line": 1484,
           "params": [
             "brief"
           ],
           "purpose": "Live parts that do not count on the brief's current target: what a move to"
         },
         "needsReason": {
-          "line": 1248,
+          "line": 1496,
           "params": [
             "brief"
           ],
           "purpose": "Whether a move to Done asks for a reason: the project's merges are tracked"
         },
         "doneLine": {
-          "line": 1257,
+          "line": 1505,
           "params": [
             "brief"
           ],
           "purpose": "A Done brief's header line, as the web shows it: \"Done: reason · date\","
         },
         "moveErrorMessage": {
-          "line": 1283,
+          "line": 1531,
           "params": [
             "reason"
           ],
           "purpose": "The sentence for a move that was refused or failed."
         },
         "submitLabel": {
-          "line": 1301,
+          "line": 1549,
           "params": [
             "kind",
             "pending"
@@ -16618,34 +18339,34 @@
           "purpose": "\"Create work\" / \"Create proposal\", or \"Creating…\" while the request runs."
         },
         "createErrorMessage": {
-          "line": 1321,
+          "line": 1569,
           "params": [
             "reason"
           ],
           "purpose": "The form's sentence for a failed create's `reason`."
         },
         "milestoneStatusLabel": {
-          "line": 1338,
+          "line": 1586,
           "params": [
             "status"
           ]
         },
         "timeOf": {
-          "line": 1343,
+          "line": 1591,
           "params": [
             "iso"
           ],
           "purpose": "A timestamp as milliseconds, or null when missing or unreadable."
         },
         "startedMilestone": {
-          "line": 1354,
+          "line": 1602,
           "params": [
             "milestones"
           ],
           "purpose": "The project's started milestone, or null. A project has at most one, but an"
         },
         "briefsInMilestone": {
-          "line": 1368,
+          "line": 1616,
           "params": [
             "briefs",
             "milestoneId"
@@ -16653,7 +18374,7 @@
           "purpose": "The briefs under `milestoneId`, in the list's order."
         },
         "countsWithBriefs": {
-          "line": 1380,
+          "line": 1628,
           "params": [
             "milestone",
             "briefs"
@@ -16661,21 +18382,21 @@
           "purpose": "The milestone's counts with backlog, active and done taken from `briefs`"
         },
         "milestoneProgress": {
-          "line": 1392,
+          "line": 1640,
           "params": [
             "counts"
           ],
           "purpose": "Done over unfinished plus done: `{ done, total, percent, label }`, the"
         },
         "localToday": {
-          "line": 1404,
+          "line": 1652,
           "params": [
             "now = new Date("
           ],
           "purpose": "The viewer's calendar date as `YYYY-MM-DD`, the shape `targetDate` has."
         },
         "isOverdue": {
-          "line": 1413,
+          "line": 1661,
           "params": [
             "milestone",
             "today = localToday("
@@ -16683,28 +18404,28 @@
           "purpose": "A started milestone whose end date has passed with briefs still to finish."
         },
         "formatTargetDate": {
-          "line": 1431,
+          "line": 1679,
           "params": [
             "date"
           ],
           "purpose": "A calendar date as \"Nov 20, 2026\". It names a day, not an instant, so no time zone moves it."
         },
         "endsLine": {
-          "line": 1437,
+          "line": 1685,
           "params": [
             "targetDate"
           ],
           "purpose": "\"Ends Nov 20, 2026\", or \"No end date\"."
         },
         "targetBranchLine": {
-          "line": 1445,
+          "line": 1693,
           "params": [
             "milestone"
           ],
           "purpose": "\"Targets release/1.0\" for a milestone with a target branch of its own, or"
         },
         "milestoneSummary": {
-          "line": 1457,
+          "line": 1705,
           "params": [
             "milestone",
             "today = localToday("
@@ -16712,21 +18433,21 @@
           "purpose": "What the strip and Home's tracker draw for `milestone` (its `briefs` already"
         },
         "milestoneRowFacts": {
-          "line": 1475,
+          "line": 1723,
           "params": [
             "milestone"
           ],
           "purpose": "The detail's Milestone row after the name: its status, and its end date"
         },
         "milestoneProgressLabel": {
-          "line": 1485,
+          "line": 1733,
           "params": [
             "name"
           ],
           "purpose": "The progress bar's accessible name."
         },
         "attachmentNotice": {
-          "line": 1490,
+          "line": 1738,
           "params": [
             "number",
             "reason"
@@ -16734,7 +18455,7 @@
           "purpose": "The board's notice when a brief was created but a link was not attached."
         }
       },
-      "sizeBytes": 69334,
+      "sizeBytes": 82307,
       "extraction": {
         "status": "parsed"
       },
@@ -16742,6 +18463,7 @@
         "description": "af8f540f5f05a842",
         "purposes": {
           "actorLabel": "5607c0a53cffea0e",
+          "approveHint": "b2d83172f1b4d011",
           "attachmentNotice": "91ed33e90cef6e7e",
           "baseMissingLine": "2d5d727edc215137",
           "baseNote": "072ab7cc52e03525",
@@ -16759,12 +18481,20 @@
           "countsWithBriefs": "47f1df1672588d25",
           "createErrorMessage": "279a3b13f69e502c",
           "decideErrorMessage": "7713d9d00b7423e9",
+          "discussBackLabel": "0ea32edcb785d9b2",
           "discussErrorMessage": "a1a9ebea624c435a",
+          "discussOpensScreen": "70c3d36005c0b7a3",
+          "discussScreenHeading": "f4dc9b45e5d91222",
+          "discussScreenStatus": "8aeaa815ebd219a9",
+          "discussStartError": "83549686d5717a16",
+          "discussTimeline": "3d6a3f22c538dd0f",
+          "discussingChatLabel": "22d12588adc19f46",
           "discussingIn": "11d6b1c5dba4c5a5",
           "discussionCountLabel": "ea83be640feacf5c",
           "discussionRecords": "7ff71724f1be00d2",
           "doneLine": "6c8335bc127e60d5",
           "droppedLabel": "2587d54d518f7223",
+          "earlierDiscussionLine": "177d951360453006",
           "endingFact": "8c36c3386920b7d9",
           "endingLine": "e9a7bc5183494b05",
           "endsLine": "f0e4c24af053c6fc",
@@ -16813,8 +18543,12 @@
           "prLabel": "2f0730c2cf64491f",
           "prStatus": "47c6ab364b0f422d",
           "priorityLabel": "a6789113c09482a0",
+          "proposalHeading": "af991023c05620fc",
           "proposalStage": "79e034320144d397",
+          "proposeToolLabel": "e6ad902bbe48310e",
           "reasonMessage": "336eb768e1e5b567",
+          "recordHint": "0f1334d665f1f4f7",
+          "recordToolLabel": "426d86a3e4824b55",
           "runHint": "c83cd183aa4826f5",
           "runLabel": "79c1f4e0981dc401",
           "sentNotice": "10c97b188be1f325",
@@ -16823,9 +18557,16 @@
           "serverOfflineLine": "656608b0d6472bb4",
           "serverOptionLabel": "2c44cfc51bc5ec3e",
           "settingUpLabel": "d74464028aa76362",
+          "shapeBackLabel": "447f56133bc2c8e4",
           "shapeErrorMessage": "c1bf4a11c898781f",
+          "shapeOpensScreen": "49d6c00003aa0947",
+          "shapeScreenHeading": "9bc2fef70eb5c1c1",
+          "shapeScreenStatus": "8aeaa815ebd219a9",
+          "shapeStartError": "e231d59f85d1f25c",
+          "shapedBanner": "310a58a26d516f5c",
           "shapedLine": "c22c1d18b5d6fd60",
           "shapedNotice": "7e28449a351e4cdc",
+          "shapingChatLabel": "f8e0cef550bfe42e",
           "startDialogTitle": "5bc691676545fdd3",
           "startErrorMessage": "0b813e3ce3bc48ef",
           "startPlaceLabel": "b78f7377f08b57a6",
@@ -16836,6 +18577,7 @@
           "submitLabel": "17819e59143014e2",
           "targetBranchLine": "a331f5a82629ad98",
           "timeOf": "6ee9952cc2421ce9",
+          "timelineByline": "836302e75f062bb7",
           "trackingWarning": "4ae0349b26cfc3a5",
           "workStage": "1ed805ddd775063b"
         }
@@ -17078,6 +18820,8 @@
         "cloudStartDialog",
         "agentDispatch",
         "aiToolSelector",
+        "cloudShapeScreen",
+        "cloudDiscussScreen",
         "notify",
         "home/homeData",
         "workspaceSection",
@@ -17089,95 +18833,95 @@
       ],
       "functions": {
         "homeData": {
-          "line": 65,
+          "line": 68,
           "purpose": "homeData requires this module, so it is required lazily."
         },
         "init": {
-          "line": 127,
+          "line": 130,
           "params": [
             "cloudHub"
           ]
         },
         "onWindowFocus": {
-          "line": 204
+          "line": 211
         },
         "onCloudChange": {
-          "line": 214
+          "line": 221
         },
         "currentKey": {
-          "line": 250,
+          "line": 257,
           "purpose": "`${path}\\n${cloud project id}\\n${list time}` for the open folder."
         },
         "isAvailable": {
-          "line": 257,
+          "line": 264,
           "purpose": "True while the open folder is connected to a cloud project — the same test as the Connected mark."
         },
         "show": {
-          "line": 267,
+          "line": 274,
           "purpose": "Show the panel and load the board — the host calls this on mount. Show closed starts off each time."
         },
         "openBrief": {
-          "line": 290,
+          "line": 297,
           "params": [
             "number"
           ],
           "purpose": "Open the Briefs panel on one brief — the route a Discuss lane's chip"
         },
         "openMilestone": {
-          "line": 313,
+          "line": 320,
           "params": [
             "milestoneId"
           ],
           "purpose": "Open the Briefs panel narrowed to a milestone — the route Home's tracker"
         },
         "hide": {
-          "line": 331
+          "line": 338
         },
         "refresh": {
-          "line": 343,
+          "line": 350,
           "purpose": "Refresh re-reads the board, and the open brief with it. The New brief form is left as it is."
         },
         "load": {
-          "line": 350
+          "line": 357
         },
         "setRefreshing": {
-          "line": 391,
+          "line": 398,
           "params": [
             "on"
           ]
         },
         "openOnWeb": {
-          "line": 401,
+          "line": 408,
           "params": [
             "target"
           ],
           "purpose": "The project on the web, one brief by number, the project's Settings for"
         },
         "openMilestoneOnWeb": {
-          "line": 411,
+          "line": 418,
           "params": [
             "milestoneId"
           ],
           "purpose": "A milestone's page on the web."
         },
         "onContentClick": {
-          "line": 415,
+          "line": 422,
           "params": [
             "event"
           ]
         },
         "setHeader": {
-          "line": 466,
+          "line": 482,
           "params": [
             "{ count",
             "canOpenWeb }"
           ]
         },
         "renderBoard": {
-          "line": 473
+          "line": 489
         },
         "handOffMilestone": {
-          "line": 524,
+          "line": 540,
           "params": [
             "started",
             "briefs"
@@ -17185,18 +18929,18 @@
           "purpose": "Home's tracker takes the board's started milestone with the board's counts"
         },
         "toggleMilestone": {
-          "line": 533,
+          "line": 549,
           "params": [
             "milestoneId"
           ],
           "purpose": "\"Show only this milestone\" or \"All briefs\": narrow the board to the started milestone, or widen it again."
         },
         "renderNarrowedEmpty": {
-          "line": 542,
+          "line": 558,
           "purpose": "A narrowed board with nothing open (D7)."
         },
         "renderMilestoneStrip": {
-          "line": 558,
+          "line": 574,
           "params": [
             "started",
             "briefs",
@@ -17206,7 +18950,7 @@
           "purpose": "The project's started milestone above the columns (FrameCloud"
         },
         "renderMilestoneProgress": {
-          "line": 579,
+          "line": 595,
           "params": [
             "name",
             "progress"
@@ -17214,10 +18958,10 @@
           "purpose": "The milestone's bar and \"N of M done\"."
         },
         "renderOverdue": {
-          "line": 587
+          "line": 603
         },
         "renderTrackingNotice": {
-          "line": 599,
+          "line": 615,
           "params": [
             "mergeTracking",
             "canOpenWeb"
@@ -17225,10 +18969,10 @@
           "purpose": "The project's pull requests and merges are not tracked — no GitHub, or"
         },
         "renderNotice": {
-          "line": 611
+          "line": 627
         },
         "renderCards": {
-          "line": 622,
+          "line": 638,
           "params": [
             "briefs",
             "milestoneIndex"
@@ -17236,7 +18980,7 @@
           "purpose": "`milestoneIndex`: `{ byId, startedId }` — the board's milestones by id, and the started one's id or null."
         },
         "renderCardMilestone": {
-          "line": 630,
+          "line": 646,
           "params": [
             "milestone",
             "startedId"
@@ -17244,28 +18988,49 @@
           "purpose": "A card's milestone name: a badge for the started milestone, plain text for a planned or closed one (D9)."
         },
         "renderCard": {
-          "line": 636,
+          "line": 652,
           "params": [
             "brief",
             "milestoneIndex"
           ]
         },
         "renderCardActions": {
-          "line": 689,
+          "line": 708,
           "params": [
             "brief"
           ],
           "purpose": "A card's controls. An open brief lane of either purpose comes first — one"
         },
+        "shapingChat": {
+          "line": 746,
+          "params": [
+            "brief"
+          ],
+          "purpose": "The open Shape chat of a brief that is still open, unshaped work, or null"
+        },
+        "discussingChat": {
+          "line": 757,
+          "params": [
+            "brief"
+          ],
+          "purpose": "The open Discuss screen discussion of a brief that is still an open"
+        },
+        "shapingDotHtml": {
+          "line": 763,
+          "params": [
+            "label"
+          ],
+          "purpose": "The status dot of an open Shape chat or Discuss screen discussion, as a lane's."
+        },
         "goToLaneLabel": {
-          "line": 709,
+          "line": 768,
           "params": [
             "lane"
           ],
           "purpose": "\"Go to discussion\" or \"Go to shaping\", by the open lane's purpose."
         },
         "discussButton": {
-          "line": 714,
+          "line": 773,
           "params": [
             "number",
             "weight",
@@ -17276,7 +19041,7 @@
           "purpose": "Discuss as the stage's primary or secondary button; \"Discuss…\" while it starts."
         },
         "shapeButton": {
-          "line": 721,
+          "line": 780,
           "params": [
             "number",
             "action"
@@ -17284,7 +19049,7 @@
           "purpose": "Shape as a primary button; \"Shape…\" while its lane starts."
         },
         "startWorkButton": {
-          "line": 728,
+          "line": 787,
           "params": [
             "number",
             "action"
@@ -17292,67 +19057,67 @@
           "purpose": "Start Work as a primary button, where Shape was."
         },
         "moveToWorkButton": {
-          "line": 732,
+          "line": 791,
           "params": [
             "number",
             "action"
           ]
         },
         "shownBriefs": {
-          "line": 740,
+          "line": 799,
           "purpose": "The board's briefs as the panel shows them: a brief whose move to Done is"
         },
         "boardBrief": {
-          "line": 748,
+          "line": 807,
           "params": [
             "number"
           ],
           "purpose": "The board's brief with this number, as shown, or null."
         },
         "renderEmpty": {
-          "line": 752,
+          "line": 811,
           "params": [
             "canOpenWeb"
           ]
         },
         "renderLoading": {
-          "line": 765
+          "line": 824
         },
         "renderMessage": {
-          "line": 770,
+          "line": 829,
           "params": [
             "text"
           ]
         },
         "renderError": {
-          "line": 775,
+          "line": 834,
           "params": [
             "reason"
           ]
         },
         "isVisible": {
-          "line": 783
+          "line": 842
         },
         "showDrawer": {
-          "line": 791,
+          "line": 850,
           "params": [
             "mode"
           ],
           "purpose": "Slide the drawer in, in `mode`. The drawer's Refresh belongs to a brief, not to the form."
         },
         "openDetail": {
-          "line": 799,
+          "line": 858,
           "params": [
             "number",
             "tab = 'description'"
           ]
         },
         "openNewBrief": {
-          "line": 809,
+          "line": 868,
           "purpose": "The New brief form in the drawer, empty each time it opens."
         },
         "onBriefCreated": {
-          "line": 819,
+          "line": 878,
           "params": [
             "{ number",
             "attachmentError }"
@@ -17360,24 +19125,24 @@
           "purpose": "A brief was created: back to the board, which reloads to show it. A link that failed leaves a notice."
         },
         "leaveDrawer": {
-          "line": 826,
+          "line": 885,
           "purpose": "Back and Esc: close the drawer, unless a create is still running."
         },
         "closeDrawer": {
-          "line": 832,
+          "line": 891,
           "purpose": "Close the drawer in either mode. An unsent form is discarded."
         },
         "loadDetail": {
-          "line": 843
+          "line": 902
         },
         "onDetailClick": {
-          "line": 877,
+          "line": 936,
           "params": [
             "event"
           ]
         },
         "openPart": {
-          "line": 914,
+          "line": 977,
           "params": [
             "shape",
             "ref"
@@ -17385,17 +19150,17 @@
           "purpose": "Open a started part's spec or task; a task this folder does not hold (another branch, another machine) says so."
         },
         "isWebUrl": {
-          "line": 924,
+          "line": 987,
           "params": [
             "url"
           ],
           "purpose": "Only http(s) links leave Frame, and only through the system browser."
         },
         "renderDetail": {
-          "line": 928
+          "line": 991
         },
         "tabCount": {
-          "line": 959,
+          "line": 1022,
           "params": [
             "key",
             "brief",
@@ -17403,7 +19168,7 @@
           ]
         },
         "renderMeta": {
-          "line": 967,
+          "line": 1030,
           "params": [
             "brief",
             "events",
@@ -17412,7 +19177,7 @@
           ]
         },
         "renderMilestoneRow": {
-          "line": 994,
+          "line": 1057,
           "params": [
             "milestone",
             "canOpenWeb"
@@ -17420,7 +19185,7 @@
           "purpose": "The detail's Milestone row: the name — a button to its page on the web when"
         },
         "partFacts": {
-          "line": 1017,
+          "line": 1080,
           "params": [
             "part",
             "brief"
@@ -17428,14 +19193,14 @@
           "purpose": "Where one started part stands: its local record, its lane, and partStatus's"
         },
         "markSettingUp": {
-          "line": 1042,
+          "line": 1105,
           "params": [
             "ref",
             "host"
           ]
         },
         "renderPrLink": {
-          "line": 1054,
+          "line": 1117,
           "params": [
             "pr",
             "attrs"
@@ -17443,7 +19208,7 @@
           "purpose": "\"PR #N\" on a part row: a button that opens the server's pull request URL,"
         },
         "renderPartStatusText": {
-          "line": 1065,
+          "line": 1128,
           "params": [
             "status",
             "attrs"
@@ -17451,11 +19216,11 @@
           "purpose": "A part row's status words. A PR row puts its number first and then"
         },
         "loadedWorkspaces": {
-          "line": 1076,
+          "line": 1139,
           "purpose": "The project's active workspaces as the sidebar last loaded them; none before it has."
         },
         "renderPartWorkspace": {
-          "line": 1093,
+          "line": 1156,
           "params": [
             "part",
             "attrs"
@@ -17463,14 +19228,14 @@
           "purpose": "The chip naming the workspace a part is in, which selects it"
         },
         "selectPartWorkspace": {
-          "line": 1108,
+          "line": 1171,
           "params": [
             "id"
           ],
           "purpose": "Select the workspace a part row's chip names, if it is still listed."
         },
         "renderPartRow": {
-          "line": 1119,
+          "line": 1182,
           "params": [
             "part",
             "brief"
@@ -17478,22 +19243,22 @@
           "purpose": "One part of a started `brief`: its shape, its title (which opens its spec"
         },
         "renderCardParts": {
-          "line": 1147,
+          "line": 1210,
           "params": [
             "brief"
           ],
           "purpose": "A started brief's card body: a row per part, a summary line when there is"
         },
         "renderPartSlots": {
-          "line": 1160,
+          "line": 1223,
           "purpose": "Redraw every part row on screen: the cards' and the open detail's."
         },
         "loadLocal": {
-          "line": 1174,
+          "line": 1237,
           "purpose": "Read the open folder's specs and tasks; the answers arrive as SPEC_DATA-shaped lists and a TASKS_DATA push."
         },
         "onLocalData": {
-          "line": 1188,
+          "line": 1251,
           "params": [
             "projectPath",
             "{ specs",
@@ -17502,7 +19267,7 @@
           "purpose": "A specs list or a tasks.json for `projectPath`: keep it when it is the open folder's, and redraw the rows."
         },
         "runPart": {
-          "line": 1203,
+          "line": 1266,
           "params": [
             "{ shape",
             "ref",
@@ -17513,7 +19278,7 @@
           "purpose": "Run a part's next step through the path a spec or a task runs by today."
         },
         "enterPartLane": {
-          "line": 1221,
+          "line": 1284,
           "params": [
             "shape",
             "ref"
@@ -17521,14 +19286,14 @@
           "purpose": "Enter a part's live lane."
         },
         "onPartAction": {
-          "line": 1227,
+          "line": 1290,
           "params": [
             "actionEl"
           ],
           "purpose": "A part row's click, on a card or in the detail. → handled?"
         },
         "renderTab": {
-          "line": 1245,
+          "line": 1308,
           "params": [
             "tab",
             "brief",
@@ -17537,7 +19302,7 @@
           ]
         },
         "renderDiscussions": {
-          "line": 1307,
+          "line": 1370,
           "params": [
             "events",
             "meId",
@@ -17546,7 +19311,7 @@
           "purpose": "The discussion records, newest first; absent rather than empty when none was recorded, as on the web."
         },
         "renderDiscussAction": {
-          "line": 1337,
+          "line": 1400,
           "params": [
             "brief",
             "events"
@@ -17554,7 +19319,7 @@
           "purpose": "The detail header's controls, by the same stages as the card: Go to"
         },
         "renderRediscuss": {
-          "line": 1358,
+          "line": 1433,
           "params": [
             "brief",
             "events",
@@ -17563,30 +19328,30 @@
           "purpose": "Above the comments, when someone commented after the latest record and no"
         },
         "openMoveToWork": {
-          "line": 1374,
+          "line": 1449,
           "params": [
             "brief"
           ],
           "purpose": "A confirm with a priority (Medium by default), as the web's Transform to Work."
         },
         "closeMoveToWork": {
-          "line": 1410
+          "line": 1485
         },
         "confirmMoveToWork": {
-          "line": 1416,
+          "line": 1491,
           "params": [
             "priority"
           ]
         },
         "moveDirection": {
-          "line": 1461,
+          "line": 1538,
           "params": [
             "brief"
           ],
           "purpose": "Where a brief's move goes: 'done' for Active work, 'active' for Done work, null for anything else."
         },
         "moveButton": {
-          "line": 1474,
+          "line": 1551,
           "params": [
             "brief",
             "action"
@@ -17594,14 +19359,14 @@
           "purpose": "Move to Done on Active work, Move back to Active on Done work, and the"
         },
         "movingKey": {
-          "line": 1485,
+          "line": 1562,
           "params": [
             "path",
             "number"
           ]
         },
         "isMoving": {
-          "line": 1490,
+          "line": 1567,
           "params": [
             "number",
             "path = state.getProjectPath("
@@ -17609,14 +19374,14 @@
           "purpose": "Whether brief `number` of the open folder (or of `path`) has a move to Done on its way."
         },
         "moveBrief": {
-          "line": 1500,
+          "line": 1577,
           "params": [
             "brief"
           ],
           "purpose": "A move button was pressed. The panel decides from its last read (D5): a"
         },
         "invokeMove": {
-          "line": 1510,
+          "line": 1587,
           "params": [
             "path",
             "number",
@@ -17624,14 +19389,14 @@
           ]
         },
         "holdMoveToDone": {
-          "line": 1527,
+          "line": 1604,
           "params": [
             "brief"
           ],
           "purpose": "A move to Done with nothing to explain (D1, D3, D17, D18): the card shows"
         },
         "undoHeldMove": {
-          "line": 1562,
+          "line": 1639,
           "params": [
             "path",
             "number"
@@ -17639,7 +19404,7 @@
           "purpose": "Undo on the toast: main cancels the held move, whose invoke then answers `undone`."
         },
         "reaskWithReason": {
-          "line": 1574,
+          "line": 1651,
           "params": [
             "path",
             "number"
@@ -17647,7 +19412,7 @@
           "purpose": "A move sent without a reason came back `REASON_REQUIRED`: the panel's view"
         },
         "redrawMove": {
-          "line": 1597,
+          "line": 1674,
           "params": [
             "path",
             "number"
@@ -17655,7 +19420,7 @@
           "purpose": "Redraw what a held move changes: the board (its overlay) and the brief's controls."
         },
         "markDone": {
-          "line": 1604,
+          "line": 1681,
           "params": [
             "path",
             "number"
@@ -17663,7 +19428,7 @@
           "purpose": "The cached board brief is Done now (main said so); the re-read confirms it."
         },
         "reloadAfterMove": {
-          "line": 1614,
+          "line": 1691,
           "params": [
             "path",
             "number"
@@ -17671,7 +19436,7 @@
           "purpose": "A move landed or was refused as stale: the board, and the brief when it is the one on screen, read again."
         },
         "renderMissingParts": {
-          "line": 1623,
+          "line": 1700,
           "params": [
             "brief",
             "missing"
@@ -17679,7 +19444,7 @@
           "purpose": "\"2 parts not merged into main.\", then each missing part with its row's status."
         },
         "openMoveDialog": {
-          "line": 1642,
+          "line": 1719,
           "params": [
             "{ brief",
             "to }"
@@ -17687,23 +19452,23 @@
           "purpose": "The reason dialog, for both directions (D20), built like Move to Work's:"
         },
         "closeMoveDialog": {
-          "line": 1684
+          "line": 1761
         },
         "confirmMove": {
-          "line": 1690,
+          "line": 1767,
           "params": [
             "reason"
           ]
         },
         "startWork": {
-          "line": 1718,
+          "line": 1795,
           "params": [
             "brief"
           ],
           "purpose": "Open the Start Work dialog on open, shaped, unstarted work."
         },
         "openStartDialog": {
-          "line": 1723,
+          "line": 1800,
           "params": [
             "number",
             "partId"
@@ -17711,14 +19476,14 @@
           "purpose": "The Start Work dialog, or Begin on part `partId` of a started brief."
         },
         "openBeginLane": {
-          "line": 1756,
+          "line": 1833,
           "params": [
             "result"
           ],
           "purpose": "Begin: a lane on the chosen part, in the workspace Start Work created for"
         },
         "selectBegunWorkspace": {
-          "line": 1793,
+          "line": 1870,
           "params": [
             "path",
             "workspace",
@@ -17727,14 +19492,14 @@
           "purpose": "Select the begun part's new workspace, wait for its setup script, and"
         },
         "reloadAfterStart": {
-          "line": 1829,
+          "line": 1906,
           "params": [
             "number"
           ],
           "purpose": "The brief is started in the cloud: reload the board (the card moves to Active) and the brief when it is on screen."
         },
         "startLane": {
-          "line": 1840,
+          "line": 1917,
           "params": [
             "brief",
             "{ purpose",
@@ -17744,42 +19509,51 @@
           "purpose": "Open a lane with the current AI tool and hand it main's prompt for"
         },
         "discuss": {
-          "line": 1877,
+          "line": 1962,
           "params": [
-            "brief"
+            "brief",
+            "from = 'brief'"
           ],
-          "purpose": "Discuss an open proposal in a new lane."
+          "purpose": "Discuss an open proposal. An open brief lane is entered first, as for any"
         },
         "shape": {
-          "line": 1882,
+          "line": 1985,
           "params": [
-            "brief"
+            "brief",
+            "from = 'brief'"
           ],
-          "purpose": "Shape open, unshaped work in a new lane."
+          "purpose": "Shape open, unshaped work. An open brief lane is entered first, as for"
+        },
+        "endDiscussion": {
+          "line": 2008,
+          "params": [
+            "number"
+          ],
+          "purpose": "End brief `number`'s open Discuss screen discussion in the open folder, if"
         },
         "renderLaneSlots": {
-          "line": 1887,
+          "line": 2019,
           "params": [
             "number"
           ],
           "purpose": "Redraw the cards' lane controls and the detail's Discuss / Shape / Go to the lane. `number` null means any brief."
         },
         "onBriefShaped": {
-          "line": 1906,
+          "line": 2038,
           "params": [
             "payload"
           ],
           "purpose": "A Shape landed. For the open folder, a toast says so wherever the user is —"
         },
         "onBriefWritten": {
-          "line": 1916,
+          "line": 2051,
           "params": [
             "payload"
           ],
           "purpose": "A record or a shape landed: reload the board (its counts and buttons) and the brief when it is the one on screen."
         },
         "onBriefsChanged": {
-          "line": 1927,
+          "line": 2062,
           "params": [
             "payload"
           ],
@@ -17800,7 +19574,7 @@
           "UPDATE_TASK"
         ]
       },
-      "sizeBytes": 88532,
+      "sizeBytes": 96145,
       "extraction": {
         "status": "parsed"
       },
@@ -17810,8 +19584,10 @@
           "boardBrief": "8748caacd2d6a5bd",
           "closeDrawer": "ebd9b58ae3266707",
           "currentKey": "79af53cb384e1e69",
-          "discuss": "f6f581aa24fcd252",
+          "discuss": "24aa397000fcc268",
           "discussButton": "e8643808dd5b88f2",
+          "discussingChat": "73c13f1b6b15820e",
+          "endDiscussion": "22657972a0f73877",
           "enterPartLane": "6716eb83ca6a7a18",
           "goToLaneLabel": "395997a194178d0f",
           "handOffMilestone": "628a6b2402415843",
@@ -17871,8 +19647,10 @@
           "runPart": "5ece223368189610",
           "selectBegunWorkspace": "7865c6fbda72a5df",
           "selectPartWorkspace": "949bafbabb90fa89",
-          "shape": "7d9061249397a87a",
+          "shape": "af5ba54d475fe43e",
           "shapeButton": "604a15810d0c9f7d",
+          "shapingChat": "2ef90a65fa6a8fd7",
+          "shapingDotHtml": "2a36f57da8205d63",
           "show": "a715d3b07c52ffa7",
           "showDrawer": "98f1e243db23bec2",
           "shownBriefs": "1927c2f81971b59d",
@@ -17985,6 +19763,315 @@
           "readyLead": "1f1d5f59596521b3",
           "settingsRow": "d5c757026e5146d9",
           "statusChip": "9b020d4229640f36"
+        }
+      }
+    },
+    "renderer/cloudDiscussScreen": {
+      "file": "src/renderer/cloudDiscussScreen.js",
+      "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec).",
+      "exports": [
+        "init",
+        "open",
+        "show",
+        "hide",
+        "isVisible",
+        "isShowing",
+        "chatFor",
+        "hasKept",
+        "onChange",
+        "loadList"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "cloudBriefsCopy",
+        "htmlUtils",
+        "chat/chatView",
+        "terminal",
+        "cloudBriefsPanel"
+      ],
+      "functions": {
+        "init": {
+          "line": 81
+        },
+        "isOn": {
+          "line": 111,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "open": {
+          "line": 122,
+          "params": [
+            "{ number",
+            "title",
+            "start = false",
+            "commentId = null",
+            "from = 'brief' } = {}"
+          ],
+          "purpose": "Show brief `number`'s discussions; `start` asks main to start one when none"
+        },
+        "show": {
+          "line": 144
+        },
+        "hide": {
+          "line": 161
+        },
+        "isVisible": {
+          "line": 170
+        },
+        "backToBrief": {
+          "line": 175,
+          "purpose": "The brief's detail in Briefs."
+        },
+        "goBack": {
+          "line": 181,
+          "purpose": "Back where the user came from: the Briefs board, or the brief's detail."
+        },
+        "onProjectChange": {
+          "line": 191
+        },
+        "load": {
+          "line": 202
+        },
+        "isBriefOf": {
+          "line": 244,
+          "params": [
+            "data",
+            "folderPath",
+            "number"
+          ]
+        },
+        "retry": {
+          "line": 248
+        },
+        "invoke": {
+          "line": 256,
+          "params": [
+            "channel",
+            "...args"
+          ]
+        },
+        "toolLabel": {
+          "line": 264,
+          "params": [
+            "item"
+          ]
+        },
+        "readOnlyAdapter": {
+          "line": 269,
+          "purpose": "A read-only chat: an ended discussion's, current or folded."
+        },
+        "mountCurrent": {
+          "line": 274,
+          "params": [
+            "events"
+          ]
+        },
+        "unmountCurrent": {
+          "line": 296
+        },
+        "unmountAll": {
+          "line": 301
+        },
+        "lockCurrent": {
+          "line": 312,
+          "purpose": "The current discussion ended (here, after Move to Work, or before Shape): keep it to read."
+        },
+        "onEvent": {
+          "line": 319,
+          "params": [
+            "payload"
+          ],
+          "purpose": "One event of a Discuss session: to the current chat when it is this brief's."
+        },
+        "onChanged": {
+          "line": 332,
+          "params": [
+            "payload"
+          ],
+          "purpose": "A brief's discussions changed in main: the folder's list, then the screen"
+        },
+        "render": {
+          "line": 357
+        },
+        "renderStatus": {
+          "line": 376
+        },
+        "renderActions": {
+          "line": 397
+        },
+        "actionButton": {
+          "line": 410,
+          "params": [
+            "action",
+            "label",
+            "className"
+          ]
+        },
+        "renderChatState": {
+          "line": 421,
+          "purpose": "Everything the chat column shows before a chat is mounted: starting, loading, a failure, no discussion."
+        },
+        "renderEarlier": {
+          "line": 443,
+          "purpose": "The brief's earlier discussions, oldest first, each one line that unfolds"
+        },
+        "toggleFold": {
+          "line": 467,
+          "params": [
+            "fold"
+          ],
+          "purpose": "Unfold an earlier discussion into a read-only chat, or fold it again."
+        },
+        "renderSide": {
+          "line": 499,
+          "purpose": "The record card while the discussion is open, and the brief's timeline"
+        },
+        "renderRecord": {
+          "line": 520,
+          "purpose": "The proposed record: a placeholder until the agent proposes, then the summary with Record."
+        },
+        "renderRecordRow": {
+          "line": 553,
+          "purpose": "Record and the line under it: what it does, why it waits, or why it was refused."
+        },
+        "record": {
+          "line": 565,
+          "purpose": "Record: main writes its own copy of revision `rev`, once; the screen sends no summary."
+        },
+        "loadBrief": {
+          "line": 594,
+          "purpose": "Read the brief behind the timeline: its records and comments. A failure leaves the last one drawn."
+        },
+        "onRecorded": {
+          "line": 612,
+          "params": [
+            "payload"
+          ]
+        },
+        "renderTimeline": {
+          "line": 622,
+          "purpose": "The brief's records and comments, newest first. A new comment carries"
+        },
+        "ask": {
+          "line": 665,
+          "params": [
+            "commentId"
+          ],
+          "purpose": "Ask about this: main frames the comment as data and sends it into the open discussion."
+        },
+        "rediscussFrom": {
+          "line": 679,
+          "params": [
+            "commentId"
+          ],
+          "purpose": "Re-discuss from this: a new discussion of this brief that opens on one comment."
+        },
+        "onSideClick": {
+          "line": 684,
+          "params": [
+            "e"
+          ]
+        },
+        "emit": {
+          "line": 694,
+          "params": [
+            "number"
+          ]
+        },
+        "loadList": {
+          "line": 701,
+          "purpose": "Read the open folder's discussions from main; listeners hear `null` (any brief)."
+        },
+        "chatFor": {
+          "line": 723,
+          "params": [
+            "number"
+          ],
+          "purpose": "The open folder's open discussion of brief `number`, as main reported it, or null."
+        },
+        "hasKept": {
+          "line": 729,
+          "params": [
+            "number"
+          ],
+          "purpose": "Brief `number` of the open folder has a discussion kept on the screen, open or ended."
+        },
+        "onChange": {
+          "line": 734,
+          "params": [
+            "fn"
+          ],
+          "purpose": "Call `fn(number)` when a discussion of the open folder changes (`null`: the whole list). → unsubscribe."
+        },
+        "isShowing": {
+          "line": 740,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The screen shows brief `number` of `folderPath`."
+        },
+        "onActionClick": {
+          "line": 746,
+          "params": [
+            "e"
+          ]
+        },
+        "onStateClick": {
+          "line": 768,
+          "params": [
+            "e"
+          ]
+        },
+        "onEarlierClick": {
+          "line": 775,
+          "params": [
+            "e"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_DISCUSS_EVENT",
+          "CLOUD_DISCUSS_CHANGED",
+          "CLOUD_BRIEF_DISCUSSION_RECORDED"
+        ],
+        "emits": []
+      },
+      "sizeBytes": 30763,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b110244843a88a40",
+        "purposes": {
+          "ask": "92fa4266744c53ab",
+          "backToBrief": "ff234b5c59832f42",
+          "chatFor": "8e52037b029edc66",
+          "goBack": "07625c6986e65d12",
+          "hasKept": "b2be0fe96be79da8",
+          "isShowing": "3f74afcfac78cd3b",
+          "loadBrief": "9e3a5c254c4a8f1d",
+          "loadList": "3f899e2917d8bdc4",
+          "lockCurrent": "f9f846df757fc19a",
+          "onChange": "d667f8f7df537957",
+          "onChanged": "58508a459626311e",
+          "onEvent": "2203f3537752ae7b",
+          "open": "159e9b2a8722288e",
+          "readOnlyAdapter": "48bf4a02ea2b2c87",
+          "record": "f44721cccbd808f1",
+          "rediscussFrom": "09d0060669a0fcdf",
+          "renderChatState": "d4b01fa6b9e09f35",
+          "renderEarlier": "36fa13a6b6da3a6b",
+          "renderRecord": "b7d70c9d8b823029",
+          "renderRecordRow": "387eb349e50f527d",
+          "renderSide": "39fe75d7c416b8cc",
+          "renderTimeline": "f896b44bde9e8ad6",
+          "toggleFold": "02ceb667d9fcfd48"
         }
       }
     },
@@ -18829,6 +20916,221 @@
           "viewerPanel": "c1177cc0dd6acedb",
           "viewerSettingsRow": "514a98cfb499c1b7",
           "workspaceLine": "9fa9db5d83e7a8c0"
+        }
+      }
+    },
+    "renderer/cloudShapeScreen": {
+      "file": "src/renderer/cloudShapeScreen.js",
+      "description": "cloudShapeScreen — the Shape screen (shape-chat-screen spec).",
+      "exports": [
+        "init",
+        "open",
+        "show",
+        "hide",
+        "isVisible",
+        "isShowing",
+        "chatFor",
+        "onChange",
+        "loadList"
+      ],
+      "depends": [
+        "electron",
+        "shared/ipcChannels",
+        "state",
+        "cloudBriefsCopy",
+        "htmlUtils",
+        "chat/chatView",
+        "terminal",
+        "cloudBriefsPanel"
+      ],
+      "functions": {
+        "init": {
+          "line": 65
+        },
+        "isOn": {
+          "line": 91,
+          "params": [
+            "folderPath",
+            "number"
+          ]
+        },
+        "open": {
+          "line": 101,
+          "params": [
+            "{ number",
+            "title",
+            "start = false",
+            "from = 'brief' } = {}"
+          ],
+          "purpose": "Show brief `number`'s chat; `start` asks main to start one when it has"
+        },
+        "show": {
+          "line": 116
+        },
+        "hide": {
+          "line": 133
+        },
+        "isVisible": {
+          "line": 142
+        },
+        "backToBrief": {
+          "line": 147,
+          "purpose": "The brief's detail in Briefs, with Shape, Go to shaping or Start Work."
+        },
+        "goBack": {
+          "line": 153,
+          "purpose": "Back where the user came from: the Briefs board, or the brief's detail."
+        },
+        "onProjectChange": {
+          "line": 163
+        },
+        "load": {
+          "line": 174
+        },
+        "retry": {
+          "line": 212
+        },
+        "invoke": {
+          "line": 220,
+          "params": [
+            "channel",
+            "...args"
+          ]
+        },
+        "mountChat": {
+          "line": 228,
+          "params": [
+            "events"
+          ]
+        },
+        "unmountChat": {
+          "line": 250
+        },
+        "onEvent": {
+          "line": 256,
+          "params": [
+            "payload"
+          ],
+          "purpose": "One event of a Shape session: to the chat when it is this one."
+        },
+        "onChanged": {
+          "line": 264,
+          "params": [
+            "payload"
+          ],
+          "purpose": "A chat's status, proposal or end changed in main: the folder's list, then the screen when it is this chat."
+        },
+        "render": {
+          "line": 289
+        },
+        "renderStatus": {
+          "line": 307
+        },
+        "renderActions": {
+          "line": 328
+        },
+        "actionButton": {
+          "line": 342,
+          "params": [
+            "action",
+            "label",
+            "className"
+          ]
+        },
+        "renderChatState": {
+          "line": 353,
+          "purpose": "Everything the chat column shows before a chat is mounted: starting, loading, a failure, an end."
+        },
+        "renderProposal": {
+          "line": 377,
+          "purpose": "The proposal column: a placeholder until the agent proposes, then the"
+        },
+        "renderApprove": {
+          "line": 424,
+          "purpose": "Approve and the line under it: what it does, why it waits, or why it was refused."
+        },
+        "approve": {
+          "line": 436,
+          "purpose": "Approve: main writes its own copy of revision `rev`, once; the screen sends no part."
+        },
+        "onProposalClick": {
+          "line": 463,
+          "params": [
+            "e"
+          ]
+        },
+        "emit": {
+          "line": 472,
+          "params": [
+            "number"
+          ]
+        },
+        "loadList": {
+          "line": 479,
+          "purpose": "Read the open folder's chats from main; listeners hear `null` (any brief)."
+        },
+        "chatFor": {
+          "line": 501,
+          "params": [
+            "number"
+          ],
+          "purpose": "The open folder's chat for brief `number`, as main reported it, or null."
+        },
+        "onChange": {
+          "line": 506,
+          "params": [
+            "fn"
+          ],
+          "purpose": "Call `fn(number)` when a chat of the open folder changes (`null`: the whole list). → unsubscribe."
+        },
+        "isShowing": {
+          "line": 512,
+          "params": [
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The screen shows brief `number` of `folderPath`."
+        },
+        "onActionClick": {
+          "line": 518,
+          "params": [
+            "e"
+          ]
+        },
+        "onChatClick": {
+          "line": 538,
+          "params": [
+            "e"
+          ]
+        }
+      },
+      "ipc": {
+        "listens": [
+          "CLOUD_SHAPE_EVENT",
+          "CLOUD_SHAPE_CHANGED"
+        ],
+        "emits": []
+      },
+      "sizeBytes": 20717,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "85ce8fbb11cdd036",
+        "purposes": {
+          "approve": "127832a0063d8c25",
+          "backToBrief": "e2e877a5b8c884e5",
+          "chatFor": "d38d378c464a7949",
+          "goBack": "07625c6986e65d12",
+          "isShowing": "3f74afcfac78cd3b",
+          "loadList": "17354dec8215a415",
+          "onChange": "d218130d494e65b1",
+          "onChanged": "7d116b9df1a2fba8",
+          "onEvent": "72d93027e3cdf063",
+          "open": "e2db0d6b66c68cb7",
+          "renderApprove": "8799d702e5446d2d",
+          "renderChatState": "e1fa451b0b9a4e93",
+          "renderProposal": "1be068a41b8d5fc6"
         }
       }
     },
@@ -22935,6 +25237,8 @@
         "cloudHubTabs",
         "cloudProjectMark",
         "cloudBriefsPanel",
+        "cloudShapeScreen",
+        "cloudDiscussScreen",
         "feedbackPanel",
         "analyticsNotice",
         "healthNotice",
@@ -22962,42 +25266,42 @@
       ],
       "functions": {
         "init": {
-          "line": 69,
+          "line": 71,
           "purpose": "Initialize all modules"
         },
         "setupButtonHandlers": {
-          "line": 409,
+          "line": 415,
           "purpose": "Setup button click handlers"
         },
         "setupSidebarStrip": {
-          "line": 546,
+          "line": 552,
           "purpose": "The collapsed strip's view and foot buttons (sidebar-redesign-agent-desk"
         },
         "setupProjectSwitcher": {
-          "line": 568,
+          "line": 574,
           "purpose": "Wire the current-project dropdown: build the project list on open, switch on"
         },
         "setupUpdateDot": {
-          "line": 718,
+          "line": 724,
           "purpose": "Show the sidebar's update banner (version + arrow, click-to-act) when a"
         },
         "revealSidebarTab": {
-          "line": 757,
+          "line": 763,
           "params": [
             "tabName"
           ],
           "purpose": "Show the sidebar (if hidden) and switch to the given tab. Used by focus"
         },
         "registerCommands": {
-          "line": 797,
+          "line": 803,
           "purpose": "Register every app command with the central registry. Commands are the"
         },
         "startAiSession": {
-          "line": 1421,
+          "line": 1427,
           "purpose": "Start the selected AI tool (Claude Code / Codex CLI / etc.) in a fresh"
         },
         "forwardException": {
-          "line": 1446,
+          "line": 1452,
           "params": [
             "err"
           ],
@@ -23019,7 +25323,7 @@
           "ANALYTICS_EXCEPTION"
         ]
       },
-      "sizeBytes": 55155,
+      "sizeBytes": 55453,
       "extraction": {
         "status": "parsed"
       },
@@ -23523,6 +25827,8 @@
         "terminalChipNotice",
         "sessionsPanel",
         "cloudBriefsPanel",
+        "cloudShapeScreen",
+        "cloudDiscussScreen",
         "githubPanel",
         "workspaceHeader",
         "specsDashboard",
@@ -23538,7 +25844,7 @@
           "SESSION_RESTORE_SET_LAST_PROJECT"
         ]
       },
-      "sizeBytes": 43048,
+      "sizeBytes": 43398,
       "extraction": {
         "status": "parsed"
       },
@@ -24608,23 +26914,23 @@
           "purpose": "Snapshot of the registered projects (switcher menu, file panels). Copy so"
         },
         "buildProjectNav": {
-          "line": 370
+          "line": 371
         },
         "revealNavItem": {
-          "line": 430,
+          "line": 431,
           "params": [
             "view"
           ],
           "purpose": "A project row or tile for the guided tour to point at (specs, tasks,"
         },
         "placeProjectNav": {
-          "line": 435
+          "line": 436
         },
         "refreshProjectNav": {
-          "line": 447
+          "line": 448
         },
         "updateProjectNav": {
-          "line": 519,
+          "line": 520,
           "purpose": "Called by multiTerminalUI on every manager state change so the active"
         }
       },
@@ -24642,7 +26948,7 @@
           "REMOVE_PROJECT_FROM_REGISTRY"
         ]
       },
-      "sizeBytes": 22163,
+      "sizeBytes": 22311,
       "extraction": {
         "status": "parsed"
       },
@@ -28399,6 +30705,18 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/chat-view.css": {
+      "file": "src/renderer/styles/components/chat-view.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 7596,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/cheat-sheet.css": {
       "file": "src/renderer/styles/components/cheat-sheet.css",
       "description": "",
@@ -28435,6 +30753,18 @@
         "reason": "no-extractor"
       }
     },
+    "renderer/styles/components/cloud-discuss.css": {
+      "file": "src/renderer/styles/components/cloud-discuss.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 6005,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
     "renderer/styles/components/cloud-hub.css": {
       "file": "src/renderer/styles/components/cloud-hub.css",
       "description": "",
@@ -28442,6 +30772,18 @@
       "depends": [],
       "functions": {},
       "sizeBytes": 29090,
+      "extraction": {
+        "status": "unsupported",
+        "reason": "no-extractor"
+      }
+    },
+    "renderer/styles/components/cloud-shape.css": {
+      "file": "src/renderer/styles/components/cloud-shape.css",
+      "description": "",
+      "exports": [],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 5491,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -28885,7 +31227,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4232,
+      "sizeBytes": 4558,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -37074,6 +39416,203 @@
         }
       }
     },
+    "shared/agentSessionCore": {
+      "file": "src/shared/agentSessionCore.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions).",
+      "exports": [
+        "MAX_IDLE_MS",
+        "STATUSES",
+        "RESERVED_TOOL_NAMES",
+        "REASON_MESSAGES",
+        "isSessionId",
+        "messageFor",
+        "failure",
+        "validateHostTools",
+        "normalizePolicy",
+        "validateStart",
+        "emptyStore",
+        "normalizeRecord",
+        "getSession",
+        "addSession",
+        "updateSession",
+        "pruneSessions",
+        "settleOnLoad",
+        "publicSession",
+        "nextStatus",
+        "parseEventLog"
+      ],
+      "depends": [
+        "path"
+      ],
+      "functions": {
+        "obj": {
+          "line": 39,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 43,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 47,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isSessionId": {
+          "line": 51,
+          "params": [
+            "value"
+          ]
+        },
+        "messageFor": {
+          "line": 68,
+          "params": [
+            "reason",
+            "detail"
+          ],
+          "purpose": "The sentence for a reason. `detail` is the field (badRequest), the exit code (exited) or the CLI's own text (cliError)."
+        },
+        "failure": {
+          "line": 77,
+          "params": [
+            "reason",
+            "detail",
+            "extra = {}"
+          ],
+          "purpose": "`{ ok: false, reason, message }`, plus the field or index when there is one."
+        },
+        "validateHostTools": {
+          "line": 84,
+          "params": [
+            "tools"
+          ],
+          "purpose": "The host's tools as MCP definitions. The first bad one refuses them all, naming its index."
+        },
+        "rules": {
+          "line": 103,
+          "params": [
+            "list"
+          ]
+        },
+        "normalizePolicy": {
+          "line": 115,
+          "params": [
+            "policy"
+          ],
+          "purpose": "`{ allow, deny }` in Claude Code's rule syntax (`Edit`, `Bash(git *)`), both optional."
+        },
+        "validateStart": {
+          "line": 128,
+          "params": [
+            "request"
+          ],
+          "purpose": "What a host passed to start → `{ ok: true, start }` or a badRequest naming"
+        },
+        "emptyStore": {
+          "line": 145
+        },
+        "normalizeRecord": {
+          "line": 150,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored record, or null when anything is missing or malformed."
+        },
+        "getSession": {
+          "line": 167,
+          "params": [
+            "store",
+            "id"
+          ],
+          "purpose": "The record for an id, or null."
+        },
+        "addSession": {
+          "line": 174,
+          "params": [
+            "store",
+            "id",
+            "record"
+          ],
+          "purpose": "The store with one more session; a bad id or record leaves it as it was."
+        },
+        "updateSession": {
+          "line": 182,
+          "params": [
+            "store",
+            "id",
+            "patch"
+          ],
+          "purpose": "The store with `patch` merged into one record; an unknown id or a bad result leaves it as it was."
+        },
+        "pruneSessions": {
+          "line": 189,
+          "params": [
+            "store",
+            "now = Date.now("
+          ],
+          "purpose": "Without records idle past `maxIdleMs`, malformed ones or bad ids. Any shape in → a valid store out."
+        },
+        "settleOnLoad": {
+          "line": 204,
+          "params": [
+            "store"
+          ],
+          "purpose": "At load no process survives from the last run, so a record still"
+        },
+        "publicSession": {
+          "line": 218,
+          "params": [
+            "id",
+            "record"
+          ],
+          "purpose": "A record as hosts see it: its id with it, tools and policy included."
+        },
+        "nextStatus": {
+          "line": 225,
+          "params": [
+            "status",
+            "event"
+          ],
+          "purpose": "The status after an event: a message starts a turn, its end makes the session idle."
+        },
+        "parseEventLog": {
+          "line": 236,
+          "params": [
+            "text"
+          ],
+          "purpose": "events.jsonl → its events, in order; a torn or bad line is skipped."
+        }
+      },
+      "sizeBytes": 10852,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "db4ec7ab48f21bc6",
+        "purposes": {
+          "addSession": "9153b94afbfaf431",
+          "failure": "4c8aefa2a08a4824",
+          "getSession": "6dfaa45978ec2e6e",
+          "messageFor": "6d2d36ba682672be",
+          "nextStatus": "cee6e3639d2f2612",
+          "normalizePolicy": "6996fff3c37753b4",
+          "normalizeRecord": "0b306fd1077445bf",
+          "parseEventLog": "261422b23ebd11f4",
+          "pruneSessions": "b11285cfab7236c4",
+          "publicSession": "e46442a60f802f59",
+          "settleOnLoad": "62c87dfdeb44b569",
+          "updateSession": "9d8909a0bb5d9a35",
+          "validateHostTools": "5a1c43d4c685c02f",
+          "validateStart": "37f8c0fff77857ce"
+        }
+      }
+    },
     "shared/analyticsUi": {
       "file": "src/shared/analyticsUi.js",
       "description": "Analytics UI — one switch that hides the analytics UI for now, to be",
@@ -37088,6 +39627,163 @@
       },
       "provenance": {
         "description": "145f8d8c7f064495"
+      }
+    },
+    "shared/claudeHeadless": {
+      "file": "src/shared/claudeHeadless.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions,",
+      "exports": [
+        "CAPTURED_VERSION",
+        "SERVER_KEY",
+        "PERMISSION_TOOL",
+        "PERMISSION_TOOL_NAME",
+        "AUTH_STATUS_ARGS",
+        "hostToolName",
+        "fromHostToolName",
+        "args",
+        "encodeUserMessage",
+        "decodeLine",
+        "permissionRequest",
+        "permissionReply",
+        "questionReply",
+        "parseAuthStatus"
+      ],
+      "depends": [],
+      "functions": {
+        "obj": {
+          "line": 32,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 36,
+          "params": [
+            "value"
+          ]
+        },
+        "hostToolName": {
+          "line": 41,
+          "params": [
+            "name"
+          ],
+          "purpose": "A host tool's name as the agent sees it."
+        },
+        "fromHostToolName": {
+          "line": 46,
+          "params": [
+            "mcpName"
+          ],
+          "purpose": "The host tool behind an MCP tool name, or null when the tool is not the session's."
+        },
+        "args": {
+          "line": 60,
+          "params": [
+            "{ sessionId",
+            "resume = false",
+            "mcpConfigPath",
+            "hostTools = []",
+            "allow = []",
+            "deny = [] } = {}"
+          ],
+          "purpose": "The argv after `claude` for one session process. A new session pins its id"
+        },
+        "encodeUserMessage": {
+          "line": 75,
+          "params": [
+            "text"
+          ],
+          "purpose": "One user message as the stdin line that starts a turn."
+        },
+        "resultText": {
+          "line": 80,
+          "params": [
+            "content"
+          ],
+          "purpose": "The text of a tool result's content: a string, text blocks, or the tools a ToolSearch loaded."
+        },
+        "unknown": {
+          "line": 91,
+          "params": [
+            "type",
+            "subtype"
+          ]
+        },
+        "decodeAssistant": {
+          "line": 95,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeUser": {
+          "line": 117,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeLine": {
+          "line": 138,
+          "params": [
+            "line"
+          ],
+          "purpose": "One parsed stdout line → the session events it carries, in order. An"
+        },
+        "normalizeQuestions": {
+          "line": 154,
+          "params": [
+            "questions"
+          ]
+        },
+        "permissionRequest": {
+          "line": 170,
+          "params": [
+            "callArgs"
+          ],
+          "purpose": "What the CLI asked through `permission_prompt` (`{ tool_name, input,"
+        },
+        "permissionReply": {
+          "line": 180,
+          "params": [
+            "{ allow",
+            "message",
+            "input } = {}"
+          ],
+          "purpose": "The permission tool's reply: run the tool as asked, or refuse it with a message the agent reads."
+        },
+        "questionReply": {
+          "line": 190,
+          "params": [
+            "input",
+            "answers"
+          ],
+          "purpose": "The reply to an AskUserQuestion: allowed, with the picks in"
+        },
+        "parseAuthStatus": {
+          "line": 206,
+          "params": [
+            "stdout"
+          ],
+          "purpose": "`claude auth status --json` → 'signedIn' | 'signedOut' | 'unknown'. Only"
+        }
+      },
+      "sizeBytes": 8746,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "84041f10bf4808e3",
+        "purposes": {
+          "args": "4691f7ac0fc4ad67",
+          "decodeLine": "0257419c0a25ab8f",
+          "encodeUserMessage": "eb977131416ac842",
+          "fromHostToolName": "5c5a403803de014e",
+          "hostToolName": "b0e8941a5610effc",
+          "parseAuthStatus": "91cc61281ff5f679",
+          "permissionReply": "a7842b4e01a0dd3b",
+          "permissionRequest": "bcf24cb324c82180",
+          "questionReply": "6d89dd15bb220db6",
+          "resultText": "91d86dbb142c4856"
+        }
       }
     },
     "shared/cloudMoveHold": {
@@ -38002,7 +40698,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 29815,
+      "sizeBytes": 33355,
       "extraction": {
         "status": "parsed"
       },
@@ -40926,6 +43622,58 @@
         "description": "2971c5469e2b652e"
       }
     },
+    "templates/agentSession/session-mcp": {
+      "file": "src/templates/agentSession/session-mcp.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "net",
+        "path"
+      ],
+      "functions": {
+        "failAll": {
+          "line": 43,
+          "params": [
+            "message"
+          ]
+        },
+        "connect": {
+          "line": 48
+        },
+        "host": {
+          "line": 75,
+          "params": [
+            "type",
+            "extra = {}"
+          ],
+          "purpose": "One request to the host; resolves with its response object (never rejects)."
+        },
+        "send": {
+          "line": 91,
+          "params": [
+            "msg"
+          ]
+        },
+        "handleRequest": {
+          "line": 95,
+          "params": [
+            "id",
+            "method",
+            "params"
+          ]
+        }
+      },
+      "sizeBytes": 5433,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "host": "8d941683036e5106"
+        }
+      }
+    },
     "templates/bin/implement-launch": {
       "file": "src/templates/bin/implement-launch.js",
       "description": "",
@@ -42019,6 +44767,140 @@
         "description": "a806f9f813564656"
       }
     },
+    "test/agentSessionCore.test": {
+      "file": "test/agentSessionCore.test.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/agentSessionCore",
+        "src/shared/claudeHeadless"
+      ],
+      "functions": {
+        "record": {
+          "line": 19,
+          "params": [
+            "over = {}"
+          ]
+        }
+      },
+      "sizeBytes": 7584,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "ae51c5361ebe891f"
+      }
+    },
+    "test/agentSessionHost.test": {
+      "file": "test/agentSessionHost.test.js",
+      "description": "agentSessionHost — agent sessions without a terminal, end to end",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/agentSessionHost",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {
+        "setup": {
+          "line": 21,
+          "params": [
+            "{ env = {}",
+            "command } = {}"
+          ]
+        },
+        "collect": {
+          "line": 45,
+          "params": [
+            "host",
+            "hostName = 'shape'"
+          ]
+        },
+        "waitFor": {
+          "line": 51,
+          "params": [
+            "pred",
+            "what",
+            "ms = 8000"
+          ]
+        },
+        "answering": {
+          "line": 360,
+          "params": [
+            "host",
+            "type",
+            "answer"
+          ],
+          "purpose": "A host that answers every request of one kind with `answer(event)`, a tick later, as a real host would."
+        }
+      },
+      "sizeBytes": 23793,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "1bf7604290d260c9",
+        "purposes": {
+          "answering": "6878d72701dce8d2"
+        }
+      }
+    },
+    "test/agentSessionMcp.test": {
+      "file": "test/agentSessionMcp.test.js",
+      "description": "session-mcp.js — an agent session's stdio MCP relay (agent-chat-sessions T03).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "net",
+        "os",
+        "path",
+        "child_process",
+        "src/shared/leadProtocol"
+      ],
+      "functions": {
+        "sockPath": {
+          "line": 25,
+          "params": [
+            "tag"
+          ]
+        },
+        "stubHost": {
+          "line": 32,
+          "params": [
+            "file",
+            "{ delayMs = 0 } = {}"
+          ],
+          "purpose": "A host that answers like the session host, recording what it received."
+        },
+        "runMcp": {
+          "line": 52,
+          "params": [
+            "env",
+            "requests",
+            "script = SCRIPT"
+          ],
+          "purpose": "Run the relay, send `requests`, collect one response per request id."
+        }
+      },
+      "sizeBytes": 8331,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "414acde577946672",
+        "purposes": {
+          "runMcp": "0bea0a93eb5697b6",
+          "stubHost": "9ac40c42c3cae454"
+        }
+      }
+    },
     "test/aiToolPathLike.test": {
       "file": "test/aiToolPathLike.test.js",
       "description": "isPathLike — which custom-tool commands name a file instead of a PATH",
@@ -42171,6 +45053,47 @@
         }
       }
     },
+    "test/chatTranscript.test": {
+      "file": "test/chatTranscript.test.js",
+      "description": "chatTranscript tests — a session's chat from its events (shape-chat-screen T04).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/renderer/chat/chatTranscript"
+      ],
+      "functions": {
+        "reset": {
+          "line": 16
+        }
+      },
+      "sizeBytes": 7637,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "97368cdb5fc42a3c"
+      }
+    },
+    "test/claudeHeadless.test": {
+      "file": "test/claudeHeadless.test.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions T01).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/claudeHeadless",
+        "fixtures/claudeHeadless"
+      ],
+      "functions": {},
+      "sizeBytes": 9871,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0f7904c5e1ba16f8"
+      }
+    },
     "test/claudeSessions.test": {
       "file": "test/claudeSessions.test.js",
       "description": "Claude sessions tests (sessions-from-transcripts).",
@@ -42305,7 +45228,7 @@
           ]
         }
       },
-      "sizeBytes": 88615,
+      "sizeBytes": 99213,
       "extraction": {
         "status": "parsed"
       },
@@ -42406,6 +45329,34 @@
         }
       }
     },
+    "test/cloudDiscussChat.test": {
+      "file": "test/cloudDiscussChat.test.js",
+      "description": "cloudDiscussChat tests — the pure core of the Discuss screen (discuss-chat-screen T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/main/cloud/cloudDiscussChat",
+        "src/main/cloud/cloudDiscussions",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {
+        "withOpen": {
+          "line": 27,
+          "params": [
+            "sessionId = S1",
+            "chat = CHAT"
+          ]
+        }
+      },
+      "sizeBytes": 16493,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "2d9af93765b6a857"
+      }
+    },
     "test/cloudDiscussions.test": {
       "file": "test/cloudDiscussions.test.js",
       "description": "cloudDiscussions tests — the pure core of discussing a Frame Cloud proposal.",
@@ -42413,12 +45364,13 @@
       "depends": [
         "node:test",
         "node:assert/strict",
+        "crypto",
         "src/main/cloud/cloudDiscussions",
         "src/main/cloud/cloudProjects"
       ],
       "functions": {
         "fakeDeps": {
-          "line": 170,
+          "line": 171,
           "params": [
             "{ get = ok({ id",
             "number",
@@ -42429,7 +45381,7 @@
           "purpose": "deps with a fake server: `record` answers brief.recordDiscussion, `get` answers brief.getByNumber."
         }
       },
-      "sizeBytes": 17736,
+      "sizeBytes": 23937,
       "extraction": {
         "status": "parsed"
       },
@@ -42717,7 +45669,7 @@
           "purpose": "deps with a fake server: `shape` answers brief.shape, `get` answers brief.getByNumber."
         }
       },
-      "sizeBytes": 17115,
+      "sizeBytes": 20135,
       "extraction": {
         "status": "parsed"
       },
@@ -42726,6 +45678,26 @@
         "purposes": {
           "fakeDeps": "b30807b4c2f38b67"
         }
+      }
+    },
+    "test/cloudShapeChat.test": {
+      "file": "test/cloudShapeChat.test.js",
+      "description": "cloudShapeChat tests — the pure core of the Shape screen (shape-chat-screen T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/main/cloud/cloudShapeChat",
+        "src/main/cloud/cloudShape",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {},
+      "sizeBytes": 12182,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0c0a86a5805d71e3"
       }
     },
     "test/cloudStart.test": {
@@ -43296,6 +46268,82 @@
         "description": "1f35f244df9d4926"
       }
     },
+    "test/fixtures/claudeHeadless": {
+      "file": "test/fixtures/claudeHeadless.js",
+      "description": "Claude Code 2.1.341 in headless mode, as an agent session sees it",
+      "exports": [
+        "\"version\"",
+        "\"args\"",
+        "\"--input-format\"",
+        "\"stream-json\"",
+        "\"--output-format\"",
+        "\"stream-json\"",
+        "\"--verbose\"",
+        "\"--model\"",
+        "\"haiku\"",
+        "\"--session-id\"",
+        "\"65dd2782-34f5-4d2e-8a1c-dc3c39ba5439\"",
+        "\"--mcp-config\"",
+        "\"/tmp/frame-capture/mcp.json\"",
+        "\"--strict-mcp-config\"",
+        "\"--permission-mode\"",
+        "\"default\"",
+        "\"--permission-prompt-tool\"",
+        "\"mcp__frame-session__permission_prompt\"",
+        "\"--allowedTools\"",
+        "\"mcp__frame-session__lookup\"",
+        "\"--disallowedTools\"",
+        "\"mcp__frame-session__permission_prompt\"]",
+        "\"turns\"",
+        "\"lines\"",
+        "\"subtype\"",
+        "\"cwd\"",
+        "\"session_id\"",
+        "\"tools\"",
+        "\"AskUserQuestion\"",
+        "\"Bash\"",
+        "\"CronCreate\"",
+        "\"CronDelete\"",
+        "\"CronList\"",
+        "\"DesignSync\"",
+        "\"Edit\"",
+        "\"EnterPlanMode\"",
+        "\"EnterWorktree\"",
+        "\"ExitPlanMode\"",
+        "\"ExitWorktree\"",
+        "\"ListAgents\"",
+        "\"McpTaskCheck\"",
+        "\"Monitor\"",
+        "\"NotebookEdit\"",
+        "\"PushNotification\"",
+        "\"Read\"",
+        "\"RemoteTrigger\"",
+        "\"ReportFindings\"",
+        "\"ScheduleWakeup\"",
+        "\"SendMessage\"",
+        "\"SendToProject\"",
+        "\"SendToProjectContext\"",
+        "\"Skill\"",
+        "\"TaskStop\"",
+        "\"ToolSearch\"",
+        "\"WebSearch\"",
+        "\"Workflow\"",
+        "\"Write\"",
+        "\"mcp__frame-session__lookup\"]",
+        "\"mcp_servers\"",
+        "\"status\"",
+        "\"source\""
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 43557,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0a8a39123c246cd3"
+      }
+    },
     "test/fixtures/claudePrompts": {
       "file": "test/fixtures/claudePrompts.js",
       "description": "Claude Code's choice prompts, captured from Claude Code 2.1.337 running in a",
@@ -43641,6 +46689,65 @@
       },
       "provenance": {
         "description": "8dd65d0952ed144c"
+      }
+    },
+    "test/fixtures/fake-claude": {
+      "file": "test/fixtures/fake-claude.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "flag": {
+          "line": 33,
+          "params": [
+            "name"
+          ]
+        },
+        "mcpServer": {
+          "line": 75
+        },
+        "callTool": {
+          "line": 102,
+          "params": [
+            "name",
+            "args"
+          ],
+          "purpose": "tools/call → { text, isError }"
+        },
+        "askPermission": {
+          "line": 112,
+          "params": [
+            "toolName",
+            "input",
+            "toolUseId"
+          ]
+        },
+        "turn": {
+          "line": 122,
+          "params": [
+            "message"
+          ]
+        },
+        "readJson": {
+          "line": 54,
+          "params": [
+            "file",
+            "fallback"
+          ]
+        }
+      },
+      "sizeBytes": 9302,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "callTool": "53a3eded86e86264"
+        }
       }
     },
     "test/fixtures/fake-frame-server/index-bad": {
@@ -50086,6 +53193,101 @@
         "name": "cloud-brief-move-undo",
         "direction": "",
         "description": ""
+      },
+      "CLOUD_SHAPE_START": {
+        "name": "cloud-shape-start",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_VIEW": {
+        "name": "cloud-shape-view",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_SEND": {
+        "name": "cloud-shape-send",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_ANSWER": {
+        "name": "cloud-shape-answer",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_APPROVE": {
+        "name": "cloud-shape-approve",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_END": {
+        "name": "cloud-shape-end",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_LIST": {
+        "name": "cloud-shape-list",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_EVENT": {
+        "name": "cloud-shape-event",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_SHAPE_CHANGED": {
+        "name": "cloud-shape-changed",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_START": {
+        "name": "cloud-discuss-start",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_VIEW": {
+        "name": "cloud-discuss-view",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_SEND": {
+        "name": "cloud-discuss-send",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_ANSWER": {
+        "name": "cloud-discuss-answer",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_RECORD": {
+        "name": "cloud-discuss-record",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_ASK": {
+        "name": "cloud-discuss-ask",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_END": {
+        "name": "cloud-discuss-end",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_LIST": {
+        "name": "cloud-discuss-list",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_EVENT": {
+        "name": "cloud-discuss-event",
+        "direction": "",
+        "description": ""
+      },
+      "CLOUD_DISCUSS_CHANGED": {
+        "name": "cloud-discuss-changed",
+        "direction": "",
+        "description": ""
       }
     }
   },
@@ -50141,9 +53343,24 @@
         "description": "agentRunPrep — gets a checkout ready for one agent run"
       },
       {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "renderer/home/agentRows",
         "file": "src/renderer/home/agentRows.js",
         "description": "Which terminals Home lists, and in what order."
+      },
+      {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
       }
     ],
     "ai-tool": [
@@ -50234,6 +53451,38 @@
         "module": "renderer/cloudBriefsPanel",
         "file": "src/renderer/cloudBriefsPanel.js",
         "description": "Cloud Briefs Panel"
+      }
+    ],
+    "chat": [
+      {
+        "module": "main/cloud/cloudDiscussChat",
+        "file": "src/main/cloud/cloudDiscussChat.js",
+        "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
+      },
+      {
+        "module": "main/cloud/cloudShapeChat",
+        "file": "src/main/cloud/cloudShapeChat.js",
+        "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
+      },
+      {
+        "module": "renderer/chat/chatTranscript",
+        "file": "src/renderer/chat/chatTranscript.js",
+        "description": "chatTranscript — what an agent session's chat shows, from its events alone"
+      },
+      {
+        "module": "renderer/chat/chatView",
+        "file": "src/renderer/chat/chatView.js",
+        "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05)."
       }
     ],
     "claude-sessions": [
@@ -50370,6 +53619,23 @@
         "module": "renderer/statusBar/noticeTrayModel",
         "file": "src/renderer/statusBar/noticeTrayModel.js",
         "description": "Notice tray model — pure (status-bar-notice-tray spec, D6)."
+      }
+    ],
+    "discuss": [
+      {
+        "module": "main/cloud/cloudDiscussChat",
+        "file": "src/main/cloud/cloudDiscussChat.js",
+        "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
+      },
+      {
+        "module": "renderer/cloudDiscussScreen",
+        "file": "src/renderer/cloudDiscussScreen.js",
+        "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec)."
       }
     ],
     "discussions": [
@@ -50711,6 +53977,18 @@
         "description": "Prompts Panel Module"
       }
     ],
+    "host": [
+      {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/leadHost",
+        "file": "src/main/leadHost.js",
+        "description": "leadHost — the Chief's host, one per machine (lead-agent spec, T07)."
+      }
+    ],
     "implement": [
       {
         "module": "renderer/implementModeModal",
@@ -50838,6 +54116,18 @@
         "module": "main/workspaceManager",
         "file": "src/main/workspaceManager.js",
         "description": "Workspace Manager — the main-process side of workspaces (workspaces spec)."
+      }
+    ],
+    "mcp": [
+      {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
+        "module": "templates/lead/lead-mcp",
+        "file": "src/templates/lead/lead-mcp.js",
+        "description": ""
       }
     ],
     "menu": [
@@ -51300,6 +54590,23 @@
         "description": "Task run prompt — what Play hands the agent, and whether the task is"
       }
     ],
+    "screen": [
+      {
+        "module": "renderer/cloudDiscussScreen",
+        "file": "src/renderer/cloudDiscussScreen.js",
+        "description": "cloudDiscussScreen — the Discuss screen (discuss-chat-screen spec)."
+      },
+      {
+        "module": "renderer/cloudShapeScreen",
+        "file": "src/renderer/cloudShapeScreen.js",
+        "description": "cloudShapeScreen — the Shape screen (shape-chat-screen spec)."
+      },
+      {
+        "module": "server/screenMirror",
+        "file": "src/server/screenMirror.js",
+        "description": "screenMirror — what a server terminal looks like right now"
+      }
+    ],
     "section": [
       {
         "module": "renderer/github/sectionState",
@@ -51423,9 +54730,19 @@
     ],
     "service": [
       {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "main/cloud/cloudBriefsService",
         "file": "src/main/cloud/cloudBriefsService.js",
         "description": "cloudBriefsService — the Electron shell around reading and creating Frame"
+      },
+      {
+        "module": "main/cloud/cloudDiscussChatService",
+        "file": "src/main/cloud/cloudDiscussChatService.js",
+        "description": "cloudDiscussChatService — the Electron shell around the Discuss screen"
       },
       {
         "module": "main/cloud/cloudDiscussionsService",
@@ -51436,6 +54753,11 @@
         "module": "main/cloud/cloudDoneService",
         "file": "src/main/cloud/cloudDoneService.js",
         "description": "cloudDoneService — the Electron shell around reporting a started brief's"
+      },
+      {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
       },
       {
         "module": "main/cloud/cloudShapeService",
@@ -51449,6 +54771,11 @@
       }
     ],
     "session": [
+      {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
       {
         "module": "main/sessionRestore",
         "file": "src/main/sessionRestore.js",
@@ -51470,12 +54797,27 @@
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
       },
       {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
+      },
+      {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
         "module": "templates/sample-project/src/auth/session",
         "file": "src/templates/sample-project/src/auth/session.js",
         "description": "Session middleware + requireAuth guard"
       }
     ],
     "sessions": [
+      {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
       {
         "module": "main/codexSessionsManager",
         "file": "src/main/codexSessionsManager.js",
@@ -51506,9 +54848,24 @@
         "description": "cloudShape — the pure core of shaping a Frame Cloud work brief."
       },
       {
+        "module": "main/cloud/cloudShapeChat",
+        "file": "src/main/cloud/cloudShapeChat.js",
+        "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
+      },
+      {
+        "module": "main/cloud/cloudShapeChatService",
+        "file": "src/main/cloud/cloudShapeChatService.js",
+        "description": "cloudShapeChatService — the Electron shell around the Shape screen"
+      },
+      {
         "module": "main/cloud/cloudShapeService",
         "file": "src/main/cloud/cloudShapeService.js",
         "description": "cloudShapeService — the Electron shell around shaping a Frame Cloud work"
+      },
+      {
+        "module": "renderer/cloudShapeScreen",
+        "file": "src/renderer/cloudShapeScreen.js",
+        "description": "cloudShapeScreen — the Shape screen (shape-chat-screen spec)."
       },
       {
         "module": "templates/bin/shape-brief",
@@ -51770,6 +55127,18 @@
         "description": "The guided tour's steps and rules (first-run-guided-tour spec)."
       }
     ],
+    "transcript": [
+      {
+        "module": "renderer/chat/chatTranscript",
+        "file": "src/renderer/chat/chatTranscript.js",
+        "description": "chatTranscript — what an agent session's chat shows, from its events alone"
+      },
+      {
+        "module": "shared/leadTranscript",
+        "file": "src/shared/leadTranscript.js",
+        "description": "leadTranscript — what a Claude session has been doing, from its transcript"
+      }
+    ],
     "update": [
       {
         "module": "main/updateChecker",
@@ -51783,6 +55152,11 @@
       }
     ],
     "view": [
+      {
+        "module": "renderer/chat/chatView",
+        "file": "src/renderer/chat/chatView.js",
+        "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05)."
+      },
       {
         "module": "renderer/decisionsView",
         "file": "src/renderer/decisionsView.js",
@@ -51903,8 +55277,8 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 522,
-        "unsupported": 104,
+        "parsed": 544,
+        "unsupported": 107,
         "partial": 0
       }
     },
@@ -51950,9 +55324,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 723,
-      "traversedDirectories": 89,
-      "eligibleFiles": 626,
+      "visitedEntries": 750,
+      "traversedDirectories": 91,
+      "eligibleFiles": 651,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51969,7 +55343,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 626,
+      "indexedFiles": 651,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51977,6 +55351,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d5f75d0214419c94e9af8ebef292f9bb545c379a370edf2c758327d55a1a4273"
+    "revision": "fb155a430f37e75a448a024423356b3bd6c5ee6116cfde7e4bc70ee76c75a5af"
   }
 }

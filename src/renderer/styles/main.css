@@ -55,6 +55,15 @@
 /* 11b. Frame Cloud briefs, read-only (the Briefs view under Sessions) */
 @import 'components/cloud-briefs.css';
 
+/* 11c. A chat with an agent session (chat/chatView.js), any host */
+@import 'components/chat-view.css';
+
+/* 11d. The Shape screen, a page of Briefs (cloudShapeScreen.js) */
+@import 'components/cloud-shape.css';
+
+/* 11e. The Discuss screen, a page of Briefs (cloudDiscussScreen.js) */
+@import 'components/cloud-discuss.css';
+
 /* 12. Analytics Notice (one-time disclosure banner) */
 @import 'components/analytics-notice.css';
 

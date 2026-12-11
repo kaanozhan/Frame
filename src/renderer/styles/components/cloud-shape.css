@@ -1,0 +1,272 @@
+/* ==================== THE SHAPE SCREEN ====================
+ * A page of the Briefs view (shape-chat-screen spec, cloudShapeScreen.js):
+ * the chat with the shaping agent on the left, the parts it proposes on the
+ * right. Hosted in the center like #cloud-briefs-panel.
+ */
+
+#cloud-shape-panel {
+  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+#cloud-shape-panel.visible {
+  display: flex;
+}
+
+#cloud-shape-panel:not(.visible) {
+  pointer-events: none;
+}
+
+/* ─── Header ───────────────────────────────────────────────── */
+
+.cloud-shape-heading {
+  min-width: 0;
+  gap: var(--space-sm);
+}
+
+.cloud-shape-heading h2 {
+  flex: none;
+}
+
+.cloud-shape-brief-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cloud-shape-status {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-status-done {
+  color: var(--success);
+}
+
+.cloud-shape-actions {
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cloud-shape-confirm {
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.cloud-shape-danger-btn {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bg-primary);
+  background: var(--error);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.cloud-shape-danger-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ─── Body: chat | proposal ────────────────────────────────── */
+
+.cloud-shape-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+}
+
+.cloud-shape-chat {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cloud-shape-chat > .chat-view {
+  flex: 1 1 auto;
+}
+
+.cloud-shape-proposal {
+  flex: 0 0 clamp(300px, 36%, 460px);
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.cloud-shape-proposal:empty {
+  display: none;
+}
+
+/* Before a chat is mounted: starting, loading, failed, ended. */
+.cloud-shape-state {
+  margin: auto;
+  max-width: 52ch;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.cloud-shape-state p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.cloud-shape-state-busy p::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  vertical-align: middle;
+  animation: chat-view-pulse 1.2s ease-in-out infinite;
+}
+
+.cloud-shape-state-failed p {
+  color: var(--text-primary);
+}
+
+@media (max-width: 760px) {
+  .cloud-shape-body {
+    flex-direction: column;
+  }
+
+  .cloud-shape-proposal {
+    flex: 0 0 auto;
+    max-height: 45%;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+
+/* ─── The proposal card ────────────────────────────────────── */
+
+.cloud-shape-proposal-empty {
+  padding: var(--space-lg);
+  color: var(--text-tertiary);
+  line-height: 1.5;
+}
+
+.cloud-shape-proposal-head {
+  padding: var(--space-md) var(--space-lg) var(--space-sm);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.cloud-shape-part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.cloud-shape-part-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.cloud-shape-part-index {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-part-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cloud-shape-part-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cloud-shape-part-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-approve {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-primary);
+}
+
+.cloud-shape-approve-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cloud-shape-approve-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-tertiary);
+}
+
+.cloud-shape-approve-error {
+  color: var(--error);
+}
+
+.cloud-shape-shaped {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: var(--space-md) var(--space-lg) 0;
+  padding: var(--space-md);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-md);
+  background: var(--success-subtle);
+}
+
+.cloud-shape-shaped p {
+  margin: 0;
+  line-height: 1.5;
+}

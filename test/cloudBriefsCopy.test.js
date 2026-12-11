@@ -1404,3 +1404,154 @@ test('start-places T05: a part being set up reads so, with its host; dropped and
   assert.equal(copy.checkoutRowLabel('feat/export-api'), 'project checkout · feat/export-api');
   assert.equal(copy.checkoutRowHint('feat/export-api'), 'This part runs in the project checkout, on feat/export-api.');
 });
+
+// ─── The Shape screen (shape-chat-screen) ─────────────────────
+
+test('shapeScreenStatus reads what the screen knows, in order of what matters', () => {
+  const s = (o) => copy.shapeScreenStatus(o);
+  assert.deepEqual(s({ phase: 'starting' }), { text: 'Starting', tone: 'working' });
+  assert.deepEqual(s({ phase: 'loading' }), { text: '', tone: '' });
+  assert.deepEqual(s({ phase: 'failed' }), { text: 'Not started', tone: '' });
+  assert.deepEqual(s({ phase: 'ended' }), { text: 'Ended', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', live: 1, shaped: true }), { text: 'Shaped', tone: 'done' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', live: 1 }), { text: 'Waiting for you', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', working: true, live: 0 }), { text: 'Working', tone: 'working' });
+  assert.deepEqual(s({ phase: 'open', status: 'stopped', live: 0 }), { text: 'Paused', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', live: 0 }), { text: 'Your turn', tone: 'input' });
+  assert.deepEqual(s(), { text: 'Your turn', tone: 'input' });
+});
+
+test('the Shape screen\'s heading, tool line and start errors', () => {
+  assert.equal(copy.shapeScreenHeading(5), 'Shape brief #5');
+  assert.equal(copy.proposeToolLabel({ parts: [{}, {}, {}] }), 'Proposed 3 parts');
+  assert.equal(copy.proposeToolLabel({ parts: [{}] }), 'Proposed 1 part');
+  assert.equal(copy.proposeToolLabel({}), 'Proposed parts');
+  assert.equal(copy.shapeStartError({ ok: false, reason: 'notInstalled', message: 'Claude Code is not installed.' }), 'Claude Code is not installed.');
+  assert.equal(copy.shapeStartError({ ok: false, reason: 'notShapeable' }), copy.shapeErrorMessage('notShapeable'));
+  assert.equal(copy.shapeStartError(null), copy.shapeErrorMessage('other'));
+});
+
+test('the Shape screen\'s words', () => {
+  assert.equal(copy.SHAPE_STARTING, 'Starting Claude Code…');
+  assert.equal(copy.END_SHAPING_LABEL, 'End shaping');
+  assert.match(copy.END_SHAPING_CONFIRM, /discarded/);
+  assert.equal(copy.TRY_AGAIN_LABEL, 'Try again');
+  assert.equal(copy.BACK_TO_BRIEF_LABEL, 'Back to the brief');
+  assert.match(copy.SHAPE_CHAT_ENDED, /Shape the brief again/);
+});
+
+test('the proposal card\'s heading, Approve hint and shaped banner', () => {
+  assert.equal(copy.proposalHeading(3), 'Proposed parts · 3');
+  assert.equal(copy.proposalHeading(0), 'Proposed parts');
+  assert.equal(copy.approveHint(5, 3), 'Frame writes these 3 parts to brief #5, once.');
+  assert.equal(copy.approveHint(5, 1), 'Frame writes this part to brief #5, once.');
+  assert.equal(copy.shapedBanner(5, 3), 'Brief #5 is shaped into 3 parts. Its parts are ready to run.');
+  assert.equal(copy.shapedBanner(5, 1), 'Brief #5 is shaped into 1 part. It is ready to run.');
+  assert.equal(copy.shapedBanner(5), 'Brief #5 is shaped. Its parts are ready to run.');
+  assert.equal(copy.APPROVE_LABEL, 'Approve');
+  assert.match(copy.APPROVE_WAIT_WORKING, /working/);
+  assert.match(copy.PROPOSAL_EMPTY, /Nothing is written until you approve/);
+});
+
+test('shapeOpensScreen: Claude Code opens the Shape screen, any other tool a lane', () => {
+  assert.equal(copy.shapeOpensScreen('claude'), true);
+  for (const other of ['codex', 'gemini', null, undefined, '']) assert.equal(copy.shapeOpensScreen(other), false, String(other));
+});
+
+test('shapingChatLabel reads "Shaping" with the dot of what the chat waits on', () => {
+  assert.deepEqual(copy.shapingChatLabel({ status: 'idle', needsYou: true }), { text: 'Shaping', tone: 'input', title: 'Shaping · waiting for you' });
+  assert.deepEqual(copy.shapingChatLabel({ status: 'working', needsYou: true }).tone, 'input');
+  assert.deepEqual(copy.shapingChatLabel({ status: 'working', needsYou: false }), { text: 'Shaping', tone: 'working', title: 'Shaping · Claude Code is working' });
+  assert.equal(copy.shapingChatLabel({ status: 'stopped', needsYou: false }).tone, '');
+  assert.match(copy.shapingChatLabel({ status: 'stopped' }).title, /paused/);
+  assert.deepEqual(copy.shapingChatLabel(null), { text: 'Shaping', tone: '', title: 'Shaping' });
+});
+
+test('the Shape hint names both places and the approval', () => {
+  assert.match(copy.SHAPE_HINT, /Shape screen with Claude Code/);
+  assert.match(copy.SHAPE_HINT, /new lane with another tool/);
+  assert.match(copy.SHAPE_HINT, /approve/);
+});
+
+test('shapeBackLabel returns to the board or the brief, by where the user came from', () => {
+  assert.deepEqual(copy.shapeBackLabel('board'), { text: 'Briefs', title: 'Back to Briefs' });
+  assert.deepEqual(copy.shapeBackLabel('brief'), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
+  assert.deepEqual(copy.shapeBackLabel(undefined), { text: 'Brief', title: copy.BACK_TO_BRIEF_LABEL });
+});
+
+// ─── The Discuss screen (discuss-chat-screen T05) ─────────────
+
+test('discussOpensScreen opens the screen for Claude Code only', () => {
+  assert.equal(copy.discussOpensScreen('claude'), true);
+  for (const tool of ['codex', 'gemini', '', null, undefined]) assert.equal(copy.discussOpensScreen(tool), false);
+});
+
+test('discussingChatLabel reads "Discussing" with the dot of what the discussion waits on', () => {
+  assert.deepEqual(copy.discussingChatLabel({ status: 'idle', needsYou: true }), { text: 'Discussing', tone: 'input', title: 'Discussing · waiting for you' });
+  assert.deepEqual(copy.discussingChatLabel({ status: 'working' }), { text: 'Discussing', tone: 'working', title: 'Discussing · Claude Code is working' });
+  assert.equal(copy.discussingChatLabel({ status: 'stopped' }).title, 'Discussing · paused until your next message');
+  assert.deepEqual(copy.discussingChatLabel(null), { text: 'Discussing', tone: '', title: 'Discussing' });
+});
+
+test('discussTimeline merges records and comments newest first and marks comments after the last record', () => {
+  const events = [
+    { id: 'e1', at: '2026-11-12T12:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: 'Monday 09:00.', provider: 'Claude Code' } },
+    { id: 'e2', at: '2026-11-13T12:00:00.000Z', actorId: ME, event: 'created', data: {} },
+    { id: 'e3', at: '2026-12-09T12:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: ' Only touched briefs. ', provider: 'Codex CLI' } },
+    { id: 'e4', at: '2026-12-09T13:00:00.000Z', actorId: ME, event: 'discussion-recorded', data: { summary: '   ' } },
+  ];
+  const brief = {
+    comments: [
+      { id: 'c1', authorId: OTHER, text: 'Monday 10:30?', createdAt: '2026-11-14T12:00:00.000Z' },
+      { id: 'c2', authorId: OTHER, text: 'No email on an empty week.', createdAt: '2026-12-10T12:00:00.000Z' },
+      { id: 'c3', authorId: ME, text: 'My own note', createdAt: '2026-12-10T13:00:00.000Z' },
+      { id: 'c4', authorId: OTHER, text: '  ', createdAt: '2026-12-10T14:00:00.000Z' },
+    ],
+  };
+  const items = copy.discussTimeline(brief, events, ME);
+  assert.deepEqual(items.map((i) => [i.kind, i.id, i.isNew]), [
+    ['comment', 'c3', false], ['comment', 'c2', true], ['record', 'e3', false], ['comment', 'c1', false], ['record', 'e1', false],
+  ]);
+  assert.deepEqual(items[2], {
+    kind: 'record', id: 'e3', at: '2026-12-09T12:00:00.000Z', date: 'Dec 9, 2026', actor: 'You', provider: 'Codex CLI', text: 'Only touched briefs.', isNew: false,
+  });
+  assert.equal(items[1].actor, 'A workspace member');
+  assert.equal(copy.timelineByline(items[2]), 'Dec 9, 2026 · You · Codex CLI');
+  assert.equal(copy.timelineByline(items[1]), 'Dec 10, 2026 · A workspace member');
+  assert.deepEqual(copy.discussTimeline(null, null, ME), []);
+});
+
+test('discussScreenStatus reads what the Discuss screen knows, in order of what matters', () => {
+  const s = (o) => copy.discussScreenStatus(o);
+  assert.deepEqual(s({ phase: 'starting' }), { text: 'Starting', tone: 'working' });
+  assert.deepEqual(s({ phase: 'loading' }), { text: '', tone: '' });
+  assert.deepEqual(s({ phase: 'failed' }), { text: 'Not started', tone: '' });
+  assert.deepEqual(s({ phase: 'ended', live: 1 }), { text: 'Ended', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', live: 1, hasProposal: true }), { text: 'Waiting for you', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'working', hasProposal: true }), { text: 'Working', tone: 'working' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle', hasProposal: true }), { text: 'Record waiting', tone: 'input' });
+  assert.deepEqual(s({ phase: 'open', status: 'stopped' }), { text: 'Paused', tone: '' });
+  assert.deepEqual(s({ phase: 'open', status: 'idle' }), { text: 'Your turn', tone: 'input' });
+});
+
+test('the Discuss screen names itself, its Back, its record and its folded discussions', () => {
+  assert.equal(copy.discussScreenHeading(5), 'Discuss brief #5');
+  assert.deepEqual(copy.discussBackLabel('board'), { text: 'Briefs', title: 'Back to Briefs' });
+  assert.deepEqual(copy.discussBackLabel('brief'), { text: 'Brief', title: 'Back to the brief' });
+  assert.equal(copy.recordToolLabel({ summary: 'x' }), 'Proposed a record');
+  assert.equal(copy.recordHint(5), 'Frame adds this record to brief #5.');
+  assert.equal(copy.earlierDiscussionLine({ createdAt: '2026-12-09T12:00:00.000Z', recordedCount: 1, messageCount: 6 }), 'Discussion of Dec 9, 2026 · 1 record · 6 messages');
+  assert.equal(copy.earlierDiscussionLine({ createdAt: '2026-12-09T12:00:00.000Z', recordedCount: 0, messageCount: 1 }), 'Discussion of Dec 9, 2026 · nothing recorded · 1 message');
+  assert.equal(copy.earlierDiscussionLine({}), 'Earlier discussion');
+  for (const sentence of [copy.DISCUSS_CHAT_ENDED, copy.END_DISCUSSION_CONFIRM, copy.RECORD_EMPTY, copy.RECORD_CHANGE_HINT, copy.ASK_ABOUT_HINT, copy.REDISCUSS_FROM_HINT]) {
+    assert.ok(typeof sentence === 'string' && sentence.endsWith('.'), sentence);
+  }
+});
+
+test('a Discuss that could not start says why, including an open discussion and a vanished comment', () => {
+  assert.equal(copy.discussErrorMessage('discussionOpen'), 'This brief already has an open discussion. Go to it, or end it first.');
+  assert.equal(copy.discussErrorMessage('noComment'), 'That comment is no longer on the brief.');
+  assert.equal(copy.discussStartError({ reason: 'notInstalled', message: 'Claude Code is not installed.' }), 'Claude Code is not installed.');
+  assert.equal(copy.discussStartError({ reason: 'notAnOpenProposal' }), 'Only an open proposal can be discussed.');
+  assert.equal(copy.discussStartError(null), 'The discussion could not start. Try again.');
+});

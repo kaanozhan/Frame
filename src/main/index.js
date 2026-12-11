@@ -52,11 +52,14 @@ const cloudProjectsService = require('./cloud/cloudProjectsService');
 const cloudBriefsService = require('./cloud/cloudBriefsService');
 const cloudDiscussionsService = require('./cloud/cloudDiscussionsService');
 const cloudShapeService = require('./cloud/cloudShapeService');
+const cloudShapeChatService = require('./cloud/cloudShapeChatService');
+const cloudDiscussChatService = require('./cloud/cloudDiscussChatService');
 const cloudStartService = require('./cloud/cloudStartService');
 const cloudDoneService = require('./cloud/cloudDoneService');
 const leadManager = require('./leadManager');
 const queueManager = require('./queueManager');
 const structureLifecycle = require('./structureLifecycle');
+const agentSessionsService = require('./agentSessionsService');
 
 // The running app keeps each open Frame checkout's STRUCTURE.json current
 // (in projects that opt in — scripts/structure-switch.js).
@@ -281,6 +284,8 @@ function setupAllIPC() {
   cloudBriefsService.setupIPC(ipcMain);
   cloudDiscussionsService.setupIPC(ipcMain);
   cloudShapeService.setupIPC(ipcMain);
+  cloudShapeChatService.setupIPC(ipcMain);
+  cloudDiscussChatService.setupIPC(ipcMain);
   cloudStartService.setupIPC(ipcMain);
 
   // Git status (file tree decoration polling)
@@ -394,6 +399,10 @@ function init() {
   analytics.trackAppStarted();
   analytics.startActiveTimer();
 
+  // Agent sessions (no terminal): main-process hosts call it directly, so it
+  // needs no window. Loading settles sessions a crash left running.
+  agentSessionsService.init();
+
   // Setup IPC handlers
   setupAllIPC();
 }
@@ -421,6 +430,10 @@ function initModulesWithWindow(window) {
   cloudProjectsService.init(window);
   cloudDiscussionsService.init(window);
   cloudShapeService.init(window);
+  // The Shape screen: after agentSessionsService.init() (in init()), whose host it subscribes to.
+  cloudShapeChatService.init(window);
+  // The Discuss screen: likewise after agentSessionsService.init().
+  cloudDiscussChatService.init(window);
   cloudStartService.init(window);
   cloudDoneService.init(window);
   leadManager.init(window);
@@ -488,6 +501,7 @@ app.on('before-quit', (e) => {
 app.on('will-quit', () => {
   structureLifecycle.disposeAll();
   leadManager.shutdown();
+  agentSessionsService.shutdown();
   // Close the SSH tunnel; server terminals keep running on the server.
   serverConnection.disconnect({ forget: false, quiet: true });
 });
