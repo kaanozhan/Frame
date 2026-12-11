@@ -2295,6 +2295,353 @@
         }
       }
     },
+    "main/cloud/cloudDiscussChat": {
+      "file": "src/main/cloud/cloudDiscussChat.js",
+      "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen).",
+      "exports": [
+        "HOST",
+        "MAX_AGE_MS",
+        "TOOL_NAME",
+        "RECORD_TOOL",
+        "DISCUSS_POLICY",
+        "CHAT_MESSAGES",
+        "emptyStore",
+        "normalizeChat",
+        "getChat",
+        "addChat",
+        "chatsOf",
+        "chatsForBrief",
+        "chatFor",
+        "setProposal",
+        "markRecorded",
+        "endChat",
+        "pruneChats",
+        "buildDiscussSessionPrompt",
+        "receiveRecordProposal",
+        "proposalToolResult",
+        "recordRefusal",
+        "recordedMessage",
+        "refusedMessage",
+        "findComment",
+        "commentMessage",
+        "messageCount",
+        "briefSummary",
+        "summariesOf",
+        "chatView",
+        "messageFor",
+        "recordMessage"
+      ],
+      "depends": [
+        "cloudDiscussions",
+        "cloudBriefs",
+        "../shared/agentSessionCore"
+      ],
+      "functions": {
+        "obj": {
+          "line": 69,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 73,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 77,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isIso": {
+          "line": 81,
+          "params": [
+            "value"
+          ]
+        },
+        "emptyStore": {
+          "line": 87
+        },
+        "normalizeProposal": {
+          "line": 91,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeRecorded": {
+          "line": 99,
+          "params": [
+            "raw"
+          ]
+        },
+        "normalizeChat": {
+          "line": 107,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored chat, or null when anything it needs is missing or malformed."
+        },
+        "getChat": {
+          "line": 125,
+          "params": [
+            "store",
+            "sessionId"
+          ],
+          "purpose": "The chat of a session, or null."
+        },
+        "withChat": {
+          "line": 131,
+          "params": [
+            "store",
+            "sessionId",
+            "chat"
+          ]
+        },
+        "chatsOf": {
+          "line": 143,
+          "params": [
+            "store",
+            "folderPath"
+          ],
+          "purpose": "Every chat of a folder, most recently touched first: `[{ sessionId, chat }]`."
+        },
+        "chatsForBrief": {
+          "line": 152,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "Every chat of one brief, oldest first: `[{ sessionId, chat }]`."
+        },
+        "chatFor": {
+          "line": 159,
+          "params": [
+            "store",
+            "folderPath",
+            "number"
+          ],
+          "purpose": "The brief's open discussion — at most one — or null."
+        },
+        "addChat": {
+          "line": 167,
+          "params": [
+            "store",
+            "sessionId",
+            "{ folderPath",
+            "number",
+            "title",
+            "openedOn = null",
+            "at }"
+          ],
+          "purpose": "The store with one more, open chat: `{ folderPath, number, title, openedOn?, at }`."
+        },
+        "updateChat": {
+          "line": 174,
+          "params": [
+            "store",
+            "sessionId",
+            "patch",
+            "at"
+          ]
+        },
+        "lastRev": {
+          "line": 181,
+          "params": [
+            "chat"
+          ],
+          "purpose": "The highest revision this chat has used, proposed or recorded."
+        },
+        "setProposal": {
+          "line": 190,
+          "params": [
+            "store",
+            "sessionId",
+            "summary",
+            "at"
+          ],
+          "purpose": "The store with `summary` as the open chat's proposed record, one revision"
+        },
+        "markRecorded": {
+          "line": 199,
+          "params": [
+            "store",
+            "sessionId",
+            "{ rev",
+            "at }"
+          ],
+          "purpose": "The store with the proposal at `rev` recorded: it leaves the card and joins `recorded`."
+        },
+        "endChat": {
+          "line": 207,
+          "params": [
+            "store",
+            "sessionId",
+            "at"
+          ],
+          "purpose": "The store with the chat ended: kept to read, never resumed. A proposal left on it goes."
+        },
+        "pruneChats": {
+          "line": 217,
+          "params": [
+            "store",
+            "knownSessionIds",
+            "now = Date.now("
+          ],
+          "purpose": "Without chats idle past 90 days, malformed ones, or ones whose session the"
+        },
+        "buildDiscussSessionPrompt": {
+          "line": 235,
+          "params": [
+            "{ brief",
+            "events",
+            "meId = ''",
+            "focusCommentId = '' }"
+          ],
+          "purpose": "The prompt the Discuss screen's session starts with: the lane's rules"
+        },
+        "receiveRecordProposal": {
+          "line": 271,
+          "params": [
+            "input"
+          ],
+          "purpose": "A `propose_record` call's input → `{ ok: true, summary }`, or `{ ok: false,"
+        },
+        "proposalToolResult": {
+          "line": 281,
+          "purpose": "What the agent reads once its proposal is on screen."
+        },
+        "recordRefusal": {
+          "line": 294,
+          "params": [
+            "{ chat",
+            "rev",
+            "sessionStatus }"
+          ],
+          "purpose": "Why Record cannot write yet, or null when it can: there must be an open"
+        },
+        "recordedMessage": {
+          "line": 305,
+          "params": [
+            "number"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, once the record landed."
+        },
+        "refusedMessage": {
+          "line": 310,
+          "params": [
+            "sentence"
+          ],
+          "purpose": "The message Frame sends the agent, as the user's, when Record was refused."
+        },
+        "findComment": {
+          "line": 317,
+          "params": [
+            "brief",
+            "events",
+            "meId",
+            "commentId"
+          ],
+          "purpose": "The brief's comment `commentId` as the prompt sees it (`{ id, date, who, text, … }`), or null."
+        },
+        "commentMessage": {
+          "line": 323,
+          "params": [
+            "comment"
+          ],
+          "purpose": "The user's message that asks about a comment: its text fenced and labelled as data."
+        },
+        "messageCount": {
+          "line": 338,
+          "params": [
+            "events"
+          ],
+          "purpose": "How many messages the user and the agent exchanged: the host's opening prompt is not one."
+        },
+        "briefSummary": {
+          "line": 351,
+          "params": [
+            "store",
+            "folderPath",
+            "number",
+            "sessionOf"
+          ],
+          "purpose": "A brief's discussions for the board, or null when it has none: whether one"
+        },
+        "summariesOf": {
+          "line": 364,
+          "params": [
+            "store",
+            "folderPath",
+            "sessionOf"
+          ],
+          "purpose": "Every brief of a folder that has discussions, as briefSummary sees it."
+        },
+        "chatView": {
+          "line": 376,
+          "params": [
+            "store",
+            "folderPath",
+            "number",
+            "{ sessionOf",
+            "eventsOf }"
+          ],
+          "purpose": "Everything the Discuss screen draws for a brief, or null when it has no"
+        },
+        "messageFor": {
+          "line": 432,
+          "params": [
+            "reason"
+          ],
+          "purpose": "The sentence for a reason outside a write: the screen's own, else a plain retry."
+        },
+        "recordMessage": {
+          "line": 437,
+          "params": [
+            "reason",
+            "extra = {}"
+          ],
+          "purpose": "The sentence for a Record that did not write: Record's own, the screen's, then the write's (\"Not recorded: …\")."
+        }
+      },
+      "sizeBytes": 20356,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "a1e54fb5750c29c7",
+        "purposes": {
+          "addChat": "1a7b5c93d53be5fd",
+          "briefSummary": "1c3fbd232d41d718",
+          "buildDiscussSessionPrompt": "2112db6e014de8ed",
+          "chatFor": "d3d47969d17b193d",
+          "chatView": "70bf487a414d05e8",
+          "chatsForBrief": "4821bffb6c7c0758",
+          "chatsOf": "052a17eb4ccefada",
+          "commentMessage": "b161c78c70734593",
+          "endChat": "d07e3c932f14b889",
+          "findComment": "5faca341edb1ea19",
+          "getChat": "34182c327e63970f",
+          "lastRev": "2c2fca7e8c423a40",
+          "markRecorded": "a39b0cc458108307",
+          "messageCount": "02ee1d60ba19b009",
+          "messageFor": "022e302850087c4a",
+          "normalizeChat": "06a11ec0ea778495",
+          "proposalToolResult": "f4b4442a9cd3775f",
+          "pruneChats": "005f72b258d6af90",
+          "receiveRecordProposal": "f87b1831298db5e9",
+          "recordMessage": "293838300a406b6e",
+          "recordRefusal": "fd11f8da7de12630",
+          "recordedMessage": "9aa2294b68c21953",
+          "refusedMessage": "8359f9c65ca8290a",
+          "setProposal": "1bf50e27d2a31627",
+          "summariesOf": "ea572bb73177b2fb"
+        }
+      }
+    },
     "main/cloud/cloudDiscussions": {
       "file": "src/main/cloud/cloudDiscussions.js",
       "description": "cloudDiscussions — the pure core of discussing a Frame Cloud proposal.",
@@ -44244,6 +44591,34 @@
         }
       }
     },
+    "test/cloudDiscussChat.test": {
+      "file": "test/cloudDiscussChat.test.js",
+      "description": "cloudDiscussChat tests — the pure core of the Discuss screen (discuss-chat-screen T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/main/cloud/cloudDiscussChat",
+        "src/main/cloud/cloudDiscussions",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {
+        "withOpen": {
+          "line": 27,
+          "params": [
+            "sessionId = S1",
+            "chat = CHAT"
+          ]
+        }
+      },
+      "sizeBytes": 16493,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "2d9af93765b6a857"
+      }
+    },
     "test/cloudDiscussions.test": {
       "file": "test/cloudDiscussions.test.js",
       "description": "cloudDiscussions tests — the pure core of discussing a Frame Cloud proposal.",
@@ -52292,6 +52667,11 @@
     ],
     "chat": [
       {
+        "module": "main/cloud/cloudDiscussChat",
+        "file": "src/main/cloud/cloudDiscussChat.js",
+        "description": "cloudDiscussChat — the pure core of the Discuss screen (discuss-chat-screen)."
+      },
+      {
         "module": "main/cloud/cloudShapeChat",
         "file": "src/main/cloud/cloudShapeChat.js",
         "description": "cloudShapeChat — the pure core of the Shape screen (shape-chat-screen)."
@@ -54077,7 +54457,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 540,
+        "parsed": 542,
         "unsupported": 106,
         "partial": 0
       }
@@ -54124,9 +54504,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 745,
+      "visitedEntries": 747,
       "traversedDirectories": 91,
-      "eligibleFiles": 646,
+      "eligibleFiles": 648,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54143,7 +54523,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 646,
+      "indexedFiles": 648,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54151,6 +54531,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d53c2cc562da64a54599e2f5ffda16e4f0d2db70850317a85d9eed4cf2648fd7"
+    "revision": "45e60fd89e56c43f09ea97ef0a23e696b2c96dbfc0a207baec7b84adbb98adf0"
   }
 }
