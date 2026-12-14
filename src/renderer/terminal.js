@@ -132,10 +132,12 @@ window.terminalFocus = function() {
 };
 
 // Handle RUN_COMMAND IPC from menu accelerators (Cmd+K, Cmd+I, etc.)
-ipcRenderer.on(IPC.RUN_COMMAND, (event, command) => {
-  if (multiTerminalUI) {
-    multiTerminalUI.sendCommand(command);
-  }
+// `start`: the command starts the AI tool — a Chief terminal starts its Chief
+// instead (the plain CLI there would not be connected to Frame).
+ipcRenderer.on(IPC.RUN_COMMAND, (event, command, { start = false } = {}) => {
+  if (!multiTerminalUI) return;
+  if (start && require('./chiefLane').handleStart(multiTerminalUI.getManager().activeTerminalId)) return;
+  multiTerminalUI.sendCommand(command);
 });
 
 /**

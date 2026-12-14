@@ -4712,3 +4712,11 @@ Context: on a real server the user typed plain `claude` in the Chief terminal. F
 - Registration alone goes stale: a server Chief that exits while no desktop is connected stays registered. So the host now also reports `link` (starting / connected / lost) from the session's MCP connection on its socket. `lost` warns only after 4 s, because an ordinary exit looks the same until the shell is seen.
 - When the host cannot be asked, nothing is concluded and no notice is shown. A Chief that is registered but whose tools never connected counts as starting, also without a notice.
 - Rules are in the pure `src/shared/chiefLink.js`. Frame never ends or restarts the user's session.
+
+### [2026-12-14] Frame's own start actions start a Chief terminal as a Chief
+
+Context: the user said the plain `claude` in the Chief terminal was not typed by hand: they picked the server in the Chief menu and started it from Frame. Reproduced in the app on a local and a server Chief: the header's Start button and the menu's Start item (Cmd+K) typed the tool's plain command into the focused Chief. On a running Chief the button offered "Kill & restart here" and the menu typed `claude` into the session.
+
+- Both now go through `chiefLane.handleStart`: an idle Chief starts the way Start Chief does, a running one is left alone with a notice, and an unconnected session must be exited first. Other terminals are unchanged.
+- The menu marks its start command with `{ start: true }` on RUN_COMMAND, so slash commands still reach the Chief.
+- `agentDispatch.dispatch` refuses to start the plain CLI in a Chief terminal. Any new code that types a start command into an existing terminal needs the same check.

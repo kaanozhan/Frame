@@ -88,4 +88,16 @@ function viewOf(s, { agent = false } = {}) {
   };
 }
 
-module.exports = { LINK, LOST_GRACE_MS, linkFrom, createSession, started, onForeground, onLink, viewOf };
+/**
+ * What a start action (the Start button, the menu's Start item) does when the
+ * focused terminal is a Chief. It never types the tool's plain start command:
+ *   'start'    — at the shell: start it as a Chief, like Start Chief
+ *   'running'  — its Chief is already running: leave it alone
+ *   'occupied' — something else runs there: the user exits it first
+ */
+function startAction(s) {
+  if (!s.running) return 'start';
+  return s.unlinked ? 'occupied' : 'running';
+}
+
+module.exports = { LINK, LOST_GRACE_MS, linkFrom, createSession, started, onForeground, onLink, viewOf, startAction };

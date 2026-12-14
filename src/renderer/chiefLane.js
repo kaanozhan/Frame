@@ -357,9 +357,10 @@ async function setMode(terminalId, mode) {
 
 async function start(terminalId) {
   const c = chiefs.get(terminalId);
-  if (!c || c.session.running) return;
+  if (!c || c.session.running || c.starting) return;
   const btn = c.els.overlay.querySelector('.chief-start');
   btn.disabled = true;
+  c.starting = true; // the menu and the Start button come here too, past the disabled button
   try {
     const res = await ipcRenderer.invoke(IPC.LEAD_START, { projectPath: c.projectPath, terminalId });
     if (!res || !res.ok) {
@@ -374,7 +375,33 @@ async function start(terminalId) {
     manager.sendCommand(res.command, terminalId);
   } finally {
     btn.disabled = false;
+    c.starting = false;
   }
+}
+
+/**
+ * A start action (the Start button, the menu's Start item) aimed at
+ * `terminalId`. Returns false when that is not a Chief terminal — the caller
+ * goes on as usual. On a Chief the action is handled here: a plain start
+ * command typed there would run an agent that is not connected to Frame.
+ */
+function handleStart(terminalId) {
+  const instance = manager && terminalId ? manager.getTerminal(terminalId) : null;
+  if (!instance || !instance.state.lead) return false;
+  startHere(terminalId, instance.state.projectPath).catch((err) => notify.error(`Chief could not start: ${err.message}`));
+  return true;
+}
+
+async function startHere(terminalId, projectPath) {
+  if (!ui.isViewingFrame()) ui.enterLane(terminalId);
+  // Just adopted from a server, not drawn as a Chief yet.
+  if (!chiefs.has(terminalId)) await (isServerId(terminalId) ? ensureServers(projectPath) : ensure(projectPath));
+  const c = chiefs.get(terminalId);
+  if (!c) { notify.info('The Chief terminal is not ready yet — try again in a moment.'); return; }
+  const action = chiefLink.startAction(c.session);
+  if (action === 'start') await start(terminalId);
+  else if (action === 'running') notify.info(`The Chief is already running${c.host ? ` on ${c.host}` : ''}.`);
+  else notify.info('Something else is running in the Chief terminal. Exit it, then press Start Chief.');
 }
 
 /** Session in / out of the Chief terminal, from the PTY's foreground process. */
@@ -771,4 +798,4 @@ function init(multiTerminalUI) {
   require('./queueView').onChange(() => { for (const id of chiefs.keys()) renderQueueBar(id); });
 }
 
-module.exports = { init, ensure, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };
+module.exports = { init, handleStart, ensure, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };

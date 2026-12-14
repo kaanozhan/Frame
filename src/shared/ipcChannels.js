@@ -32,7 +32,7 @@ const IPC = {
   PROMPT_HISTORY_DATA: 'prompt-history-data',
 
   // Commands
-  RUN_COMMAND: 'run-command',                        // main → renderer: type this into the active terminal (menu accelerators)
+  RUN_COMMAND: 'run-command',                        // main → renderer: (command, { start? }) — type this into the active terminal (menu accelerators); `start`: it starts the AI tool, so a Chief terminal starts its Chief instead
   RUN_APP_COMMAND: 'run-app-command',                // main → renderer: run this command-registry id (the View menu; dock-panel-readonly-views spec)
   THEME_CHANGED: 'theme-changed',                    // renderer → main: the applied theme id, so View › Theme can check the current one
 

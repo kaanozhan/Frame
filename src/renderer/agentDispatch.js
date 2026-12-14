@@ -148,6 +148,12 @@ async function dispatch({ terminalId = null, createNew = false, toolId = null, p
   let flagsDropped = false;
   const { agentName } = laneStatus.getStatus(targetId);
   if (!agentName) {
+    // A Chief is only ever started as a Chief: the plain CLI there would not
+    // be connected to Frame. Its agent exited since the caller picked it.
+    const target = multiTerminalUI.getManager().getTerminal(targetId);
+    if (target && target.state.lead) {
+      return _fail(targetId, 'The Chief is not running — press Start Chief first');
+    }
     // Lazy-required to avoid load-order coupling with the sidebar wiring.
     const aiToolSelector = require('./aiToolSelector');
     const currentTool = aiToolSelector.getCurrentTool();
@@ -262,7 +268,8 @@ async function dispatch({ terminalId = null, createNew = false, toolId = null, p
  *     idle the agent starts right there — in place, without pulling the user
  *     out of Overview; if it's busy (a live agent or a foreground process)
  *     the user is asked whether to open a new terminal or kill this one and
- *     start fresh.
+ *     start fresh. A focused Chief is started as a Chief, and a running one
+ *     is left alone (chiefLane.handleStart).
  *   - Anywhere else (Home / any other surface) it always opens a new one.
  */
 async function startDefaultAgent() {
@@ -283,6 +290,8 @@ async function startDefaultAgent() {
     _startAgentInNewFrame();
     return;
   }
+
+  if (require('./chiefLane').handleStart(focusedId)) return;
 
   const s = laneStatus.getStatus(focusedId);
   const idle = !s.agentName && s.status === 'idle';
