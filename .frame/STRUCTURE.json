@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-10",
+  "lastUpdated": "2026-12-14",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -8302,6 +8302,7 @@
         "path",
         "crypto",
         "shared/leadRules",
+        "shared/chiefLink",
         "shared/leadProtocol",
         "shared/programStatus",
         "shared/leadTranscript",
@@ -8316,21 +8317,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 78,
+          "line": 79,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 83,
+          "line": 84,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 109,
+          "line": 110,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8338,7 +8339,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 123,
+          "line": 124,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8347,7 +8348,7 @@
           ]
         }
       },
-      "sizeBytes": 82604,
+      "sizeBytes": 83396,
       "extraction": {
         "status": "parsed"
       },
@@ -8377,6 +8378,7 @@
         "shared/ipcChannels",
         "leadHost",
         "shared/leadTranscript",
+        "shared/chiefLink",
         "ptyManager",
         "sessionRestore",
         "claudeSessionsManager",
@@ -8393,7 +8395,7 @@
       ],
       "functions": {
         "openTerminal": {
-          "line": 42,
+          "line": 43,
           "params": [
             "{ projectPath",
             "workspaceId = 'main'",
@@ -8404,14 +8406,14 @@
           "purpose": "A terminal the Chief opens for a queue item (work-queue D11): the renderer"
         },
         "send": {
-          "line": 56,
+          "line": 57,
           "params": [
             "channel",
             "payload"
           ]
         },
         "readScreen": {
-          "line": 61,
+          "line": 62,
           "params": [
             "terminalId",
             "lines",
@@ -8421,24 +8423,24 @@
           "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
-          "line": 71
+          "line": 72
         },
         "transcriptFor": {
-          "line": 76,
+          "line": 77,
           "params": [
             "terminalId"
           ],
           "purpose": "A terminal's transcript: the SessionStart report, else ~/.claude/sessions/<pid>.json (D16)."
         },
         "orchestrationIds": {
-          "line": 95,
+          "line": 96,
           "params": [
             "projectPath"
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "createWorkspace": {
-          "line": 114,
+          "line": 115,
           "params": [
             "projectPath",
             "{ nameHint = null",
@@ -8448,7 +8450,7 @@
           "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
         },
         "prepareRun": {
-          "line": 127,
+          "line": 128,
           "params": [
             "projectPath",
             "{ kind",
@@ -8461,7 +8463,7 @@
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
         "specWorkspace": {
-          "line": 142,
+          "line": 143,
           "params": [
             "projectPath",
             "slug"
@@ -8469,17 +8471,17 @@
           "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
         },
         "server": {
-          "line": 182
+          "line": 183
         },
         "serverRoute": {
-          "line": 187,
+          "line": 188,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 196,
+          "line": 197,
           "params": [
             "rec",
             "key"
@@ -8487,37 +8489,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 200,
+          "line": 201,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 213,
+          "line": 214,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 231,
+          "line": 232,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 252,
+          "line": 253,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 256,
+          "line": 257,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 362,
+          "line": 377,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8527,7 +8529,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 372
+          "line": 387
         }
       },
       "ipc": {
@@ -8541,6 +8543,7 @@
           "LEAD_QUEUE_START",
           "LEAD_SERVER_TARGETS",
           "LEAD_PENDING",
+          "LEAD_LINK",
           "LEAD_DECIDE",
           "LEAD_OPEN_TERMINAL_REPLY",
           "LEAD_SCREEN_REPLY"
@@ -8549,7 +8552,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 18283,
+      "sizeBytes": 18960,
       "extraction": {
         "status": "parsed"
       },
@@ -15479,39 +15482,41 @@
         "electron",
         "shared/ipcChannels",
         "shared/leadRules",
+        "shared/chiefLink",
         "state",
         "notify",
+        "laneStatus",
         "queueView",
         "workspaceSection"
       ],
       "functions": {
         "escapeHtml": {
-          "line": 54,
+          "line": 63,
           "params": [
             "s"
           ]
         },
         "chiefOf": {
-          "line": 58,
+          "line": 67,
           "params": [
             "projectPath"
           ]
         },
         "ensure": {
-          "line": 65,
+          "line": 74,
           "params": [
             "projectPath"
           ]
         },
         "ensureServers": {
-          "line": 86,
+          "line": 95,
           "params": [
             "projectPath"
           ],
           "purpose": "One Chief per connected server that holds this project's workspaces (T12)."
         },
         "decorate": {
-          "line": 126,
+          "line": 135,
           "params": [
             "terminalId",
             "projectPath",
@@ -15519,128 +15524,150 @@
           ]
         },
         "refreshPending": {
-          "line": 219,
+          "line": 240,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
+        "viewOf": {
+          "line": 248,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "What this Chief terminal shows now: `{ overlay, chief, notice }` (shared/chiefLink)."
+        },
         "render": {
-          "line": 226,
+          "line": 255,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 255,
+          "line": 286,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 265,
+          "line": 296,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 285,
+          "line": 316,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 295,
+          "line": 326,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 302,
+          "line": 333,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
         "setNotes": {
-          "line": 309,
+          "line": 340,
           "params": [
             "terminalId",
             "on"
           ]
         },
         "setMode": {
-          "line": 318,
+          "line": 349,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 327,
+          "line": 358,
           "params": [
             "terminalId"
           ]
         },
-        "stopped": {
-          "line": 350,
+        "onForeground": {
+          "line": 381,
+          "params": [
+            "terminalId",
+            "data"
+          ],
+          "purpose": "Session in / out of the Chief terminal, from the PTY's foreground process."
+        },
+        "renderIfChanged": {
+          "line": 393,
           "params": [
             "terminalId"
           ],
-          "purpose": "The Chief's session left its terminal (back at the shell): show Start again."
+          "purpose": "Render only when the view changed: a render rebuilds the approval cards, dropping an edit in one."
+        },
+        "checkLink": {
+          "line": 398,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "Ask the Chief's host whether the running session is its Chief or something typed here."
         },
         "approvalTitle": {
-          "line": 365,
+          "line": 414,
           "params": [
             "rec"
           ],
           "purpose": "\"Send to 1st Terminal (blue)\", \"Answer 2nd Terminal (Project folder)\": the"
         },
         "terminalLabel": {
-          "line": 375,
+          "line": 424,
           "params": [
             "id"
           ],
           "purpose": "The name the user sees for a terminal, else its id."
         },
         "approvalDetail": {
-          "line": 381,
+          "line": 430,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a start: where it runs, its terminal)."
         },
         "renderCards": {
-          "line": 402,
+          "line": 451,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 462,
+          "line": 512,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 480
+          "line": 530
         },
         "rememberLocation": {
-          "line": 484,
+          "line": 534,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 493,
+          "line": 543,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 498,
+          "line": 548,
           "params": [
             "projectPath",
             "key"
@@ -15648,52 +15675,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 504,
+          "line": 554,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 513,
+          "line": 563,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 523,
+          "line": 573,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 528
+          "line": 578
         },
         "pendingCount": {
-          "line": 535,
+          "line": 585,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 542,
+          "line": 592,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 557,
+          "line": 607,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 620,
+          "line": 670,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 630,
+          "line": 680,
           "params": [
             "projectPath",
             "key"
@@ -15701,19 +15728,19 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 645,
+          "line": 695,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 656,
+          "line": 706,
           "params": [
             "multiTerminalUI"
           ]
         },
         "serverKeyOf": {
-          "line": 52,
+          "line": 61,
           "params": [
             "id"
           ]
@@ -15732,7 +15759,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 34032,
+      "sizeBytes": 36350,
       "extraction": {
         "status": "parsed"
       },
@@ -15741,19 +15768,22 @@
         "purposes": {
           "approvalDetail": "3d80055e451b4a60",
           "approvalTitle": "ca83c6a2b7c7f6a3",
+          "checkLink": "8b265700b513afc0",
           "chiefAt": "19f8592afe9b1016",
           "ensureServers": "4e00771dbb6926c0",
           "locationsFor": "8f32bec0d5b5aa6f",
           "onApprovals": "5314df977e368d65",
+          "onForeground": "8e1a7370ecc62891",
           "openChief": "38c790a95f0f0ddc",
           "openPending": "a51d6f73a60d0616",
           "pendingCount": "a6d9dfee0e70af78",
           "queueFor": "7b16f9eca23ec5af",
           "refreshPending": "42dadb6ef3cbe71f",
+          "renderIfChanged": "70f4008f72fec373",
           "renderNav": "3755e07c9a2bf58c",
           "startQueue": "d7bd2eb9f33eb845",
-          "stopped": "cb481a62921901ba",
-          "terminalLabel": "218507a62d065a1b"
+          "terminalLabel": "218507a62d065a1b",
+          "viewOf": "db9fd94d211f2766"
         }
       }
     },
@@ -28417,7 +28447,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 9762,
+      "sizeBytes": 9959,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -37090,6 +37120,80 @@
         "description": "145f8d8c7f064495"
       }
     },
+    "shared/chiefLink": {
+      "file": "src/shared/chiefLink.js",
+      "description": "chiefLink — is the session in a Chief terminal connected to Frame?",
+      "exports": [
+        "LINK",
+        "LOST_GRACE_MS",
+        "linkFrom",
+        "createSession",
+        "started",
+        "onForeground",
+        "onLink",
+        "viewOf"
+      ],
+      "depends": [],
+      "functions": {
+        "linkFrom": {
+          "line": 38,
+          "params": [
+            "list",
+            "chiefId"
+          ],
+          "purpose": "The link of `chiefId` in a host's `chiefsFor()` / `lead.pending` list."
+        },
+        "createSession": {
+          "line": 46,
+          "purpose": "Nothing running: the Start overlay."
+        },
+        "started": {
+          "line": 51,
+          "purpose": "Start Chief was pressed and the host registered it."
+        },
+        "onForeground": {
+          "line": 61,
+          "params": [
+            "s",
+            "{ processName = null",
+            "shellName = null } = {}"
+          ],
+          "purpose": "The terminal's foreground process changed. A program found running without"
+        },
+        "onLink": {
+          "line": 69,
+          "params": [
+            "s",
+            "link",
+            "now"
+          ],
+          "purpose": "The host's answer for a running session. `unknown` changes nothing."
+        },
+        "viewOf": {
+          "line": 83,
+          "params": [
+            "s",
+            "{ agent = false } = {}"
+          ],
+          "purpose": "What to draw. `agent`: an AI CLI is in the foreground — another program"
+        }
+      },
+      "sizeBytes": 3788,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "e6c828172094c007",
+        "purposes": {
+          "createSession": "f6ef0038ab3ec595",
+          "linkFrom": "8cdedbff8e2d1fce",
+          "onForeground": "a702efe12608276b",
+          "onLink": "7cf9162fb227b2b3",
+          "started": "93e2764043f1ceed",
+          "viewOf": "fd99c2adc05e0e21"
+        }
+      }
+    },
     "shared/cloudMoveHold": {
       "file": "src/shared/cloudMoveHold.js",
       "description": "cloudMoveHold — the 5-second Undo window on a move to Done.",
@@ -38002,7 +38106,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 29815,
+      "sizeBytes": 30041,
       "extraction": {
         "status": "parsed"
       },
@@ -42168,6 +42272,53 @@
         "description": "665652a9dad940ba",
         "purposes": {
           "packaged": "0a5a65657f114866"
+        }
+      }
+    },
+    "test/chiefLink.test": {
+      "file": "test/chiefLink.test.js",
+      "description": "chiefLink — a connected Chief told from any other program in the Chief",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "child_process",
+        "src/shared/chiefLink",
+        "src/main/leadHost",
+        "src/shared/ipcChannels",
+        "src/main/leadManager"
+      ],
+      "functions": {
+        "makeHost": {
+          "line": 96
+        },
+        "connect": {
+          "line": 105,
+          "params": [
+            "configFile"
+          ],
+          "purpose": "What Claude Code does with the Chief's --mcp-config: run the server and initialize it."
+        },
+        "until": {
+          "line": 91,
+          "params": [
+            "fn",
+            "what"
+          ]
+        }
+      },
+      "sizeBytes": 8846,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "a5debbc4ed4aa6ba",
+        "purposes": {
+          "connect": "98523f0261ef0da1"
         }
       }
     },
@@ -49872,6 +50023,11 @@
         "name": "lead-answered",
         "direction": "",
         "description": ""
+      },
+      "LEAD_LINK": {
+        "name": "lead-link",
+        "direction": "",
+        "description": ""
       }
     },
     "queue": {
@@ -50234,6 +50390,18 @@
         "module": "renderer/cloudBriefsPanel",
         "file": "src/renderer/cloudBriefsPanel.js",
         "description": "Cloud Briefs Panel"
+      }
+    ],
+    "chief": [
+      {
+        "module": "renderer/chiefLane",
+        "file": "src/renderer/chiefLane.js",
+        "description": "chiefLane — the Chief terminal in the renderer (lead-agent spec, T10)."
+      },
+      {
+        "module": "shared/chiefLink",
+        "file": "src/shared/chiefLink.js",
+        "description": "chiefLink — is the session in a Chief terminal connected to Frame?"
       }
     ],
     "claude-sessions": [
@@ -50789,6 +50957,11 @@
         "module": "main/serverLink",
         "file": "src/main/serverLink.js",
         "description": "Server link — the desktop's connection to ONE Frame Server"
+      },
+      {
+        "module": "shared/chiefLink",
+        "file": "src/shared/chiefLink.js",
+        "description": "chiefLink — is the session in a Chief terminal connected to Frame?"
       },
       {
         "module": "shared/externalLink",
@@ -51903,7 +52076,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 522,
+        "parsed": 524,
         "unsupported": 104,
         "partial": 0
       }
@@ -51950,9 +52123,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 723,
+      "visitedEntries": 725,
       "traversedDirectories": 89,
-      "eligibleFiles": 626,
+      "eligibleFiles": 628,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -51969,7 +52142,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 626,
+      "indexedFiles": 628,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -51977,6 +52150,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d5f75d0214419c94e9af8ebef292f9bb545c379a370edf2c758327d55a1a4273"
+    "revision": "b985e6f02807607791a74203b47d120dcf786034a0b75073c0c69fb791290798"
   }
 }

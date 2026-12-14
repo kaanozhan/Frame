@@ -19,6 +19,7 @@ const crypto = require('crypto');
 const { IPC } = require('../shared/ipcChannels');
 const { createLeadHost } = require('./leadHost');
 const transcript = require('../shared/leadTranscript');
+const { LINK, linkFrom } = require('../shared/chiefLink');
 const ptyManager = require('./ptyManager');
 const sessionRestore = require('./sessionRestore');
 const claudeSessionsManager = require('./claudeSessionsManager');
@@ -336,6 +337,20 @@ function setupIPC(ipcMain) {
       } catch (_) { /* that server cannot answer now */ }
     }
     return out;
+  });
+
+  // Is the session in this Chief terminal connected to its host, or was it
+  // typed there (a plain `claude`)? A server that is away or cannot answer is
+  // `unknown`, never "not connected".
+  ipcMain.handle(IPC.LEAD_LINK, async (event, { terminalId } = {}) => {
+    if (!isServerTerminalId(terminalId)) return host ? linkFrom(host.chiefsFor(null), terminalId) : LINK.UNKNOWN;
+    const route = serverRoute(terminalId);
+    if (!route) return LINK.UNKNOWN;
+    try {
+      return linkFrom(await route.link.call('lead.pending', {}), route.serverTerminalId);
+    } catch (_) {
+      return LINK.UNKNOWN;
+    }
   });
 
   ipcMain.handle(IPC.LEAD_DECIDE, (event, { approvalId, decision, text = null, serverKey = null } = {}) => {

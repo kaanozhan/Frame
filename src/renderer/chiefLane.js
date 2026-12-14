@@ -8,6 +8,9 @@
  *   - the Start overlay (shown again whenever the session exits), with the
  *     send-mode switch (user-guided / full auto);
  *   - a small mode chip while the session runs;
+ *   - a notice when an agent runs here without Start Chief (a plain `claude`):
+ *     it has none of the Chief's tools, so it is not shown as the Chief
+ *     (rules in shared/chiefLink);
  *   - approval cards — "Chief wants to send …" with Approve / Reject / Edit —
  *     plus a pending count on the Chief's chip and pane and a sticky toast,
  *     so an approval asked for while you are elsewhere is not missed (D17).
@@ -28,9 +31,15 @@
 
 const { ipcRenderer } = require('electron');
 const { IPC } = require('../shared/ipcChannels');
-const { targetSummary } = require('../shared/leadRules');
+const { targetSummary, isAgentProcess } = require('../shared/leadRules');
+const chiefLink = require('../shared/chiefLink');
 const state = require('./state');
 const notify = require('./notify');
+const laneStatus = require('./laneStatus');
+
+// How often a running session's link is asked again: a Chief quit and a plain
+// `claude` started between two process polls changes no process name.
+const LINK_CHECK_MS = 5000;
 
 const MODES = [
   { id: 'user-guided', label: 'User-guided', hint: 'Every message the Chief sends waits for your approval here.' },
@@ -39,7 +48,7 @@ const MODES = [
 
 let ui = null;
 let manager = null;
-// terminalId → { projectPath, running, seenAgent, mode, pending: [], els }
+// terminalId → { projectPath, session (shared/chiefLink), mode, pending: [], els }
 const chiefs = new Map();
 const ensuring = new Set(); // projectPaths (and `projectPath#serverKey`) with an ensure in flight
 let serverTimer = null;
@@ -127,7 +136,7 @@ function decorate(terminalId, projectPath, host = null) {
   if (chiefs.has(terminalId)) return;
   const instance = manager.getTerminal(terminalId);
   if (!instance) return;
-  const c = { projectPath, host, running: false, seenAgent: false, mode: 'user-guided', notes: true, pending: [], els: {} };
+  const c = { projectPath, host, session: chiefLink.createSession(), turn: 0, mode: 'user-guided', notes: true, pending: [], els: {} };
   chiefs.set(terminalId, c);
 
   const root = instance.element;
@@ -184,7 +193,15 @@ function decorate(terminalId, projectPath, host = null) {
     </span>`;
   topbar.appendChild(queueBar);
 
-  c.els = { overlay, chip, notesChip, cards, queueBar };
+  // Stacked above the approval cards (renderCards), like one of them.
+  const notice = document.createElement('div');
+  notice.className = 'chief-approval chief-unlinked';
+  notice.setAttribute('role', 'status');
+  notice.innerHTML = `
+    <div class="chief-approval-head">This session is not connected to Frame</div>
+    <div class="chief-approval-detail">Terminals and agents it starts will not appear in Frame. Exit it, then press Start Chief.</div>`;
+
+  c.els = { overlay, chip, notesChip, cards, queueBar, notice };
   queueBar.querySelector('.chief-queue-start').addEventListener('click', (e) => { e.stopPropagation(); startQueueOn(terminalId); });
   queueBar.querySelector('.chief-queue-review').addEventListener('click', (e) => { e.stopPropagation(); if (ui && ui.showQueue) ui.showQueue(); });
   queueBar.querySelectorAll('.chief-queue-step').forEach((b) => b.addEventListener('click', (e) => {
@@ -213,6 +230,10 @@ function decorate(terminalId, projectPath, host = null) {
   ipcRenderer.invoke(IPC.LEAD_NOTES_GET, { projectPath, terminalId }).then((on) => { c.notes = on !== false; render(terminalId); }).catch(() => {});
   render(terminalId);
   refreshPending(projectPath);
+  // A server Chief adopted before this ran (a window reload): its process was
+  // already reported, so take it from the lane's own record.
+  const { foreground } = laneStatus.getStatus(terminalId);
+  if (foreground) onForeground(terminalId, { processName: foreground });
 }
 
 /** Approvals asked while this window could not see them (reload, a server reconnect). */
@@ -223,13 +244,23 @@ async function refreshPending(projectPath) {
   } catch (_) { /* nothing to show */ }
 }
 
+/** What this Chief terminal shows now: `{ overlay, chief, notice }` (shared/chiefLink). */
+function viewOf(terminalId) {
+  const c = chiefs.get(terminalId);
+  const lane = laneStatus.getStatus(terminalId);
+  // Where the foreground cannot be told (Windows) a screen alone is no proof an agent still runs.
+  return chiefLink.viewOf(c.session, { agent: !!lane.foreground && (isAgentProcess(lane.foreground) || !!lane.agentName) });
+}
+
 function render(terminalId) {
   const c = chiefs.get(terminalId);
   if (!c) return;
   const { overlay, chip, notesChip } = c.els;
-  overlay.hidden = c.running;
-  chip.hidden = !c.running;
-  notesChip.hidden = !c.running;
+  const view = viewOf(terminalId);
+  c.drawn = JSON.stringify(view);
+  overlay.hidden = !view.overlay;
+  chip.hidden = !view.chief;
+  notesChip.hidden = !view.chief;
   notesChip.textContent = c.notes ? 'Notes on' : 'Notes off';
   notesChip.classList.toggle('off', !c.notes);
   notesChip.title = c.notes
@@ -270,7 +301,7 @@ function renderQueueBar(terminalId) {
   const running = items.filter((it) => it.state === 'running').length;
   const review = items.filter((it) => it.state === 'review').length;
   const bar = c.els.queueBar;
-  bar.hidden = !c.running || (open.length === 0 && review === 0);
+  bar.hidden = !viewOf(terminalId).chief || (open.length === 0 && review === 0);
   const rev = bar.querySelector('.chief-queue-review');
   rev.hidden = review === 0;
   rev.textContent = `${review} review`;
@@ -285,7 +316,7 @@ function renderQueueBar(terminalId) {
 async function startQueueOn(terminalId) {
   const c = chiefs.get(terminalId);
   if (!c) return;
-  if (!c.running) { notify.info('Start the Chief first, then start the queue.'); return; }
+  if (!viewOf(terminalId).chief) { notify.info('Start the Chief first, then start the queue.'); return; }
   let res;
   try { res = await ipcRenderer.invoke(IPC.LEAD_QUEUE_START, { terminalId }); } catch (err) { res = { ok: false, reason: err.message }; }
   if (res && res.ok) notify.info(`The Chief is working the queue${c.host ? ` on ${c.host}` : ''}.`);
@@ -326,7 +357,7 @@ async function setMode(terminalId, mode) {
 
 async function start(terminalId) {
   const c = chiefs.get(terminalId);
-  if (!c || c.running) return;
+  if (!c || c.session.running) return;
   const btn = c.els.overlay.querySelector('.chief-start');
   btn.disabled = true;
   try {
@@ -336,8 +367,8 @@ async function start(terminalId) {
       return;
     }
     c.mode = res.mode || c.mode;
-    c.running = true;
-    c.seenAgent = false;
+    c.session = chiefLink.started();
+    c.turn += 1;
     render(terminalId);
     manager.setActiveTerminal(terminalId);
     manager.sendCommand(res.command, terminalId);
@@ -346,14 +377,32 @@ async function start(terminalId) {
   }
 }
 
-/** The Chief's session left its terminal (back at the shell): show Start again. */
-function stopped(terminalId) {
+/** Session in / out of the Chief terminal, from the PTY's foreground process. */
+function onForeground(terminalId, data) {
   const c = chiefs.get(terminalId);
-  if (!c || !c.running) return;
-  c.running = false;
-  c.seenAgent = false;
-  ipcRenderer.send(IPC.LEAD_STOP, { terminalId });
-  render(terminalId);
+  if (!c) return;
+  const was = c.session;
+  c.session = chiefLink.onForeground(was, data);
+  if (was.running !== c.session.running) c.turn += 1;
+  if (was.running && !c.session.running) ipcRenderer.send(IPC.LEAD_STOP, { terminalId }); // back at the shell: Start again
+  renderIfChanged(terminalId);
+  checkLink(terminalId);
+}
+
+/** Render only when the view changed: a render rebuilds the approval cards, dropping an edit in one. */
+function renderIfChanged(terminalId) {
+  if (JSON.stringify(viewOf(terminalId)) !== chiefs.get(terminalId).drawn) render(terminalId);
+}
+
+/** Ask the Chief's host whether the running session is its Chief or something typed here. */
+async function checkLink(terminalId) {
+  const c = chiefs.get(terminalId);
+  if (!c || !c.session.running) return;
+  const turn = c.turn;
+  const link = await ipcRenderer.invoke(IPC.LEAD_LINK, { terminalId }).catch(() => chiefLink.LINK.UNKNOWN);
+  if (chiefs.get(terminalId) !== c || turn !== c.turn) return; // about an earlier session
+  c.session = chiefLink.onLink(c.session, link, Date.now());
+  renderIfChanged(terminalId);
 }
 
 /**
@@ -402,8 +451,9 @@ function approvalDetail(rec) {
 function renderCards(terminalId) {
   const c = chiefs.get(terminalId);
   if (!c) return;
-  const { cards } = c.els;
+  const { cards, notice } = c.els;
   cards.innerHTML = '';
+  if (viewOf(terminalId).notice) cards.appendChild(notice);
   for (const rec of c.pending) {
     const text = rec.payload && typeof rec.payload.text === 'string' ? rec.payload.text : '';
     const card = document.createElement('div');
@@ -512,7 +562,7 @@ const CHECK = '<svg class="sidebar-project-menu-item-check" width="13" height="1
 
 function chiefSummary(id) {
   const c = id ? chiefs.get(id) : null;
-  return { running: !!(c && c.running), pending: c ? c.pending.length : 0 };
+  return { running: !!c && viewOf(id).chief, pending: c ? c.pending.length : 0 };
 }
 
 // What the sidebar's Needs you reads (sidebar-redesign-agent-desk D13): the
@@ -677,24 +727,11 @@ function init(multiTerminalUI) {
     if (e.key === 'Escape' && navMenuOpen) { navMenuOpen = false; renderNav(); }
   }, true);
 
-  // Session in / out of the Chief terminal, from the PTY's foreground process.
-  ipcRenderer.on(IPC.TERMINAL_PROCESS_DATA, (event, data) => {
-    const c = data && chiefs.get(data.terminalId);
-    if (!c) return;
-    const atShell = data.processName && data.shellName && data.processName === data.shellName;
-    if (!c.running) {
-      // Already running when this window found it (a server Chief after a
-      // reconnect — its session never stopped): show the session, not Start.
-      if (data.processName && !atShell) {
-        c.running = true;
-        c.seenAgent = true;
-        render(data.terminalId);
-      }
-      return;
-    }
-    if (!atShell) c.seenAgent = true;
-    else if (c.seenAgent) stopped(data.terminalId);
-  });
+  ipcRenderer.on(IPC.TERMINAL_PROCESS_DATA, (event, data) => { if (data) onForeground(data.terminalId, data); });
+  setInterval(() => {
+    if (document.hidden) return;
+    for (const id of chiefs.keys()) checkLink(id);
+  }, LINK_CHECK_MS);
 
   // The Chief's shell itself ended (e.g. `exit`): the terminal is gone, so
   // open a fresh one — the Chief is never simply gone (spec S5).

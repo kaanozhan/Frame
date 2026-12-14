@@ -4703,3 +4703,12 @@ Context: a full-auto run started from the spec page failed with "Claude didn't b
 Context: after #259 fixed readiness detection, every Claude lane whose turn had ended turned amber ("Awaiting input"), and the sidebar's Needs you listed them all. Before the fix they had shown green "Agent working", which was the bug itself: since Claude Code 2.1.270 a finished agent never went quiet. The sidebar-redesign plan had put "approval or input" into Needs you (D3, auto-decided), and that rule had never actually been exercised. The user: "aslında düzeltmiş yani, ama menüdeki needs you kısmı yanıltıcı, bence needs approval düşmeli … sol menüdeki needs you kısmına".
 
 Decision: the sidebar's Needs you row and the Needs you workspace group count only `agent-approval` (a permission prompt or a question menu) and the Chief's approval cards. An agent at its input box after a turn is not listed. Claude's report says "done" whether the turn ended in an answer or a plain-text question, so it cannot be told from "waiting on you". Its workspace row reads "Awaiting input" (the status vocabulary), not "Waiting for your answer". Terminal and Home colors are unchanged. Reverses sidebar-redesign-agent-desk D3's "or input".
+
+### [2026-12-14] A Chief terminal tells its connected Chief from a typed `claude`
+
+Context: on a real server the user typed plain `claude` in the Chief terminal. Frame showed it as a running Chief, but it had none of the frame-lead tools, so it started its agents in its own tmux session and none of them appeared in Frame.
+
+- The signal is the Chief host's own registry, read through `lead.pending`. A session the host has not registered holds no valid token, so "not connected" is certain. This already works with Frame Servers from before this change.
+- Registration alone goes stale: a server Chief that exits while no desktop is connected stays registered. So the host now also reports `link` (starting / connected / lost) from the session's MCP connection on its socket. `lost` warns only after 4 s, because an ordinary exit looks the same until the shell is seen.
+- When the host cannot be asked, nothing is concluded and no notice is shown. A Chief that is registered but whose tools never connected counts as starting, also without a notice.
+- Rules are in the pure `src/shared/chiefLink.js`. Frame never ends or restarts the user's session.

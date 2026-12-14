@@ -232,6 +232,7 @@ const IPC = {
   LEAD_MODE_SET: 'lead-mode-set',                    // renderer → main (invoke): { projectPath, mode } → the stored mode
   LEAD_APPROVALS: 'lead-approvals',                  // main → renderer: { chiefId, projectPath, machine, pending[] } — cards to show
   LEAD_PENDING: 'lead-pending',                      // renderer → main (invoke): { projectPath } → [{ chiefId, machine, pending[] }]
+  LEAD_LINK: 'lead-link',                            // renderer → main (invoke): { terminalId } → 'connected' | 'starting' | 'lost' | 'none' | 'unknown' — is the session in a Chief terminal connected (shared/chiefLink)
   LEAD_DECIDE: 'lead-decide',                        // renderer → main (invoke): { approvalId, decision, text?, serverKey? } → { ok }
   LEAD_SERVER_TARGETS: 'lead-server-targets',        // renderer → main (invoke): { projectPath } → [{ serverKey, host, serverProjectPath }] — servers that should have a Chief
   LEAD_SCREEN_REQUEST: 'lead-screen-request',        // main → renderer: { requestId, terminalId, lines } — plain screen text, please
