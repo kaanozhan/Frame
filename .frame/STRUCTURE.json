@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-14",
+  "lastUpdated": "2026-12-16",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -106,7 +106,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 15970,
+      "sizeBytes": 16907,
       "extraction": {
         "status": "parsed"
       },
@@ -374,7 +374,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 136743,
+      "sizeBytes": 136834,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -999,22 +999,22 @@
       ],
       "functions": {
         "init": {
-          "line": 91,
+          "line": 92,
           "purpose": "Initialize Aptabase and build the PostHog client."
         },
         "initAptabase": {
-          "line": 115
+          "line": 116
         },
         "distinctId": {
-          "line": 132,
+          "line": 133,
           "purpose": "This install's distinct id, resolved on first use and cached for the run."
         },
         "personProperties": {
-          "line": 151,
+          "line": 152,
           "purpose": "Person properties, sent once per run alongside the first event."
         },
         "track": {
-          "line": 164,
+          "line": 165,
           "params": [
             "name",
             "props"
@@ -1022,57 +1022,57 @@
           "purpose": "Send a registered anonymous event. No-op if disabled or not initialized."
         },
         "isErrorReportingEnabled": {
-          "line": 200,
+          "line": 201,
           "purpose": "Whether exception detail may be sent."
         },
         "captureException": {
-          "line": 217,
+          "line": 218,
           "params": [
             "err"
           ],
           "purpose": "Send one exception, sanitized. No-op unless error reporting is explicitly on."
         },
         "noticeState": {
-          "line": 244,
+          "line": 245,
           "purpose": "Whether the disclosure notice is due, and the version to store when it is"
         },
         "startActiveTimer": {
-          "line": 266,
+          "line": 267,
           "purpose": "Start counting active time."
         },
         "trackAppStarted": {
-          "line": 279,
+          "line": 280,
           "purpose": "Anonymous event marking this launch."
         },
         "trackOptOut": {
-          "line": 294,
+          "line": 296,
           "purpose": "The one event an opt-out sends: that it happened, and nothing else."
         },
         "setEnabled": {
-          "line": 330,
+          "line": 332,
           "params": [
             "enabled"
           ],
           "purpose": "Toggle analytics from Settings. Persists the new state, then re-resolves"
         },
         "migrateLegacySettings": {
-          "line": 350,
+          "line": 352,
           "purpose": "Copy settings forward from the names this feature used when it was called"
         },
         "enforceFailClosed": {
-          "line": 374,
+          "line": 376,
           "purpose": "Make a failed settings load's fail-closed state stick. Called right after"
         },
         "isEnabled": {
-          "line": 385,
+          "line": 387,
           "purpose": "Effective enabled state. Default ON when the setting has never been"
         },
         "shutdown": {
-          "line": 401,
+          "line": 403,
           "purpose": "Flush the batcher and close the client, for the quit path."
         }
       },
-      "sizeBytes": 16478,
+      "sizeBytes": 16679,
       "extraction": {
         "status": "parsed"
       },
@@ -1222,7 +1222,7 @@
           "purpose": "Carry a renamed spec's history to its new slug, so the rename does not read"
         }
       },
-      "sizeBytes": 21274,
+      "sizeBytes": 21285,
       "extraction": {
         "status": "parsed"
       },
@@ -20946,32 +20946,32 @@
           "line": 65
         },
         "initAccountSection": {
-          "line": 162
+          "line": 163
         },
         "pullAccountState": {
-          "line": 183
+          "line": 184
         },
         "refreshAccountOnOpen": {
-          "line": 194,
+          "line": 195,
           "purpose": "Opening the modal re-reads the session, so the row never shows a state"
         },
         "renderAccount": {
-          "line": 198,
+          "line": 199,
           "params": [
             "state"
           ]
         },
         "initAboutSection": {
-          "line": 214
+          "line": 215
         },
         "runCheck": {
-          "line": 307,
+          "line": 308,
           "params": [
             "userInitiated"
           ]
         },
         "renderUpdateState": {
-          "line": 347,
+          "line": 348,
           "params": [
             "{ checked",
             "found",
@@ -20983,42 +20983,42 @@
           ]
         },
         "showUpdateBanner": {
-          "line": 381,
+          "line": 382,
           "params": [
             "info"
           ]
         },
         "hideUpdateBanner": {
-          "line": 398
+          "line": 399
         },
         "hideSidebarDot": {
-          "line": 402
+          "line": 403
         },
         "formatRelative": {
-          "line": 408,
+          "line": 409,
           "params": [
             "date"
           ]
         },
         "initZoomSelect": {
-          "line": 424,
+          "line": 425,
           "purpose": "Fill the Interface size select from the shared ladder — one option per"
         },
         "syncZoomFromMain": {
-          "line": 447
+          "line": 448
         },
         "hideAnalyticsRows": {
-          "line": 464,
+          "line": 465,
           "purpose": "Hidden analytics UI: hide its switch and the error-report switch that rides on it."
         },
         "syncErrorReportingAvailability": {
-          "line": 473,
+          "line": 474,
           "params": [
             "analyticsOn"
           ]
         },
         "syncToggleFromSettings": {
-          "line": 480
+          "line": 481
         }
       },
       "ipc": {
@@ -21036,7 +21036,7 @@
           "ANALYTICS_TRACK"
         ]
       },
-      "sizeBytes": 19119,
+      "sizeBytes": 19157,
       "extraction": {
         "status": "parsed"
       },
@@ -21864,7 +21864,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41465,
+      "sizeBytes": 41507,
       "extraction": {
         "status": "parsed"
       },
@@ -37125,18 +37125,18 @@
     },
     "shared/analyticsUi": {
       "file": "src/shared/analyticsUi.js",
-      "description": "Analytics UI — one switch that hides the analytics UI for now, to be",
+      "description": "Analytics UI — one switch for whether the analytics UI is offered. It is",
       "exports": [
         "ANALYTICS_UI_HIDDEN"
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 688,
+      "sizeBytes": 730,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "145f8d8c7f064495"
+        "description": "11e7818d9b2bd2cf"
       }
     },
     "shared/chiefLink": {
@@ -42201,22 +42201,36 @@
     },
     "test/analyticsUi.test": {
       "file": "test/analyticsUi.test.js",
-      "description": "Analytics UI hidden (src/shared/analyticsUi.js): the notice is never due,",
+      "description": "Analytics UI switch (src/shared/analyticsUi.js): the UI is shown, the",
       "exports": [],
       "depends": [
         "node:test",
         "node:assert/strict",
+        "node:fs",
+        "node:path",
         "module",
         "src/shared/analyticsUi",
-        "src/main/analytics"
+        "src/main/analyticsEvents"
       ],
-      "functions": {},
-      "sizeBytes": 1603,
+      "functions": {
+        "load": {
+          "line": 19,
+          "params": [
+            "stored",
+            "{ hidden = ANALYTICS_UI_HIDDEN } = {}"
+          ],
+          "purpose": "A fresh analytics.js over the given stored settings and switch position."
+        }
+      },
+      "sizeBytes": 4792,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "bb07dba2307f2d02"
+        "description": "f0cca9ca222ef34f",
+        "purposes": {
+          "load": "0218935b75f48f94"
+        }
       }
     },
     "test/branchOptions.test": {
@@ -52218,6 +52232,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "50d8eb7119e977c3d643ce7d13fb1b8150979197aa1eec335b7cd298a4391716"
+    "revision": "894701d33a4ccdc9c71bb8367db4fd23801241a28a3d4b9a06ee561dfee6c066"
   }
 }

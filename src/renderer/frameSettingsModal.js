@@ -90,7 +90,8 @@ function init() {
     return;
   }
 
-  // Analytics UI hidden: its two rows are not offered (analyticsUi.js).
+  // The analytics UI can be switched off as a whole; then its two rows are
+  // not offered (analyticsUi.js).
   if (ANALYTICS_UI_HIDDEN) hideAnalyticsRows();
 
   // Load current value
