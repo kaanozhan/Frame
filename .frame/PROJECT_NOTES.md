@@ -4720,3 +4720,11 @@ Context: the user said the plain `claude` in the Chief terminal was not typed by
 - Both now go through `chiefLane.handleStart`: an idle Chief starts the way Start Chief does, a running one is left alone with a notice, and an unconnected session must be exited first. Other terminals are unchanged.
 - The menu marks its start command with `{ start: true }` on RUN_COMMAND, so slash commands still reach the Chief.
 - `agentDispatch.dispatch` refuses to start the plain CLI in a Chief terminal. Any new code that types a start command into an existing terminal needs the same check.
+
+### [2026-12-16] The dev app's menu bar name comes from Electron's Info.plist
+
+Context: under `npm start` the bold name in the macOS menu bar read "Electron". macOS takes it from the running bundle, so `app.setName('Frame')` and the menu's `label: 'Frame'` cannot change it.
+
+- `scripts/name-dev-electron.js` sets CFBundleName and CFBundleDisplayName in `node_modules/electron`. It runs from `postinstall`, and from `prestart` / `predev` so existing checkouts and a reinstalled Electron are covered. It always exits 0.
+- The bundle identifier, the Electron.app folder and the executable keep their names. The packaging configuration is untouched.
+- Electron 28's arm64 binary is linker-signed and Info.plist is not bound to that signature, so nothing is re-signed. Re-signing always would change the code identity the keychain and privacy permissions are tied to. Only a bundle that verified before the edit and no longer does gets a local ad-hoc signature.

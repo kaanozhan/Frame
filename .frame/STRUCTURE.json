@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-14",
+  "lastUpdated": "2026-12-16",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -14413,7 +14413,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 4439,
+      "sizeBytes": 4580,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -33498,6 +33498,58 @@
         }
       }
     },
+    "scripts/name-dev-electron": {
+      "file": "scripts/name-dev-electron.js",
+      "description": "",
+      "exports": [
+        "APP_NAME",
+        "DEV_BUNDLE",
+        "renamePlist",
+        "nameDevElectron"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "renamePlist": {
+          "line": 28,
+          "params": [
+            "xml",
+            "name = APP_NAME"
+          ],
+          "purpose": "The XML plist text with both name keys set; unchanged text if a key is absent."
+        },
+        "replaceFile": {
+          "line": 39,
+          "params": [
+            "file",
+            "content",
+            "mode"
+          ],
+          "purpose": "Replace a file in one step, so a starting app never reads half of it."
+        },
+        "nameDevElectron": {
+          "line": 58,
+          "params": [
+            "{ bundle = DEV_BUNDLE",
+            "platform = process.platform",
+            "signer = codesign } = {}"
+          ]
+        }
+      },
+      "sizeBytes": 3310,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "renamePlist": "944d9596bb501af2",
+          "replaceFile": "8df3bdca6cc18d9d"
+        }
+      }
+    },
     "scripts/redact": {
       "file": "scripts/redact.js",
       "description": "Secret redaction — shared by the app and the `.frame/bin/` scripts.",
@@ -45638,6 +45690,57 @@
         "description": "6a45b355686cc003"
       }
     },
+    "test/nameDevElectron.test": {
+      "file": "test/nameDevElectron.test.js",
+      "description": "The development Electron bundle is named \"Frame\" for the macOS menu bar,",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "package.json"
+      ],
+      "functions": {
+        "makeBundle": {
+          "line": 36,
+          "params": [
+            "t",
+            "bundle"
+          ],
+          "purpose": "A bundle holding only an Info.plist, removed after the test."
+        },
+        "fakeSigner": {
+          "line": 48,
+          "params": [
+            "answers",
+            "signs = true"
+          ],
+          "purpose": "A signer whose verify() answers come from a list, recording sign() calls."
+        },
+        "runInCheckout": {
+          "line": 112,
+          "params": [
+            "b"
+          ],
+          "purpose": "Run a copy of the script as npm does, in a checkout of its own."
+        }
+      },
+      "sizeBytes": 5477,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "12308a4440d7afef",
+        "purposes": {
+          "fakeSigner": "f8f122fc1ac13c13",
+          "makeBundle": "6a1a474f2d887f22",
+          "runInCheckout": "d724abb38d4dfca6"
+        }
+      }
+    },
     "test/nativeContext.test": {
       "file": "test/nativeContext.test.js",
       "description": "Native delivery test (non-invasive-overlay T04/T19).",
@@ -52144,7 +52247,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 525,
+        "parsed": 527,
         "unsupported": 104,
         "partial": 0
       }
@@ -52191,9 +52294,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 726,
+      "visitedEntries": 728,
       "traversedDirectories": 89,
-      "eligibleFiles": 629,
+      "eligibleFiles": 631,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52210,7 +52313,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 629,
+      "indexedFiles": 631,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52218,6 +52321,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "50d8eb7119e977c3d643ce7d13fb1b8150979197aa1eec335b7cd298a4391716"
+    "revision": "2f6e5426b80e79ec82d7c4b97747072279d91f16db113e5d4c6485e0a2aec78e"
   }
 }
