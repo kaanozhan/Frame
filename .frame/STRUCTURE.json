@@ -106,7 +106,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 15970,
+      "sizeBytes": 16907,
       "extraction": {
         "status": "parsed"
       },
@@ -374,7 +374,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 136746,
+      "sizeBytes": 136834,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -999,22 +999,22 @@
       ],
       "functions": {
         "init": {
-          "line": 91,
+          "line": 92,
           "purpose": "Initialize Aptabase and build the PostHog client."
         },
         "initAptabase": {
-          "line": 115
+          "line": 116
         },
         "distinctId": {
-          "line": 132,
+          "line": 133,
           "purpose": "This install's distinct id, resolved on first use and cached for the run."
         },
         "personProperties": {
-          "line": 151,
+          "line": 152,
           "purpose": "Person properties, sent once per run alongside the first event."
         },
         "track": {
-          "line": 164,
+          "line": 165,
           "params": [
             "name",
             "props"
@@ -1022,57 +1022,57 @@
           "purpose": "Send a registered anonymous event. No-op if disabled or not initialized."
         },
         "isErrorReportingEnabled": {
-          "line": 200,
+          "line": 201,
           "purpose": "Whether exception detail may be sent."
         },
         "captureException": {
-          "line": 217,
+          "line": 218,
           "params": [
             "err"
           ],
           "purpose": "Send one exception, sanitized. No-op unless error reporting is explicitly on."
         },
         "noticeState": {
-          "line": 244,
+          "line": 245,
           "purpose": "Whether the disclosure notice is due, and the version to store when it is"
         },
         "startActiveTimer": {
-          "line": 266,
+          "line": 267,
           "purpose": "Start counting active time."
         },
         "trackAppStarted": {
-          "line": 279,
+          "line": 280,
           "purpose": "Anonymous event marking this launch."
         },
         "trackOptOut": {
-          "line": 294,
+          "line": 296,
           "purpose": "The one event an opt-out sends: that it happened, and nothing else."
         },
         "setEnabled": {
-          "line": 330,
+          "line": 332,
           "params": [
             "enabled"
           ],
           "purpose": "Toggle analytics from Settings. Persists the new state, then re-resolves"
         },
         "migrateLegacySettings": {
-          "line": 350,
+          "line": 352,
           "purpose": "Copy settings forward from the names this feature used when it was called"
         },
         "enforceFailClosed": {
-          "line": 374,
+          "line": 376,
           "purpose": "Make a failed settings load's fail-closed state stick. Called right after"
         },
         "isEnabled": {
-          "line": 385,
+          "line": 387,
           "purpose": "Effective enabled state. Default ON when the setting has never been"
         },
         "shutdown": {
-          "line": 401,
+          "line": 403,
           "purpose": "Flush the batcher and close the client, for the quit path."
         }
       },
-      "sizeBytes": 16512,
+      "sizeBytes": 16679,
       "extraction": {
         "status": "parsed"
       },
@@ -1222,7 +1222,7 @@
           "purpose": "Carry a renamed spec's history to its new slug, so the rename does not read"
         }
       },
-      "sizeBytes": 21274,
+      "sizeBytes": 21285,
       "extraction": {
         "status": "parsed"
       },
@@ -21864,7 +21864,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41465,
+      "sizeBytes": 41507,
       "extraction": {
         "status": "parsed"
       },
@@ -42222,7 +42222,7 @@
           "purpose": "A fresh analytics.js over the given stored settings and switch position."
         }
       },
-      "sizeBytes": 4253,
+      "sizeBytes": 4792,
       "extraction": {
         "status": "parsed"
       },
@@ -52232,6 +52232,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "8f8770c06f89dbc8947cea19a0b63749986ff08ee705670473c7a2e89a9de386"
+    "revision": "894701d33a4ccdc9c71bb8367db4fd23801241a28a3d4b9a06ee561dfee6c066"
   }
 }

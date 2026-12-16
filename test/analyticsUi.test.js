@@ -60,7 +60,9 @@ test('a fresh install is due the notice, and not again once it is dismissed', ()
   assert.equal(next.analytics.noticeState().show, false);
 });
 
-test('someone who dismissed the current notice before the UI was hidden is not shown it again', () => {
+test('the notice shows once more to whoever dismissed an earlier version, opted out or not', () => {
+  assert.equal(NOTICE_VERSION, 5);
+  assert.equal(load({ analyticsNoticeVersion: 4, analyticsEnabled: false }).analytics.noticeState().show, true);
   assert.equal(load({ analyticsNoticeVersion: NOTICE_VERSION }).analytics.noticeState().show, false);
   assert.equal(load({ analyticsNoticeVersion: NOTICE_VERSION - 1 }).analytics.noticeState().show, true);
 });
@@ -72,14 +74,23 @@ test('asking whether the notice is due changes no stored setting', () => {
   assert.deepEqual(settings, stored);
 });
 
-test('defaults: usage stats on, error reports off; a stored opt-out stays off', () => {
-  const fresh = load({}).analytics;
-  assert.equal(fresh.isEnabled(), true);
-  assert.equal(fresh.isErrorReportingEnabled(), false);
-  const optedOut = load({ analyticsEnabled: false });
-  optedOut.analytics.trackAppStarted();
-  assert.equal(optedOut.analytics.isEnabled(), false);
-  assert.deepEqual(optedOut.sent, []);
+test('a fresh install has usage stats on and error reports off', () => {
+  const { analytics, sent } = load({});
+  assert.equal(analytics.isEnabled(), true);
+  assert.equal(analytics.isErrorReportingEnabled(), false);
+  analytics.trackAppStarted();
+  assert.deepEqual(sent, ['aptabase:app_started', 'posthog:app_started']);
+});
+
+test('someone who turned usage stats off stays off, also after seeing the new notice', () => {
+  for (const stored of [{ analyticsEnabled: false }, { analyticsEnabled: false, analyticsNoticeVersion: NOTICE_VERSION }]) {
+    const { analytics, sent, settings } = load(stored);
+    analytics.noticeState();
+    analytics.trackAppStarted();
+    assert.equal(analytics.isEnabled(), false);
+    assert.equal(settings.analyticsEnabled, false);
+    assert.deepEqual(sent, []);
+  }
 });
 
 test('the switch decides the notice only: the same events are sent shown or hidden', () => {

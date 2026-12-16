@@ -14,8 +14,9 @@
  * and read retention cohorts. It identifies an install, never a person:
  * nothing here can be joined to a name, an email or a machine.
  *
- * Aptabase receives the same validated events without the install id, the
- * session id or the person properties — it only ever reports event counts.
+ * Aptabase receives the same validated events without the install id, our
+ * session id or the person properties. Its SDK adds its own fields: a per-run
+ * session id, OS version, locale, engine and SDK versions and a debug flag.
  * Exception detail goes to PostHog only.
  *
  * The PostHog project API key and the Aptabase app key below are public
@@ -288,8 +289,9 @@ function trackAppStarted() {
  * install id is being deleted in the same breath, so it must not ride along,
  * and neither do the session id or the person properties. PostHog requires
  * a distinct id, so the event gets a fresh random one used exactly once and
- * creates no person; geo lookup is off for it. The result is a count of
- * opt-outs that cannot be joined to anything the install sent before.
+ * creates no person; geo lookup is off for it, so there it cannot be joined
+ * to anything the install sent before. In Aptabase it can: the SDK stamps its
+ * per-run session id on every event, this one included. PRIVACY.md says so.
  */
 function trackOptOut() {
   const name = 'analytics_disabled';
