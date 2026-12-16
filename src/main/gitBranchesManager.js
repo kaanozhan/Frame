@@ -734,6 +734,40 @@ async function commitSubjects(cwd, range, max = 50) {
 }
 
 /**
+ * The files under `dir` (relative to `cwd`, a worktree root) that are this
+ * branch's own work against `base`, committed or not. `{ tracked, untracked }`,
+ * paths relative to `cwd`.
+ *
+ * `tracked` differ from both the commit the branch left its base at and the
+ * base's tip now. The first alone would claim what the base gained since; the
+ * second drops what reached the base another way: a squash-merged parent
+ * branch, or a merge of the base still in progress. `origin/<base>` is the
+ * base, or the local branch when the remote has none.
+ * `untracked` includes ignored files: in `local` gitSharing mode git ignores
+ * all of `.frame/`.
+ */
+async function ownFilesUnder(cwd, base, dir) {
+  const list = async (args) => {
+    try {
+      const { stdout } = await execGitArgs([...args, '--', dir], cwd, { maxBuffer: LIST_MAX_BUFFER });
+      return String(stdout || '').split('\0').filter(Boolean);
+    } catch (_) {
+      return [];
+    }
+  };
+  const untracked = await list(['ls-files', '--others', '-z']);
+  const remote = `refs/remotes/origin/${base}`;
+  const tip = (await refExists(remote, cwd)) ? remote : `refs/heads/${base}`;
+  let fork = '';
+  try { fork = (await execGitArgs(['merge-base', 'HEAD', tip], cwd)).stdout.trim(); } catch (_) { /* no such base, or no shared history */ }
+  if (!fork) return { tracked: [], untracked };
+  const diff = ['diff', '--name-only', '--no-renames', '--relative', '-z'];
+  const sinceFork = await list([...diff, fork]);
+  const fromTip = new Set(sinceFork.length ? await list([...diff, tip]) : []);
+  return { tracked: sinceFork.filter((f) => fromTip.has(f)), untracked };
+}
+
+/**
  * After a PR merges: fast-forward the main checkout's `branch` from origin —
  * only when that checkout is on `branch` and has no uncommitted changes.
  * Returns `{ updated, reason }`; never touches a checkout it would disturb.
@@ -1315,6 +1349,7 @@ module.exports = {
   upstreamOfBranch,
   pushBranch,
   commitSubjects,
+  ownFilesUnder,
   fastForwardIfOn,
   // Update from base (update-from-base)
   trackedDirtyCount,

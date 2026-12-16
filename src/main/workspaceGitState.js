@@ -18,6 +18,7 @@
  */
 
 const fs = require('fs');
+const path = require('path');
 const { IPC } = require('../shared/ipcChannels');
 const registry = require('../shared/workspaceRegistry');
 const { mapPrView, parseCount, composePr, pickMergeMethod, pushArgs, offBranchError, explainPushError, parseConflicts, mergeLanded } = require('../shared/prFlow');
@@ -396,28 +397,60 @@ async function push(projectPath, id) {
   return { error: res.error ? explainPushError(res.error) : null, dirty: st.count || 0 };
 }
 
-/** The spec a workspace holds (spec-in-workspace), with its documents, or null. */
-function heldSpec(projectPath, id) {
+/**
+ * The slugs of the specs this workspace's branch added or changed. Every spec
+ * already on the base is in the checkout too, so a folder being there says
+ * nothing about whose work it is.
+ *
+ * Only a spec's documents count. status.json does not: Frame itself rewrites
+ * it in any checkout when it reconciles a phase (specManager.reconcilePhase).
+ * An untracked document counts unless it is the main checkout's copy as is
+ * (`copyFiles` can bring those along).
+ */
+async function ownSpecSlugs(projectPath, ws, base) {
+  const frameStore = require('./frameStore');
+  const dir = path.relative(ws.path, frameStore.specsRoot(ws.path)).split(path.sep).join('/');
+  const { tracked, untracked } = await git.ownFilesUnder(ws.path, base, dir);
+  const isDoc = (f) => /\.md$/i.test(f);
+  const sameAsMain = (f) => {
+    try { return fs.readFileSync(path.join(ws.path, f)).equals(fs.readFileSync(path.join(projectPath, f))); } catch (_) { return false; }
+  };
+  const files = [...tracked.filter(isDoc), ...untracked.filter((f) => isDoc(f) && !sameAsMain(f))];
+  const slugs = files.map((f) => f.slice(dir.length + 1).split('/')).filter((parts) => parts.length > 1).map((parts) => parts[0]);
+  return [...new Set(slugs)];
+}
+
+/**
+ * The spec a pull request from this workspace is about, with its documents,
+ * or null: one its own branch added or changed, read from its own folder.
+ * With several, a queued spec's own one, else the most recently updated.
+ */
+async function ownSpec(projectPath, ws, base) {
   try {
     const specManager = require('./specManager');
-    const held = specManager.listSpecs(projectPath).find((s) => s && s.workspace && s.workspace.id === id && !s.malformed);
-    if (!held) return null;
-    const full = specManager.getSpec(projectPath, held.slug);
-    return full ? { slug: held.slug, title: held.title, spec: full.spec, outcome: full.outcome } : null;
+    const queued = ws.queue && ws.kind === 'spec' ? ws.ref : null;
+    const specs = (await ownSpecSlugs(projectPath, ws, base))
+      .map((slug) => ({ slug, full: specManager.getSpecIn(ws.path, slug) }))
+      .filter((s) => s.full && s.full.status.title)
+      .sort((a, b) => (b.slug === queued) - (a.slug === queued)
+        || String(b.full.status.updated_at || '').localeCompare(String(a.full.status.updated_at || '')));
+    if (!specs.length) return null;
+    const { slug, full } = specs[0];
+    return { slug, title: full.status.title, spec: full.spec, outcome: full.outcome };
   } catch (err) {
     logger.warn('workspaces', `could not read the workspace's spec: ${err.message}`);
     return null;
   }
 }
 
-/** Prefilled PR title/body: from the held spec, else the commit subjects. */
+/** Prefilled PR title/body: from the workspace's own spec, else its task, else the commit subjects. */
 async function prDraft(projectPath, id) {
   const ws = recordOf(projectPath, id);
   if (!ws) return { error: 'This workspace is not available.' };
   if (await noRemote(ws.path)) return { error: NO_REMOTE };
   const base = await baseOf(projectPath, ws);
   const commits = await git.commitSubjects(ws.path, `origin/${base}..HEAD`);
-  const { title, body } = composePr({ spec: heldSpec(projectPath, id), task: taskOf(projectPath, ws), commits, branch: ws.branch });
+  const { title, body } = composePr({ spec: await ownSpec(projectPath, ws, base), task: taskOf(projectPath, ws), commits, branch: ws.branch });
   return { error: null, title, body, base, branch: ws.branch, commits: commits.length };
 }
 

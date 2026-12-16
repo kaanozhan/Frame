@@ -6620,6 +6620,7 @@
         "upstreamOfBranch",
         "pushBranch",
         "commitSubjects",
+        "ownFilesUnder",
         "fastForwardIfOn",
         "mergeHeadIn",
         "mergeInProgress",
@@ -6925,8 +6926,17 @@
           ],
           "purpose": "Commit subjects in `range`, newest first (`git log --format=%s`), at most `max`."
         },
+        "ownFilesUnder": {
+          "line": 749,
+          "params": [
+            "cwd",
+            "base",
+            "dir"
+          ],
+          "purpose": "The files under `dir` (relative to `cwd`, a worktree root) that are this"
+        },
         "fastForwardIfOn": {
-          "line": 741,
+          "line": 775,
           "params": [
             "projectPath",
             "branch"
@@ -6934,14 +6944,14 @@
           "purpose": "After a PR merges: fast-forward the main checkout's `branch` from origin —"
         },
         "trackedDirtyCount": {
-          "line": 770,
+          "line": 804,
           "params": [
             "cwd"
           ],
           "purpose": "Uncommitted changes to tracked files (untracked files never block a merge on their own)."
         },
         "mergeHeadIn": {
-          "line": 782,
+          "line": 816,
           "params": [
             "cwd",
             "ref"
@@ -6949,21 +6959,21 @@
           "purpose": "Is MERGE_HEAD a commit of `ref` (the merge Frame's update started), not one the user or an agent began?"
         },
         "mergeInProgress": {
-          "line": 792,
+          "line": 826,
           "params": [
             "cwd"
           ],
           "purpose": "Is a merge stopped half-way (MERGE_HEAD present)?"
         },
         "conflictedFiles": {
-          "line": 802,
+          "line": 836,
           "params": [
             "cwd"
           ],
           "purpose": "Raw `-z` list of unmerged paths (parse with prFlow.parseConflicts); '' when none or unreadable."
         },
         "mergeRef": {
-          "line": 816,
+          "line": 850,
           "params": [
             "cwd",
             "ref"
@@ -6971,28 +6981,28 @@
           "purpose": "`git merge --no-edit <ref>` → `{ ok, error }`; never throws."
         },
         "abortMerge": {
-          "line": 827,
+          "line": 861,
           "params": [
             "cwd"
           ],
           "purpose": "`git merge --abort` → `{ error }`."
         },
         "queueWorktreePath": {
-          "line": 844,
+          "line": 878,
           "params": [
             "checkout",
             "key"
           ]
         },
         "queueBranches": {
-          "line": 849,
+          "line": 883,
           "params": [
             "checkout"
           ],
           "purpose": "Local branches under frame/queue/ — the names a new key must avoid."
         },
         "isWorktreeOf": {
-          "line": 859,
+          "line": 893,
           "params": [
             "checkout",
             "dir"
@@ -7000,7 +7010,7 @@
           "purpose": "Whether `dir` is a live worktree of `checkout`."
         },
         "createQueueWorktree": {
-          "line": 871,
+          "line": 905,
           "params": [
             "checkout",
             "{ key",
@@ -7010,14 +7020,14 @@
           "purpose": "The worktree a queue item runs in: `existing` when it is still a worktree"
         },
         "queueBase": {
-          "line": 892,
+          "line": 926,
           "params": [
             "checkout"
           ],
           "purpose": "The facts pickQueueBase needs about a checkout: origin's HEAD branch, the"
         },
         "hideTrackedTooling": {
-          "line": 944,
+          "line": 978,
           "params": [
             "worktreePath",
             "relPaths = []"
@@ -7025,7 +7035,7 @@
           "purpose": "Frame's tooling copies inside a queue worktree stay out of its changes."
         },
         "queueWorktreeFacts": {
-          "line": 969,
+          "line": 1003,
           "params": [
             "checkout",
             "{ path",
@@ -7035,7 +7045,7 @@
           "purpose": "What cleaning up a queue worktree would lose (queue-review-and-pr D8):"
         },
         "removeQueueWorktree": {
-          "line": 990,
+          "line": 1024,
           "params": [
             "checkout",
             "{ path",
@@ -7044,27 +7054,27 @@
           "purpose": "Remove a queue item's worktree and its frame/queue/<key> branch. Only a"
         },
         "orchWorktreePath": {
-          "line": 1010,
+          "line": 1044,
           "params": [
             "projectPath",
             "slug"
           ]
         },
         "getHeadSha": {
-          "line": 1014,
+          "line": 1048,
           "params": [
             "projectPath"
           ]
         },
         "isRevArg": {
-          "line": 1029,
+          "line": 1063,
           "params": [
             "value"
           ],
           "purpose": "A value safe to pass as a revision: a non-empty string git cannot read as an option."
         },
         "branchTipSha": {
-          "line": 1034,
+          "line": 1068,
           "params": [
             "projectPath",
             "name"
@@ -7072,7 +7082,7 @@
           "purpose": "The full commit id a local branch points at, or null when there is no such branch."
         },
         "showFileAt": {
-          "line": 1049,
+          "line": 1083,
           "params": [
             "projectPath",
             "ref",
@@ -7081,7 +7091,7 @@
           "purpose": "A file's text as committed at `ref` (`git show <ref>:./<relPath>`, the path"
         },
         "commitExists": {
-          "line": 1060,
+          "line": 1094,
           "params": [
             "projectPath",
             "sha"
@@ -7089,7 +7099,7 @@
           "purpose": "Does this repository hold `sha` as a commit?"
         },
         "isAncestor": {
-          "line": 1071,
+          "line": 1105,
           "params": [
             "projectPath",
             "a",
@@ -7098,14 +7108,14 @@
           "purpose": "Is commit `a` an ancestor of `b`, or the same commit? false when either is unknown."
         },
         "branchExists": {
-          "line": 1081,
+          "line": 1115,
           "params": [
             "projectPath",
             "branchName"
           ]
         },
         "createOrchWorktree": {
-          "line": 1095,
+          "line": 1129,
           "params": [
             "projectPath",
             "slug"
@@ -7113,7 +7123,7 @@
           "purpose": "Create a fresh worker worktree for a spec, branched from current HEAD."
         },
         "removeOrchWorktree": {
-          "line": 1116,
+          "line": 1150,
           "params": [
             "projectPath",
             "slug",
@@ -7122,7 +7132,7 @@
           "purpose": "Remove a spec's worker worktree (force). Optionally delete its work branch."
         },
         "worktreeChangedFiles": {
-          "line": 1131,
+          "line": 1165,
           "params": [
             "projectPath",
             "slug",
@@ -7131,7 +7141,7 @@
           "purpose": "Files actually changed on a spec's work branch relative to a base ref."
         },
         "mergeWorkToIntegration": {
-          "line": 1148,
+          "line": 1182,
           "params": [
             "projectPath",
             "slug"
@@ -7139,7 +7149,7 @@
           "purpose": "Merge a spec's work branch into its per-spec integration branch. Because the"
         },
         "isWorkMerged": {
-          "line": 1167,
+          "line": 1201,
           "params": [
             "projectPath",
             "slug"
@@ -7147,14 +7157,14 @@
           "purpose": "Whether a spec's work branch has been merged (its integration branch exists"
         },
         "listOrchBranches": {
-          "line": 1183,
+          "line": 1217,
           "params": [
             "projectPath"
           ],
           "purpose": "List orchestration branches present in the repo, grouped by slug. Used for"
         },
         "setupIPC": {
-          "line": 1203,
+          "line": 1237,
           "params": [
             "ipcMain"
           ],
@@ -7176,7 +7186,7 @@
           "TOGGLE_GIT_BRANCHES_PANEL"
         ]
       },
-      "sizeBytes": 51819,
+      "sizeBytes": 53471,
       "extraction": {
         "status": "parsed"
       },
@@ -7220,6 +7230,7 @@
           "mergeInProgress": "3a03486c03657467",
           "mergeRef": "2e98a7d4780d893c",
           "mergeWorkToIntegration": "5fdd31c529fff0f9",
+          "ownFilesUnder": "6d8a9069046be370",
           "pushBranch": "ddd89a5237603350",
           "queueBase": "bb4f3423bdcc539f",
           "queueBranches": "100b678bfb6fcef9",
@@ -13565,6 +13576,7 @@
       ],
       "depends": [
         "fs",
+        "path",
         "shared/ipcChannels",
         "shared/workspaceRegistry",
         "shared/prFlow",
@@ -13579,57 +13591,58 @@
         "serverConnection",
         "tasksManager",
         "frameProject",
+        "frameStore",
         "specManager"
       ],
       "functions": {
         "init": {
-          "line": 40,
+          "line": 41,
           "params": [
             "window"
           ]
         },
         "setQueueTargetsProvider": {
-          "line": 61,
+          "line": 62,
           "params": [
             "fn"
           ],
           "purpose": "`fn(projectPath) → [{ id: 'queue:<key>', path, branch, base, queue: true, itemId, kind, ref, title }]`"
         },
         "onQueueTargetMerged": {
-          "line": 66,
+          "line": 67,
           "params": [
             "fn"
           ],
           "purpose": "`fn(projectPath, target)` — a queue target's PR was seen merged."
         },
         "queueTargetsOf": {
-          "line": 70,
+          "line": 71,
           "params": [
             "projectPath"
           ]
         },
         "noteQueueMerged": {
-          "line": 79,
+          "line": 80,
           "params": [
             "projectPath",
             "target"
           ]
         },
         "activeWorkspaces": {
-          "line": 84,
+          "line": 85,
           "params": [
             "projectPath"
           ]
         },
         "prFor": {
-          "line": 94,
+          "line": 95,
           "params": [
             "projectPath",
             "branch"
           ]
         },
         "rowState": {
-          "line": 105,
+          "line": 106,
           "params": [
             "projectPath",
             "ws",
@@ -13639,47 +13652,47 @@
           "purpose": "RowState for one workspace (see the plan's data shapes)."
         },
         "collect": {
-          "line": 129,
+          "line": 130,
           "params": [
             "projectPath"
           ]
         },
         "send": {
-          "line": 150,
+          "line": 151,
           "params": [
             "payload"
           ]
         },
         "serverLocationOf": {
-          "line": 168,
+          "line": 169,
           "params": [
             "id"
           ]
         },
         "serverProjectsOf": {
-          "line": 177,
+          "line": 178,
           "params": [
             "projectPath"
           ],
           "purpose": "`[serverKey, serverProjectPath]` of every server that holds workspaces of `projectPath`."
         },
         "dropServer": {
-          "line": 185,
+          "line": 186,
           "params": [
             "key"
           ]
         },
         "withServer": {
-          "line": 189,
+          "line": 190,
           "params": [
             "payload"
           ]
         },
         "wireServer": {
-          "line": 196
+          "line": 197
         },
         "refreshServer": {
-          "line": 231,
+          "line": 232,
           "params": [
             "projectPath",
             "{ onlyKey = null } = {}"
@@ -13687,7 +13700,7 @@
           "purpose": "Ask every server holding `projectPath`'s workspaces for their state (and"
         },
         "onServer": {
-          "line": 249,
+          "line": 250,
           "params": [
             "method",
             "id",
@@ -13696,43 +13709,43 @@
           "purpose": "Run a PR-flow action of a server workspace on its own server, or return null for a local one."
         },
         "settled": {
-          "line": 264,
+          "line": 265,
           "purpose": "Resolves once no refresh is running or queued. Workspace actions start a"
         },
         "refresh": {
-          "line": 272,
+          "line": 273,
           "params": [
             "projectPath"
           ],
           "purpose": "Re-read and push the state of `projectPath`'s workspaces. Calls that land"
         },
         "setWatched": {
-          "line": 300,
+          "line": 301,
           "params": [
             "projectPath"
           ],
           "purpose": "Make `projectPath` the polled and pushed project (Frame Server's"
         },
         "watched": {
-          "line": 305,
+          "line": 306,
           "purpose": "The polled project, or null."
         },
         "getState": {
-          "line": 310,
+          "line": 311,
           "params": [
             "projectPath"
           ],
           "purpose": "The last state read for a project, or null."
         },
         "recordOf": {
-          "line": 319,
+          "line": 320,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "taskOf": {
-          "line": 330,
+          "line": 331,
           "params": [
             "projectPath",
             "ws"
@@ -13740,7 +13753,7 @@
           "purpose": "The task a target was made for, for its PR text (queue-review-and-pr D10):"
         },
         "baseOf": {
-          "line": 349,
+          "line": 350,
           "params": [
             "projectPath",
             "ws"
@@ -13748,42 +13761,52 @@
           "purpose": "A workspace's base: the recorded one, else (records from before"
         },
         "settingsOf": {
-          "line": 354,
+          "line": 355,
           "params": [
             "projectPath"
           ]
         },
         "noRemote": {
-          "line": 366,
+          "line": 367,
           "params": [
             "cwd"
           ]
         },
         "push": {
-          "line": 375,
+          "line": 376,
           "params": [
             "projectPath",
             "id"
           ]
         },
-        "heldSpec": {
-          "line": 400,
+        "ownSpecSlugs": {
+          "line": 410,
           "params": [
             "projectPath",
-            "id"
+            "ws",
+            "base"
           ],
-          "purpose": "The spec a workspace holds (spec-in-workspace), with its documents, or null."
+          "purpose": "The slugs of the specs this workspace's branch added or changed. Every spec"
+        },
+        "ownSpec": {
+          "line": 428,
+          "params": [
+            "projectPath",
+            "ws",
+            "base"
+          ],
+          "purpose": "The spec a pull request from this workspace is about, with its documents,"
         },
         "prDraft": {
-          "line": 414,
+          "line": 447,
           "params": [
             "projectPath",
             "id"
           ],
-          "purpose": "Prefilled PR title/body: from the held spec, else the commit subjects."
+          "purpose": "Prefilled PR title/body: from the workspace's own spec, else its task, else the commit subjects."
         },
         "prCreate": {
-          "line": 425,
+          "line": 458,
           "params": [
             "projectPath",
             "id",
@@ -13794,7 +13817,7 @@
           "purpose": "Push if needed, then `gh pr create` from the workspace branch into its base."
         },
         "merge": {
-          "line": 453,
+          "line": 486,
           "params": [
             "projectPath",
             "id"
@@ -13802,14 +13825,14 @@
           "purpose": "Merge the workspace's PR with the project's method (or the repo's first"
         },
         "updateFromBase": {
-          "line": 506,
+          "line": 539,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "abortUpdate": {
-          "line": 543,
+          "line": 576,
           "params": [
             "projectPath",
             "id"
@@ -13817,7 +13840,7 @@
           "purpose": "Abort a stopped update: `git merge --abort`, only while MERGE_HEAD exists."
         },
         "setupIPC": {
-          "line": 561,
+          "line": 594,
           "params": [
             "ipcMain"
           ]
@@ -13837,7 +13860,7 @@
           "WORKSPACE_GIT_STATE"
         ]
       },
-      "sizeBytes": 26719,
+      "sizeBytes": 28440,
       "extraction": {
         "status": "parsed"
       },
@@ -13847,12 +13870,13 @@
           "abortUpdate": "ccf71da4251b70e6",
           "baseOf": "4a56fc9686bd4231",
           "getState": "dbc9f664ea1c334c",
-          "heldSpec": "e5bb998202c6ad99",
           "merge": "c5b756ff9e37571f",
           "onQueueTargetMerged": "9d7c04340ef88ec2",
           "onServer": "112f910dff741420",
+          "ownSpec": "b713e707b5955eaa",
+          "ownSpecSlugs": "e023efc8020afffa",
           "prCreate": "33db61ed0da6f9aa",
-          "prDraft": "62d68c7cdebe2e3d",
+          "prDraft": "8bd0a28dce661d0d",
           "refresh": "0316824b93954fd9",
           "refreshServer": "504dc0adafe375f8",
           "rowState": "114f885ae19483b9",
@@ -48876,6 +48900,116 @@
         "description": "77f32c60c09ef158"
       }
     },
+    "test/workspacePrDraft.test": {
+      "file": "test/workspacePrDraft.test.js",
+      "description": "What the Create Pull Request form is filled with, against real temporary",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "node:module",
+        "src/main/projectRegistry",
+        "src/main/workspaceManager",
+        "src/main/workspaceGitState",
+        "src/main/gitBranchesManager",
+        "src/main/specManager",
+        "src/server/panels"
+      ],
+      "functions": {
+        "write": {
+          "line": 67,
+          "params": [
+            "root",
+            "rel",
+            "text"
+          ]
+        },
+        "writeSpec": {
+          "line": 74,
+          "params": [
+            "root",
+            "slug",
+            "{ title = slug",
+            "at = '2026-01-01T00",
+            "phase = 'specified'",
+            "taskIds = [] } = {}"
+          ],
+          "purpose": "`specified` is the phase a lone spec.md derives to, so listing specs leaves the file alone."
+        },
+        "commit": {
+          "line": 80,
+          "params": [
+            "root",
+            "message"
+          ]
+        },
+        "makeProject": {
+          "line": 87,
+          "params": [
+            "{ sharing = 'repo'",
+            "tasks = []",
+            "seed"
+          ],
+          "purpose": "A Frame project cloned from a bare remote. `seed(dir)` adds to the first commit."
+        },
+        "open": {
+          "line": 107,
+          "params": [
+            "project",
+            "opts = {}"
+          ]
+        },
+        "draftOf": {
+          "line": 113,
+          "params": [
+            "project",
+            "ws"
+          ]
+        },
+        "archive": {
+          "line": 119,
+          "params": [
+            "project",
+            "ws"
+          ]
+        },
+        "mergeOnRemote": {
+          "line": 126,
+          "params": [
+            "{ dir",
+            "remote }",
+            "branch",
+            "{ squash = false } = {}"
+          ],
+          "purpose": "The workspace's branch reaches origin/main, as GitHub's merge button does it."
+        },
+        "firstJob": {
+          "line": 139,
+          "params": [
+            "p",
+            "{ squash = false } = {}"
+          ],
+          "purpose": "First job: a spec and code in a workspace, its PR filled from the spec, then merged."
+        }
+      },
+      "sizeBytes": 14787,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "be99a43b7d7b417f",
+        "purposes": {
+          "firstJob": "f7926e98917dfddb",
+          "makeProject": "a0f6995d6c8c8de1",
+          "mergeOnRemote": "204f7f3f04f96571",
+          "writeSpec": "260763447348effc"
+        }
+      }
+    },
     "test/workspaceRegistry.test": {
       "file": "test/workspaceRegistry.test.js",
       "description": "workspaceRegistry — the rules over a project's workspace records",
@@ -52261,7 +52395,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 527,
+        "parsed": 528,
         "unsupported": 104,
         "partial": 0
       }
@@ -52308,9 +52442,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 728,
+      "visitedEntries": 729,
       "traversedDirectories": 89,
-      "eligibleFiles": 631,
+      "eligibleFiles": 632,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52327,7 +52461,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 631,
+      "indexedFiles": 632,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52335,6 +52469,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "c5f27f5642448db127388f5aafc43db67bcb82e4a4493e227bae4fcde518d38b"
+    "revision": "a696ed7fb2659a92b36dc7f1c474605d1b1a58a72ded4c44fc018af129b2a300"
   }
 }
