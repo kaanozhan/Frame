@@ -57,8 +57,8 @@ const EVENTS = {
   // The opt-out is counted by analytics_disabled instead.
   settings_changed: { setting: ['analytics', 'error_reporting', 'crash_dumps', 'ui_zoom'] },
   // Sent once, just before analytics turns off, by analytics.trackOptOut —
-  // never through track(). It carries no install id, no session id and no
-  // location, so it counts opt-outs without tying one to an install.
+  // never through track(). Frame puts no install id, session id or location
+  // on it; the Aptabase SDK still adds its own per-run session id, see there.
   analytics_disabled: {},
   // The one numeric property in the registry. `active_seconds` counts only
   // the time a window was actually on screen — for a tool that sits open in
@@ -160,7 +160,7 @@ function effectiveEnabled({ value, loadFailed }) {
 // Bump NOTICE_VERSION only when the disclosure itself changes. It is not a
 // release counter, and a bump interrupts every user exactly once.
 
-const NOTICE_VERSION = 4;
+const NOTICE_VERSION = 5;
 
 /**
  * Whether the disclosure notice should be shown.

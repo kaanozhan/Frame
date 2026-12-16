@@ -647,7 +647,7 @@ const CHAPTERS = [
           { p: 'Frame Settings {kbd:settings.open} — Settings at the foot of the sidebar — holds what belongs to Frame on this machine rather than to a project:' },
           { list: [
             'Appearance — the interface size.',
-            'Privacy & Analytics — anonymous usage stats (app version and OS only, never code, paths or prompts) and local crash dumps, each with its own switch.',
+            'Privacy & Analytics — anonymous usage stats (a random install ID, app version, OS, system language and country; never code, paths or prompts) and local crash dumps, each with its own switch.',
             'About — your version, Check for Updates, and Open Logs Folder for bug reports.'
           ] }
         ],
