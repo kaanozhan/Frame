@@ -29,8 +29,8 @@ const { randomUUID } = require('node:crypto');
 const { app } = require('electron');
 const userSettings = require('./userSettings');
 const analyticsEvents = require('./analyticsEvents');
-// While the analytics UI is hidden the notice is never due; sending is
-// unchanged (src/shared/analyticsUi.js).
+// The switch that can hide the analytics UI: when it is on, the notice is
+// never due. Sending does not depend on it (src/shared/analyticsUi.js).
 const { ANALYTICS_UI_HIDDEN } = require('../shared/analyticsUi');
 
 // PostHog project token (Settings → Project token & ID, project 280352, EU
