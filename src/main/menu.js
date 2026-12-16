@@ -278,7 +278,7 @@ function buildAICommandsSubmenu(tool) {
   submenu.push({
     label: `Start ${tool.name}`,
     accelerator: 'CmdOrCtrl+K',
-    click: () => sendCommand(tool.command)
+    click: () => sendCommand(tool.command, { start: true })
   });
 
   // Tool-specific commands, in a fixed order across tools.
@@ -352,11 +352,12 @@ function buildThemeSubmenu() {
 }
 
 /**
- * Send command to terminal
+ * Send command to terminal. `{ start: true }` marks the command that starts
+ * the AI tool, which the renderer turns into Start Chief on a Chief terminal.
  */
-function sendCommand(command) {
+function sendCommand(command, opts = {}) {
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(IPC.RUN_COMMAND, command);
+    mainWindow.webContents.send(IPC.RUN_COMMAND, command, opts);
   }
 }
 

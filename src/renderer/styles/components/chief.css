@@ -167,6 +167,15 @@
   pointer-events: none;
 }
 
+/* The session here was not started with Start Chief: no Frame tools. */
+.chief-unlinked {
+  border-color: var(--warning);
+}
+
+.chief-unlinked .chief-approval-head {
+  color: var(--warning-ink);
+}
+
 .chief-approval-head {
   font-size: 12px;
   font-weight: 600;

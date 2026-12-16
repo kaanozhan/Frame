@@ -38,6 +38,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const rules = require('../shared/leadRules');
+const { LINK } = require('../shared/chiefLink');
 const proto = require('../shared/leadProtocol');
 const programStatus = require('../shared/programStatus');
 const transcript = require('../shared/leadTranscript');
@@ -229,16 +230,25 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   function onConnection(conn) {
     conn.setEncoding('utf8');
+    let linked = null; // the Chief whose session is on this connection
+    const link = (chief) => {
+      if (linked === chief) return;
+      if (linked) linked.conns -= 1;
+      linked = chief;
+      if (chief) { chief.conns += 1; chief.linkedOnce = true; }
+    };
     const reader = proto.createLineReader((msg) => {
       const chief = chiefForToken(msg && msg.token);
       const v = proto.validateHostRequest(msg, chief ? chief.token : null);
       if (!v.ok) return conn.write(proto.encode(proto.hostError(msg && msg.id, v.error.code, v.error.message)));
+      link(chief);
       handle(chief, v.request)
         .then((res) => { if (!conn.destroyed) conn.write(proto.encode(res)); })
         .catch((e) => { if (!conn.destroyed) conn.write(proto.encode(proto.hostError(v.request.id, 'internal', e.message))); });
     });
     conn.on('data', (d) => reader.feed(d));
     conn.on('error', () => {});
+    conn.on('close', () => link(null));
   }
 
   async function handle(chief, req) {
@@ -1445,7 +1455,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     const sock = await ensureServer();
     const mcp = materialize();
     const token = proto.generateToken();
-    const chief = { token, chiefId, projectPath };
+    const chief = { token, chiefId, projectPath, conns: 0, linkedOnce: false };
     chiefs.set(token, chief);
     byChiefId.set(chiefId, chief);
     const config = {
@@ -1494,8 +1504,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     for (const it of d.dropped) settle(it, { outcome: 'cancelled', reason: 'The terminal closed.' });
   }
 
+  /** Whether a registered Chief's session is on the socket: its MCP server connects at startup and stays (shared/chiefLink). */
+  function linkOf(chief) {
+    if (chief.conns > 0) return LINK.CONNECTED;
+    return chief.linkedOnce ? LINK.LOST : LINK.STARTING;
+  }
+
+  /** The registered Chiefs (of a project, or all), each with its session's link. */
   function chiefsFor(projectPath) {
-    return [...byChiefId.values()].filter((c) => !projectPath || c.projectPath === projectPath).map(publicChief);
+    return [...byChiefId.values()].filter((c) => !projectPath || c.projectPath === projectPath).map((c) => ({ ...publicChief(c), link: linkOf(c) }));
   }
 
   function close() {

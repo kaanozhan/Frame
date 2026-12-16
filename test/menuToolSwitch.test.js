@@ -91,3 +91,18 @@ test('an unknown tool changes nothing and rebuilds nothing', async () => {
   assert.equal(await handlers.get(IPC.SET_AI_TOOL)({}, 'no-such-tool'), false);
   assert.equal(applied.length, before);
 });
+
+test('only the Start item is marked as a start command (a Chief terminal starts its Chief instead)', () => {
+  const commands = lastToolMenu().submenu.filter((i) => i.click && /Start |\(\//.test(i.label || ''));
+  const payloads = commands.map((item) => {
+    const calls = [];
+    const send = window.webContents.send;
+    window.webContents.send = (...args) => calls.push(args);
+    item.click();
+    window.webContents.send = send;
+    return [item.label, ...calls[0]];
+  });
+  assert.deepEqual(payloads[0], ['Start Claude Code', IPC.RUN_COMMAND, 'claude', { start: true }]);
+  assert.ok(payloads.length > 1);
+  for (const [label, channel, , opts] of payloads.slice(1)) assert.ok(channel === IPC.RUN_COMMAND && !opts.start, label);
+});
