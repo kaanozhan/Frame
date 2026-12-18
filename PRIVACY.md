@@ -122,22 +122,36 @@ On a crash, Frame saves a **minidump on your machine** using Electron's built-in
 
 ## Frame Cloud
 
-Signing in to Frame Cloud is optional, and nothing in Frame requires it. It lives in the **Frame Cloud** window (the Frame Cloud button in the header, beside the Frame mark), which **Settings → Account**, **Project Settings** and the command palette also open. Packaged builds do not ship a server address yet, so none of this is shown and Frame makes no requests to any cloud server.
+Signing in to Frame Cloud is optional, and nothing in Frame requires it. It lives in the **Frame Cloud** window (the Frame Cloud button in the header, beside the Frame mark), which **Settings → Account**, **Project Settings** and the command palette also open. Released builds (3.0.2 and later) use `https://app.frame.cool`. Builds made without a server address show none of this and make no requests to any cloud server.
+
+### Before you sign in
+
+- **At launch:** while you are signed out, Frame asks the server one question: whether Frame Cloud is invite-only. It asks again when you open the Frame Cloud window. The request carries no account, email, install ID or project information. As with any web request, the server sees the IP address it came from.
+- **Joining the waitlist:** if you enter your email and join, Frame sends that address and the fact that it came from the desktop app. The address is also kept in `user-settings.json`, so Frame can show that you are on the list, and is removed when you sign in.
 
 ### Sign-in
 
-- **Where requests go:** only to the Frame Cloud server you configured (`FRAME_CLOUD_URL`, or `cloudServerUrl` in Frame's user settings). Nothing about sign-in is sent to Aptabase or anyone else.
-- **What sign-in sends:** a request for a sign-in code, then, once you approve in your browser, this device's **name** (your machine's hostname without `.local`), its **OS** (platform and release) and **Frame's version**, so the device can appear in your account. After that, Frame asks the server who you are when it launches and when you open Frame Cloud. When you sign out, Frame tells the server to end this device's session.
+- **Where requests go:** only to the Frame Cloud server: `https://app.frame.cool` in released builds, unless you set another one (`FRAME_CLOUD_URL`, or `cloudServerUrl` in Frame's user settings). Nothing about sign-in is sent to Aptabase or anyone else.
+- **What sign-in sends:** a request for a sign-in code, then, once you approve in your browser, this device's **name** (the computer name set in your system, or its hostname), its **OS** (platform and release), **Frame's version** and a random **Frame Cloud install ID**, so the device can appear in your account and stay the same device if you sign in again. That ID is separate from the analytics install ID and is kept in `user-settings.json`. After that, Frame asks the server who you are when it launches, when you open Frame Cloud and when you return to Frame's window. When you sign out, Frame tells the server to end this device's session.
 - **What Frame receives and shows:** your account name and email, your workspace name and slug, and this device's name and last-seen time. These are kept only to display them in Frame Cloud. Frame also keeps the web address of the sign-in page (its origin only, such as `https://app.example.com`) so it can open a project on the web.
-- **Where the session is kept:** `cloud-session.json` in Frame's app data directory (on macOS `~/Library/Application Support/Frame/`). It never goes in your projects or in `user-settings.json`. The access token is encrypted with your OS's secure storage (Keychain on macOS), and the rest of the file is plain JSON. If your system has no secure storage, the session lives in memory only and you sign in again on the next launch. Signing out deletes the file, including its backup copy, even if the server couldn't be reached. In that case the server-side session expires within 30 days.
+- **Where the session is kept:** one file per server in the `cloud-sessions` folder of Frame's app data directory (on macOS `~/Library/Application Support/Frame/`). It never goes in your projects or in `user-settings.json`. The access token is encrypted with your OS's secure storage (Keychain on macOS), and the rest of the file is plain JSON. If your system has no secure storage, the session lives in memory only and you sign in again on the next launch. Signing out deletes the file, including its backup copy, even if the server couldn't be reached. In that case the server-side session expires within 30 days.
 - **What never contains the token:** the log file, which also redacts token shapes as a safety net; the activity record; and telemetry. Only Frame's main process holds the token. The app window receives your account details without it.
 
 ### Cloud projects
 
-- **What listing sends:** Frame reads your workspace's project list when it launches with a session, when you open Frame Cloud or press Refresh, and at most once a minute when its window regains focus. It never polls on a timer. When you open **On this device** (and on Refresh), Frame sends each listed folder's **name**, its git **remote** (`origin`), when it has one, and its **`projectId`** from `.frame/config.json`, when it has one, so the server can suggest the matching project. These go only to the Frame Cloud server you configured.
+- **What listing sends:** Frame reads your workspace's project list when it launches with a session, when you open Frame Cloud or press Refresh, and at most once a minute when its window regains focus. It never polls on a timer. When you open **On this device** (and on Refresh), Frame sends each listed folder's **name**, its git **remote** (`origin`), when it has one, and its **`projectId`** from `.frame/config.json`, when it has one, so the server can suggest the matching project. These go only to the Frame Cloud server.
 - **What connecting sends:** when you connect a folder or create a project for it, Frame sends that folder's `projectId`, its git remote and, for a new project, the name and slug you entered. Disconnecting sends the `projectId` so the server can detach it. The cloud project itself is not deleted.
 - **What is written into your projects:** nothing cloud-related. The link lives on the server. The only change Frame may make in a project is a one-time `projectId` in `.frame/config.json`, written when you connect a folder that has none yet. Listing folders never writes anything.
 - **Where the list is kept:** the last project list is cached in `cloud-projects.json` in Frame's app data directory, so Frame Cloud can show it while offline. It is deleted when you sign out. Turning off the prompt that appears after sign-in is stored as `cloudConnectPromptDismissed` in `user-settings.json`.
+
+### Briefs
+
+Briefs work only in a folder you connected to a cloud project, while you are signed in.
+
+- **What you write is sent:** a brief's text and links when you create one, the priority when you decide on a proposal, and the reason when you move a brief to Done or back to Active.
+- **What your AI agent writes is sent:** when you use **Discuss** or **Shape**, the agent's discussion summary (with its link and provider, when there are any) or the parts it wrote are saved to the brief, where your workspace can read them.
+- **What starting and finishing work sends:** which local spec or task each part is linked to, the part's **branch name**, the **commit ID** it was cut from and the commit ID where it finished. Branch and finish details are sent after Frame reads your briefs. Your code is not sent.
+- **What stays on your machine:** Frame keeps the parts begun here in `cloud-starts.json`, and the Discuss and Shape prompts and records in `cloud-discussions` and `cloud-shapes`, all in its app data directory.
 
 ## Questions
 
