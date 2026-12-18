@@ -4728,3 +4728,13 @@ Context: under `npm start` the bold name in the macOS menu bar read "Electron". 
 - `scripts/name-dev-electron.js` sets CFBundleName and CFBundleDisplayName in `node_modules/electron`. It runs from `postinstall`, and from `prestart` / `predev` so existing checkouts and a reinstalled Electron are covered. It always exits 0.
 - The bundle identifier, the Electron.app folder and the executable keep their names. The packaging configuration is untouched.
 - Electron 28's arm64 binary is linker-signed and Info.plist is not bound to that signature, so nothing is re-signed. Re-signing always would change the code identity the keychain and privacy permissions are tied to. Only a bundle that verified before the edit and no longer does gets a local ad-hoc signature.
+
+### [2026-12-16] A spec being in a workspace's folder does not make it that workspace's work
+
+Context: a user opened the pull request of a second Chief job and the form held the first job's title and description. Once a spec is merged, every workspace created from the base contains its folder, and `specManager.refreshSpecLocations` gives each folder found in a workspace to that workspace.
+
+- The pull request form now asks git (`workspaceGitState.ownSpec`): a spec fills it only when this branch added or changed one of its documents against its base, committed or not. Otherwise the task, then the commits.
+- `status.json` does not count as a change: Frame rewrites it in any checkout when it reconciles phases.
+- In local sharing mode git ignores the spec files, so an untracked document counts unless it is identical to the main checkout's copy.
+- With several changed specs, a queued spec's own one comes first, then the most recently updated.
+- Only the pull request text changed. The project-wide slug → checkout map has the same flaw for where a spec is opened, run, renamed or deleted; that is left for a decision of its own.
