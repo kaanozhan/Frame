@@ -27,6 +27,7 @@ test('program states map onto Chief statuses', () => {
 test('deriveStatus: shells, agents with and without reports, ended', () => {
   assert.deepEqual(R.deriveStatus({ alive: false }), { status: 'ended', agent: null });
   assert.deepEqual(R.deriveStatus({ foreground: 'zsh', shellName: '/bin/zsh' }), { status: 'ready', agent: null });
+  assert.deepEqual(R.deriveStatus({ foreground: '-bash', shellName: 'bash' }), { status: 'ready', agent: null }, 'a login shell');
   // A stale report from a CLI that has exited is ignored once the shell is back.
   assert.deepEqual(R.deriveStatus({ foreground: 'zsh', shellName: 'zsh', agentState: { state: 'working' } }), { status: 'ready', agent: null });
   assert.deepEqual(R.deriveStatus({ foreground: 'claude', shellName: 'zsh', agentState: { state: 'working' } }), { status: 'working', agent: 'claude' });

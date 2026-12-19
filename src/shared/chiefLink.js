@@ -15,6 +15,8 @@
  * and never warns.
  */
 
+const { baseName } = require('./leadRules');
+
 const LINK = Object.freeze({
   CONNECTED: 'connected', // registered, and its MCP server is on the host's socket
   STARTING: 'starting',   // registered by Start Chief, its MCP server not seen yet
@@ -59,7 +61,7 @@ function started() {
  * Back at the shell after a program ran: the session ended.
  */
 function onForeground(s, { processName = null, shellName = null } = {}) {
-  const atShell = !!processName && !!shellName && processName === shellName;
+  const atShell = !!processName && !!shellName && baseName(processName) === baseName(shellName);
   if (!s.running) return processName && !atShell ? { ...started(), seenAgent: true } : s;
   if (!atShell) return s.seenAgent ? s : { ...s, seenAgent: true };
   return s.seenAgent ? createSession() : s;

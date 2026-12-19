@@ -13,7 +13,7 @@ const os = require('os');
 const path = require('path');
 const Module = require('node:module');
 const { spawn } = require('child_process');
-const { LINK, LOST_GRACE_MS, linkFrom, createSession, started, onForeground, onLink, viewOf } = require('../src/shared/chiefLink');
+const { LINK, LOST_GRACE_MS, linkFrom, createSession, started, onForeground, onLink, viewOf, startAction } = require('../src/shared/chiefLink');
 const { createLeadHost } = require('../src/main/leadHost');
 const { IPC } = require('../src/shared/ipcChannels');
 
@@ -84,6 +84,27 @@ test('a lost link warns only once it outlasts an ordinary exit, and clears when 
   s = onLink(s, LINK.LOST, 1000 + LOST_GRACE_MS); // quit, then a plain claude between two polls
   assert.deepEqual(viewOf(s, AGENT), NOTICE);
   assert.deepEqual(viewOf(onLink(s, LINK.CONNECTED, 9000), AGENT), CHIEF);
+});
+
+test('an idle shell named by its path (Linux) or as a login shell is not a running Chief', () => {
+  for (const [processName, shellName] of [['/bin/bash', 'bash'], ['-bash', 'bash'], ['bash', 'bash'], ['zsh', 'zsh'], ['/usr/bin/zsh', 'zsh']]) {
+    const s = onForeground(createSession(), { processName, shellName });
+    assert.deepEqual(viewOf(s), START_OVERLAY, processName);
+    assert.equal(startAction(s), 'start', processName);
+  }
+  for (const processName of ['claude', 'node', '2.1.353']) {
+    assert.equal(onForeground(createSession(), { processName, shellName: 'bash' }).running, true, processName);
+  }
+});
+
+test('a plain claude left for a shell named by its path brings Start back', () => {
+  let s = onForeground(createSession(), { processName: '/bin/bash', shellName: 'bash' });
+  s = onLink(onForeground(s, { processName: 'claude', shellName: 'bash' }), LINK.NONE, 0);
+  assert.equal(startAction(s), 'occupied');
+  s = onForeground(s, { processName: '/bin/bash', shellName: 'bash' });
+  assert.deepEqual(s, createSession());
+  assert.deepEqual(viewOf(s), START_OVERLAY);
+  assert.equal(startAction(s), 'start');
 });
 
 // ─── the host's answer ────────────────────────────────────

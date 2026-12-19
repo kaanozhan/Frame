@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-18",
+  "lastUpdated": "2026-12-19",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -11609,30 +11609,31 @@
         "planRestore"
       ],
       "depends": [
-        "path"
+        "path",
+        "shared/leadRules"
       ],
       "functions": {
         "isAbsolutePath": {
-          "line": 47,
+          "line": 48,
           "params": [
             "value"
           ]
         },
         "isSessionId": {
-          "line": 51,
+          "line": 52,
           "params": [
             "value"
           ]
         },
         "parseReportName": {
-          "line": 59,
+          "line": 60,
           "params": [
             "name"
           ],
           "purpose": "Parse a report file's name. Anything else in the directory — the hook's"
         },
         "parseReport": {
-          "line": 71,
+          "line": 72,
           "params": [
             "name",
             "text"
@@ -11640,7 +11641,7 @@
           "purpose": "A report is the CLI's SessionStart payload, verbatim. Returns null for a"
         },
         "emptyEntry": {
-          "line": 94,
+          "line": 95,
           "params": [
             "terminalId",
             "projectPath",
@@ -11649,13 +11650,13 @@
           ]
         },
         "hasSession": {
-          "line": 115,
+          "line": 116,
           "params": [
             "entry"
           ]
         },
         "registerTerminal": {
-          "line": 120,
+          "line": 121,
           "params": [
             "live",
             "terminalId",
@@ -11666,7 +11667,7 @@
           "purpose": "A PTY was spawned. Terminals without a project (global) are never restored."
         },
         "applyReport": {
-          "line": 130,
+          "line": 131,
           "params": [
             "live",
             "report"
@@ -11674,7 +11675,7 @@
           "purpose": "A CLI reported its session. The caller has already checked the reporter is"
         },
         "applyClaim": {
-          "line": 148,
+          "line": 149,
           "params": [
             "live",
             "terminalId",
@@ -11687,7 +11688,7 @@
           "purpose": "The renderer opened this terminal to resume a saved session. Registered"
         },
         "applyMeta": {
-          "line": 163,
+          "line": 164,
           "params": [
             "live",
             "terminalId",
@@ -11697,7 +11698,7 @@
           "purpose": "Rename and focus, from the renderer. `active: true` clears the flag on"
         },
         "applyForeground": {
-          "line": 186,
+          "line": 187,
           "params": [
             "live",
             "terminalId",
@@ -11707,7 +11708,7 @@
           "purpose": "The terminal's foreground process changed (ptyManager's poll). Anything"
         },
         "applyClose": {
-          "line": 203,
+          "line": 204,
           "params": [
             "live",
             "terminalId"
@@ -11715,13 +11716,13 @@
           "purpose": "The user closed the terminal, or its shell exited. Never called during"
         },
         "normalizeStore": {
-          "line": 212,
+          "line": 213,
           "params": [
             "raw"
           ]
         },
         "projectRecord": {
-          "line": 225,
+          "line": 226,
           "params": [
             "live",
             "projectPath",
@@ -11730,7 +11731,7 @@
           "purpose": "A project's record, projected from its live terminals, oldest first."
         },
         "putRecord": {
-          "line": 249,
+          "line": 250,
           "params": [
             "store",
             "projectPath",
@@ -11739,7 +11740,7 @@
           "purpose": "Write a project's record into the store. An empty record removes the"
         },
         "planRestore": {
-          "line": 272,
+          "line": 273,
           "params": [
             "record",
             "exists"
@@ -11747,7 +11748,7 @@
           "purpose": "What to reopen for a project: its saved sessions whose transcript still"
         }
       },
-      "sizeBytes": 11232,
+      "sizeBytes": 11305,
       "extraction": {
         "status": "parsed"
       },
@@ -23185,32 +23186,33 @@
         "electron",
         "shared/ipcChannels",
         "lucide",
-        "shared/laneSignals"
+        "shared/laneSignals",
+        "shared/leadRules"
       ],
       "functions": {
         "init": {
-          "line": 71,
+          "line": 72,
           "params": [
             "terminalManager"
           ],
           "purpose": "Initialize with the TerminalManager (needed to read xterm buffers)."
         },
         "onChange": {
-          "line": 111,
+          "line": 112,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to status changes. Returns an unsubscribe function."
         },
         "getStatus": {
-          "line": 120,
+          "line": 121,
           "params": [
             "terminalId"
           ],
           "purpose": "Current status for a terminal."
         },
         "_agentNameFor": {
-          "line": 140,
+          "line": 141,
           "params": [
             "terminalId",
             "entry"
@@ -23218,7 +23220,7 @@
           "purpose": "Agent identity for a lane. Process name first (reliable on Unix). On Windows"
         },
         "detectAgentName": {
-          "line": 154,
+          "line": 155,
           "params": [
             "foreground",
             "commandLine"
@@ -23226,27 +23228,27 @@
           "purpose": "Which known agent (if any) the foreground process / command line names."
         },
         "remove": {
-          "line": 168,
+          "line": 169,
           "params": [
             "terminalId"
           ],
           "purpose": "Drop tracking for a closed terminal."
         },
         "_isShellProcess": {
-          "line": 193,
+          "line": 194,
           "params": [
             "processName",
             "shellName"
           ]
         },
         "_ensureEntry": {
-          "line": 200,
+          "line": 201,
           "params": [
             "terminalId"
           ]
         },
         "_isAgentMode": {
-          "line": 223,
+          "line": 224,
           "params": [
             "entry",
             "tail"
@@ -23254,14 +23256,14 @@
           "purpose": "Agent mode: the foreground process is a known agent, or (fallback)"
         },
         "_onOutput": {
-          "line": 234,
+          "line": 235,
           "params": [
             "terminalId",
             "data"
           ]
         },
         "_decide": {
-          "line": 266,
+          "line": 267,
           "params": [
             "terminalId",
             "entry",
@@ -23270,7 +23272,7 @@
           "purpose": "The lane's status from what is known now (laneSignals.statusFrom): agent"
         },
         "_armQuietTimer": {
-          "line": 291,
+          "line": 292,
           "params": [
             "terminalId",
             "entry"
@@ -23278,26 +23280,26 @@
           "purpose": "Quiet detection without per-chunk timer churn: `lastActivityAt` is the"
         },
         "_classifyQuiet": {
-          "line": 307,
+          "line": 308,
           "params": [
             "terminalId"
           ]
         },
         "_readBufferTail": {
-          "line": 317,
+          "line": 318,
           "params": [
             "terminalId"
           ]
         },
         "_emit": {
-          "line": 337,
+          "line": 338,
           "params": [
             "terminalId",
             "entry"
           ]
         },
         "statusLabel": {
-          "line": 388,
+          "line": 389,
           "params": [
             "status",
             "opts = {}"
@@ -23305,34 +23307,34 @@
           "purpose": "The status in words."
         },
         "attentionMark": {
-          "line": 400,
+          "line": 401,
           "params": [
             "status"
           ],
           "purpose": "The attention symbol for a status, or null when it wants no attention."
         },
         "cleanCommand": {
-          "line": 407,
+          "line": 408,
           "params": [
             "commandLine"
           ],
           "purpose": "\"/usr/local/bin/node /Users/x/proj/server.js --port 3000\""
         },
         "formatRelativeTime": {
-          "line": 416,
+          "line": 417,
           "params": [
             "ts"
           ]
         },
         "assignmentIcon": {
-          "line": 430,
+          "line": 431,
           "params": [
             "assignment"
           ],
           "purpose": "Assignment chip (what the terminal works on): the icon already says spec vs"
         },
         "assignmentText": {
-          "line": 439,
+          "line": 440,
           "params": [
             "assignment"
           ]
@@ -23346,7 +23348,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 17896,
+      "sizeBytes": 17879,
       "extraction": {
         "status": "parsed"
       },
@@ -37229,10 +37231,12 @@
         "viewOf",
         "startAction"
       ],
-      "depends": [],
+      "depends": [
+        "leadRules"
+      ],
       "functions": {
         "linkFrom": {
-          "line": 38,
+          "line": 40,
           "params": [
             "list",
             "chiefId"
@@ -37240,15 +37244,15 @@
           "purpose": "The link of `chiefId` in a host's `chiefsFor()` / `lead.pending` list."
         },
         "createSession": {
-          "line": 46,
+          "line": 48,
           "purpose": "Nothing running: the Start overlay."
         },
         "started": {
-          "line": 51,
+          "line": 53,
           "purpose": "Start Chief was pressed and the host registered it."
         },
         "onForeground": {
-          "line": 61,
+          "line": 63,
           "params": [
             "s",
             "{ processName = null",
@@ -37257,7 +37261,7 @@
           "purpose": "The terminal's foreground process changed. A program found running without"
         },
         "onLink": {
-          "line": 69,
+          "line": 71,
           "params": [
             "s",
             "link",
@@ -37266,7 +37270,7 @@
           "purpose": "The host's answer for a running session. `unknown` changes nothing."
         },
         "viewOf": {
-          "line": 83,
+          "line": 85,
           "params": [
             "s",
             "{ agent = false } = {}"
@@ -37274,14 +37278,14 @@
           "purpose": "What to draw. `agent`: an AI CLI is in the foreground — another program"
         },
         "startAction": {
-          "line": 98,
+          "line": 100,
           "params": [
             "s"
           ],
           "purpose": "What a start action (the Start button, the menu's Start item) does when the"
         }
       },
-      "sizeBytes": 4284,
+      "sizeBytes": 4350,
       "extraction": {
         "status": "parsed"
       },
@@ -38427,6 +38431,7 @@
         "AGENT_PROCESSES",
         "USER_QUIET_MS",
         "mapProgramState",
+        "baseName",
         "isAgentProcess",
         "deriveStatus",
         "scopeFilter",
@@ -38464,19 +38469,20 @@
           "purpose": "An OSC 7501 report (`{ state, kind?, msg? }`, see shared/programStatus) →"
         },
         "baseName": {
-          "line": 65,
+          "line": 70,
           "params": [
             "name"
-          ]
+          ],
+          "purpose": "A process or shell name reduced to the program: no path, no login shell's"
         },
         "isAgentProcess": {
-          "line": 73,
+          "line": 78,
           "params": [
             "name"
           ]
         },
         "deriveStatus": {
-          "line": 88,
+          "line": 93,
           "params": [
             "{ alive = true",
             "foreground = null",
@@ -38486,7 +38492,7 @@
           "purpose": "What a terminal is doing."
         },
         "scopeFilter": {
-          "line": 110,
+          "line": 115,
           "params": [
             "terminals",
             "{ projectPath",
@@ -38496,13 +38502,13 @@
           "purpose": "The terminals a Chief may see: same project, same machine, no home"
         },
         "isMultiLine": {
-          "line": 120,
+          "line": 125,
           "params": [
             "text"
           ]
         },
         "sendRefusal": {
-          "line": 132,
+          "line": 137,
           "params": [
             "target",
             "{ chiefId = null",
@@ -38513,7 +38519,7 @@
           "purpose": "Why a send must not go out, or null when it may (queued or not). Holds in"
         },
         "answerRefusal": {
-          "line": 168,
+          "line": 173,
           "params": [
             "target",
             "{ chiefId = null",
@@ -38523,7 +38529,7 @@
           "purpose": "Why the Chief may not answer the prompt in `target`, or null when it may"
         },
         "deliveryRefusal": {
-          "line": 196,
+          "line": 201,
           "params": [
             "item",
             "target",
@@ -38534,7 +38540,7 @@
           "purpose": "Why a queued item must not be written now, or null when it may"
         },
         "needsApproval": {
-          "line": 216,
+          "line": 221,
           "params": [
             "action",
             "mode = DEFAULT_MODE",
@@ -38544,17 +38550,17 @@
           "purpose": "Whether `action` needs the user's approval in `mode` (D19: each action"
         },
         "normalizeMode": {
-          "line": 222,
+          "line": 227,
           "params": [
             "mode"
           ]
         },
         "createApprovals": {
-          "line": 234,
+          "line": 239,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 238,
+          "line": 243,
           "params": [
             "state",
             "{ id = null",
@@ -38567,7 +38573,7 @@
           ]
         },
         "decideApproval": {
-          "line": 248,
+          "line": 253,
           "params": [
             "state",
             "id",
@@ -38578,7 +38584,7 @@
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 261,
+          "line": 266,
           "params": [
             "state",
             "pred",
@@ -38587,13 +38593,13 @@
           "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
         },
         "pendingApprovals": {
-          "line": 272,
+          "line": 277,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 277,
+          "line": 282,
           "params": [
             "state",
             "keep = 50"
@@ -38601,13 +38607,13 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "entriesOf": {
-          "line": 290,
+          "line": 295,
           "params": [
             "snapshot"
           ]
         },
         "statusEvents": {
-          "line": 305,
+          "line": 310,
           "params": [
             "prev",
             "next"
@@ -38615,7 +38621,7 @@
           "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
         },
         "workspacePlace": {
-          "line": 346,
+          "line": 351,
           "params": [
             "workspace",
             "workspaceName"
@@ -38623,7 +38629,7 @@
           "purpose": "Where a terminal is, as the user reads it: its workspace's name; the"
         },
         "targetSummary": {
-          "line": 366,
+          "line": 371,
           "params": [
             "{ action",
             "name = null",
@@ -38637,7 +38643,7 @@
           "purpose": "What a send or answer card says (chief-report-each-terminal-by-the-name):"
         },
         "formatNote": {
-          "line": 395,
+          "line": 400,
           "params": [
             "events",
             "{ workspaceOf = ("
@@ -38645,7 +38651,7 @@
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
         "workSummary": {
-          "line": 434,
+          "line": 439,
           "params": [
             "{ action",
             "kind = 'task'",
@@ -38657,7 +38663,7 @@
           "purpose": "What a Chief start says to the user (chief-delegation-without-the-queue):"
         },
         "deliveryGate": {
-          "line": 451,
+          "line": 456,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -38667,7 +38673,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 460,
+          "line": 465,
           "params": [
             "queues",
             "targetId",
@@ -38676,21 +38682,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 466,
-          "params": [
-            "queues",
-            "targetId"
-          ]
-        },
-        "dequeue": {
           "line": 471,
           "params": [
             "queues",
             "targetId"
           ]
         },
+        "dequeue": {
+          "line": 476,
+          "params": [
+            "queues",
+            "targetId"
+          ]
+        },
         "dropTarget": {
-          "line": 479,
+          "line": 484,
           "params": [
             "queues",
             "targetId"
@@ -38698,7 +38704,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 24268,
+      "sizeBytes": 24539,
       "extraction": {
         "status": "parsed"
       },
@@ -38706,6 +38712,7 @@
         "description": "a83625fbea567011",
         "purposes": {
           "answerRefusal": "844a9b70dca82dc2",
+          "baseName": "77a1ac4e96806e83",
           "cancelApprovals": "30a45ad8b0858b7e",
           "createApprovals": "41652f36a07d5f1c",
           "decideApproval": "dcd7a6ec11cd23a4",
@@ -42412,24 +42419,24 @@
       ],
       "functions": {
         "makeHost": {
-          "line": 96
+          "line": 117
         },
         "connect": {
-          "line": 105,
+          "line": 126,
           "params": [
             "configFile"
           ],
           "purpose": "What Claude Code does with the Chief's --mcp-config: run the server and initialize it."
         },
         "until": {
-          "line": 91,
+          "line": 112,
           "params": [
             "fn",
             "what"
           ]
         }
       },
-      "sizeBytes": 8846,
+      "sizeBytes": 9993,
       "extraction": {
         "status": "parsed"
       },
@@ -45285,6 +45292,40 @@
         }
       }
     },
+    "test/laneStatusShell.test": {
+      "file": "test/laneStatusShell.test.js",
+      "description": "laneStatus tells an idle prompt from a running program by the foreground",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "node:module",
+        "src/shared/ipcChannels",
+        "src/shared/laneSignals",
+        "src/renderer/laneStatus"
+      ],
+      "functions": {
+        "laneWith": {
+          "line": 31,
+          "params": [
+            "t",
+            "processName",
+            "shellName"
+          ],
+          "purpose": "The lane once `processName` is in its foreground and it has been quiet for a while."
+        }
+      },
+      "sizeBytes": 2340,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5a007f45ed0eb71b",
+        "purposes": {
+          "laneWith": "ed42df57442be773"
+        }
+      }
+    },
     "test/langExtractors.test": {
       "file": "test/langExtractors.test.js",
       "description": "Per-language extractor tests (T04/T05): each scripts/lang/* module must",
@@ -45507,7 +45548,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 22271,
+      "sizeBytes": 22402,
       "extraction": {
         "status": "parsed"
       },
@@ -47338,14 +47379,14 @@
           ]
         },
         "rec": {
-          "line": 187,
+          "line": 198,
           "params": [
             "sessions",
             "activeSessionId = null"
           ]
         }
       },
-      "sizeBytes": 12245,
+      "sizeBytes": 12955,
       "extraction": {
         "status": "parsed"
       },
@@ -52395,7 +52436,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 528,
+        "parsed": 529,
         "unsupported": 104,
         "partial": 0
       }
@@ -52442,9 +52483,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 729,
+      "visitedEntries": 730,
       "traversedDirectories": 89,
-      "eligibleFiles": 632,
+      "eligibleFiles": 633,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52461,7 +52502,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 632,
+      "indexedFiles": 633,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52469,6 +52510,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "fbc15fbfc31556c64d9f3fe6e7db193b7150e9d7f4e5838f74af728ff2636eaa"
+    "revision": "3d7919422498276a1f34eb1388ce4578b066d2b6821fea4ee08aa4f9cacfd017"
   }
 }
