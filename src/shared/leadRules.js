@@ -62,8 +62,13 @@ function mapProgramState(report) {
   }
 }
 
+/**
+ * A process or shell name reduced to the program: no path, no login shell's
+ * leading "-", no ".exe". On Linux node-pty reports argv[0], so a spawned
+ * shell is "/bin/bash" there and "bash" on macOS. Compare names only like this.
+ */
 function baseName(name) {
-  return typeof name === 'string' ? name.split(/[\\/]/).pop().replace(/\.exe$/i, '').toLowerCase() : '';
+  return typeof name === 'string' ? name.split(/[\\/]/).pop().replace(/^-/, '').replace(/\.exe$/i, '').toLowerCase() : '';
 }
 
 // Claude Code's native installer runs `~/.local/share/claude/versions/<x.y.z>`,
@@ -490,6 +495,7 @@ module.exports = {
   AGENT_PROCESSES,
   USER_QUIET_MS,
   mapProgramState,
+  baseName,
   isAgentProcess,
   deriveStatus,
   scopeFilter,

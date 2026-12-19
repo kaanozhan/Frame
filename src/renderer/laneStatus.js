@@ -47,6 +47,7 @@ const KNOWN_AGENTS = new Set(['claude', 'codex', 'gemini', 'aider']);
 // process name is inconclusive (e.g. agent running under a wrapper). They live
 // with the other lane rules (agent-ready-never-quiet-terminal T04).
 const { AGENT_PATTERNS, isAgentScreen } = require('../shared/laneSignals');
+const { baseName } = require('../shared/leadRules');
 
 // An agent is quiet AND one of these is on screen → it wants approval.
 // Only evaluated in agent mode, so shell-prompt glyphs can't false-match.
@@ -192,8 +193,8 @@ const FOREGROUND_RELIABLE = process.platform !== 'win32';
 
 function _isShellProcess(processName, shellName) {
   if (!processName) return true; // no info — assume idle prompt
-  const norm = processName.toLowerCase().replace(/^-/, '').replace(/\.exe$/, '');
-  if (shellName && norm === shellName.toLowerCase().replace(/\.exe$/, '')) return true;
+  const norm = baseName(processName);
+  if (shellName && norm === baseName(shellName)) return true;
   return SHELL_NAMES.has(norm);
 }
 

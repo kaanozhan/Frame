@@ -134,6 +134,17 @@ test('a claimed terminal survives its shell prompt until the agent was seen', ()
   assert.equal(store.applyForeground(live, 'term-1', { processName: 'zsh', shellName: 'zsh' }), P);
 });
 
+test('a shell named by its path (Linux) is the shell: not an agent, and back at it is an exit', () => {
+  const shell = { processName: '/bin/bash', shellName: 'bash' };
+  const live = liveWith(['term-1', P]);
+  store.applyClaim(live, 'term-1', { tool: 'codex', sessionId: S2, transcriptPath: '/t.jsonl', name: 'Review' });
+  assert.equal(store.applyForeground(live, 'term-1', shell), null);
+  assert.equal(live['term-1'].seenAgent, false, 'the fresh prompt is not the agent being up');
+  store.applyForeground(live, 'term-1', { processName: 'codex', shellName: 'bash' });
+  assert.equal(store.applyForeground(live, 'term-1', shell), P);
+  assert.equal(store.projectRecord(live, P, 1).sessions.length, 0);
+});
+
 test('applyClaim refuses unknown tools and non-UUID ids', () => {
   const live = liveWith(['term-1', P]);
   assert.equal(store.applyClaim(live, 'term-1', { tool: 'gemini', sessionId: S1 }), null);

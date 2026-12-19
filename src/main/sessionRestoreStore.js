@@ -22,6 +22,7 @@
  */
 
 const path = require('path');
+const { baseName } = require('../shared/leadRules');
 
 const STORE_VERSION = 1;
 
@@ -186,7 +187,7 @@ function applyMeta(live, terminalId, { name, active } = {}) {
 function applyForeground(live, terminalId, { processName, shellName } = {}) {
   const entry = live[terminalId];
   if (!entry || !processName) return null;
-  if (processName !== shellName) {
+  if (baseName(processName) !== baseName(shellName)) {
     entry.seenAgent = true;
     return null;
   }
