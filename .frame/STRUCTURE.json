@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-20",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -773,6 +773,146 @@
           "prepareIn": "807d616e3424fb4f",
           "provisionHidden": "b5474976097dba67",
           "runtimeDir": "2926e181a43b8269"
+        }
+      }
+    },
+    "main/agentSessionHost": {
+      "file": "src/main/agentSessionHost.js",
+      "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions).",
+      "exports": [
+        "createAgentSessionHost",
+        "TOOL_WAIT_MS",
+        "SERVER_NAME"
+      ],
+      "depends": [
+        "fs",
+        "net",
+        "os",
+        "path",
+        "crypto",
+        "child_process",
+        "shared/leadProtocol",
+        "shared/agentSessionCore",
+        "shared/claudeHeadless",
+        "fsSafe"
+      ],
+      "functions": {
+        "isDirectory": {
+          "line": 67,
+          "params": [
+            "folder"
+          ]
+        },
+        "createAgentSessionHost": {
+          "line": 86,
+          "params": [
+            "{\n  baseDir",
+            "nodePath = process.execPath",
+            "command = { file",
+            "args",
+            "env = ("
+          ]
+        }
+      },
+      "sizeBytes": 28232,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "5737b0487b83f893"
+      }
+    },
+    "main/agentSessionsService": {
+      "file": "src/main/agentSessionsService.js",
+      "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07).",
+      "exports": [
+        "init",
+        "shutdown",
+        "start",
+        "request) => h.start(request)",
+        "Promise.resolve(UNAVAILABLE))",
+        "send",
+        "id",
+        "text) => h.send(id",
+        "text)",
+        "UNAVAILABLE)",
+        "stop",
+        "id) => h.stop(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "resume",
+        "id) => h.resume(id)",
+        "Promise.resolve(UNAVAILABLE))",
+        "answerToolCall",
+        "id",
+        "requestId",
+        "answer) => h.answerToolCall(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerPermission",
+        "id",
+        "requestId",
+        "answer) => h.answerPermission(id",
+        "requestId",
+        "answer)",
+        "UNAVAILABLE)",
+        "answerQuestion",
+        "id",
+        "requestId",
+        "answers) => h.answerQuestion(id",
+        "requestId",
+        "answers)",
+        "UNAVAILABLE)",
+        "get",
+        "id) => h.get(id)",
+        "null)",
+        "list",
+        "hostName) => h.list(hostName)",
+        "[])",
+        "events",
+        "id) => h.events(id)",
+        "[])",
+        "subscribe",
+        "hostName",
+        "listener) => h.subscribe(hostName",
+        "listener)",
+        "() => {"
+      ],
+      "depends": [
+        "path",
+        "electron",
+        "agentSessionHost",
+        "envPath",
+        "logger"
+      ],
+      "functions": {
+        "init": {
+          "line": 22,
+          "purpose": "Build the host. Loading it settles what the last run left running and prunes old sessions."
+        },
+        "shutdown": {
+          "line": 39,
+          "purpose": "Frame is quitting: every running session is recorded as stopped and its process ended."
+        },
+        "withHost": {
+          "line": 47,
+          "params": [
+            "fn",
+            "fallback"
+          ],
+          "purpose": "Call the host, or answer that there is none (before init, after quit)."
+        }
+      },
+      "sizeBytes": 2583,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b6a75d7e9ae30731",
+        "purposes": {
+          "init": "2de6916b05768859",
+          "shutdown": "167a931e1c05956e",
+          "withHost": "2b0aa1f78ccd7150"
         }
       }
     },
@@ -8025,31 +8165,32 @@
         "leadManager",
         "queueManager",
         "structureLifecycle",
+        "agentSessionsService",
         "child_process",
         "sendFiles"
       ],
       "functions": {
         "confirmQuitWithLiveAgents": {
-          "line": 74,
+          "line": 75,
           "purpose": "Quitting (or closing the window) tears down every PTY — killing running"
         },
         "createWindow": {
-          "line": 92,
+          "line": 93,
           "purpose": "Create main application window"
         },
         "probeCoreDeps": {
-          "line": 215
+          "line": 216
         },
         "setupAllIPC": {
-          "line": 245,
+          "line": 246,
           "purpose": "Setup all IPC handlers"
         },
         "init": {
-          "line": 356,
+          "line": 357,
           "purpose": "Initialize application"
         },
         "initModulesWithWindow": {
-          "line": 404,
+          "line": 409,
           "params": [
             "window"
           ],
@@ -8072,7 +8213,7 @@
           "MAIN_PROCESS_ERROR"
         ]
       },
-      "sizeBytes": 19170,
+      "sizeBytes": 19448,
       "extraction": {
         "status": "parsed"
       },
@@ -37201,6 +37342,203 @@
         }
       }
     },
+    "shared/agentSessionCore": {
+      "file": "src/shared/agentSessionCore.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions).",
+      "exports": [
+        "MAX_IDLE_MS",
+        "STATUSES",
+        "RESERVED_TOOL_NAMES",
+        "REASON_MESSAGES",
+        "isSessionId",
+        "messageFor",
+        "failure",
+        "validateHostTools",
+        "normalizePolicy",
+        "validateStart",
+        "emptyStore",
+        "normalizeRecord",
+        "getSession",
+        "addSession",
+        "updateSession",
+        "pruneSessions",
+        "settleOnLoad",
+        "publicSession",
+        "nextStatus",
+        "parseEventLog"
+      ],
+      "depends": [
+        "path"
+      ],
+      "functions": {
+        "obj": {
+          "line": 39,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 43,
+          "params": [
+            "value"
+          ]
+        },
+        "hasOwn": {
+          "line": 47,
+          "params": [
+            "o",
+            "key"
+          ]
+        },
+        "isSessionId": {
+          "line": 51,
+          "params": [
+            "value"
+          ]
+        },
+        "messageFor": {
+          "line": 68,
+          "params": [
+            "reason",
+            "detail"
+          ],
+          "purpose": "The sentence for a reason. `detail` is the field (badRequest), the exit code (exited) or the CLI's own text (cliError)."
+        },
+        "failure": {
+          "line": 77,
+          "params": [
+            "reason",
+            "detail",
+            "extra = {}"
+          ],
+          "purpose": "`{ ok: false, reason, message }`, plus the field or index when there is one."
+        },
+        "validateHostTools": {
+          "line": 84,
+          "params": [
+            "tools"
+          ],
+          "purpose": "The host's tools as MCP definitions. The first bad one refuses them all, naming its index."
+        },
+        "rules": {
+          "line": 103,
+          "params": [
+            "list"
+          ]
+        },
+        "normalizePolicy": {
+          "line": 115,
+          "params": [
+            "policy"
+          ],
+          "purpose": "`{ allow, deny }` in Claude Code's rule syntax (`Edit`, `Bash(git *)`), both optional."
+        },
+        "validateStart": {
+          "line": 128,
+          "params": [
+            "request"
+          ],
+          "purpose": "What a host passed to start → `{ ok: true, start }` or a badRequest naming"
+        },
+        "emptyStore": {
+          "line": 145
+        },
+        "normalizeRecord": {
+          "line": 150,
+          "params": [
+            "raw"
+          ],
+          "purpose": "A stored record, or null when anything is missing or malformed."
+        },
+        "getSession": {
+          "line": 167,
+          "params": [
+            "store",
+            "id"
+          ],
+          "purpose": "The record for an id, or null."
+        },
+        "addSession": {
+          "line": 174,
+          "params": [
+            "store",
+            "id",
+            "record"
+          ],
+          "purpose": "The store with one more session; a bad id or record leaves it as it was."
+        },
+        "updateSession": {
+          "line": 182,
+          "params": [
+            "store",
+            "id",
+            "patch"
+          ],
+          "purpose": "The store with `patch` merged into one record; an unknown id or a bad result leaves it as it was."
+        },
+        "pruneSessions": {
+          "line": 189,
+          "params": [
+            "store",
+            "now = Date.now("
+          ],
+          "purpose": "Without records idle past `maxIdleMs`, malformed ones or bad ids. Any shape in → a valid store out."
+        },
+        "settleOnLoad": {
+          "line": 204,
+          "params": [
+            "store"
+          ],
+          "purpose": "At load no process survives from the last run, so a record still"
+        },
+        "publicSession": {
+          "line": 218,
+          "params": [
+            "id",
+            "record"
+          ],
+          "purpose": "A record as hosts see it: its id with it, tools and policy included."
+        },
+        "nextStatus": {
+          "line": 225,
+          "params": [
+            "status",
+            "event"
+          ],
+          "purpose": "The status after an event: a message starts a turn, its end makes the session idle."
+        },
+        "parseEventLog": {
+          "line": 236,
+          "params": [
+            "text"
+          ],
+          "purpose": "events.jsonl → its events, in order; a torn or bad line is skipped."
+        }
+      },
+      "sizeBytes": 10852,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "db4ec7ab48f21bc6",
+        "purposes": {
+          "addSession": "9153b94afbfaf431",
+          "failure": "4c8aefa2a08a4824",
+          "getSession": "6dfaa45978ec2e6e",
+          "messageFor": "6d2d36ba682672be",
+          "nextStatus": "cee6e3639d2f2612",
+          "normalizePolicy": "6996fff3c37753b4",
+          "normalizeRecord": "0b306fd1077445bf",
+          "parseEventLog": "261422b23ebd11f4",
+          "pruneSessions": "b11285cfab7236c4",
+          "publicSession": "e46442a60f802f59",
+          "settleOnLoad": "62c87dfdeb44b569",
+          "updateSession": "9d8909a0bb5d9a35",
+          "validateHostTools": "5a1c43d4c685c02f",
+          "validateStart": "37f8c0fff77857ce"
+        }
+      }
+    },
     "shared/analyticsUi": {
       "file": "src/shared/analyticsUi.js",
       "description": "Analytics UI — one switch for whether the analytics UI is offered. It is",
@@ -37299,6 +37637,163 @@
           "startAction": "7ed0175232f580ba",
           "started": "93e2764043f1ceed",
           "viewOf": "fd99c2adc05e0e21"
+        }
+      }
+    },
+    "shared/claudeHeadless": {
+      "file": "src/shared/claudeHeadless.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions,",
+      "exports": [
+        "CAPTURED_VERSION",
+        "SERVER_KEY",
+        "PERMISSION_TOOL",
+        "PERMISSION_TOOL_NAME",
+        "AUTH_STATUS_ARGS",
+        "hostToolName",
+        "fromHostToolName",
+        "args",
+        "encodeUserMessage",
+        "decodeLine",
+        "permissionRequest",
+        "permissionReply",
+        "questionReply",
+        "parseAuthStatus"
+      ],
+      "depends": [],
+      "functions": {
+        "obj": {
+          "line": 32,
+          "params": [
+            "value"
+          ]
+        },
+        "str": {
+          "line": 36,
+          "params": [
+            "value"
+          ]
+        },
+        "hostToolName": {
+          "line": 41,
+          "params": [
+            "name"
+          ],
+          "purpose": "A host tool's name as the agent sees it."
+        },
+        "fromHostToolName": {
+          "line": 46,
+          "params": [
+            "mcpName"
+          ],
+          "purpose": "The host tool behind an MCP tool name, or null when the tool is not the session's."
+        },
+        "args": {
+          "line": 60,
+          "params": [
+            "{ sessionId",
+            "resume = false",
+            "mcpConfigPath",
+            "hostTools = []",
+            "allow = []",
+            "deny = [] } = {}"
+          ],
+          "purpose": "The argv after `claude` for one session process. A new session pins its id"
+        },
+        "encodeUserMessage": {
+          "line": 75,
+          "params": [
+            "text"
+          ],
+          "purpose": "One user message as the stdin line that starts a turn."
+        },
+        "resultText": {
+          "line": 80,
+          "params": [
+            "content"
+          ],
+          "purpose": "The text of a tool result's content: a string, text blocks, or the tools a ToolSearch loaded."
+        },
+        "unknown": {
+          "line": 91,
+          "params": [
+            "type",
+            "subtype"
+          ]
+        },
+        "decodeAssistant": {
+          "line": 95,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeUser": {
+          "line": 117,
+          "params": [
+            "line"
+          ]
+        },
+        "decodeLine": {
+          "line": 138,
+          "params": [
+            "line"
+          ],
+          "purpose": "One parsed stdout line → the session events it carries, in order. An"
+        },
+        "normalizeQuestions": {
+          "line": 154,
+          "params": [
+            "questions"
+          ]
+        },
+        "permissionRequest": {
+          "line": 170,
+          "params": [
+            "callArgs"
+          ],
+          "purpose": "What the CLI asked through `permission_prompt` (`{ tool_name, input,"
+        },
+        "permissionReply": {
+          "line": 180,
+          "params": [
+            "{ allow",
+            "message",
+            "input } = {}"
+          ],
+          "purpose": "The permission tool's reply: run the tool as asked, or refuse it with a message the agent reads."
+        },
+        "questionReply": {
+          "line": 190,
+          "params": [
+            "input",
+            "answers"
+          ],
+          "purpose": "The reply to an AskUserQuestion: allowed, with the picks in"
+        },
+        "parseAuthStatus": {
+          "line": 206,
+          "params": [
+            "stdout"
+          ],
+          "purpose": "`claude auth status --json` → 'signedIn' | 'signedOut' | 'unknown'. Only"
+        }
+      },
+      "sizeBytes": 8746,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "84041f10bf4808e3",
+        "purposes": {
+          "args": "4691f7ac0fc4ad67",
+          "decodeLine": "0257419c0a25ab8f",
+          "encodeUserMessage": "eb977131416ac842",
+          "fromHostToolName": "5c5a403803de014e",
+          "hostToolName": "b0e8941a5610effc",
+          "parseAuthStatus": "91cc61281ff5f679",
+          "permissionReply": "a7842b4e01a0dd3b",
+          "permissionRequest": "bcf24cb324c82180",
+          "questionReply": "6d89dd15bb220db6",
+          "resultText": "91d86dbb142c4856"
         }
       }
     },
@@ -41141,6 +41636,58 @@
         "description": "2971c5469e2b652e"
       }
     },
+    "templates/agentSession/session-mcp": {
+      "file": "src/templates/agentSession/session-mcp.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "net",
+        "path"
+      ],
+      "functions": {
+        "failAll": {
+          "line": 43,
+          "params": [
+            "message"
+          ]
+        },
+        "connect": {
+          "line": 48
+        },
+        "host": {
+          "line": 75,
+          "params": [
+            "type",
+            "extra = {}"
+          ],
+          "purpose": "One request to the host; resolves with its response object (never rejects)."
+        },
+        "send": {
+          "line": 91,
+          "params": [
+            "msg"
+          ]
+        },
+        "handleRequest": {
+          "line": 95,
+          "params": [
+            "id",
+            "method",
+            "params"
+          ]
+        }
+      },
+      "sizeBytes": 5433,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "host": "8d941683036e5106"
+        }
+      }
+    },
     "templates/bin/implement-launch": {
       "file": "src/templates/bin/implement-launch.js",
       "description": "",
@@ -42234,6 +42781,140 @@
         "description": "a806f9f813564656"
       }
     },
+    "test/agentSessionCore.test": {
+      "file": "test/agentSessionCore.test.js",
+      "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions T02).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/agentSessionCore",
+        "src/shared/claudeHeadless"
+      ],
+      "functions": {
+        "record": {
+          "line": 19,
+          "params": [
+            "over = {}"
+          ]
+        }
+      },
+      "sizeBytes": 7584,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "ae51c5361ebe891f"
+      }
+    },
+    "test/agentSessionHost.test": {
+      "file": "test/agentSessionHost.test.js",
+      "description": "agentSessionHost — agent sessions without a terminal, end to end",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/agentSessionHost",
+        "src/shared/agentSessionCore"
+      ],
+      "functions": {
+        "setup": {
+          "line": 21,
+          "params": [
+            "{ env = {}",
+            "command } = {}"
+          ]
+        },
+        "collect": {
+          "line": 45,
+          "params": [
+            "host",
+            "hostName = 'shape'"
+          ]
+        },
+        "waitFor": {
+          "line": 51,
+          "params": [
+            "pred",
+            "what",
+            "ms = 8000"
+          ]
+        },
+        "answering": {
+          "line": 360,
+          "params": [
+            "host",
+            "type",
+            "answer"
+          ],
+          "purpose": "A host that answers every request of one kind with `answer(event)`, a tick later, as a real host would."
+        }
+      },
+      "sizeBytes": 23793,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "1bf7604290d260c9",
+        "purposes": {
+          "answering": "6878d72701dce8d2"
+        }
+      }
+    },
+    "test/agentSessionMcp.test": {
+      "file": "test/agentSessionMcp.test.js",
+      "description": "session-mcp.js — an agent session's stdio MCP relay (agent-chat-sessions T03).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "net",
+        "os",
+        "path",
+        "child_process",
+        "src/shared/leadProtocol"
+      ],
+      "functions": {
+        "sockPath": {
+          "line": 25,
+          "params": [
+            "tag"
+          ]
+        },
+        "stubHost": {
+          "line": 32,
+          "params": [
+            "file",
+            "{ delayMs = 0 } = {}"
+          ],
+          "purpose": "A host that answers like the session host, recording what it received."
+        },
+        "runMcp": {
+          "line": 52,
+          "params": [
+            "env",
+            "requests",
+            "script = SCRIPT"
+          ],
+          "purpose": "Run the relay, send `requests`, collect one response per request id."
+        }
+      },
+      "sizeBytes": 8331,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "414acde577946672",
+        "purposes": {
+          "runMcp": "0bea0a93eb5697b6",
+          "stubHost": "9ac40c42c3cae454"
+        }
+      }
+    },
     "test/aiToolPathLike.test": {
       "file": "test/aiToolPathLike.test.js",
       "description": "isPathLike — which custom-tool commands name a file instead of a PATH",
@@ -42485,6 +43166,25 @@
         "purposes": {
           "drawServerChief": "299db1ba25d279bf"
         }
+      }
+    },
+    "test/claudeHeadless.test": {
+      "file": "test/claudeHeadless.test.js",
+      "description": "claudeHeadless — the Claude adapter of agent sessions (agent-chat-sessions T01).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/claudeHeadless",
+        "fixtures/claudeHeadless"
+      ],
+      "functions": {},
+      "sizeBytes": 9871,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0f7904c5e1ba16f8"
       }
     },
     "test/claudeSessions.test": {
@@ -43612,6 +44312,82 @@
         "description": "1f35f244df9d4926"
       }
     },
+    "test/fixtures/claudeHeadless": {
+      "file": "test/fixtures/claudeHeadless.js",
+      "description": "Claude Code 2.1.341 in headless mode, as an agent session sees it",
+      "exports": [
+        "\"version\"",
+        "\"args\"",
+        "\"--input-format\"",
+        "\"stream-json\"",
+        "\"--output-format\"",
+        "\"stream-json\"",
+        "\"--verbose\"",
+        "\"--model\"",
+        "\"haiku\"",
+        "\"--session-id\"",
+        "\"65dd2782-34f5-4d2e-8a1c-dc3c39ba5439\"",
+        "\"--mcp-config\"",
+        "\"/tmp/frame-capture/mcp.json\"",
+        "\"--strict-mcp-config\"",
+        "\"--permission-mode\"",
+        "\"default\"",
+        "\"--permission-prompt-tool\"",
+        "\"mcp__frame-session__permission_prompt\"",
+        "\"--allowedTools\"",
+        "\"mcp__frame-session__lookup\"",
+        "\"--disallowedTools\"",
+        "\"mcp__frame-session__permission_prompt\"]",
+        "\"turns\"",
+        "\"lines\"",
+        "\"subtype\"",
+        "\"cwd\"",
+        "\"session_id\"",
+        "\"tools\"",
+        "\"AskUserQuestion\"",
+        "\"Bash\"",
+        "\"CronCreate\"",
+        "\"CronDelete\"",
+        "\"CronList\"",
+        "\"DesignSync\"",
+        "\"Edit\"",
+        "\"EnterPlanMode\"",
+        "\"EnterWorktree\"",
+        "\"ExitPlanMode\"",
+        "\"ExitWorktree\"",
+        "\"ListAgents\"",
+        "\"McpTaskCheck\"",
+        "\"Monitor\"",
+        "\"NotebookEdit\"",
+        "\"PushNotification\"",
+        "\"Read\"",
+        "\"RemoteTrigger\"",
+        "\"ReportFindings\"",
+        "\"ScheduleWakeup\"",
+        "\"SendMessage\"",
+        "\"SendToProject\"",
+        "\"SendToProjectContext\"",
+        "\"Skill\"",
+        "\"TaskStop\"",
+        "\"ToolSearch\"",
+        "\"WebSearch\"",
+        "\"Workflow\"",
+        "\"Write\"",
+        "\"mcp__frame-session__lookup\"]",
+        "\"mcp_servers\"",
+        "\"status\"",
+        "\"source\""
+      ],
+      "depends": [],
+      "functions": {},
+      "sizeBytes": 43557,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0a8a39123c246cd3"
+      }
+    },
     "test/fixtures/claudePrompts": {
       "file": "test/fixtures/claudePrompts.js",
       "description": "Claude Code's choice prompts, captured from Claude Code 2.1.337 running in a",
@@ -43957,6 +44733,65 @@
       },
       "provenance": {
         "description": "8dd65d0952ed144c"
+      }
+    },
+    "test/fixtures/fake-claude": {
+      "file": "test/fixtures/fake-claude.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "fs",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "flag": {
+          "line": 33,
+          "params": [
+            "name"
+          ]
+        },
+        "mcpServer": {
+          "line": 75
+        },
+        "callTool": {
+          "line": 102,
+          "params": [
+            "name",
+            "args"
+          ],
+          "purpose": "tools/call → { text, isError }"
+        },
+        "askPermission": {
+          "line": 112,
+          "params": [
+            "toolName",
+            "input",
+            "toolUseId"
+          ]
+        },
+        "turn": {
+          "line": 122,
+          "params": [
+            "message"
+          ]
+        },
+        "readJson": {
+          "line": 54,
+          "params": [
+            "file",
+            "fallback"
+          ]
+        }
+      },
+      "sizeBytes": 9302,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "callTool": "53a3eded86e86264"
+        }
       }
     },
     "test/fixtures/fake-frame-server/index-bad": {
@@ -50657,9 +51492,24 @@
         "description": "agentRunPrep — gets a checkout ready for one agent run"
       },
       {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "renderer/home/agentRows",
         "file": "src/renderer/home/agentRows.js",
         "description": "Which terminals Home lists, and in what order."
+      },
+      {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
       }
     ],
     "ai-tool": [
@@ -51239,6 +52089,18 @@
         "description": "Prompts Panel Module"
       }
     ],
+    "host": [
+      {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/leadHost",
+        "file": "src/main/leadHost.js",
+        "description": "leadHost — the Chief's host, one per machine (lead-agent spec, T07)."
+      }
+    ],
     "implement": [
       {
         "module": "renderer/implementModeModal",
@@ -51371,6 +52233,18 @@
         "module": "main/workspaceManager",
         "file": "src/main/workspaceManager.js",
         "description": "Workspace Manager — the main-process side of workspaces (workspaces spec)."
+      }
+    ],
+    "mcp": [
+      {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
+        "module": "templates/lead/lead-mcp",
+        "file": "src/templates/lead/lead-mcp.js",
+        "description": ""
       }
     ],
     "menu": [
@@ -51956,6 +52830,11 @@
     ],
     "service": [
       {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
+      {
         "module": "main/cloud/cloudBriefsService",
         "file": "src/main/cloud/cloudBriefsService.js",
         "description": "cloudBriefsService — the Electron shell around reading and creating Frame"
@@ -51983,6 +52862,11 @@
     ],
     "session": [
       {
+        "module": "main/agentSessionHost",
+        "file": "src/main/agentSessionHost.js",
+        "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
         "module": "main/sessionRestore",
         "file": "src/main/sessionRestore.js",
         "description": "Session restore — the main-process half (restore-ai-sessions-on-relaunch)."
@@ -52003,12 +52887,27 @@
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
       },
       {
+        "module": "shared/agentSessionCore",
+        "file": "src/shared/agentSessionCore.js",
+        "description": "agentSessionCore — the pure core of agent sessions (agent-chat-sessions)."
+      },
+      {
+        "module": "templates/agentSession/session-mcp",
+        "file": "src/templates/agentSession/session-mcp.js",
+        "description": ""
+      },
+      {
         "module": "templates/sample-project/src/auth/session",
         "file": "src/templates/sample-project/src/auth/session.js",
         "description": "Session middleware + requireAuth guard"
       }
     ],
     "sessions": [
+      {
+        "module": "main/agentSessionsService",
+        "file": "src/main/agentSessionsService.js",
+        "description": "agentSessionsService — the desktop side of agent sessions (agent-chat-sessions T07)."
+      },
       {
         "module": "main/codexSessionsManager",
         "file": "src/main/codexSessionsManager.js",
@@ -52436,7 +53335,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 529,
+        "parsed": 540,
         "unsupported": 104,
         "partial": 0
       }
@@ -52483,9 +53382,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 730,
-      "traversedDirectories": 89,
-      "eligibleFiles": 633,
+      "visitedEntries": 742,
+      "traversedDirectories": 90,
+      "eligibleFiles": 644,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52502,7 +53401,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 633,
+      "indexedFiles": 644,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52510,6 +53409,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3d7919422498276a1f34eb1388ce4578b066d2b6821fea4ee08aa4f9cacfd017"
+    "revision": "77488fd294ab32667097e8da72c8c480c9fdc00aa78d5978b286f27a3df9d2dc"
   }
 }
