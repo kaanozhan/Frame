@@ -192,6 +192,8 @@ function timeline(items, { terminals = [], gaps = [] } = {}) {
     while (left.length && item.key > left[0].after) { flush(); const g = left.shift(); rows.push({ key: `gap-${g.after}`, kind: 'gap', text: g.text }); }
     if (item.kind === 'activity') {
       if (HIDDEN_TOOLS.has(item.name)) continue;
+      // A tool the user was asked about: the answer's line tells it.
+      if (items.some((x) => x.kind === 'permission' && x.key > item.key && x.tool === item.name && JSON.stringify(x.input) === JSON.stringify(item.input))) continue;
       if (!item.hostTool || !ACTIONS.has(item.name)) { run.push(item); continue; }
       flush();
       const d = decisions.find((x) => x.key > item.key && !told.has(x.key) && decisionOf(item, x.data));

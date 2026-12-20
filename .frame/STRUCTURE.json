@@ -15651,6 +15651,37 @@
         }
       }
     },
+    "renderer/chat/chatDom": {
+      "file": "src/renderer/chat/chatDom.js",
+      "description": "",
+      "exports": [
+        "el",
+        "button"
+      ],
+      "depends": [],
+      "functions": {
+        "el": {
+          "line": 3,
+          "params": [
+            "tag",
+            "className",
+            "text"
+          ]
+        },
+        "button": {
+          "line": 10,
+          "params": [
+            "className",
+            "label",
+            "onClick"
+          ]
+        }
+      },
+      "sizeBytes": 541,
+      "extraction": {
+        "status": "parsed"
+      }
+    },
     "renderer/chat/chatTranscript": {
       "file": "src/renderer/chat/chatTranscript.js",
       "description": "chatTranscript — what an agent session's chat shows, from its events alone",
@@ -15744,56 +15775,64 @@
       "file": "src/renderer/chat/chatView.js",
       "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05).",
       "exports": [
-        "createChatView",
-        "toolDetail"
+        "createChatView"
       ],
       "depends": [
         "chatTranscript",
-        "toolDetail"
+        "toolDetail",
+        "chatDom",
+        "questionForm"
       ],
       "functions": {
-        "el": {
-          "line": 47,
-          "params": [
-            "tag",
-            "className",
-            "text"
-          ]
-        },
-        "button": {
-          "line": 54,
-          "params": [
-            "className",
-            "text",
-            "onClick"
-          ]
-        },
-        "str": {
-          "line": 61,
-          "params": [
-            "value"
-          ]
-        },
         "defaultToolLabel": {
-          "line": 65,
+          "line": 49,
           "params": [
             "item"
           ]
         },
         "createChatView": {
-          "line": 70,
+          "line": 54,
           "params": [
             "container",
             "adapter = {}"
           ]
         }
       },
-      "sizeBytes": 18120,
+      "sizeBytes": 15581,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "912a8a823b9f881f"
+      }
+    },
+    "renderer/chat/questionForm": {
+      "file": "src/renderer/chat/questionForm.js",
+      "description": "questionForm — an agent's AskUserQuestion as a form: its options, a line to",
+      "exports": [
+        "questionForm"
+      ],
+      "depends": [
+        "chatTranscript",
+        "chatDom"
+      ],
+      "functions": {
+        "questionForm": {
+          "line": 16,
+          "params": [
+            "questions",
+            "{ chosen",
+            "send",
+            "problem }"
+          ]
+        }
+      },
+      "sizeBytes": 3280,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "adcacbf23db619d5"
       }
     },
     "renderer/chat/richText": {
@@ -15952,6 +15991,7 @@
         "select",
         "open",
         "call",
+        "decide",
         "settings",
         "refresh",
         "waiting",
@@ -16021,8 +16061,21 @@
           ],
           "purpose": "One request to a machine's Chief; a failure always comes back as `{ ok: false, message }`."
         },
-        "take": {
+        "decide": {
           "line": 94,
+          "params": [
+            "projectPath",
+            "key",
+            "d",
+            "{ decision",
+            "text = null",
+            "reason = null",
+            "answers }"
+          ],
+          "purpose": "The user's word on one thing that waits: an approval, or the CLI's own request."
+        },
+        "take": {
+          "line": 109,
           "params": [
             "m",
             "{ state",
@@ -16033,7 +16086,7 @@
           "purpose": "Take in what the Chief's host says of itself; only the fields that are there."
         },
         "open": {
-          "line": 105,
+          "line": 120,
           "params": [
             "projectPath",
             "key"
@@ -16041,7 +16094,7 @@
           "purpose": "The conversation itself, from now on kept up to date."
         },
         "settings": {
-          "line": 124,
+          "line": 139,
           "params": [
             "projectPath",
             "key",
@@ -16050,21 +16103,21 @@
           "purpose": "Mode and notes; the host answers with what they are now."
         },
         "refresh": {
-          "line": 135,
+          "line": 150,
           "params": [
             "projectPath"
           ],
           "purpose": "Where this project has a Chief now, and each one's state."
         },
         "waiting": {
-          "line": 161,
+          "line": 176,
           "params": [
             "m"
           ],
           "purpose": "Things waiting on the user at one machine's Chief."
         },
         "waitingCount": {
-          "line": 169,
+          "line": 184,
           "params": [
             "projectPath",
             "{ besidesAgents = false } = {}"
@@ -16072,7 +16125,7 @@
           "purpose": "Over every machine of a project. `besidesAgents`: without the cards that"
         },
         "init": {
-          "line": 173
+          "line": 188
         }
       },
       "ipc": {
@@ -16084,7 +16137,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 8708,
+      "sizeBytes": 9505,
       "extraction": {
         "status": "parsed"
       },
@@ -16092,6 +16145,7 @@
         "description": "7676fe5dfd6337fc",
         "purposes": {
           "call": "5bfe996e76cd7a6b",
+          "decide": "7d9981ae7f8afa63",
           "open": "da1430339dc53c5e",
           "refresh": "11873f4dd8ec40b0",
           "selected": "b207292e1395d1fb",
@@ -16115,28 +16169,13 @@
       ],
       "depends": [
         "dock",
+        "chat/chatDom",
         "lucide",
         "workspaces/deskModel"
       ],
       "functions": {
-        "el": {
-          "line": 10,
-          "params": [
-            "tag",
-            "className",
-            "text"
-          ]
-        },
-        "button": {
-          "line": 17,
-          "params": [
-            "className",
-            "label",
-            "onClick"
-          ]
-        },
         "icon": {
-          "line": 25,
+          "line": 12,
           "params": [
             "data",
             "size = 14"
@@ -16144,7 +16183,7 @@
           "purpose": "A lucide icon as a node: Frame's own markup, never an agent's."
         },
         "iconButton": {
-          "line": 32,
+          "line": 19,
           "params": [
             "data",
             "label",
@@ -16153,7 +16192,7 @@
           ]
         },
         "terminalName": {
-          "line": 41,
+          "line": 28,
           "params": [
             "t",
             "{ onOpen } = {}"
@@ -16161,7 +16200,7 @@
           "purpose": "A terminal as the user knows it: its workspace's color and name, then its own name."
         },
         "onEnter": {
-          "line": 57,
+          "line": 44,
           "params": [
             "input",
             "fn"
@@ -16169,7 +16208,7 @@
           "purpose": "Enter decides, without the key reaching the terminal shortcuts; an IME's Enter does not."
         }
       },
-      "sizeBytes": 2141,
+      "sizeBytes": 1790,
       "extraction": {
         "status": "parsed"
       },
@@ -16296,14 +16335,14 @@
           "purpose": "The conversation, from chatTranscript's items:"
         },
         "permissionBody": {
-          "line": 239,
+          "line": 241,
           "params": [
             "input"
           ],
           "purpose": "Everything a tool would be used with, so the user sees what they allow: the command, else every field."
         },
         "decision": {
-          "line": 251,
+          "line": 253,
           "params": [
             "record",
             "terminals"
@@ -16311,14 +16350,14 @@
           "purpose": "One thing that waits on the user, ready to draw: an approval of the Chief's"
         },
         "answerOptions": {
-          "line": 282,
+          "line": 284,
           "params": [
             "prompt"
           ],
           "purpose": "A prompt's options for a person: which leave a lasting permission, which need typing in the terminal."
         },
         "answerButton": {
-          "line": 288,
+          "line": 290,
           "params": [
             "options",
             "choice"
@@ -16326,7 +16365,7 @@
           "purpose": "The button that answers with `choice`, and what to know before pressing it."
         },
         "waitingOn": {
-          "line": 296,
+          "line": 298,
           "params": [
             "machine",
             "terminals"
@@ -16334,11 +16373,11 @@
           "purpose": "Everything waiting on one machine's Chief, oldest first."
         },
         "matrix": {
-          "line": 305,
+          "line": 307,
           "purpose": "What each send mode does by itself. The rules are leadRules'; this is how they read."
         },
         "statusLine": {
-          "line": 321,
+          "line": 323,
           "params": [
             "state",
             "waiting = 0"
@@ -16346,7 +16385,7 @@
           "purpose": "The Chief's state in a word or two, and the color of its dot."
         },
         "agentGroups": {
-          "line": 339,
+          "line": 341,
           "params": [
             "rows"
           ],
@@ -16367,7 +16406,7 @@
           ]
         }
       },
-      "sizeBytes": 21564,
+      "sizeBytes": 21800,
       "extraction": {
         "status": "parsed"
       },
@@ -16412,21 +16451,22 @@
         "chiefChats",
         "chiefModel",
         "chiefTerminals",
+        "decisionCard",
         "chiefDom",
         "chiefLane"
       ],
       "functions": {
         "drawBar": {
-          "line": 46
+          "line": 50
         },
         "matrixTable": {
-          "line": 99,
+          "line": 103,
           "params": [
             "mode"
           ]
         },
         "switchRow": {
-          "line": 117,
+          "line": 121,
           "params": [
             "m",
             "primary"
@@ -16434,38 +16474,38 @@
           "purpose": "The one place the mode changes: an explicit button under what each mode does."
         },
         "modePanel": {
-          "line": 133,
+          "line": 137,
           "params": [
             "m"
           ]
         },
         "morePanel": {
-          "line": 141,
+          "line": 145,
           "params": [
             "m"
           ]
         },
         "setMenu": {
-          "line": 171,
+          "line": 175,
           "params": [
             "next"
           ]
         },
         "pick": {
-          "line": 178,
+          "line": 182,
           "params": [
             "m"
           ],
           "purpose": "Another machine's Chief: the screen changes to it; one in a terminal opens there."
         },
         "drawRow": {
-          "line": 188,
+          "line": 192,
           "params": [
             "row"
           ]
         },
         "lineNode": {
-          "line": 221,
+          "line": 225,
           "params": [
             "className",
             "mark",
@@ -16475,49 +16515,53 @@
           ]
         },
         "time": {
-          "line": 231,
+          "line": 235,
           "params": [
             "at"
           ]
         },
         "activityNode": {
-          "line": 239,
+          "line": 243,
           "params": [
             "row"
           ],
           "purpose": "A run of reading: one line, its steps on a click. Open runs stay open while the line grows."
         },
         "rowsOf": {
-          "line": 262,
+          "line": 266,
           "params": [
             "items"
           ]
         },
         "build": {
-          "line": 272
+          "line": 276
         },
         "load": {
-          "line": 297,
+          "line": 302,
           "params": [
             "m"
           ],
           "purpose": "The whole conversation as it is now."
         },
         "drawState": {
-          "line": 302
+          "line": 307
+        },
+        "drawDock": {
+          "line": 323,
+          "purpose": "One card at a time, the oldest first; ‹ › steps. Deciding brings the next one."
         },
         "drawStart": {
-          "line": 315,
+          "line": 370,
           "params": [
             "m"
           ],
           "purpose": "Before the first message: what the Chief is for, something to ask, what it may do."
         },
         "draw": {
-          "line": 336
+          "line": 391
         },
         "onChats": {
-          "line": 352,
+          "line": 407,
           "params": [
             "{ projectPath",
             "key",
@@ -16526,21 +16570,27 @@
           ]
         },
         "onTerminals": {
-          "line": 366,
+          "line": 422,
           "purpose": "A terminal opened, closed or got another name: the names in the conversation follow."
         },
         "init": {
-          "line": 374
+          "line": 431
         },
         "show": {
-          "line": 398,
+          "line": 455,
           "purpose": "multiTerminalUI's contract for a panel: the element carries `.visible` while it is on screen."
         },
         "hide": {
-          "line": 406
+          "line": 463
+        },
+        "openHere": {
+          "line": 45,
+          "params": [
+            "id"
+          ]
         }
       },
-      "sizeBytes": 18945,
+      "sizeBytes": 21604,
       "extraction": {
         "status": "parsed"
       },
@@ -16548,6 +16598,7 @@
         "description": "21d9ee42f2af79f0",
         "purposes": {
           "activityNode": "eeddebf15fd6a2ad",
+          "drawDock": "d7432ca5740def9b",
           "drawStart": "05f8234b5e0d004e",
           "load": "3911c99aa039317b",
           "onTerminals": "75d1b40194778794",
@@ -16601,6 +16652,55 @@
         "purposes": {
           "openTerminal": "abd1f2e5e8d2e18d",
           "terminalsOf": "72c2bd9bd98dfeae"
+        }
+      }
+    },
+    "renderer/chief/decisionCard": {
+      "file": "src/renderer/chief/decisionCard.js",
+      "description": "decisionCard — one thing that waits on the user, drawn (chief-chat-screen T08).",
+      "exports": [
+        "decisionCard",
+        "keepEdits"
+      ],
+      "depends": [
+        "lucide",
+        "chiefModel",
+        "chat/questionForm",
+        "chiefDom"
+      ],
+      "functions": {
+        "editOf": {
+          "line": 22,
+          "params": [
+            "id"
+          ]
+        },
+        "keepEdits": {
+          "line": 28,
+          "params": [
+            "ids"
+          ],
+          "purpose": "Forget the edits of everything that no longer waits."
+        },
+        "decisionCard": {
+          "line": 34,
+          "params": [
+            "d",
+            "{ decide",
+            "openTerminal = null",
+            "problem",
+            "blocked = '' }"
+          ]
+        }
+      },
+      "sizeBytes": 7719,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "aa1a12fc10020990",
+        "purposes": {
+          "keepEdits": "bca33dc546acca67"
         }
       }
     },
@@ -29594,7 +29694,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 10649,
+      "sizeBytes": 10734,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -29618,7 +29718,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 14020,
+      "sizeBytes": 18030,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -44403,7 +44503,7 @@
           ]
         }
       },
-      "sizeBytes": 14635,
+      "sizeBytes": 14708,
       "extraction": {
         "status": "parsed"
       },
@@ -52942,6 +53042,11 @@
         "description": "chiefChatHost — the Chief as a conversation, one per project on a machine"
       },
       {
+        "module": "renderer/chat/chatDom",
+        "file": "src/renderer/chat/chatDom.js",
+        "description": ""
+      },
+      {
         "module": "renderer/chat/chatTranscript",
         "file": "src/renderer/chat/chatTranscript.js",
         "description": "chatTranscript — what an agent session's chat shows, from its events alone"
@@ -53181,6 +53286,18 @@
         "description": "Managed-block engine for Frame's spec docs sections."
       }
     ],
+    "dom": [
+      {
+        "module": "renderer/chat/chatDom",
+        "file": "src/renderer/chat/chatDom.js",
+        "description": ""
+      },
+      {
+        "module": "renderer/chief/chiefDom",
+        "file": "src/renderer/chief/chiefDom.js",
+        "description": "chiefDom — the few DOM helpers the Chief's screen, cards and side list"
+      }
+    ],
     "done": [
       {
         "module": "main/cloud/cloudDone",
@@ -53293,6 +53410,18 @@
         "module": "shared/specFlow",
         "file": "src/shared/specFlow.js",
         "description": "specFlow — the rules behind a spec's flow mode (full-auto-spec-flow spec)."
+      }
+    ],
+    "form": [
+      {
+        "module": "renderer/chat/questionForm",
+        "file": "src/renderer/chat/questionForm.js",
+        "description": "questionForm — an agent's AskUserQuestion as a form: its options, a line to"
+      },
+      {
+        "module": "renderer/cloudBriefsForm",
+        "file": "src/renderer/cloudBriefsForm.js",
+        "description": "Cloud Briefs Form"
       }
     ],
     "frame": [
@@ -54769,7 +54898,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 556,
+        "parsed": 559,
         "unsupported": 106,
         "partial": 0
       }
@@ -54816,9 +54945,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 762,
+      "visitedEntries": 765,
       "traversedDirectories": 92,
-      "eligibleFiles": 662,
+      "eligibleFiles": 665,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54835,7 +54964,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 662,
+      "indexedFiles": 665,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54843,6 +54972,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "a6ea96bff63121d86a50bf80eacdc021bcc027e259f6920ca76286c7d6e7f1f6"
+    "revision": "dc484aa1692c9c169fb0f96fa32d086dd3a6569463d9768f7a26265f7c03aeff"
   }
 }

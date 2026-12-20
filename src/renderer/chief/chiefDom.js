@@ -1,25 +1,12 @@
 /**
  * chiefDom — the few DOM helpers the Chief's screen, cards and side list
- * share (chief-chat-screen). Text always goes in as textContent.
+ * share (chief-chat-screen), on top of the chat view's own.
  */
 
 const { lucideIcon } = require('../dock');
+const { el, button } = require('../chat/chatDom');
 const { House } = require('lucide');
 const { workspaceColor } = require('../workspaces/deskModel');
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined && text !== null) node.textContent = String(text);
-  return node;
-}
-
-function button(className, label, onClick) {
-  const b = el('button', className, label);
-  b.type = 'button';
-  if (onClick) b.addEventListener('click', onClick);
-  return b;
-}
 
 /** A lucide icon as a node: Frame's own markup, never an agent's. */
 function icon(data, size = 14) {

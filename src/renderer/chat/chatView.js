@@ -41,26 +41,10 @@
 
 const T = require('./chatTranscript');
 const { toolDetail } = require('./toolDetail');
+const { el, button } = require('./chatDom');
+const { questionForm } = require('./questionForm');
 
 const SCROLL_SLACK = 48;
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined && text !== null) node.textContent = String(text);
-  return node;
-}
-
-function button(className, text, onClick) {
-  const b = el('button', className, text);
-  b.type = 'button';
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-function str(value) {
-  return typeof value === 'string' ? value : '';
-}
 
 function defaultToolLabel(item) {
   const detail = toolDetail(item.input);
@@ -110,6 +94,13 @@ function createChatView(container, adapter = {}) {
   function nearBottom() {
     return list.scrollHeight - list.scrollTop - list.clientHeight < SCROLL_SLACK;
   }
+
+  // What is docked below, or a growing message box, takes room from the list:
+  // someone reading the end keeps seeing the end.
+  let atEnd = true;
+  list.addEventListener('scroll', () => { atEnd = nearBottom(); });
+  const resized = new ResizeObserver(() => { if (atEnd) list.scrollTop = list.scrollHeight; });
+  resized.observe(list);
 
   function setNotice(text) {
     noticeText.textContent = text || '';
@@ -186,68 +177,9 @@ function createChatView(container, adapter = {}) {
     }
     const chosen = picks.get(item.requestId) || {};
     picks.set(item.requestId, chosen);
-    const oneClick = T.answersOnClick(item.questions);
-    const controls = [];
-    const typed = new Map(); // question → input
-    const send = (answers) => act(controls, () => adapter.answerQuestion(item.requestId, answers));
-
-    for (const q of item.questions) {
-      const block = el('div', 'chat-view-q');
-      if (q.header) block.append(el('div', 'chat-view-q-header', q.header));
-      block.append(el('div', 'chat-view-card-title', q.question));
-      const options = el('div', 'chat-view-options');
-      for (const opt of q.options) {
-        const b = button('chat-view-option', '', () => {
-          if (oneClick) {
-            send({ [q.question]: opt.label });
-            return;
-          }
-          const now = chosen[q.question] || [];
-          const on = now.includes(opt.label);
-          chosen[q.question] = q.multiSelect
-            ? (on ? now.filter((l) => l !== opt.label) : [...now, opt.label])
-            : (on ? [] : [opt.label]);
-          for (const sibling of options.children) {
-            sibling.setAttribute('aria-pressed', String((chosen[q.question] || []).includes(sibling.dataset.label)));
-          }
-        });
-        b.dataset.label = opt.label;
-        b.setAttribute('aria-pressed', String((chosen[q.question] || []).includes(opt.label)));
-        b.append(el('span', 'chat-view-option-label', opt.label));
-        if (opt.description) b.append(el('span', 'chat-view-option-desc', opt.description));
-        options.append(b);
-        controls.push(b);
-      }
-      block.append(options);
-      const own = el('input', 'chat-view-q-input');
-      own.type = 'text';
-      own.placeholder = 'Or type your own answer';
-      own.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' || e.isComposing) return;
-        e.preventDefault();
-        const answers = T.questionAnswers(item.questions, chosen, Object.fromEntries([...typed].map(([k, v]) => [k, v.value])));
-        if (answers) send(answers);
-      });
-      typed.set(q.question, own);
-      controls.push(own);
-      block.append(own);
-      node.append(block);
-    }
-
-    const row = el('div', 'chat-view-card-actions');
-    if (!oneClick) {
-      const submit = button('chat-view-btn chat-view-btn-primary', 'Send answers', () => {
-        const answers = T.questionAnswers(item.questions, chosen, Object.fromEntries([...typed].map(([k, v]) => [k, v.value])));
-        if (answers) send(answers);
-        else setNotice('Pick an option or type an answer first, or skip the question.');
-      });
-      controls.push(submit);
-      row.append(submit);
-    }
-    const skip = button('chat-view-btn', 'Skip', () => send(null));
-    controls.push(skip);
-    row.append(skip);
-    node.append(row);
+    node.append(questionForm(item.questions, {
+      chosen, problem: setNotice, send: (answers, controls) => act(controls, () => adapter.answerQuestion(item.requestId, answers)),
+    }));
     return node;
   }
 
@@ -436,10 +368,11 @@ function createChatView(container, adapter = {}) {
     },
     destroy() {
       destroyed = true;
+      resized.disconnect();
       container.replaceChildren();
       container.classList.remove('chat-view');
     },
   };
 }
 
-module.exports = { createChatView, toolDetail };
+module.exports = { createChatView };

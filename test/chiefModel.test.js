@@ -121,7 +121,7 @@ test('Frame\'s own messages are not the user\'s: a note in words, the queue butt
 
 test('the CLI\'s own requests: open ones are not in the conversation, settled ones are a line', () => {
   const Q = { question: 'Which one?', header: 'Pick', multiSelect: false, options: [{ label: 'A' }, { label: 'B' }] };
-  const open = [ev('permission', { requestId: 'r1', tool: 'Bash', input: { command: 'git log' } }), ev('question', { requestId: 'r2', questions: [Q] })];
+  const open = [...tool('Bash', { command: 'git log' }, undefined, { hostTool: false }), ev('permission', { requestId: 'r1', tool: 'Bash', input: { command: 'git log' } }), ev('question', { requestId: 'r2', questions: [Q] })];
   assert.deepEqual(rows(open), []);
   const out = rows([...open, ev('answer', { requestId: 'r1', allow: true }), ev('answer', { requestId: 'r2', answers: { 'Which one?': 'B' } })]);
   assert.deepEqual(out.map((r) => [r.kind, r.text || r.lines[0].answer, r.quote]), [['decision', 'You let the Chief use Bash:', 'git log'], ['question', 'B', undefined]]);

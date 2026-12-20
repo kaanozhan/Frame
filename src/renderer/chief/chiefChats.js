@@ -90,6 +90,21 @@ async function call(projectPath, key, method, args = {}) {
   }
 }
 
+/** The user's word on one thing that waits: an approval, or the CLI's own request. */
+async function decide(projectPath, key, d, { decision, text = null, reason = null, answers }) {
+  if (d.request) {
+    const reply = d.kind === 'question' ? { answers } : { allow: decision === 'approved', ...(reason ? { message: reason } : {}) };
+    return call(projectPath, key, 'answer', { requestId: d.id, reply });
+  }
+  const m = machine(projectPath, key);
+  try {
+    const r = await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: d.id, decision, text, reason, serverKey: m ? m.serverKey : null });
+    return r && r.ok ? r : { ok: false, message: (r && r.message) || 'This was already decided, or no longer waits.' };
+  } catch (err) {
+    return { ok: false, message: err.message };
+  }
+}
+
 /** Take in what the Chief's host says of itself; only the fields that are there. */
 function take(m, { state: next, mode, notes, pending } = {}) {
   if (next) {
@@ -202,5 +217,5 @@ function init() {
 }
 
 module.exports = {
-  LOCAL, init, onChange, machines, machine, selected, select, open, call, settings, refresh, waiting, waitingCount,
+  LOCAL, init, onChange, machines, machine, selected, select, open, call, decide, settings, refresh, waiting, waitingCount,
 };

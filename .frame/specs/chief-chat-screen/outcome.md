@@ -47,3 +47,10 @@ The Chief row now opens `#chief-panel`: a bar (machine, what the Chief does now,
 _Captured: 2026-12-20 · 10 file change(s)_
 
 ---
+## T08 — What waits on the user is docked above the message box
+
+`chief/decisionCard.js` draws one waiting decision of any kind: a message or command (editable), an answer with its options, a start with its facts, and the CLI's own permission and question requests. The dock shows one at a time, the oldest first, with ‹ ›; edits are kept by decision, so deciding or stepping loses nothing. Reject can carry a reason, which reaches the Chief. After a decision the focus goes to the next card, not to its button. The chat view's question form moved to `chat/questionForm.js` and its two DOM helpers to `chat/chatDom.js`, so the dock and the chat view share them; a conversation read at its end stays at its end when the dock grows.
+
+_Captured: 2026-12-20 · 11 file change(s)_
+
+---

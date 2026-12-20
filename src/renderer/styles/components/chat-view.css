@@ -146,6 +146,12 @@
   color: var(--text-primary);
 }
 
+.chat-view-question-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .chat-view-q {
   display: flex;
   flex-direction: column;
