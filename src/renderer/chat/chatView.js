@@ -26,6 +26,7 @@
  *     stop?()                    a Stop button while the agent works; messages may be written meanwhile
  *     takeBack?(heldId)          → Promise<{ ok, text? }> for a message shown by view.setHeld
  *     status?({ status, working, live }) → { text, working? } in place of the default line
+ *     onState also says `blank`: nothing to draw yet
  *
  *   view.setHeld([{ id, text }], note)  messages that wait to go out, below the last row
  *   view.dock, view.intro               empty elements of the host's: above the message box, and
@@ -334,7 +335,7 @@ function createChatView(container, adapter = {}) {
     input.disabled = Boolean(locked);
     composer.hidden = Boolean(locked);
     if (stick) list.scrollTop = list.scrollHeight;
-    if (adapter.onState) adapter.onState({ status: current.status, working: current.working, live: current.live });
+    if (adapter.onState) adapter.onState({ status: current.status, working: current.working, live: current.live, blank });
   }
 
   // ─── The composer ──────────────────────────────────────────

@@ -48,7 +48,8 @@ const terminalChipNotice = require('./terminalChipNotice');
 // modal for now.
 const PANEL_REGISTRY = {
   sessions: { elementId: 'sessions-panel', module: () => require('./sessionsPanel') },
-  cloudBriefs: { elementId: 'cloud-briefs-panel', module: () => require('./cloudBriefsPanel') }
+  cloudBriefs: { elementId: 'cloud-briefs-panel', module: () => require('./cloudBriefsPanel') },
+  chief: { elementId: 'chief-panel', module: () => require('./chief/chiefScreen') }
 };
 
 // Workspace views and the GitHub page, hosted in the center

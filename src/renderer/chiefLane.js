@@ -36,6 +36,7 @@ const chiefLink = require('../shared/chiefLink');
 const state = require('./state');
 const notify = require('./notify');
 const laneStatus = require('./laneStatus');
+const chiefChats = require('./chief/chiefChats');
 
 // How often a running session's link is asked again: a Chief quit and a plain
 // `claude` started between two process polls changes no process name.
@@ -705,6 +706,12 @@ async function refreshTargets(projectPath) {
 
 /** Show the Chief at `key` ('local' or a server key), opening it there first if needed. */
 async function openChief(projectPath, key) {
+  if (key === 'local') { // this Mac's Chief is a screen of its own (chief-chat-screen)
+    chiefChats.select(projectPath, key);
+    renderNav();
+    ui.showPanel('chief');
+    return;
+  }
   rememberLocation(projectPath, key);
   renderNav();
   // The Chief lives in main: leave a workspace first.
@@ -733,6 +740,9 @@ function onDocClickForNav(e) {
 function init(multiTerminalUI) {
   ui = multiTerminalUI;
   manager = ui.manager;
+  chiefChats.init();
+  require('./chief/chiefScreen').init();
+  chiefChats.onChange(({ what }) => { if (what !== 'event') renderNav(); });
 
   state.onProjectChange((projectPath) => {
     navMenuOpen = false;

@@ -1,0 +1,730 @@
+/* ==================== CHIEF SCREEN (chief-chat-screen) ====================
+ * The Chief in the center (src/renderer/chief/): a bar, the conversation
+ * (the shared .chat-view) with what waits on the user docked above the
+ * message box, and the agents and queue at the side. The sidebar's row and
+ * the terminal Chief of older servers are in chief.css.
+ */
+
+#chief-panel {
+  --chief-action: var(--accent-primary);
+  --chief-action-ink: var(--bg-deep);
+  --chief-card: var(--bg-secondary);
+  --chief-column: 720px;
+  display: none;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+/* The light accent is too pale under small text. */
+[data-scheme="light"] #chief-panel {
+  --chief-action: var(--accent-secondary);
+  --chief-action-ink: var(--surface-card);
+  --chief-card: var(--surface-card);
+}
+
+#chief-panel.visible {
+  display: flex;
+}
+
+#chief-panel [hidden] {
+  display: none;
+}
+
+#chief-panel button {
+  font-family: inherit;
+}
+
+#chief-panel button:not(:disabled) {
+  cursor: pointer;
+}
+
+#chief-panel :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+.chief-icon {
+  display: inline-flex;
+  flex: none;
+}
+
+.chief-gap {
+  flex: 1;
+}
+
+.chief-dot {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.chief-dot.tone-working { background: var(--accent-primary); }
+.chief-dot.tone-approval { background: var(--error); }
+.chief-dot.tone-ready { background: var(--warning); }
+
+.chief-dot.pulse {
+  animation: chat-view-pulse 1.3s ease-in-out infinite;
+}
+
+.chief-count {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--error);
+  color: var(--bg-deep);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+}
+
+[data-scheme="light"] .chief-count {
+  color: var(--surface-card);
+}
+
+/* ─── Buttons ──────────────────────────────────────────────── */
+
+.chief-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chief-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chief-btn.primary,
+.chief-btn.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--chief-action);
+  color: var(--chief-action-ink);
+  font-weight: 600;
+}
+
+.chief-btn.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.chief-btn.danger,
+.chief-btn.danger:hover:not(:disabled) {
+  border-color: var(--error);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.chief-btn.danger:hover:not(:disabled) {
+  background: var(--error-subtle);
+}
+
+.chief-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.chief-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.chief-link:hover {
+  color: var(--text-primary);
+  text-decoration-color: currentColor;
+}
+
+.chief-icon-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+}
+
+.chief-icon-btn:hover:not(:disabled),
+.chief-icon-btn[aria-expanded="true"] {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chief-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ─── A terminal's name ────────────────────────────────────── */
+
+.chief-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.chief-who .ws-swatch {
+  width: 9px;
+  height: 9px;
+  margin-top: 0;
+}
+
+.chief-who-ws {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chief-who-name {
+  flex: none;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+button.chief-who:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ─── The bar ──────────────────────────────────────────────── */
+
+.chief-bar {
+  position: relative;
+  z-index: 20;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px 0 16px;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.chief-bar-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chief-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 4px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chief-machines {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+}
+
+.chief-machine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chief-machine:hover {
+  color: var(--text-primary);
+}
+
+.chief-machine[aria-pressed="true"] {
+  background: var(--selected-bg);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+[data-scheme="light"] .chief-machine[aria-pressed="true"] {
+  background: var(--surface-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.chief-machine .chief-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.chief-machine small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.chief-menu-wrap {
+  position: relative;
+}
+
+.chief-mode-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.chief-mode-btn:hover,
+.chief-mode-btn[aria-expanded="true"] {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Full auto is the state worth seeing from across the room. */
+.chief-mode-btn.auto {
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning-ink);
+}
+
+.chief-pop {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  z-index: 60;
+  padding: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--chief-card);
+  box-shadow: var(--shadow-lg);
+}
+
+[data-scheme="light"] .chief-pop {
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.18);
+}
+
+.chief-pop-mode {
+  width: 476px;
+  padding: 8px;
+}
+
+.chief-pop-more {
+  width: 296px;
+}
+
+.chief-pop > p {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+}
+
+.chief-pop-actions {
+  display: flex;
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+.chief-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: left;
+}
+
+.chief-pop-item:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chief-pop-item:disabled {
+  opacity: 0.5;
+}
+
+.chief-pop-item small {
+  margin-left: auto;
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+/* ─── What each mode allows ────────────────────────────────── */
+
+.chief-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.chief-matrix :is(th, td) {
+  padding: 5px 8px;
+  border-top: 1px solid var(--border-default);
+  font-weight: 400;
+  text-align: left;
+}
+
+.chief-matrix thead th {
+  border-top: 0;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.chief-matrix tbody th {
+  width: 50%;
+}
+
+.chief-matrix .on {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+.chief-matrix .asks {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.chief-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 4px;
+}
+
+.chief-switch p {
+  flex: 1;
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* ─── The conversation ─────────────────────────────────────── */
+
+.chief-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* One centred column: the scroll area keeps the full width, so the wheel
+   works beside the text and the scrollbar sits at the edge. */
+.chief-chat {
+  --chief-side: max(24px, calc((100% - var(--chief-column)) / 2));
+  flex: 1;
+  min-width: 0;
+}
+
+.chief-chat .chat-view-list {
+  gap: 12px;
+  padding: 20px var(--chief-side) 16px;
+  font-size: 13.5px;
+}
+
+.chief-chat .chat-view-msg {
+  max-width: 70ch;
+  line-height: 21px;
+}
+
+.chief-chat .chat-view-msg-user {
+  max-width: 82%;
+  padding: 8px 12px;
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+}
+
+.chief-chat .chat-view-msg-held {
+  border-color: var(--text-muted);
+}
+
+.chief-chat .chat-view-status {
+  padding: 4px var(--chief-side) 8px;
+}
+
+.chief-chat .chat-view-notice {
+  margin: 0 var(--chief-side) 8px;
+}
+
+.chief-chat .chat-view-dock {
+  flex: none;
+  padding: 0 var(--chief-side) 8px;
+}
+
+.chief-chat .chat-view-composer {
+  flex: none;
+  gap: 6px;
+  margin: 0 var(--chief-side) 16px;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--chief-card);
+}
+
+.chief-chat .chat-view-composer:focus-within {
+  border-color: var(--accent-primary);
+}
+
+.chief-chat .chat-view-input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+#chief-panel .chat-view-input:focus-visible {
+  outline: none;
+}
+
+.chief-chat :is(.chat-view-send, .chat-view-stop) {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+}
+
+.chief-chat .chat-view-send {
+  background: var(--chief-action);
+  color: var(--chief-action-ink);
+}
+
+/* Tool runs, decisions and Frame's notes: quieter than the words around them. */
+.chief-line,
+.chief-activity-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.chief-line .chief-icon {
+  margin-top: 3px;
+}
+
+:is(.chief-line, .chief-activity-head) > .chief-dot {
+  width: 7px;
+  height: 7px;
+  margin: 6.5px 3.5px 0;
+}
+
+.chief-line > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chief-line q {
+  quotes: '“' '”';
+  color: var(--text-primary);
+}
+
+.chief-line time {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.chief-line-detail {
+  display: block;
+  color: var(--text-tertiary);
+}
+
+.chief-decision {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.chief-decision.yes .chief-icon {
+  color: var(--accent-secondary);
+}
+
+.chief-line.failed .chief-icon,
+.chief-activity.failed .chief-dot {
+  color: var(--error);
+}
+
+.chief-activity.failed .chief-dot {
+  background: var(--error);
+}
+
+.chief-activity-head {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+button.chief-activity-head:hover {
+  color: var(--text-primary);
+}
+
+.chief-activity-head .chief-icon {
+  margin-top: 4px;
+  transition: transform var(--transition-fast);
+}
+
+.chief-activity-head[aria-expanded="true"] .chief-icon {
+  transform: rotate(90deg);
+}
+
+.chief-activity-lines {
+  margin: 4px 0 0;
+  padding: 0 0 0 21px;
+  list-style: none;
+  color: var(--text-tertiary);
+  font-size: 12px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.chief-activity-lines .failed {
+  color: var(--error);
+}
+
+.chief-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0;
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.chief-divider::before,
+.chief-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-default);
+}
+
+/* ─── Before the first message ─────────────────────────────── */
+
+.chief-chat.is-blank {
+  --chief-side: max(24px, calc((100% - 640px) / 2));
+  overflow-y: auto;
+}
+
+.chief-chat.is-blank .chat-view-intro {
+  flex: none;
+  margin-top: auto;
+  padding: 24px var(--chief-side) 16px;
+  overflow: visible;
+}
+
+.chief-chat .chat-view-intro h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.chief-chat .chat-view-intro p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--text-secondary);
+}
+
+.chief-start-after {
+  display: none;
+}
+
+.chief-chat.is-blank .chief-start-after {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: auto;
+  padding: 0 var(--chief-side) 24px;
+}
+
+.chief-idea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: left;
+}
+
+.chief-idea:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chief-start-rules {
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chief-dot.pulse,
+  .chief-activity-head .chief-icon {
+    animation: none;
+    transition: none;
+  }
+}

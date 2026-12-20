@@ -40,3 +40,10 @@ _Captured: 2026-12-20 · 7 file change(s)_
 _Captured: 2026-12-20 · 2 file change(s)_
 
 ---
+## T07 — The Chief screen opens from its row
+
+The Chief row now opens `#chief-panel`: a bar (machine, what the Chief does now, its mode, a menu), the start state and the conversation with its message box. The mode changes only through a button under the table that says what each mode asks; a new conversation is confirmed first, since the old one cannot be opened again. `chiefChats.js` holds the window's Chiefs per project and machine; two small helpers were added beside the planned files, `chiefDom.js` and `chiefTerminals.js` (the Chief's terminal ids to this window's). Drafts are kept per project and machine while Frame runs. This Mac's Chief terminal still opens in the background until T10.
+
+_Captured: 2026-12-20 · 10 file change(s)_
+
+---
