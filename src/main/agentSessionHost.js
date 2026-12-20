@@ -498,7 +498,7 @@ function createAgentSessionHost({
   }
 
   /**
-   * Start a session: `{ host, folder, prompt, tools?, policy?, instructions? }` →
+   * Start a session: `{ host, folder, prompt, tools?, policy?, instructions?, origin? }` →
    * `{ ok: true, sessionId }` or `{ ok: false, reason, message }`. Events
    * reach the host's `subscribe` listener from the first one on.
    */
@@ -523,7 +523,7 @@ function createAgentSessionHost({
       update(id, { status: 'stopped', lastError: { reason: launched.reason, message: launched.message } });
       return launched;
     }
-    writeUser(id, prompt);
+    writeUser(id, prompt, { origin: request.origin });
     return { ok: true, sessionId: id };
   }
 

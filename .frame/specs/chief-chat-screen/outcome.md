@@ -12,3 +12,10 @@ _Captured: 2026-12-20 · 7 file change(s)_
 _Captured: 2026-12-20 · 5 file change(s)_
 
 ---
+## T03 — The Chief's conversation host
+
+Added `src/shared/chiefChat.js` (stable Chief id, messages that wait, trimming for a window, role key, store shape) and `src/main/chiefChatHost.js`, which joins the session layer and `leadHost` and adds no rule of its own. The first message starts the Chief, later ones continue it, ones written mid-turn wait and go out together at the turn's end, before any note. Decisions are logged among the session's events. Two things the plan left open: messages that wait are kept in `chief-chats.json` across a restart, and after Stop they stay waiting and go out with the next message (an empty send releases them) rather than being lost. `agentSessionHost.start` also takes an `origin`, so a Chief started by Start queue does not show Frame's prompt as the user's words.
+
+_Captured: 2026-12-20 · 5 file change(s)_
+
+---

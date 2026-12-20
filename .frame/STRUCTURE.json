@@ -814,7 +814,7 @@
           ]
         }
       },
-      "sizeBytes": 29310,
+      "sizeBytes": 29347,
       "extraction": {
         "status": "parsed"
       },
@@ -1391,6 +1391,39 @@
           "shouldShowNotice": "c5887cebeb237764",
           "validateEvent": "bf0ab6cb2283257c"
         }
+      }
+    },
+    "main/chiefChatHost": {
+      "file": "src/main/chiefChatHost.js",
+      "description": "chiefChatHost — the Chief as a conversation, one per project on a machine",
+      "exports": [
+        "createChiefChatHost"
+      ],
+      "depends": [
+        "crypto",
+        "shared/chiefChat",
+        "fsSafe"
+      ],
+      "functions": {
+        "createChiefChatHost": {
+          "line": 36,
+          "params": [
+            "{ machine",
+            "sessions",
+            "lead",
+            "storeFile",
+            "emit",
+            "logger = null",
+            "now = ("
+          ]
+        }
+      },
+      "sizeBytes": 16246,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "9aa0e1a60a77ce1f"
       }
     },
     "main/claudeSessionsManager": {
@@ -37763,6 +37796,135 @@
         "description": "11e7818d9b2bd2cf"
       }
     },
+    "shared/chiefChat": {
+      "file": "src/shared/chiefChat.js",
+      "description": "chiefChat — the pure core of the Chief's conversation (chief-chat-screen T03).",
+      "exports": [
+        "HOST",
+        "POLICY",
+        "MAX_MESSAGE",
+        "MAX_RESULT",
+        "MAX_EVENTS",
+        "chiefIdFor",
+        "hold",
+        "takeBack",
+        "drain",
+        "trimEvent",
+        "trimEvents",
+        "roleKey",
+        "prefaceFor",
+        "normalizeStore",
+        "withChat"
+      ],
+      "depends": [
+        "crypto"
+      ],
+      "functions": {
+        "chiefIdFor": {
+          "line": 33,
+          "params": [
+            "projectPath",
+            "machine"
+          ],
+          "purpose": "A project's Chief on a machine, the same id in every run."
+        },
+        "hold": {
+          "line": 43,
+          "params": [
+            "held",
+            "message"
+          ]
+        },
+        "takeBack": {
+          "line": 48,
+          "params": [
+            "held",
+            "id"
+          ],
+          "purpose": "→ { held, message } — `message` is null when it already went out."
+        },
+        "drain": {
+          "line": 54,
+          "params": [
+            "held"
+          ],
+          "purpose": "The next turn out of what waits: every message up to one of another origin, as one text. → { held, text, origin } | null"
+        },
+        "cut": {
+          "line": 64,
+          "params": [
+            "text",
+            "max"
+          ]
+        },
+        "trimEvent": {
+          "line": 69,
+          "params": [
+            "event"
+          ],
+          "purpose": "One event for a window: a long tool result becomes its beginning, `cut` the characters left out."
+        },
+        "trimEvents": {
+          "line": 75,
+          "params": [
+            "events",
+            "max = MAX_EVENTS"
+          ],
+          "purpose": "A conversation for a window: its last events. → { events, truncated }"
+        },
+        "roleKey": {
+          "line": 82,
+          "params": [
+            "role"
+          ]
+        },
+        "prefaceFor": {
+          "line": 90,
+          "params": [
+            "knownKey",
+            "role"
+          ],
+          "purpose": "The CLI keeps the role a conversation began with. When Frame's text has"
+        },
+        "normalizeChat": {
+          "line": 99,
+          "params": [
+            "value"
+          ]
+        },
+        "normalizeStore": {
+          "line": 109,
+          "params": [
+            "data"
+          ]
+        },
+        "withChat": {
+          "line": 119,
+          "params": [
+            "store",
+            "projectPath",
+            "chat"
+          ],
+          "purpose": "The store with one project's chat changed, or removed (null, or nothing left to keep)."
+        }
+      },
+      "sizeBytes": 5553,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "927dcd644dad7f22",
+        "purposes": {
+          "chiefIdFor": "75d981bf9816e3f4",
+          "drain": "6359a24a412f9cd0",
+          "prefaceFor": "2153f39feff13863",
+          "takeBack": "388a2830df56b195",
+          "trimEvent": "bc811739a8513cf0",
+          "trimEvents": "dde677b3e4def95a",
+          "withChat": "d428cbe23589a8cb"
+        }
+      }
+    },
     "shared/chiefLink": {
       "file": "src/shared/chiefLink.js",
       "description": "chiefLink — is the session in a Chief terminal connected to Frame?",
@@ -43312,6 +43474,64 @@
       },
       "provenance": {
         "description": "97368cdb5fc42a3c"
+      }
+    },
+    "test/chiefChat.test": {
+      "file": "test/chiefChat.test.js",
+      "description": "chiefChat — the pure core of the Chief's conversation (chief-chat-screen T03).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/chiefChat"
+      ],
+      "functions": {},
+      "sizeBytes": 4004,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "927dcd644dad7f22"
+      }
+    },
+    "test/chiefChatHost.test": {
+      "file": "test/chiefChatHost.test.js",
+      "description": "chiefChatHost — the Chief as a conversation, end to end (chief-chat-screen T03).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/agentSessionHost",
+        "src/main/leadHost",
+        "src/main/chiefChatHost"
+      ],
+      "functions": {
+        "setup": {
+          "line": 21,
+          "params": [
+            "{ env = {}",
+            "terms = {}",
+            "queueItems = null } = {}"
+          ]
+        },
+        "until": {
+          "line": 67,
+          "params": [
+            "pred",
+            "what",
+            "ms = 8000"
+          ]
+        }
+      },
+      "sizeBytes": 15991,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "10ae82f1352e754e"
       }
     },
     "test/chiefLink.test": {
@@ -51847,6 +52067,11 @@
     ],
     "chat": [
       {
+        "module": "main/chiefChatHost",
+        "file": "src/main/chiefChatHost.js",
+        "description": "chiefChatHost — the Chief as a conversation, one per project on a machine"
+      },
+      {
         "module": "renderer/chat/chatTranscript",
         "file": "src/renderer/chat/chatTranscript.js",
         "description": "chatTranscript — what an agent session's chat shows, from its events alone"
@@ -51855,13 +52080,28 @@
         "module": "renderer/chat/chatView",
         "file": "src/renderer/chat/chatView.js",
         "description": "chatView — a chat with an agent session, for any host (shape-chat-screen T05)."
+      },
+      {
+        "module": "shared/chiefChat",
+        "file": "src/shared/chiefChat.js",
+        "description": "chiefChat — the pure core of the Chief's conversation (chief-chat-screen T03)."
       }
     ],
     "chief": [
       {
+        "module": "main/chiefChatHost",
+        "file": "src/main/chiefChatHost.js",
+        "description": "chiefChatHost — the Chief as a conversation, one per project on a machine"
+      },
+      {
         "module": "renderer/chiefLane",
         "file": "src/renderer/chiefLane.js",
         "description": "chiefLane — the Chief terminal in the renderer (lead-agent spec, T10)."
+      },
+      {
+        "module": "shared/chiefChat",
+        "file": "src/shared/chiefChat.js",
+        "description": "chiefChat — the pure core of the Chief's conversation (chief-chat-screen T03)."
       },
       {
         "module": "shared/chiefLink",
@@ -52349,6 +52589,11 @@
         "module": "main/agentSessionHost",
         "file": "src/main/agentSessionHost.js",
         "description": "agentSessionHost — runs agent sessions without a terminal (agent-chat-sessions)."
+      },
+      {
+        "module": "main/chiefChatHost",
+        "file": "src/main/chiefChatHost.js",
+        "description": "chiefChatHost — the Chief as a conversation, one per project on a machine"
       },
       {
         "module": "main/leadHost",
@@ -53607,7 +53852,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 543,
+        "parsed": 547,
         "unsupported": 105,
         "partial": 0
       }
@@ -53654,9 +53899,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 747,
+      "visitedEntries": 751,
       "traversedDirectories": 91,
-      "eligibleFiles": 648,
+      "eligibleFiles": 652,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53673,7 +53918,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 648,
+      "indexedFiles": 652,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53681,6 +53926,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "db4b4a05200751929ae59c7065c4b258a18ebf075326cf0e1ea95209aec16007"
+    "revision": "0c820e2b59c29a372cdbc4bf09365b9b261c477ed2d56bb3c4e1e2a93b3dcf59"
   }
 }
