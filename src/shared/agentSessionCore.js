@@ -13,7 +13,7 @@
  * Record (sessions.json → `{ version: 1, sessions: { <uuid>: record } }`):
  *   { host, tool, folder, createdAt, updatedAt,
  *     status: 'working' | 'idle' | 'stopped',
- *     tools: [{ name, description, inputSchema }], policy: { allow, deny },
+ *     tools: [{ name, description, inputSchema }], policy: { allow, deny, mode },
  *     instructions, lastError: { reason, message } | null }
  */
 
@@ -32,6 +32,12 @@ const TOOL_NAME_PATTERN = /^[a-z][a-z0-9_]{0,40}$/;
 
 /** Tool names the session's relay keeps for itself. */
 const RESERVED_TOOL_NAMES = ['permission_prompt'];
+
+/**
+ * Who decides what the rules leave open: `default` asks the host, `auto`
+ * leaves it to the CLI's own judgement. Nothing that skips both is offered.
+ */
+const PERMISSION_MODES = ['default', 'auto'];
 
 const MAX_PROMPT = 200000;
 const MAX_RULE = 500;
@@ -117,14 +123,15 @@ function rules(list) {
   return out;
 }
 
-/** `{ allow, deny }` in Claude Code's rule syntax (`Edit`, `Bash(git *)`), both optional. */
+/** `{ allow, deny, mode }`: rules in Claude Code's syntax (`Edit`, `Bash(git *)`) and a permission mode, all optional. */
 function normalizePolicy(policy) {
   if (policy !== undefined && policy !== null && (typeof policy !== 'object' || Array.isArray(policy))) return failure('badRequest', 'policy', { field: 'policy' });
   const p = obj(policy);
   const allow = rules(p.allow);
   const deny = rules(p.deny);
-  if (!allow || !deny) return failure('badRequest', 'policy', { field: 'policy' });
-  return { ok: true, policy: { allow, deny } };
+  const mode = p.mode === undefined ? 'default' : p.mode;
+  if (!allow || !deny || !PERMISSION_MODES.includes(mode)) return failure('badRequest', 'policy', { field: 'policy' });
+  return { ok: true, policy: { allow, deny, mode } };
 }
 
 /**

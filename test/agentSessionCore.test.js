@@ -20,15 +20,15 @@ function record(over = {}) {
   return {
     host: 'shape', tool: 'claude', folder: '/tmp/demo-project',
     createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
-    status: 'idle', tools: [LOOKUP], policy: { allow: [], deny: [] }, instructions: '', lastError: null, ...over,
+    status: 'idle', tools: [LOOKUP], policy: { allow: [], deny: [], mode: 'default' }, instructions: '', lastError: null, ...over,
   };
 }
 
 test('validateStart: a host, an absolute folder, a prompt, tools and a policy', () => {
   const ok = C.validateStart({ host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'] } });
-  assert.deepEqual(ok, { ok: true, start: { host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'], deny: [] }, instructions: '' } });
+  assert.deepEqual(ok, { ok: true, start: { host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'], deny: [], mode: 'default' }, instructions: '' } });
   assert.equal(C.validateStart({ host: 'x', folder: '/a', prompt: 'p', instructions: '# Role' }).start.instructions, '# Role');
-  assert.deepEqual(C.validateStart({ host: 'x', folder: '/a', prompt: 'p' }).start.policy, { allow: [], deny: [] }, 'no policy: read plus ask');
+  assert.deepEqual(C.validateStart({ host: 'x', folder: '/a', prompt: 'p' }).start.policy, { allow: [], deny: [], mode: 'default' }, 'no policy: read plus ask');
   for (const [req, field] of [
     [{ folder: '/a', prompt: 'p' }, 'host'],
     [{ host: 'x', folder: 'relative/dir', prompt: 'p' }, 'folder'],
@@ -69,7 +69,9 @@ test('host tools: MCP-safe names, never the relay\'s own, a description and an o
 });
 
 test('policy rules: trimmed strings in Claude Code syntax, never a flag or a line break', () => {
-  assert.deepEqual(C.normalizePolicy({ allow: [' Edit '], deny: ['WebFetch'] }), { ok: true, policy: { allow: ['Edit'], deny: ['WebFetch'] } });
+  assert.deepEqual(C.normalizePolicy({ allow: [' Edit '], deny: ['WebFetch'] }), { ok: true, policy: { allow: ['Edit'], deny: ['WebFetch'], mode: 'default' } });
+  assert.equal(C.normalizePolicy({ mode: 'auto' }).policy.mode, 'auto');
+  for (const mode of ['bypassPermissions', 'dontAsk', '', null]) assert.equal(C.normalizePolicy({ mode }).field, 'policy', `${mode} is not a mode a host may ask for`);
   for (const p of [[], 'Edit', { allow: ['--dangerously-skip-permissions'] }, { deny: ['Bash\nEdit'] }, { allow: [''] }, { allow: [3] }]) {
     assert.equal(C.normalizePolicy(p).ok, false, JSON.stringify(p));
   }
@@ -78,7 +80,7 @@ test('policy rules: trimmed strings in Claude Code syntax, never a flag or a lin
 test('a refresh on resume replaces the tools or the policy it names, and nothing else', () => {
   assert.deepEqual(C.validateRefresh(undefined), { ok: true, patch: {} });
   assert.deepEqual(C.validateRefresh({ tools: [LOOKUP] }), { ok: true, patch: { tools: [LOOKUP] } });
-  assert.deepEqual(C.validateRefresh({ policy: { deny: ['Write'] }, instructions: 'ignored' }), { ok: true, patch: { policy: { allow: [], deny: ['Write'] } } });
+  assert.deepEqual(C.validateRefresh({ policy: { deny: ['Write'] }, instructions: 'ignored' }), { ok: true, patch: { policy: { allow: [], deny: ['Write'], mode: 'default' } } });
   assert.equal(C.validateRefresh({ tools: 'lookup' }).field, 'tools');
   assert.equal(C.validateRefresh({ policy: { allow: 'Edit' } }).field, 'policy');
 });

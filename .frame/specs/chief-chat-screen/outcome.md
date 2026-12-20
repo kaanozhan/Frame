@@ -82,3 +82,14 @@ _Captured: 2026-12-20 · 3 file change(s)_
 _Captured: 2026-12-20 · 9 file change(s)_
 
 ---
+## Follow-up — The Chief runs in auto mode
+
+The Chief stopped to ask the user before it looked at files outside the project. A terminal Chief ran in the permission mode the user's Claude Code starts in (mostly auto), while the session layer pins every session to `--permission-mode default`. A session policy now carries a `mode`, `default` or `auto` and nothing looser, and the Chief's policy (`chiefChat.POLICY`) is `auto`, on the desktop and on Frame Server.
+
+This overturns `agent-chat-sessions` D1 and D9 for the Chief only: a tool the CLI would prompt for is judged by the CLI and no longer reaches the host. Other hosts keep `default`. Write, Edit and NotebookEdit stay denied, and what the Chief's own tools ask for is still `leadHost`'s in both send modes. Accepted with it: the Chief can write files through Bash without asking, held back only by its role text, as it was in a terminal.
+
+Checked live on Claude Code 2.1.353: a read outside the folder asks in `default` and runs in `auto`; AskUserQuestion still reaches the host in `auto`; a conversation begun in `default` continues in `auto` on `--resume`. Not checked: whether a command that auto mode blocks raises a card or is only refused to the Chief.
+
+_Captured: 2026-12-20 · 9 file change(s)_
+
+---

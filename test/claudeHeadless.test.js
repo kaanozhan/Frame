@@ -33,6 +33,11 @@ test('args: resume, no host tools, and policy rules each as their own entry', ()
   assert.equal(bare.includes('--allowedTools'), false, 'nothing to allow: no empty variadic flag');
   assert.deepEqual(bare.slice(-2), ['--disallowedTools', H.PERMISSION_TOOL_NAME], 'the permission tool is always hidden from the model');
   assert.equal(bare[bare.indexOf('--permission-mode') + 1], 'default', "a user's auto or bypass default never skips the host");
+  for (const resume of [false, true]) {
+    const auto = H.args({ sessionId: 'abc', resume, mcpConfigPath: '/x/mcp.json', mode: 'auto' });
+    assert.equal(auto[auto.indexOf('--permission-mode') + 1], 'auto', 'a host may leave it to the CLI, on a resume too');
+    assert.equal(auto[auto.indexOf('--permission-prompt-tool') + 1], H.PERMISSION_TOOL_NAME, 'questions still reach the host');
+  }
 });
 
 test('args: instructions are the appended system prompt of a new session only', () => {

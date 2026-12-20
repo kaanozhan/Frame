@@ -14,6 +14,7 @@ A server is reached as `chief.<method>`; one that answers "Unknown method" keeps
 its terminal Chief, so `lead.*` and `chiefLane.js` stay for those. Terminal ids
 in a conversation are the machine's own; `chiefTerminals.js` maps them.
 Rules: the role text is fixed when a session starts, so a changed one goes in
-front of the next message; Write, Edit and NotebookEdit are denied.
+front of the next message; Write, Edit and NotebookEdit are denied. The Chief
+runs in Claude Code's auto mode (overturns agent-chat-sessions D1/D9 for it only).
 
 Chain: spec.md → plan.md → tasks.md → outcome.md

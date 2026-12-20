@@ -129,7 +129,7 @@ test('the event log redraws a session, and sessions list by host', async () => {
     const s = t.host.get(sessionId);
     assert.equal(s.host, 'shape');
     assert.equal(s.folder, t.folder);
-    assert.deepEqual(s.policy, { allow: [], deny: [] });
+    assert.deepEqual(s.policy, { allow: [], deny: [], mode: 'default' });
     assert.deepEqual(t.host.events('65dd2782-34f5-4d2e-8a1c-dc3c39ba5439'), []);
   } finally {
     t.cleanup();
@@ -481,13 +481,14 @@ test('instructions begin a conversation; a resume takes new tools and policy', a
     assert.equal(bad.reason, 'badRequest');
     assert.equal(t.host.get(sessionId).running, false, 'a bad refresh starts nothing');
 
-    assert.deepEqual(await t.host.resume(sessionId, { tools: [tool('new_tool')], policy: { deny: ['Write'] } }), { ok: true });
+    assert.deepEqual(await t.host.resume(sessionId, { tools: [tool('new_tool')], policy: { deny: ['Write'], mode: 'auto' } }), { ok: true });
     const argvFile = path.join(t.fakeDir, `${sessionId}.argv.json`);
     const [first, second] = await waitFor(() => { const all = readJson(argvFile); return all.length === 2 && all; }, 'the resumed launch');
     assert.equal(first[first.indexOf('--append-system-prompt') + 1], '# Role: Chief');
     assert.equal(second.includes('--append-system-prompt'), false);
     assert.ok(second.includes('mcp__frame-session__new_tool') && !second.includes('mcp__frame-session__old_tool'));
     assert.ok(second.includes('Write'));
+    assert.deepEqual([first, second].map((a) => a[a.indexOf('--permission-mode') + 1]), ['default', 'auto']);
 
     t.host.send(sessionId, 'tool new_tool {}');
     const call = await waitFor(() => events.find((e) => e.type === 'tool_call'), 'the new tool call');

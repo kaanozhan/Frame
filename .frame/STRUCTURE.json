@@ -814,7 +814,7 @@
           ]
         }
       },
-      "sizeBytes": 29347,
+      "sizeBytes": 29376,
       "extraction": {
         "status": "parsed"
       },
@@ -38690,32 +38690,32 @@
       ],
       "functions": {
         "obj": {
-          "line": 45,
+          "line": 51,
           "params": [
             "value"
           ]
         },
         "str": {
-          "line": 49,
+          "line": 55,
           "params": [
             "value"
           ]
         },
         "hasOwn": {
-          "line": 53,
+          "line": 59,
           "params": [
             "o",
             "key"
           ]
         },
         "isSessionId": {
-          "line": 57,
+          "line": 63,
           "params": [
             "value"
           ]
         },
         "messageFor": {
-          "line": 74,
+          "line": 80,
           "params": [
             "reason",
             "detail"
@@ -38723,7 +38723,7 @@
           "purpose": "The sentence for a reason. `detail` is the field (badRequest), the exit code (exited) or the CLI's own text (cliError)."
         },
         "failure": {
-          "line": 83,
+          "line": 89,
           "params": [
             "reason",
             "detail",
@@ -38732,41 +38732,41 @@
           "purpose": "`{ ok: false, reason, message }`, plus the field or index when there is one."
         },
         "validateHostTools": {
-          "line": 90,
+          "line": 96,
           "params": [
             "tools"
           ],
           "purpose": "The host's tools as MCP definitions. The first bad one refuses them all, naming its index."
         },
         "rules": {
-          "line": 109,
+          "line": 115,
           "params": [
             "list"
           ]
         },
         "normalizePolicy": {
-          "line": 121,
+          "line": 127,
           "params": [
             "policy"
           ],
-          "purpose": "`{ allow, deny }` in Claude Code's rule syntax (`Edit`, `Bash(git *)`), both optional."
+          "purpose": "`{ allow, deny, mode }`: rules in Claude Code's syntax (`Edit`, `Bash(git *)`) and a permission mode, all optional."
         },
         "validateStart": {
-          "line": 134,
+          "line": 141,
           "params": [
             "request"
           ],
           "purpose": "What a host passed to start → `{ ok: true, start }` or a badRequest naming"
         },
         "validateRefresh": {
-          "line": 158,
+          "line": 165,
           "params": [
             "request"
           ],
           "purpose": "What a host wants changed when it resumes a session: `{ tools?, policy? }`,"
         },
         "userMessage": {
-          "line": 180,
+          "line": 187,
           "params": [
             "text",
             "{ origin = null",
@@ -38775,7 +38775,7 @@
           "purpose": "The `user` event and the CLI's text for one message. `origin` marks a"
         },
         "hostEvent": {
-          "line": 189,
+          "line": 196,
           "params": [
             "name",
             "data"
@@ -38783,17 +38783,17 @@
           "purpose": "A host's own event for the log, or null when the name is not one."
         },
         "emptyStore": {
-          "line": 195
+          "line": 202
         },
         "normalizeRecord": {
-          "line": 200,
+          "line": 207,
           "params": [
             "raw"
           ],
           "purpose": "A stored record, or null when anything is missing or malformed."
         },
         "getSession": {
-          "line": 217,
+          "line": 224,
           "params": [
             "store",
             "id"
@@ -38801,7 +38801,7 @@
           "purpose": "The record for an id, or null."
         },
         "addSession": {
-          "line": 224,
+          "line": 231,
           "params": [
             "store",
             "id",
@@ -38810,7 +38810,7 @@
           "purpose": "The store with one more session; a bad id or record leaves it as it was."
         },
         "updateSession": {
-          "line": 232,
+          "line": 239,
           "params": [
             "store",
             "id",
@@ -38819,7 +38819,7 @@
           "purpose": "The store with `patch` merged into one record; an unknown id or a bad result leaves it as it was."
         },
         "pruneSessions": {
-          "line": 239,
+          "line": 246,
           "params": [
             "store",
             "now = Date.now("
@@ -38827,14 +38827,14 @@
           "purpose": "Without records idle past `maxIdleMs`, malformed ones or bad ids. Any shape in → a valid store out."
         },
         "settleOnLoad": {
-          "line": 254,
+          "line": 261,
           "params": [
             "store"
           ],
           "purpose": "At load no process survives from the last run, so a record still"
         },
         "publicSession": {
-          "line": 268,
+          "line": 275,
           "params": [
             "id",
             "record"
@@ -38842,7 +38842,7 @@
           "purpose": "A record as hosts see it: its id with it, tools and policy included."
         },
         "nextStatus": {
-          "line": 275,
+          "line": 282,
           "params": [
             "status",
             "event"
@@ -38850,14 +38850,14 @@
           "purpose": "The status after an event: a message starts a turn, its end makes the session idle."
         },
         "parseEventLog": {
-          "line": 286,
+          "line": 293,
           "params": [
             "text"
           ],
           "purpose": "events.jsonl → its events, in order; a torn or bad line is skipped."
         }
       },
-      "sizeBytes": 13264,
+      "sizeBytes": 13605,
       "extraction": {
         "status": "parsed"
       },
@@ -38870,7 +38870,7 @@
           "hostEvent": "6f59e39c95e84d9d",
           "messageFor": "6d2d36ba682672be",
           "nextStatus": "cee6e3639d2f2612",
-          "normalizePolicy": "6996fff3c37753b4",
+          "normalizePolicy": "5c2ef9b53fbaf9d0",
           "normalizeRecord": "0b306fd1077445bf",
           "parseEventLog": "261422b23ebd11f4",
           "pruneSessions": "b11285cfab7236c4",
@@ -38927,7 +38927,7 @@
       ],
       "functions": {
         "chiefIdFor": {
-          "line": 33,
+          "line": 35,
           "params": [
             "projectPath",
             "machine"
@@ -38935,14 +38935,14 @@
           "purpose": "A project's Chief on a machine, the same id in every run."
         },
         "hold": {
-          "line": 43,
+          "line": 45,
           "params": [
             "held",
             "message"
           ]
         },
         "takeBack": {
-          "line": 48,
+          "line": 50,
           "params": [
             "held",
             "id"
@@ -38950,28 +38950,28 @@
           "purpose": "→ { held, message } — `message` is null when it already went out."
         },
         "drain": {
-          "line": 54,
+          "line": 56,
           "params": [
             "held"
           ],
           "purpose": "The next turn out of what waits: every message up to one of another origin, as one text. → { held, text, origin } | null"
         },
         "cut": {
-          "line": 64,
+          "line": 66,
           "params": [
             "text",
             "max"
           ]
         },
         "trimEvent": {
-          "line": 69,
+          "line": 71,
           "params": [
             "event"
           ],
           "purpose": "One event for a window: a long tool result becomes its beginning, `cut` the characters left out."
         },
         "trimEvents": {
-          "line": 75,
+          "line": 77,
           "params": [
             "events",
             "max = MAX_EVENTS"
@@ -38979,13 +38979,13 @@
           "purpose": "A conversation for a window: its last events. → { events, truncated }"
         },
         "roleKey": {
-          "line": 82,
+          "line": 84,
           "params": [
             "role"
           ]
         },
         "prefaceFor": {
-          "line": 90,
+          "line": 92,
           "params": [
             "knownKey",
             "role"
@@ -38993,19 +38993,19 @@
           "purpose": "The CLI keeps the role a conversation began with. When Frame's text has"
         },
         "normalizeChat": {
-          "line": 99,
+          "line": 101,
           "params": [
             "value"
           ]
         },
         "normalizeStore": {
-          "line": 109,
+          "line": 111,
           "params": [
             "data"
           ]
         },
         "withChat": {
-          "line": 119,
+          "line": 121,
           "params": [
             "store",
             "projectPath",
@@ -39014,7 +39014,7 @@
           "purpose": "The store with one project's chat changed, or removed (null, or nothing left to keep)."
         },
         "callChief": {
-          "line": 147,
+          "line": 149,
           "params": [
             "host",
             "request"
@@ -39022,7 +39022,7 @@
           "purpose": "Run one request `{ method, projectPath, … }` against a host. Never throws: a failure is an answer."
         }
       },
-      "sizeBytes": 7019,
+      "sizeBytes": 7145,
       "extraction": {
         "status": "parsed"
       },
@@ -39173,7 +39173,7 @@
           "purpose": "The host tool behind an MCP tool name, or null when the tool is not the session's."
         },
         "args": {
-          "line": 65,
+          "line": 71,
           "params": [
             "{ sessionId",
             "resume = false",
@@ -39181,65 +39181,66 @@
             "hostTools = []",
             "allow = []",
             "deny = []",
+            "mode = 'default'",
             "instructions = '' } = {}"
           ],
           "purpose": "The argv after `claude` for one session process. A new session pins its id"
         },
         "encodeUserMessage": {
-          "line": 81,
+          "line": 87,
           "params": [
             "text"
           ],
           "purpose": "One user message as the stdin line that starts a turn."
         },
         "resultText": {
-          "line": 86,
+          "line": 92,
           "params": [
             "content"
           ],
           "purpose": "The text of a tool result's content: a string, text blocks, or the tools a ToolSearch loaded."
         },
         "unknown": {
-          "line": 97,
+          "line": 103,
           "params": [
             "type",
             "subtype"
           ]
         },
         "decodeAssistant": {
-          "line": 101,
+          "line": 107,
           "params": [
             "line"
           ]
         },
         "decodeUser": {
-          "line": 123,
+          "line": 129,
           "params": [
             "line"
           ]
         },
         "decodeLine": {
-          "line": 144,
+          "line": 150,
           "params": [
             "line"
           ],
           "purpose": "One parsed stdout line → the session events it carries, in order. An"
         },
         "normalizeQuestions": {
-          "line": 160,
+          "line": 166,
           "params": [
             "questions"
           ]
         },
         "permissionRequest": {
-          "line": 176,
+          "line": 182,
           "params": [
             "callArgs"
           ],
           "purpose": "What the CLI asked through `permission_prompt` (`{ tool_name, input,"
         },
         "permissionReply": {
-          "line": 186,
+          "line": 192,
           "params": [
             "{ allow",
             "message",
@@ -39248,7 +39249,7 @@
           "purpose": "The permission tool's reply: run the tool as asked, or refuse it with a message the agent reads."
         },
         "questionReply": {
-          "line": 196,
+          "line": 202,
           "params": [
             "input",
             "answers"
@@ -39256,14 +39257,14 @@
           "purpose": "The reply to an AskUserQuestion: allowed, with the picks in"
         },
         "parseAuthStatus": {
-          "line": 212,
+          "line": 218,
           "params": [
             "stdout"
           ],
           "purpose": "`claude auth status --json` → 'signedIn' | 'signedOut' | 'unknown'. Only"
         }
       },
-      "sizeBytes": 9146,
+      "sizeBytes": 9541,
       "extraction": {
         "status": "parsed"
       },
@@ -44287,7 +44288,7 @@
           ]
         }
       },
-      "sizeBytes": 9758,
+      "sizeBytes": 10084,
       "extraction": {
         "status": "parsed"
       },
@@ -44341,7 +44342,7 @@
           "purpose": "A host that answers every request of one kind with `answer(event)`, a tick later, as a real host would."
         }
       },
-      "sizeBytes": 27798,
+      "sizeBytes": 27939,
       "extraction": {
         "status": "parsed"
       },
@@ -44601,7 +44602,7 @@
         "src/shared/chiefChat"
       ],
       "functions": {},
-      "sizeBytes": 5173,
+      "sizeBytes": 5258,
       "extraction": {
         "status": "parsed"
       },
@@ -44641,7 +44642,7 @@
           ]
         }
       },
-      "sizeBytes": 15991,
+      "sizeBytes": 16117,
       "extraction": {
         "status": "parsed"
       },
@@ -44803,7 +44804,7 @@
         "fixtures/claudeHeadless"
       ],
       "functions": {},
-      "sizeBytes": 10422,
+      "sizeBytes": 10815,
       "extraction": {
         "status": "parsed"
       },
@@ -55290,6 +55291,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "5bc9e970a1fce92f1e9d756b08c8c794b36d1dd323ae6e1502e6bdc51a83bffe"
+    "revision": "3338164a71d613a96497419b6165f2042f320a4870ce0eae3947fc5e5e23eb21"
   }
 }

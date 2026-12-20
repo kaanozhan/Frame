@@ -61,13 +61,19 @@ const PERMISSION_TOOL_NAME = hostToolName(PERMISSION_TOOL);
  * prompt. Only a new session gets them: the CLI keeps what the conversation
  * began with and ignores the flag on `--resume` (measured on 2.1.353, MCP
  * instructions alike), while it does list the tools anew.
+ *
+ * `mode` is the CLI's permission mode, always passed so a user's own default
+ * never decides for the host. `default` sends everything the CLI would
+ * prompt for to the permission tool; with `auto` the CLI judges that itself,
+ * while AskUserQuestion still arrives there. A resume takes the mode it is
+ * given, whatever the conversation began with (both measured on 2.1.353).
  */
-function args({ sessionId, resume = false, mcpConfigPath, hostTools = [], allow = [], deny = [], instructions = '' } = {}) {
+function args({ sessionId, resume = false, mcpConfigPath, hostTools = [], allow = [], deny = [], mode = 'default', instructions = '' } = {}) {
   const out = [
     '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
     resume ? '--resume' : '--session-id', sessionId,
     '--mcp-config', mcpConfigPath, '--strict-mcp-config',
-    '--permission-mode', 'default',
+    '--permission-mode', mode,
     '--permission-prompt-tool', PERMISSION_TOOL_NAME,
   ];
   if (!resume && str(instructions).trim()) out.push('--append-system-prompt', instructions);

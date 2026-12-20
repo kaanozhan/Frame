@@ -69,6 +69,7 @@ test('the store keeps what it can read and forgets the rest', () => {
   assert.deepEqual(Object.keys(more.chats), ['/a', '/b']);
   assert.deepEqual(Object.keys(C.withChat(more, '/a', { sessionId: null, held: [] }).chats), ['/b']);
   assert.ok(C.POLICY.deny.includes('Write') && C.POLICY.deny.includes('Edit') && C.POLICY.deny.includes('NotebookEdit'));
+  assert.equal(C.POLICY.mode, 'auto', 'looking something up does not ask the user');
 });
 
 test('a window\'s request runs a known method with its arguments, and a failure is an answer', async () => {

@@ -21,10 +21,12 @@ const MAX_MESSAGE = 100000;
 const CHAT_PREFIX = 'chat-';
 
 /**
- * What the Chief may do besides its own tools: reading is Claude Code's
- * default, file edits are off (it delegates), and anything else asks.
+ * What the Chief may do besides its own tools: Claude Code's auto mode
+ * decides, so looking something up does not stop to ask the user, and the
+ * file edit tools are off (it delegates). What its own tools ask for is
+ * leadHost's, in either send mode.
  */
-const POLICY = Object.freeze({ allow: Object.freeze([]), deny: Object.freeze(['Write', 'Edit', 'NotebookEdit']) });
+const POLICY = Object.freeze({ allow: Object.freeze([]), deny: Object.freeze(['Write', 'Edit', 'NotebookEdit']), mode: 'auto' });
 
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const str = (v) => (typeof v === 'string' ? v : '');

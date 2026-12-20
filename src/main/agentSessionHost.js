@@ -451,6 +451,7 @@ function createAgentSessionHost({
       hostTools: rec.tools.map((t) => t.name),
       allow: rec.policy.allow,
       deny: rec.policy.deny,
+      mode: rec.policy.mode,
       instructions: rec.instructions,
     })];
     let child;

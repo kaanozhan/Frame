@@ -97,6 +97,7 @@ test('nothing runs until the first message; it starts the Chief with its role, i
     const denied = argv.slice(argv.indexOf('--disallowedTools') + 1);
     for (const name of ['Write', 'Edit', 'NotebookEdit']) assert.ok(denied.includes(name), name);
     assert.ok(argv.includes('mcp__frame-session__terminal_send'));
+    assert.equal(argv[argv.indexOf('--permission-mode') + 1], 'auto', 'it looks things up without asking, as in a terminal');
     assert.deepEqual(t.lead.chiefsFor(t.P).map((c) => [c.chat, c.link]), [[true, 'connected']]);
   } finally { t.cleanup(); }
 });
