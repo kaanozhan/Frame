@@ -3,10 +3,14 @@
  * (chief-chat-screen). The one place the screen, the sidebar row and Needs
  * you read from; the truth stays in the main process (chiefChatHost).
  *
- * A machine: { key, serverKey, label, kind: 'chat'|'terminal', connected,
- *   state, mode, notes, pending, events, truncated, opened }
+ * A machine: { key, serverKey, label, kind: 'chat'|'terminal', connected, link,
+ *   state, mode, notes, pending, events, truncated, opened, away, gap }
  * `key` is 'local' for this Mac, else the server's key. `events` fills once
  * the conversation is opened; until then only the state and what waits are kept.
+ *
+ * A server's Chief goes on while this window has no connection to it. `away`
+ * is the last event seen before that; once the conversation is read again,
+ * `gap` is the event after which the rest happened meanwhile.
  *
  * onChange(fn): fn({ projectPath, key, what, event? }), `what` one of
  * 'machines' · 'opened' · 'state' · 'event' · 'pending' · 'selected'.
@@ -18,6 +22,7 @@ const state = require('../state');
 
 const LOCAL = 'local';
 const SELECTED_KEY = 'frame-chief-location'; // { [projectPath]: 'local' | serverKey }
+const SEEN_KEY = 'frame-chief-seen'; // { [projectPath#serverKey]: { sessionId, seq } }: the last event of a server's Chief seen here
 const SERVER_SETTLE_MS = 2000; // a server that just connected lists its workspaces a moment later
 
 const projects = new Map(); // projectPath → Map(key → machine)
@@ -42,8 +47,23 @@ function blank(key) {
   return {
     key, serverKey: key === LOCAL ? null : key, label: key === LOCAL ? 'This Mac' : key, kind: 'chat', connected: true,
     state: { status: 'none', sessionId: null, held: [], requests: [], error: null }, mode: 'user-guided', notes: true, pending: [],
-    events: [], truncated: false, opened: false,
+    link: 'connected', events: [], truncated: false, opened: false, away: null, gap: null,
   };
+}
+
+function readSeen() {
+  try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (_) { return {}; }
+}
+
+function markSeen(projectPath, m, { sessionId, seq }) {
+  if (!m.serverKey || !sessionId) return;
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify({ ...readSeen(), [`${projectPath}#${m.key}`]: { sessionId, seq } })); } catch (_) { /* a convenience only */ }
+}
+
+/** This window cannot hear the server from here on (or could not until now). */
+function leave(projectPath, m) {
+  m.connected = false;
+  m.away = m.away || readSeen()[`${projectPath}#${m.key}`] || null;
 }
 
 function machinesOf(projectPath) {
@@ -53,7 +73,10 @@ function machinesOf(projectPath) {
 
 function ensure(projectPath, key) {
   const map = machinesOf(projectPath);
-  if (!map.has(key)) map.set(key, blank(key));
+  if (!map.has(key)) {
+    map.set(key, blank(key));
+    if (key !== LOCAL) leave(projectPath, map.get(key)); // until it is found connected
+  }
   return map.get(key);
 }
 
@@ -99,7 +122,7 @@ async function decide(projectPath, key, d, { decision, text = null, reason = nul
   const m = machine(projectPath, key);
   try {
     const r = await ipcRenderer.invoke(IPC.LEAD_DECIDE, { approvalId: d.id, decision, text, reason, serverKey: m ? m.serverKey : null });
-    return r && r.ok ? r : { ok: false, message: (r && r.message) || 'This was already decided, or no longer waits.' };
+    return r && r.ok ? r : { ok: false, message: (r && (r.message || r.error)) || 'This was already decided, or no longer waits.' };
   } catch (err) {
     return { ok: false, message: err.message };
   }
@@ -108,7 +131,7 @@ async function decide(projectPath, key, d, { decision, text = null, reason = nul
 /** Take in what the Chief's host says of itself; only the fields that are there. */
 function take(m, { state: next, mode, notes, pending } = {}) {
   if (next) {
-    if (next.sessionId !== m.state.sessionId && m.events.length && m.events[0].sessionId !== next.sessionId) m.events = [];
+    if (next.sessionId !== m.state.sessionId && m.events.length && m.events[0].sessionId !== next.sessionId) { m.events = []; m.gap = null; }
     m.state = { held: [], requests: [], error: null, ...next };
   }
   if (mode) m.mode = mode;
@@ -119,7 +142,7 @@ function take(m, { state: next, mode, notes, pending } = {}) {
 /** The conversation itself, from now on kept up to date. */
 async function open(projectPath, key) {
   const m = machine(projectPath, key);
-  if (!m || m.kind !== 'chat' || !m.connected) return;
+  if (!m || m.kind !== 'chat' || !m.connected || m.opening) return;
   m.opening = true;
   const r = await call(projectPath, key, 'open');
   m.opening = false;
@@ -132,6 +155,9 @@ async function open(projectPath, key) {
   m.events = [...events, ...since];
   m.truncated = !!r.truncated;
   m.opened = true;
+  if (m.away) m.gap = m.away.sessionId === sessionId && m.away.seq < last ? m.away.seq : null;
+  m.away = null;
+  if (m.events.length) markSeen(projectPath, m, m.events[m.events.length - 1]);
   emit({ projectPath, key, what: 'opened' });
 }
 
@@ -157,7 +183,9 @@ async function refresh(projectPath) {
   for (const f of found) {
     const key = keyOf(f.serverKey);
     seen.add(key);
-    Object.assign(ensure(projectPath, key), { label: f.label, kind: f.kind, connected: f.connected !== false });
+    const m = Object.assign(ensure(projectPath, key), { label: f.label, kind: f.kind, link: f.link || 'connected' });
+    if (f.connected === false) leave(projectPath, m);
+    else m.connected = true;
   }
   for (const key of [...map.keys()]) if (key !== LOCAL && !seen.has(key)) map.delete(key);
   emit({ projectPath, key: null, what: 'machines' });
@@ -197,7 +225,9 @@ function init() {
   ipcRenderer.on(IPC.CHIEF_EVENT, (_event, { projectPath, serverKey, event } = {}) => {
     if (!projectPath || !event) return;
     const m = ensure(projectPath, keyOf(serverKey));
-    if (m.events.length && m.events[0].sessionId !== event.sessionId) m.events = []; // a new conversation
+    if (m.events.length && m.events[0].sessionId !== event.sessionId) { m.events = []; m.gap = null; } // a new conversation
+    if (m.away && (m.away.sessionId !== event.sessionId || event.seq === m.away.seq + 1)) m.away = null; // nothing was missed
+    markSeen(projectPath, m, event);
     if (m.opened || m.opening) m.events.push(event);
     if (m.opened) emit({ projectPath, key: m.key, what: 'event', event });
   });
@@ -208,8 +238,18 @@ function init() {
     m.pending = Array.isArray(payload.pending) ? payload.pending : [];
     emit({ projectPath: payload.projectPath, key: m.key, what: 'pending', fresh: m.pending.filter((r) => !before.has(r.id)) });
   });
-  ipcRenderer.on(IPC.SERVER_STATUS_CHANGED, () => {
-    clearTimeout(serverTimer);
+  ipcRenderer.on(IPC.SERVER_STATUS_CHANGED, (_event, { servers = [] } = {}) => {
+    for (const [projectPath, map] of projects) {
+      for (const m of map.values()) {
+        const entry = m.serverKey && servers.find((s) => s.key === m.serverKey);
+        const link = entry && entry.status ? entry.status.state : 'off';
+        if (!m.serverKey || link === 'connected' || (!m.connected && m.link === link)) continue;
+        m.link = link;
+        leave(projectPath, m);
+        emit({ projectPath, key: m.key, what: 'machines' });
+      }
+    }
+    clearTimeout(serverTimer); // one that came back is asked what happened, below
     serverTimer = setTimeout(() => refresh(state.getProjectPath()), SERVER_SETTLE_MS);
   });
   state.onProjectChange((projectPath) => refresh(projectPath));

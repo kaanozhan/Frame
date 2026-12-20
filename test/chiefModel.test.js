@@ -187,3 +187,14 @@ test('the queue beside the conversation is one machine\'s, without what is done'
   assert.equal(M.queueOf(payload, { projectPath: '/p', serverKey: 's2' }).parallel, 9);
   assert.deepEqual(M.queueOf(payload, { projectPath: '/other' }).items, [], 'another project is loading');
 });
+
+test('a machine whose server is away says so, and why nothing can be sent', () => {
+  const m = { label: 'devbox', connected: false, link: 'reconnecting', state: { status: 'working', sessionId: 's1' } };
+  assert.deepEqual(M.machineLine(m, 2), { text: 'Reconnecting', tone: 'off', pulse: true });
+  assert.match(M.lockedText(m), /^Reconnecting to devbox\. The Chief keeps working there/);
+  assert.equal(M.lockedText({ ...m, state: { status: 'none' } }), 'Reconnecting to devbox. You can write to it once the connection is back.', 'never started');
+  assert.equal(M.machineLine({ ...m, link: 'off' }).text, 'Not connected');
+  assert.match(M.lockedText({ ...m, link: 'off' }), /Connect the server under Machines/);
+  assert.equal(M.machineLine({ ...m, connected: true }).text, 'Working');
+  assert.equal(M.lockedText({ ...m, connected: true }), null);
+});

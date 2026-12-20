@@ -64,7 +64,7 @@ function escapeHtml(s) {
 
 // ─── a server's terminal Chief ────────────────────────────
 
-/** One Chief per connected server that holds this project's workspaces (T12). */
+/** One terminal Chief per connected server that holds this project's workspaces (T12) and has no conversation to offer. */
 async function ensureServers(projectPath) {
   let targets = [];
   try {
@@ -80,6 +80,7 @@ async function ensureServers(projectPath) {
       decorate(known.id, projectPath, t.host);
       continue;
     }
+    if (t.kind !== 'terminal') continue;
     ensuring.add(key);
     try {
       const id = await manager.createTerminal({
@@ -121,6 +122,7 @@ function decorate(terminalId, projectPath, host) {
     <div class="chief-card">
       <div class="chief-title">Chief</div>
       <p class="chief-lede">Runs on ${escapeHtml(host)} and sees this project's terminals there — it keeps working while this Mac is away. Tells you what each agent is doing and passes your instructions to the right one.</p>
+      <p class="chief-lede chief-update">Update Frame Server on ${escapeHtml(host)} to talk to the Chief on its own screen instead (Servers ▸ Update).</p>
       <div class="chief-modes" role="radiogroup" aria-label="Send mode">
         ${MODES.map((m) => `<button type="button" class="chief-mode" role="radio" data-mode="${m.id}" title="${escapeHtml(m.hint)}">${m.label}</button>`).join('')}
       </div>
@@ -593,7 +595,7 @@ const CHECK = '<svg class="sidebar-project-menu-item-check" width="13" height="1
 /** What one machine's Chief does now and how much waits there: `{ text, tone, pulse, waiting }`. */
 function chiefSummary(projectPath, m) {
   const waiting = waitingAt(projectPath, m).length;
-  if (m.kind === 'chat') return { ...M.statusLine(m.state, waiting), waiting };
+  if (m.kind === 'chat') return { ...M.machineLine(m, waiting), waiting };
   const id = chiefAt(projectPath, m.key);
   const running = !!id && chiefs.has(id) && viewOf(id).chief;
   return { text: running ? 'Running' : 'Not started', tone: running ? 'working' : 'off', pulse: false, waiting };
@@ -781,8 +783,9 @@ function init(multiTerminalUI) {
   chiefScreen.init();
   chiefChats.onChange(({ projectPath, key, what }) => {
     if (what === 'event') return;
-    if (what === 'state' || what === 'pending') onWaiting(projectPath, key);
-    else renderNav();
+    if (what === 'state' || what === 'pending') { onWaiting(projectPath, key); return; }
+    renderNav();
+    if (what === 'machines') peek.draw(); // a card of a server that went away cannot be decided now
   });
 
   state.onProjectChange((projectPath) => {
@@ -823,9 +826,11 @@ function init(multiTerminalUI) {
   // A full-auto answer to an agent's prompt: the user sees what was chosen
   // (chief-single-point-of-contact T10). On screen the conversation says so itself.
   ipcRenderer.on(IPC.LEAD_ANSWERED, (event, p = {}) => {
-    if (!p.serverKey && chiefScreen.isShown()) return;
+    const at = p.serverKey || chiefChats.LOCAL;
+    const projectPath = state.getProjectPath();
+    if (p.chat && chiefScreen.isShown() && chiefChats.selected(projectPath) === at) return;
     const question = String(p.question || '').split('\n').filter(Boolean).pop() || 'a prompt';
-    const where = p.serverKey ? ` on ${(chiefs.get(p.chiefId) || {}).host || 'a server'}` : '';
+    const where = p.serverKey ? ` on ${(chiefChats.machine(projectPath, at) || {}).label || 'a server'}` : '';
     notify.info(`The Chief answered ${terminalLabel(p.target)}${where}: ${question} → ${p.answer}`);
   });
 

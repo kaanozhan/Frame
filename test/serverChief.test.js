@@ -7,6 +7,7 @@
  */
 
 const { test, after } = require('node:test');
+const Module = require('node:module');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
@@ -20,6 +21,7 @@ require('../src/server/electronShim').install({ home: process.env.FRAME_SERVER_H
 
 const { createAgentSessionHost } = require('../src/main/agentSessionHost');
 const { METHODS } = require('../src/shared/chiefChat');
+const { IPC } = require('../src/shared/ipcChannels');
 const lead = require('../src/server/lead');
 const { toServerId, toLocalId } = require('../src/server/terminals');
 const TERM = toServerId('term-1'); // as a desktop knows it, with this run's boot in it
@@ -154,4 +156,90 @@ test('the queue shows nothing of the last run as running once the Chief works', 
   assert.equal(stateOf(), 'running', 'looking changes nothing');
   await methods['chief.send']({ projectPath: P, text: 'hello' });
   assert.equal(stateOf(), 'interrupted');
+});
+
+// ─── the desktop's side: leadManager over a link to that server ──
+
+/** A desktop with one saved server, `k1`. `has(method)`: what the server there can answer. */
+function desktop(P, methods, { has = () => true } = {}) {
+  const on = {};
+  const link = {
+    key: 'k1', host: 'devbox', up: true,
+    isConnected: () => link.up,
+    getStatus: () => ({ state: link.up ? 'connected' : 'reconnecting' }),
+    call: async (method, params) => {
+      if (!link.up) throw new Error('Not connected to devbox.');
+      if (!methods[method] || !has(method)) throw new Error(`Unknown method ${method}`);
+      return methods[method](params);
+    }
+  };
+  const row = { location: 'server', serverKey: 'k1', host: 'devbox', projectPath: '/mac/proj', serverProjectPath: P, root: `${P}/ws` };
+  const load = Module._load;
+  Module._load = function (request, ...rest) {
+    if (request === './ptyManager') return { onTerminalExit() {}, serverTerminalInfo: () => null }; // node-pty has no binary on CI's Linux
+    if (request === './serverConnection') return { of: (key) => (key === 'k1' ? link : null), all: () => [link], on: (name, fn) => { on[name] = fn; } };
+    if (request === './workspaceManager') return { list: async () => ({ workspaces: [{ ...row, offline: !link.up }] }), serverRoots: () => [row], nameOf: () => null };
+    return load.call(this, request, ...rest);
+  };
+  const handlers = {};
+  const shown = [];
+  const manager = require('../src/main/leadManager');
+  manager.setupIPC({ handle: (ch, fn) => { handlers[ch] = fn; }, on() {} });
+  manager.init({ isDestroyed: () => false, webContents: { send: (ch, p) => shown.push([ch, p]) } });
+  on.connected({}, 'k1');
+  return {
+    link, shown, on,
+    call: (request) => handlers[IPC.CHIEF_CALL](null, { serverKey: 'k1', projectPath: '/mac/proj', ...request }),
+    ask: (channel, args = {}) => handlers[channel](null, { projectPath: '/mac/proj', ...args }),
+    close: () => { manager.shutdown(); Module._load = load; }
+  };
+}
+
+test('a desktop talks to the Chief on a server; what it says comes back under this Mac\'s project', async () => {
+  const P = project();
+  const run = server(P, { terms: { [TERM]: { status: 'ready', agent: 'claude', name: '1st Terminal' } } });
+  const mac = desktop(P, run.methods);
+  try {
+    assert.deepEqual((await mac.ask(IPC.CHIEF_MACHINES)).map((m) => [m.serverKey, m.label, m.kind, m.connected]), [[null, 'This Mac', 'chat', true], ['k1', 'devbox', 'chat', true]]);
+    assert.equal((await mac.call({ method: 'open' })).state.status, 'none');
+    assert.deepEqual(await mac.call({ method: 'send', text: `tool terminal_send {"id":"${TERM}","text":"Go on","wait":30}` }), { ok: true });
+    const pushed = await until(() => run.sent.filter(([c, p]) => c === 'lead.approvals' && p.pending.length).at(-1), 'the card');
+    for (const [channel, payload] of run.sent) if (mac.on[channel]) mac.on[channel](payload, 'k1');
+    mac.on['chief.event']({ projectPath: '/someone/else', event: { seq: 1 } }, 'k1');
+
+    const card = mac.shown.filter(([c]) => c === IPC.LEAD_APPROVALS).at(-1)[1];
+    assert.deepEqual([card.chat, card.projectPath, card.serverKey, card.pending[0].target], [true, '/mac/proj', 'k1', TERM], 'with the server\'s own terminal ids');
+    const events = mac.shown.filter(([c]) => c === IPC.CHIEF_EVENT).map(([, p]) => p);
+    assert.ok(events.length && events.every((p) => p.projectPath === '/mac/proj' && p.serverKey === 'k1'), 'only projects this Mac knows there');
+    assert.ok(!(await mac.ask(IPC.LEAD_PENDING)).some((c) => c.serverKey), 'a conversation is not listed as a terminal Chief');
+
+    assert.equal((await mac.ask(IPC.LEAD_DECIDE, { approvalId: pushed[1].pending[0].id, decision: 'rejected', reason: 'Not now', serverKey: 'k1' })).ok, true);
+    await until(() => run.events('turn_end').length === 1, 'the end of the turn');
+    assert.match(run.events('text').at(-1).text, /Not now/);
+
+    mac.link.up = false;
+    const [, away] = await mac.ask(IPC.CHIEF_MACHINES);
+    assert.deepEqual([away.label, away.kind, away.connected, away.link], ['devbox', 'chat', false, 'reconnecting'], 'it keeps its place');
+    assert.equal((await mac.call({ method: 'send', text: 'hi' })).reason, 'offline');
+    assert.deepEqual(await mac.ask(IPC.LEAD_SERVER_TARGETS), []);
+  } finally { mac.close(); }
+});
+
+test('an older server keeps its terminal Chief until it is updated', async () => {
+  const P = project();
+  const run = server(P);
+  let updated = false;
+  const mac = desktop(P, run.methods, { has: (method) => updated || !method.startsWith('chief.') });
+  try {
+    const kind = async () => (await mac.ask(IPC.CHIEF_MACHINES))[1].kind;
+    assert.equal(await kind(), 'terminal');
+    assert.deepEqual((await mac.ask(IPC.LEAD_SERVER_TARGETS)).map((t) => [t.serverKey, t.kind, t.serverProjectPath]), [['k1', 'terminal', P]]);
+    const r = await mac.call({ method: 'send', text: 'hi' });
+    assert.deepEqual([r.ok, r.reason], [false, 'terminal']);
+    assert.match(r.message, /devbox[\s\S]*Update Frame Server/);
+    updated = true;
+    assert.equal(await kind(), 'terminal', 'asked once per connect');
+    mac.on.connected({}, 'k1');
+    assert.equal(await kind(), 'chat');
+  } finally { mac.close(); }
 });

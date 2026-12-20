@@ -64,15 +64,20 @@ function drawBar() {
       const b = button('chief-machine', null, () => pick(x));
       b.dataset.id = `machine-${x.key}`;
       b.setAttribute('aria-pressed', String(x.key === m.key));
-      const s = M.statusLine(x.state, chats.waiting(x));
-      b.append(dot(x.kind === 'chat' && x.connected ? s.tone : 'off', false), el('span', null, x.label));
-      if (x.kind === 'terminal') b.append(el('small', null, 'terminal'));
+      const s = M.machineLine(x, chats.waiting(x));
+      b.append(dot(x.kind === 'chat' ? s.tone : 'off', false), el('span', null, x.label));
+      if (x.kind === 'terminal') {
+        b.append(el('small', null, 'terminal'));
+        b.title = `Opens in a terminal. Update Frame Server on ${x.label} to talk to it here (Servers ▸ Update).`;
+      } else if (!x.connected && x.key !== m.key) { // the one on screen says it beside the machines
+        b.append(el('small', null, s.text.toLowerCase()));
+      }
       if (chats.waiting(x)) b.append(el('span', 'chief-count', chats.waiting(x)));
       seg.append(b);
     }
     nodes.push(seg);
   }
-  const s = M.statusLine(m.state, chats.waiting(m));
+  const s = M.machineLine(m, chats.waiting(m));
   const status = el('span', 'chief-status');
   status.setAttribute('role', 'status');
   status.append(dot(s.tone, s.pulse), el('span', null, s.text));
@@ -275,8 +280,8 @@ function activityNode(row) {
 
 function rowsOf(items) {
   const list = terminals();
-  const rows = M.timeline(items, { terminals: list });
   const m = current();
+  const rows = M.timeline(items, { terminals: list, gaps: m && m.gap !== null ? [{ after: m.gap, text: 'While you were away' }] : [] });
   if (m && m.truncated) rows.unshift({ key: 'cut', kind: 'gap', text: 'Earlier messages are not shown' });
   running = rows.some((r) => (r.kind === 'activity' && r.running) || (r.kind === 'action' && r.state === 'running'));
   // An agent's text is redrawn when the terminals it names change.
@@ -328,7 +333,7 @@ function drawState() {
   view.setHeld(m.state.held.map((h) => ({ id: h.id, text: h.text, ...(h.origin === 'queue' ? { label: 'Work the queue' } : {}) })),
     busy ? 'Sends when the Chief finishes this step' : 'Goes out with your next message. Send an empty one to let it go now.');
   view.setPlaceholder(busy ? 'Sends when this step is done' : `Message the Chief on ${where(m)}`);
-  view.setLocked(m.connected ? null : `Reconnecting to ${m.label}. The Chief keeps working there, and you can write to it once the connection is back.`);
+  view.setLocked(M.lockedText(m));
   drawDock();
   drawStart(m);
 }
@@ -340,6 +345,12 @@ const drawDock = () => { if (deck && shown) deck.draw(idOf(shown)); };
 /** Before the first message: what the Chief is for, something to ask, what it may do. */
 function drawStart(m) {
   if (!host.classList.contains('is-blank')) return;
+  if (!m.connected) { // not read yet: whether there is a conversation is not known
+    view.intro.replaceChildren(el('h2', null, `The Chief on ${m.label}`), el('p', null, 'Its conversation shows here once the server is connected.'));
+    after.replaceChildren();
+    view.redraw();
+    return;
+  }
   const title = el('h2', null, 'What should the Chief take care of?');
   const text = el('p', null, m.serverKey
     ? `This one runs on ${m.label}, in the project's clone there. It sees only the terminals on ${m.label} and keeps working while this Mac is away. Your first message starts it.`
@@ -370,8 +381,8 @@ function draw() {
     menu = null;
     unfolded.clear();
     build();
-    if (!current().opened) chats.open(shown.projectPath, shown.key);
   }
+  if (!current().opened) chats.open(shown.projectPath, shown.key); // also once its server is back
   rail.draw(shown);
   drawBar();
 }

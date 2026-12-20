@@ -330,6 +330,24 @@ function statusLine(state, waiting = 0) {
   return { text: 'Not started', tone: 'off', pulse: false };
 }
 
+/** The same for a machine: while its server is away, only that is certain. */
+function machineLine(machine, waiting = 0) {
+  if (machine.connected) return statusLine(machine.state, waiting);
+  return isRetrying(machine) ? { text: 'Reconnecting', tone: 'off', pulse: true } : { text: 'Not connected', tone: 'off', pulse: false };
+}
+
+/** Frame is trying by itself. Anything else (disconnected, a login refused) waits for the user. */
+const isRetrying = (machine) => ['connecting', 'reconnecting', 'installing', 'connected'].includes(machine.link);
+
+/** Why nothing can be written to a machine's Chief now, or null. */
+function lockedText(machine) {
+  if (machine.connected) return null;
+  const goesOn = !!obj(machine.state).sessionId; // one that was never started does nothing there
+  return isRetrying(machine)
+    ? `Reconnecting to ${machine.label}. ${goesOn ? 'The Chief keeps working there, and you' : 'You'} can write to it once the connection is back.`
+    : `${machine.label} is not connected.${goesOn ? ' The Chief keeps working there.' : ''} Connect the server under Machines to write to it.`;
+}
+
 const GROUPS = [['approval', 'Needs you'], ['working', 'Working'], ['busy', 'Running'], ['ready', 'Ready']];
 
 /**
@@ -355,5 +373,5 @@ function queueOf(payload, { projectPath, serverKey = null }) {
 
 module.exports = {
   MODES, GROUPS, terminalLabel, targetLabel, linkTerminals, toolLine, noteLines, decisionLine, timeline, decision,
-  answerOptions, answerButton, waitingOn, matrix, modeName, statusLine, agentGroups, queueOf,
+  answerOptions, answerButton, waitingOn, matrix, modeName, statusLine, machineLine, lockedText, agentGroups, queueOf,
 };

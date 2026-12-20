@@ -51,7 +51,7 @@ const ipcRenderer = {
     if (ch === IPC.LEAD_START) { await tick(5); return w.startReply; }
     if (ch === IPC.LEAD_LINK) return w.link;
     if (ch === IPC.CHECK_AI_TOOL_AVAILABLE) return { available: true, name: 'Claude Code', resolvedCommand: 'claude' };
-    if (ch === IPC.LEAD_SERVER_TARGETS) return [{ serverKey: 'k1', host: 'box', serverProjectPath: '/s' }];
+    if (ch === IPC.LEAD_SERVER_TARGETS) return [{ serverKey: 'k1', host: 'box', serverProjectPath: '/s', kind: w.serverKind || 'terminal', connected: true }];
     return ch === IPC.LEAD_MODE_GET ? 'user-guided' : [];
   }
 };

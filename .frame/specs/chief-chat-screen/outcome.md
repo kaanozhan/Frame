@@ -75,3 +75,10 @@ _Captured: 2026-12-20 · 19 file change(s)_
 _Captured: 2026-12-20 · 3 file change(s)_
 
 ---
+## T12 — A server's Chief in the window
+
+`leadManager.js` routes CHIEF_CALL by server, turns `chief.*` events and the approvals of a conversation into this Mac's project path, and asks each server once per connect whether it has the conversation. Terminal ids stay the server's own; the window already maps them. Servers stay listed while they are away: the segment, the row and the message box say whether Frame is reconnecting or the server is disconnected, cards stay readable and cannot be decided. `chiefChats.js` remembers the last event seen of each server's Chief, also over a restart of Frame, and the conversation marks the rest with 'While you were away'. A terminal is opened only on servers without the conversation; its Start card and the segment's tooltip say that an update brings the screen.
+
+_Captured: 2026-12-20 · 9 file change(s)_
+
+---

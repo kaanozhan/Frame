@@ -7,12 +7,17 @@
  * transcripts (sessionRestore first, then Claude's own pid file, D16).
  *
  * Only local terminals: a server's terminals belong to that server's Chief
- * (spec C4). For a server Chief this module is only a bridge (T12): Start,
- * mode and decisions are forwarded to its server; that server's
- * `lead.approvals` events come back as LEAD_APPROVALS with desktop ids.
+ * (spec C4). For a server Chief this module is only a bridge.
  *
- * This Mac's own Chief is a conversation on Frame's screen (chief-chat-screen):
- * chiefChatHost over this leadHost and the agent sessions, behind CHIEF_CALL.
+ * The Chief is a conversation on Frame's screen (chief-chat-screen), behind
+ * CHIEF_CALL: this Mac's is chiefChatHost over this leadHost and the agent
+ * sessions; a server runs the same host itself, so a request goes there as
+ * `chief.<method>` and its `chief.*` events come back with this Mac's project
+ * path. Terminals inside keep the server's own ids; the window knows both.
+ *
+ * A server too old for that has a terminal Chief (lead-agent T12): Start, mode
+ * and decisions are forwarded, and its `lead.approvals` come back as
+ * LEAD_APPROVALS with desktop ids.
  */
 
 const fs = require('fs');
@@ -23,7 +28,7 @@ const { IPC } = require('../shared/ipcChannels');
 const { createLeadHost } = require('./leadHost');
 const { createChiefChatHost } = require('./chiefChatHost');
 const agentSessions = require('./agentSessionsService');
-const { callChief } = require('../shared/chiefChat');
+const { METHODS, callChief } = require('../shared/chiefChat');
 const transcript = require('../shared/leadTranscript');
 const { LINK, linkFrom } = require('../shared/chiefLink');
 const ptyManager = require('./ptyManager');
@@ -35,6 +40,7 @@ const { isServerTerminalId, splitDesktopTerminalId, desktopTerminalId } = requir
 const SCREEN_TIMEOUT_MS = 3000;
 const OPEN_TERMINAL_TIMEOUT_MS = 15000;
 const MACHINE = 'desktop';
+const CHIEF_CALL_TIMEOUT_MS = 90000; // a first message starts a session there
 
 let mainWindow = null;
 let host = null;
@@ -209,6 +215,10 @@ function toDesktopRecord(rec, key) {
 
 function forwardServerApprovals(payload, key) {
   if (!payload || !payload.chiefId) return;
+  if (payload.chat) {
+    toProjects(IPC.LEAD_APPROVALS, payload, key);
+    return;
+  }
   const chiefId = desktopTerminalId(key, payload.chiefId);
   if (!chiefId) return;
   send(IPC.LEAD_APPROVALS, {
@@ -219,32 +229,82 @@ function forwardServerApprovals(payload, key) {
   });
 }
 
-/** Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs. */
-async function serverChiefTargets(projectPath) {
+// serverKey → 'chat' | 'terminal': how the Chief runs there, as of its last connect.
+const chiefKinds = new Map();
+
+/** A server's own answer: one without the conversation does not know `chief.*`. */
+async function chiefKind(link, serverProjectPath) {
+  if (chiefKinds.has(link.key) || !link.isConnected()) return chiefKinds.get(link.key) || 'chat';
+  try {
+    await link.call('chief.summary', { projectPath: serverProjectPath });
+    chiefKinds.set(link.key, 'chat');
+  } catch (e) {
+    if (!/Unknown method/i.test(e.message)) return 'chat'; // the link dropped meanwhile: asked again later
+    chiefKinds.set(link.key, 'terminal');
+  }
+  return chiefKinds.get(link.key);
+}
+
+/**
+ * Servers that hold workspaces of this project, each with its clone path:
+ * where a server Chief belongs. One that is away keeps its place (its
+ * workspaces are listed as last seen), with the state of its link.
+ */
+async function serverChiefs(projectPath) {
   if (!projectPath) return [];
   let rows = [];
   try {
     const listed = await require('./workspaceManager').list(projectPath);
-    rows = ((listed && listed.workspaces) || []).filter((w) => w.location === 'server' && w.serverProjectPath && !w.offline);
+    rows = ((listed && listed.workspaces) || []).filter((w) => w.location === 'server' && w.serverProjectPath);
   } catch (_) {
     return [];
   }
-  const seen = new Map();
+  const found = new Map();
   for (const w of rows) {
     const link = server().of(w.serverKey);
-    if (!link || !link.isConnected() || seen.has(w.serverKey)) continue;
-    seen.set(w.serverKey, { serverKey: w.serverKey, host: w.host || link.host, serverProjectPath: w.serverProjectPath });
+    if (link && !found.has(w.serverKey)) found.set(w.serverKey, { link, host: w.host || link.host, serverProjectPath: w.serverProjectPath });
   }
-  return [...seen.values()];
+  return Promise.all([...found].map(async ([serverKey, { link, host: label, serverProjectPath }]) => ({
+    serverKey, host: label, serverProjectPath,
+    kind: await chiefKind(link, serverProjectPath),
+    connected: link.isConnected(),
+    link: link.getStatus().state
+  })));
 }
+
+const serverChiefTargets = async (projectPath) => (await serverChiefs(projectPath)).filter((t) => t.connected);
 
 /** Where a project has a Chief: this Mac first, then its servers. */
 async function machines(projectPath) {
-  const servers = await serverChiefTargets(projectPath);
   return [
     { serverKey: null, label: 'This Mac', kind: 'chat', connected: true },
-    ...servers.map((t) => ({ serverKey: t.serverKey, label: t.host, kind: 'terminal', connected: true }))
+    ...(await serverChiefs(projectPath)).map((t) => ({ serverKey: t.serverKey, label: t.host, kind: t.kind, connected: t.connected, link: t.link }))
   ];
+}
+
+/** What a server says of one of its clones → the window, for each project here that has it. */
+function toProjects(channel, payload, key) {
+  const projects = new Set(require('./workspaceManager').serverRoots()
+    .filter((r) => r.serverKey === key && r.serverProjectPath === payload.projectPath)
+    .map((r) => r.projectPath));
+  for (const projectPath of projects) send(channel, { ...payload, projectPath, serverKey: key });
+}
+
+/** One request to the Chief on a server, as callChief is for this Mac's. */
+async function callServerChief({ serverKey, projectPath, method, ...args }) {
+  const link = server().of(serverKey);
+  if (!link || !link.isConnected()) return { ok: false, reason: 'offline', message: 'That server is not connected.' };
+  if (!Object.prototype.hasOwnProperty.call(METHODS, method)) return callChief(null, null);
+  const clone = require('./workspaceManager').serverRoots().find((r) => r.serverKey === serverKey && r.projectPath === projectPath);
+  if (!clone) return { ok: false, reason: 'unknownProject', message: `${link.host} has no workspace of this project any more.` };
+  try {
+    const r = await link.call(`chief.${method}`, { ...args, projectPath: clone.serverProjectPath }, CHIEF_CALL_TIMEOUT_MS);
+    // "Run `claude` in a terminal" means one over there.
+    return r && r.ok === false && (r.reason === 'signedOut' || r.reason === 'notInstalled') ? { ...r, message: `On ${link.host}: ${r.message}` } : r;
+  } catch (e) {
+    if (/Unknown method/i.test(e.message)) return { ok: false, reason: 'terminal', message: `The Chief on ${link.host} runs in a terminal. Update Frame Server there to talk to it here (Servers ▸ Update).` };
+    return { ok: false, reason: 'failed', message: e.message };
+  }
 }
 
 function init(window) {
@@ -252,6 +312,9 @@ function init(window) {
   if (host) return;
   try {
     server().on('lead.approvals', (payload, key) => forwardServerApprovals(payload, key));
+    server().on('chief.event', (payload, key) => toProjects(IPC.CHIEF_EVENT, payload, key));
+    server().on('chief.state', (payload, key) => toProjects(IPC.CHIEF_STATE, payload, key));
+    server().on('connected', (status, key) => chiefKinds.delete(key)); // it may have been updated meanwhile
     // A server Chief answered a prompt in full auto (chief-single-point-of-contact T10): desktop ids, then the notice.
     server().on('lead.answered', (payload, key) => {
       if (!payload || !payload.chiefId) return;
@@ -281,16 +344,13 @@ function getHost() {
 }
 
 function setupIPC(ipcMain) {
-  // The Chief's conversation (chief-chat-screen). A server's Chief is still a terminal.
-  ipcMain.handle(IPC.CHIEF_CALL, (event, request = {}) => {
-    if (request.serverKey) return { ok: false, reason: 'terminal', message: 'The Chief on that server runs in a terminal.' };
-    return callChief(chats, request);
-  });
+  // The Chief's conversation (chief-chat-screen), here or on a server.
+  ipcMain.handle(IPC.CHIEF_CALL, (event, request = {}) => (request.serverKey ? callServerChief(request) : callChief(chats, request)));
   ipcMain.handle(IPC.CHIEF_MACHINES, (event, { projectPath } = {}) => machines(projectPath));
   // A project that leaves Frame takes its Chief's session with it; the conversation is kept.
   ipcMain.on(IPC.REMOVE_PROJECT_FROM_REGISTRY, (event, projectPath) => { if (chats) chats.leave(projectPath).catch(() => {}); });
 
-  // A server's terminal Chief (lead-agent T12); this Mac's starts with its first message.
+  // The terminal Chief of an older server (lead-agent T12); a conversation starts with its first message.
   ipcMain.handle(IPC.LEAD_START, async (event, { terminalId } = {}) => {
     const route = serverRoute(terminalId);
     if (!route) return { ok: false, error: 'That server is not connected.' };
@@ -340,14 +400,15 @@ function setupIPC(ipcMain) {
 
   ipcMain.handle(IPC.LEAD_SERVER_TARGETS, (event, { projectPath } = {}) => serverChiefTargets(projectPath));
 
-  // This project's Chiefs with what they wait on — local, plus every connected
-  // server's (a reconnect shows the approvals asked while the Mac was away).
+  // This project's Chiefs with what they wait on — local, plus the terminal
+  // ones of every connected server (a reconnect shows the approvals asked
+  // while the Mac was away). A conversation brings its own (CHIEF_CALL).
   ipcMain.handle(IPC.LEAD_PENDING, async (event, { projectPath } = {}) => {
     const out = host ? host.chiefsFor(projectPath).map((c) => ({ ...c, pending: host.pending(c.chiefId) })) : [];
     for (const t of await serverChiefTargets(projectPath)) {
       try {
         const list = await server().of(t.serverKey).call('lead.pending', { projectPath: t.serverProjectPath });
-        for (const c of list || []) {
+        for (const c of (list || []).filter((x) => !x.chat)) {
           out.push({ chiefId: desktopTerminalId(t.serverKey, c.chiefId), machine: 'server', serverKey: t.serverKey, pending: (c.pending || []).map((r) => toDesktopRecord(r, t.serverKey)) });
         }
       } catch (_) { /* that server cannot answer now */ }
