@@ -20,13 +20,14 @@ function record(over = {}) {
   return {
     host: 'shape', tool: 'claude', folder: '/tmp/demo-project',
     createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z',
-    status: 'idle', tools: [LOOKUP], policy: { allow: [], deny: [] }, lastError: null, ...over,
+    status: 'idle', tools: [LOOKUP], policy: { allow: [], deny: [] }, instructions: '', lastError: null, ...over,
   };
 }
 
 test('validateStart: a host, an absolute folder, a prompt, tools and a policy', () => {
   const ok = C.validateStart({ host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'] } });
-  assert.deepEqual(ok, { ok: true, start: { host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'], deny: [] } } });
+  assert.deepEqual(ok, { ok: true, start: { host: 'shape', folder: '/tmp/demo-project', prompt: 'Shape brief #2.', tools: [LOOKUP], policy: { allow: ['Bash(git *)'], deny: [] }, instructions: '' } });
+  assert.equal(C.validateStart({ host: 'x', folder: '/a', prompt: 'p', instructions: '# Role' }).start.instructions, '# Role');
   assert.deepEqual(C.validateStart({ host: 'x', folder: '/a', prompt: 'p' }).start.policy, { allow: [], deny: [] }, 'no policy: read plus ask');
   for (const [req, field] of [
     [{ folder: '/a', prompt: 'p' }, 'host'],
@@ -34,6 +35,8 @@ test('validateStart: a host, an absolute folder, a prompt, tools and a policy', 
     [{ host: 'x', folder: '/a', prompt: '   ' }, 'prompt'],
     [{ host: 'x', folder: '/a', prompt: 'p', tools: 'lookup' }, 'tools'],
     [{ host: 'x', folder: '/a', prompt: 'p', policy: { allow: 'Edit' } }, 'policy'],
+    [{ host: 'x', folder: '/a', prompt: 'p', instructions: 7 }, 'instructions'],
+    [{ host: 'x', folder: '/a', prompt: 'p', instructions: 'x'.repeat(C.MAX_INSTRUCTIONS + 1) }, 'instructions'],
   ]) {
     const r = C.validateStart(req);
     assert.equal(r.ok, false, field);
@@ -72,9 +75,33 @@ test('policy rules: trimmed strings in Claude Code syntax, never a flag or a lin
   }
 });
 
+test('a refresh on resume replaces the tools or the policy it names, and nothing else', () => {
+  assert.deepEqual(C.validateRefresh(undefined), { ok: true, patch: {} });
+  assert.deepEqual(C.validateRefresh({ tools: [LOOKUP] }), { ok: true, patch: { tools: [LOOKUP] } });
+  assert.deepEqual(C.validateRefresh({ policy: { deny: ['Write'] }, instructions: 'ignored' }), { ok: true, patch: { policy: { allow: [], deny: ['Write'] } } });
+  assert.equal(C.validateRefresh({ tools: 'lookup' }).field, 'tools');
+  assert.equal(C.validateRefresh({ policy: { allow: 'Edit' } }).field, 'policy');
+});
+
+test('a message: its origin is on the event, its preface only goes to the agent', () => {
+  assert.deepEqual(C.userMessage('hi'), { event: { type: 'user', text: 'hi' }, sent: 'hi' });
+  assert.deepEqual(C.userMessage('[Frame] done', { origin: 'note' }).event, { type: 'user', text: '[Frame] done', origin: 'note' });
+  assert.deepEqual(C.userMessage('hi', { preface: ' new role \n' }), { event: { type: 'user', text: 'hi' }, sent: 'new role\n\nhi' });
+  for (const origin of ['user', 'Not A Word', 5, '']) assert.equal('origin' in C.userMessage('hi', { origin }).event, false, String(origin));
+});
+
+test('a host event carries a name and an object', () => {
+  assert.deepEqual(C.hostEvent('decision', { id: 'ap-1' }), { type: 'host', name: 'decision', data: { id: 'ap-1' } });
+  assert.deepEqual(C.hostEvent('opened', null), { type: 'host', name: 'opened', data: {} });
+  assert.equal(C.hostEvent('has spaces', {}), null);
+  assert.equal(C.nextStatus('working', C.hostEvent('decision', {})), 'working', 'it never moves the status');
+});
+
 test('the store: add, get, update; a bad id or record changes nothing', () => {
   let s = C.addSession(C.emptyStore(), ID, record());
   assert.deepEqual(C.getSession(s, ID), record());
+  const { instructions, ...older } = record();
+  assert.deepEqual(C.getSession(C.addSession(C.emptyStore(), ID, older), ID), record(), 'a record from before instructions still reads');
   s = C.updateSession(s, ID, { status: 'working', updatedAt: '2026-12-02T10:00:00.000Z' });
   assert.equal(C.getSession(s, ID).status, 'working');
   assert.deepEqual(C.updateSession(s, ID, { status: 'lost' }), s, 'an unknown status is refused');

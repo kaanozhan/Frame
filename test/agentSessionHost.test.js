@@ -465,3 +465,73 @@ test('a request still waiting when the session stops is settled, and its late an
     t.cleanup();
   }
 });
+
+// ─── a host that lives long (chief-chat-screen T01) ────────
+
+test('instructions begin a conversation; a resume takes new tools and policy', async () => {
+  const t = setup();
+  const tool = (name) => ({ name, description: `Returns ${name}`, inputSchema: { type: 'object', properties: {} } });
+  try {
+    const events = collect(t.host, 'chief');
+    const { sessionId } = await t.host.start({ host: 'chief', folder: t.folder, prompt: 'first', instructions: '# Role: Chief', tools: [tool('old_tool')] });
+    await waitFor(() => turnEnds(events) === 1, 'the first turn');
+    await t.host.stop(sessionId);
+
+    const bad = await t.host.resume(sessionId, { tools: 'nope' });
+    assert.equal(bad.reason, 'badRequest');
+    assert.equal(t.host.get(sessionId).running, false, 'a bad refresh starts nothing');
+
+    assert.deepEqual(await t.host.resume(sessionId, { tools: [tool('new_tool')], policy: { deny: ['Write'] } }), { ok: true });
+    const argvFile = path.join(t.fakeDir, `${sessionId}.argv.json`);
+    const [first, second] = await waitFor(() => { const all = readJson(argvFile); return all.length === 2 && all; }, 'the resumed launch');
+    assert.equal(first[first.indexOf('--append-system-prompt') + 1], '# Role: Chief');
+    assert.equal(second.includes('--append-system-prompt'), false);
+    assert.ok(second.includes('mcp__frame-session__new_tool') && !second.includes('mcp__frame-session__old_tool'));
+    assert.ok(second.includes('Write'));
+
+    t.host.send(sessionId, 'tool new_tool {}');
+    const call = await waitFor(() => events.find((e) => e.type === 'tool_call'), 'the new tool call');
+    t.host.answerToolCall(sessionId, call.requestId, { result: 'fresh' });
+    await waitFor(() => turnEnds(events) === 2, 'the resumed turn');
+    assert.equal(texts(events).at(-1), 'tool said: fresh');
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a preface reaches the agent and not the log; an origin marks a message the host wrote', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host, 'chief');
+    const { sessionId } = await t.host.start({ host: 'chief', folder: t.folder, prompt: 'first' });
+    await waitFor(() => turnEnds(events) === 1, 'the first turn');
+    t.host.send(sessionId, 'what now', { preface: 'Your role changed.' });
+    await waitFor(() => turnEnds(events) === 2, 'the second turn');
+    t.host.send(sessionId, '[Frame] one finished', { origin: 'note' });
+    await waitFor(() => turnEnds(events) === 3, 'the third turn');
+    assert.deepEqual(readJson(path.join(t.fakeDir, `${sessionId}.history.json`)), ['first', 'Your role changed.\n\nwhat now', '[Frame] one finished']);
+    assert.deepEqual(events.filter((e) => e.type === 'user').map((e) => [e.text, e.origin]), [['first', undefined], ['what now', undefined], ['[Frame] one finished', 'note']]);
+  } finally {
+    t.cleanup();
+  }
+});
+
+test('a host event is logged in its place, also while the session is stopped, and redraws with it', async () => {
+  const t = setup();
+  try {
+    const events = collect(t.host, 'chief');
+    const { sessionId } = await t.host.start({ host: 'chief', folder: t.folder, prompt: 'first' });
+    await waitFor(() => turnEnds(events) === 1, 'the first turn');
+    assert.deepEqual(t.host.annotate(sessionId, 'decision', { verdict: 'approved' }), { ok: true });
+    await t.host.stop(sessionId);
+    assert.deepEqual(t.host.annotate(sessionId, 'decision', { verdict: 'cancelled' }), { ok: true });
+    assert.equal(t.host.get(sessionId).status, 'stopped');
+    assert.equal(t.host.annotate(sessionId, 'not a name', {}).ok, false);
+    assert.equal(t.host.annotate('nope', 'decision', {}).reason, 'unknownSession');
+    const logged = t.host.events(sessionId);
+    assert.deepEqual(logged.slice(-3).map((e) => [e.type, e.data && e.data.verdict]), [['host', 'approved'], ['stopped', undefined], ['host', 'cancelled']]);
+    assert.deepEqual(logged.map((e) => e.seq), logged.map((_, i) => i + 1));
+  } finally {
+    t.cleanup();
+  }
+});

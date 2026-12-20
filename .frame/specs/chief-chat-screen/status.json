@@ -1,7 +1,7 @@
 {
   "slug": "chief-chat-screen",
   "title": "The Chief's own screen",
-  "phase": "tasks_generated",
+  "phase": "implementing",
   "generated_task_ids": [
     "task-spec-chief-chat-screen-T01",
     "task-spec-chief-chat-screen-T02",
@@ -18,6 +18,7 @@
   ],
   "ai_tool": "claude",
   "created_at": "2026-12-20T09:14:02.000Z",
-  "updated_at": "2026-12-20T09:22:36.413Z",
-  "last_phase_at": "2026-12-20T09:17:24.640Z"
+  "updated_at": "2026-12-20T09:23:22.653Z",
+  "last_phase_at": "2026-12-20T09:17:24.640Z",
+  "implement_mode": "guided"
 }

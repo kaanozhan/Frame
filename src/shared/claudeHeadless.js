@@ -56,8 +56,13 @@ const PERMISSION_TOOL_NAME = hostToolName(PERMISSION_TOOL);
  * with `--session-id`; a stopped one continues with `--resume`. Each rule is
  * its own argv entry: rules may hold spaces (`Bash(git *)`), and the
  * variadic tool flags end at the next flag.
+ *
+ * `instructions` are the host's role text, added to the CLI's own system
+ * prompt. Only a new session gets them: the CLI keeps what the conversation
+ * began with and ignores the flag on `--resume` (measured on 2.1.353, MCP
+ * instructions alike), while it does list the tools anew.
  */
-function args({ sessionId, resume = false, mcpConfigPath, hostTools = [], allow = [], deny = [] } = {}) {
+function args({ sessionId, resume = false, mcpConfigPath, hostTools = [], allow = [], deny = [], instructions = '' } = {}) {
   const out = [
     '-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
     resume ? '--resume' : '--session-id', sessionId,
@@ -65,6 +70,7 @@ function args({ sessionId, resume = false, mcpConfigPath, hostTools = [], allow 
     '--permission-mode', 'default',
     '--permission-prompt-tool', PERMISSION_TOOL_NAME,
   ];
+  if (!resume && str(instructions).trim()) out.push('--append-system-prompt', instructions);
   const allowed = [...hostTools.map(hostToolName), ...allow];
   if (allowed.length) out.push('--allowedTools', ...allowed);
   out.push('--disallowedTools', PERMISSION_TOOL_NAME, ...deny);

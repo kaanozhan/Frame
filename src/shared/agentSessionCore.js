@@ -14,7 +14,7 @@
  *   { host, tool, folder, createdAt, updatedAt,
  *     status: 'working' | 'idle' | 'stopped',
  *     tools: [{ name, description, inputSchema }], policy: { allow, deny },
- *     lastError: { reason, message } | null }
+ *     instructions, lastError: { reason, message } | null }
  */
 
 const path = require('path');
@@ -35,6 +35,12 @@ const RESERVED_TOOL_NAMES = ['permission_prompt'];
 
 const MAX_PROMPT = 200000;
 const MAX_RULE = 500;
+/** A role text travels as one argv entry: far below any platform's limit (Windows' command line is ~32,000). */
+const MAX_INSTRUCTIONS = 16000;
+/** A host event's name (`annotate`): what a view switches on. */
+const HOST_EVENT_PATTERN = /^[a-z][a-zA-Z0-9-]{0,40}$/;
+/** Who a message is from when it is not the user: a short word the host chose. */
+const ORIGIN_PATTERN = /^[a-z][a-z0-9-]{0,20}$/;
 
 function obj(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
@@ -137,7 +143,51 @@ function validateStart(request) {
   if (!tools.ok) return tools;
   const policy = normalizePolicy(r.policy);
   if (!policy.ok) return policy;
-  return { ok: true, start: { host, folder, prompt, tools: tools.tools, policy: policy.policy } };
+  if (r.instructions !== undefined && r.instructions !== null && typeof r.instructions !== 'string') return failure('badRequest', 'instructions', { field: 'instructions' });
+  const instructions = str(r.instructions);
+  if (instructions.length > MAX_INSTRUCTIONS) return failure('badRequest', 'instructions', { field: 'instructions' });
+  return { ok: true, start: { host, folder, prompt, tools: tools.tools, policy: policy.policy, instructions } };
+}
+
+/**
+ * What a host wants changed when it resumes a session: `{ tools?, policy? }`,
+ * each left as it was when absent. → `{ ok: true, patch }` or a badRequest.
+ * The instructions are not here: the CLI keeps the ones a conversation began
+ * with, so a host that changed its own says so in its next message (`preface`).
+ */
+function validateRefresh(request) {
+  const r = obj(request);
+  const patch = {};
+  if (r.tools !== undefined) {
+    const tools = validateHostTools(r.tools);
+    if (!tools.ok) return tools;
+    patch.tools = tools.tools;
+  }
+  if (r.policy !== undefined) {
+    const policy = normalizePolicy(r.policy);
+    if (!policy.ok) return policy;
+    patch.policy = policy.policy;
+  }
+  return { ok: true, patch };
+}
+
+/**
+ * The `user` event and the CLI's text for one message. `origin` marks a
+ * message the host wrote itself (a status note), kept on the event so a view
+ * never shows it as the user's words. `preface` is for the agent alone: it
+ * goes in front of the text to the CLI and stays out of the event.
+ */
+function userMessage(text, { origin = null, preface = '' } = {}) {
+  const o = ORIGIN_PATTERN.test(str(origin)) && origin !== 'user' ? origin : null;
+  return {
+    event: { type: 'user', text, ...(o ? { origin: o } : {}) },
+    sent: str(preface).trim() ? `${preface.trim()}\n\n${text}` : text,
+  };
+}
+
+/** A host's own event for the log, or null when the name is not one. */
+function hostEvent(name, data) {
+  return HOST_EVENT_PATTERN.test(str(name)) ? { type: 'host', name, data: obj(data) } : null;
 }
 
 // ─── The store ────────────────────────────────────────────────
@@ -160,7 +210,7 @@ function normalizeRecord(raw) {
   if (!tools.ok || !policy.ok) return null;
   const e = r.lastError && typeof r.lastError === 'object' ? r.lastError : null;
   const lastError = e && str(e.reason) ? { reason: e.reason, message: str(e.message) || messageFor(e.reason) } : null;
-  return { host, tool: r.tool, folder, createdAt, updatedAt, status: r.status, tools: tools.tools, policy: policy.policy, lastError };
+  return { host, tool: r.tool, folder, createdAt, updatedAt, status: r.status, tools: tools.tools, policy: policy.policy, instructions: str(r.instructions), lastError };
 }
 
 /** The record for an id, or null. */
@@ -247,6 +297,7 @@ function parseEventLog(text) {
 
 module.exports = {
   MAX_IDLE_MS,
+  MAX_INSTRUCTIONS,
   STATUSES,
   RESERVED_TOOL_NAMES,
   REASON_MESSAGES,
@@ -256,6 +307,9 @@ module.exports = {
   validateHostTools,
   normalizePolicy,
   validateStart,
+  validateRefresh,
+  userMessage,
+  hostEvent,
   emptyStore,
   normalizeRecord,
   getSession,

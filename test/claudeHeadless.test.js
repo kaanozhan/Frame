@@ -35,6 +35,14 @@ test('args: resume, no host tools, and policy rules each as their own entry', ()
   assert.equal(bare[bare.indexOf('--permission-mode') + 1], 'default', "a user's auto or bypass default never skips the host");
 });
 
+test('args: instructions are the appended system prompt of a new session only', () => {
+  const base = { sessionId: 'id', mcpConfigPath: '/c.json', instructions: '# Role: Chief\n- one line' };
+  const fresh = H.args(base);
+  assert.equal(fresh[fresh.indexOf('--append-system-prompt') + 1], '# Role: Chief\n- one line');
+  assert.equal(H.args({ ...base, resume: true }).includes('--append-system-prompt'), false, 'the CLI ignores it on --resume');
+  assert.equal(H.args({ ...base, instructions: '  ' }).includes('--append-system-prompt'), false);
+});
+
 test('a user message is one stdin line in the schema the CLI took', () => {
   const line = H.encodeUserMessage(F.turns.plain.sent);
   assert.ok(line.endsWith('\n'));

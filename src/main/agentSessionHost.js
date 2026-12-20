@@ -451,6 +451,7 @@ function createAgentSessionHost({
       hostTools: rec.tools.map((t) => t.name),
       allow: rec.policy.allow,
       deny: rec.policy.deny,
+      instructions: rec.instructions,
     })];
     let child;
     try {
@@ -480,18 +481,14 @@ function createAgentSessionHost({
     return { ok: true };
   }
 
-  function writeUser(id, text) {
-    running.get(id).child.stdin.write(claude.encodeUserMessage(text));
-    emit(id, { type: 'user', text });
+  function writeUser(id, text, options = {}) {
+    const { event, sent } = core.userMessage(text, options);
+    running.get(id).child.stdin.write(claude.encodeUserMessage(sent));
+    emit(id, event);
   }
 
   // ─── the host API ──────────────────────────────────────
 
-  /**
-   * Start a session: `{ host, folder, prompt, tools?, policy? }` →
-   * `{ ok: true, sessionId }` or `{ ok: false, reason, message }`. Events
-   * reach the host's `subscribe` listener from the first one on.
-   */
   /** The folder is there and the CLI is installed and signed in → null, or the failure to return. */
   async function preflight(folder) {
     if (!isDirectory(folder)) return core.failure('folderMissing');
@@ -500,16 +497,21 @@ function createAgentSessionHost({
     return null;
   }
 
+  /**
+   * Start a session: `{ host, folder, prompt, tools?, policy?, instructions? }` →
+   * `{ ok: true, sessionId }` or `{ ok: false, reason, message }`. Events
+   * reach the host's `subscribe` listener from the first one on.
+   */
   async function start(request) {
     const v = core.validateStart(request);
     if (!v.ok) return v;
-    const { host, folder, prompt, tools, policy } = v.start;
+    const { host, folder, prompt, tools, policy, instructions } = v.start;
     const refused = await preflight(folder);
     if (refused) return refused;
 
     const id = randomUUID();
     const at = iso();
-    store = core.addSession(store, id, { host, tool: 'claude', folder, createdAt: at, updatedAt: at, status: 'idle', tools, policy, lastError: null });
+    store = core.addSession(store, id, { host, tool: 'claude', folder, createdAt: at, updatedAt: at, status: 'idle', tools, policy, instructions, lastError: null });
     save();
     let launched;
     try {
@@ -525,14 +527,18 @@ function createAgentSessionHost({
     return { ok: true, sessionId: id };
   }
 
-  /** The next user message, after a turn has ended. */
-  function send(id, text) {
+  /**
+   * The next message, after a turn has ended. `origin` marks one the host
+   * wrote itself; `preface` goes to the agent in front of the text and is not
+   * logged (agentSessionCore.userMessage).
+   */
+  function send(id, text, options = {}) {
     const rec = record(id);
     if (!rec) return core.failure('unknownSession');
     if (typeof text !== 'string' || !text.trim()) return core.failure('badRequest', 'text', { field: 'text' });
     if (!running.has(id)) return core.failure('notRunning');
     if (rec.status === 'working') return core.failure('busy');
-    writeUser(id, text);
+    writeUser(id, text, options);
     return { ok: true };
   }
 
@@ -565,15 +571,20 @@ function createAgentSessionHost({
    * Continue a stopped session in a new process (`--resume`): its earlier
    * turns are the CLI's, its events Frame's. The session is idle until the
    * host sends the next message. A running session is left as it is.
+   * `refresh` ({ tools?, policy? }) replaces what the session was started
+   * with: Frame may have been updated since.
    */
-  function resume(id) {
+  function resume(id, refresh = {}) {
     if (resuming.has(id)) return resuming.get(id);
     const job = (async () => {
       const rec = record(id);
       if (!rec) return core.failure('unknownSession');
       if (running.has(id)) return { ok: true };
+      const v = core.validateRefresh(refresh);
+      if (!v.ok) return v;
       const refused = await preflight(rec.folder);
       if (refused) return refused;
+      if (Object.keys(v.patch).length) update(id, v.patch);
       let launched;
       try {
         launched = await launch(id, { resume: true });
@@ -591,6 +602,19 @@ function createAgentSessionHost({
     resuming.set(id, job);
     job.finally(() => resuming.delete(id));
     return job;
+  }
+
+  /**
+   * Log an event of the host's own (`{ type: 'host', name, data }`) among the
+   * session's, so a view redraws it in its place. The agent never sees it; a
+   * stopped session takes them too.
+   */
+  function annotate(id, name, data) {
+    if (!record(id)) return core.failure('unknownSession');
+    const event = core.hostEvent(name, data);
+    if (!event) return core.failure('badRequest', 'name', { field: 'name' });
+    emit(id, event);
+    return { ok: true };
   }
 
   /** Every event of `host`'s sessions, as they happen. → unsubscribe. */
@@ -696,6 +720,7 @@ function createAgentSessionHost({
     answerToolCall,
     answerPermission,
     answerQuestion,
+    annotate,
     subscribe,
     get,
     list,
