@@ -33,3 +33,10 @@ Added `chief/chiefModel.js` (the conversation as rows, decisions as sentences, w
 _Captured: 2026-12-20 · 7 file change(s)_
 
 ---
+## T06 — The chat view learns what the Chief needs
+
+`chatView` takes new options, each off by default: the opening message, the host's own rows and nodes, rich text for the agent, a Stop button with writing allowed while the agent works, messages that wait (with Take back) and the host's word on the session's status. It also gives the host two empty places, above the message box and in place of an empty conversation. A refused message comes back to the box. The message box no longer shows a scrollbar for text that fits.
+
+_Captured: 2026-12-20 · 2 file change(s)_
+
+---

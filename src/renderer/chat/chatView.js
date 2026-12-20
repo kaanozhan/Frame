@@ -16,6 +16,23 @@
  *   view.setEvents(events); view.addEvent(event);
  *   view.setLocked(text | null); view.setNotice(text | null); view.focus(); view.destroy();
  *
+ * A host that wants more of the chat says so (chief-chat-screen T06); without
+ * these it is as above:
+ *
+ *     opening: true              the first message is the user's, and is drawn
+ *     rows?(items)               → the rows to draw instead of the transcript's items
+ *     draw?(row)                 → a node for a row kind of the host's, or null for the default
+ *     fillText?(node, text, row) an agent's text as rich nodes instead of plain text
+ *     stop?()                    a Stop button while the agent works; messages may be written meanwhile
+ *     takeBack?(heldId)          → Promise<{ ok, text? }> for a message shown by view.setHeld
+ *     status?({ status, working, live }) → { text, working? } in place of the default line
+ *
+ *   view.setHeld([{ id, text }], note)  messages that wait to go out, below the last row
+ *   view.dock, view.intro               empty elements of the host's: above the message box, and
+ *                                       in place of the conversation while it is empty
+ *   view.setPhase(status)               the session's status as the host knows it ('starting', …)
+ *   view.setDraft(text), view.draft()   what is in the message box; view.redraw()
+ *
  * Agent and user text are plain text (textContent, pre-wrapped): never HTML.
  * Items are keyed by the seq of the event that made them, so an event that
  * arrives twice is drawn once, and only a changed item is drawn again.
@@ -57,12 +74,17 @@ function createChatView(container, adapter = {}) {
   let locked = null;
   let sending = false;
   let destroyed = false;
+  let held = [];
+  let phase = null; // the host's own word on the session, over the transcript's
 
   container.classList.add('chat-view');
   const list = el('div', 'chat-view-list');
   list.setAttribute('role', 'log');
   list.setAttribute('aria-live', 'polite');
   const empty = el('div', 'chat-view-empty', adapter.emptyText || '');
+  const intro = el('div', 'chat-view-intro');
+  const waiting = el('div', 'chat-view-held');
+  const dock = el('div', 'chat-view-dock');
   const status = el('div', 'chat-view-status');
   const notice = el('div', 'chat-view-notice');
   notice.hidden = true;
@@ -76,8 +98,11 @@ function createChatView(container, adapter = {}) {
   input.placeholder = adapter.placeholder || 'Message the agent…';
   const sendBtn = el('button', 'chat-view-send', 'Send');
   sendBtn.type = 'submit';
-  composer.append(input, sendBtn);
-  container.replaceChildren(list, empty, status, notice, composer);
+  composer.append(input);
+  const stopBtn = adapter.stop ? button('chat-view-btn chat-view-stop', 'Stop', () => act([stopBtn], () => adapter.stop())) : null;
+  if (stopBtn) composer.append(stopBtn);
+  composer.append(sendBtn);
+  container.replaceChildren(list, empty, intro, status, notice, dock, composer);
 
   // ─── Drawing ────────────────────────────────────────────────
 
@@ -111,7 +136,10 @@ function createChatView(container, adapter = {}) {
 
   function drawText(item) {
     const node = el('div', `chat-view-msg chat-view-msg-${item.kind}`);
-    node.append(el('div', 'chat-view-msg-text', item.text));
+    const rich = item.kind === 'agent' && adapter.fillText;
+    const body = el('div', `chat-view-msg-text${rich ? ' chat-view-rich' : ''}`, rich ? null : item.text);
+    if (rich) adapter.fillText(body, item.text, item);
+    node.append(body);
     return node;
   }
 
@@ -222,7 +250,27 @@ function createChatView(container, adapter = {}) {
     return node;
   }
 
+  function drawHeld() {
+    waiting.replaceChildren(...held.map((m) => {
+      const node = el('div', 'chat-view-msg chat-view-msg-user chat-view-msg-held');
+      node.append(el('div', 'chat-view-msg-text', m.label || m.text));
+      if (adapter.takeBack) {
+        const back = button('chat-view-link', 'Take back', async () => {
+          const r = await act([back], () => adapter.takeBack(m.id));
+          if (!r || !r.ok || !r.text || destroyed) return;
+          setDraft(input.value.trim() ? `${r.text}\n\n${input.value}` : r.text);
+          input.focus();
+        });
+        node.append(back);
+      }
+      return node;
+    }));
+    if (held.length && held.note) waiting.append(el('div', 'chat-view-held-note', held.note));
+  }
+
   function draw(item) {
+    const own = adapter.draw && adapter.draw(item);
+    if (own) return own;
     if (item.kind === 'user' || item.kind === 'agent') return drawText(item);
     if (item.kind === 'activity') return drawActivity(item);
     if (item.kind === 'permission') return drawPermission(item);
@@ -241,8 +289,10 @@ function createChatView(container, adapter = {}) {
   function render() {
     if (destroyed) return;
     const stick = nearBottom();
-    current = T.transcript([...events.values()]);
-    const keys = new Set(current.items.map((i) => i.key));
+    current = T.transcript([...events.values()], { opening: Boolean(adapter.opening) });
+    if (phase) current = { ...current, status: phase, working: phase === 'working' && current.live.length === 0 };
+    const rows = adapter.rows ? adapter.rows(current.items) : current.items;
+    const keys = new Set(rows.map((i) => i.key));
     for (const [key, entry] of rendered) {
       if (!keys.has(key)) {
         entry.node.remove();
@@ -250,7 +300,7 @@ function createChatView(container, adapter = {}) {
       }
     }
     let previous = null;
-    for (const item of current.items) {
+    for (const item of rows) {
       const sig = JSON.stringify(item);
       const had = rendered.get(item.key);
       let node = had && had.node;
@@ -265,14 +315,22 @@ function createChatView(container, adapter = {}) {
       previous = node;
     }
     for (const requestId of [...picks.keys()]) if (!current.live.includes(requestId)) picks.delete(requestId);
+    if (waiting.childNodes.length) list.append(waiting); else waiting.remove();
 
-    empty.hidden = current.items.length > 0 || !adapter.emptyText;
-    const text = statusText(current);
-    status.textContent = text;
-    status.hidden = !text;
-    status.classList.toggle('chat-view-status-working', current.working && !locked);
-    const blocked = Boolean(locked) || current.status === 'working' || sending;
-    sendBtn.disabled = blocked;
+    const blank = rows.length === 0 && held.length === 0;
+    empty.hidden = !blank || !adapter.emptyText;
+    intro.hidden = !blank || !intro.childNodes.length;
+    list.hidden = !intro.hidden;
+    const line = !locked && adapter.status ? (adapter.status({ status: current.status, working: current.working, live: current.live }) || {}) : { text: statusText(current), working: current.working };
+    status.textContent = line.text || '';
+    status.hidden = !line.text;
+    status.classList.toggle('chat-view-status-working', Boolean(line.working) && !locked);
+    const busy = current.status === 'working' || current.status === 'starting';
+    if (stopBtn) {
+      stopBtn.hidden = !busy;
+      if (!busy) stopBtn.disabled = false; // ready for the next turn
+    }
+    sendBtn.disabled = Boolean(locked) || sending || (busy && !adapter.stop);
     input.disabled = Boolean(locked);
     composer.hidden = Boolean(locked);
     if (stick) list.scrollTop = list.scrollHeight;
@@ -283,20 +341,35 @@ function createChatView(container, adapter = {}) {
 
   function grow() {
     input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 200)}px`;
+    const border = input.offsetHeight - input.clientHeight; // scrollHeight leaves it out
+    input.style.height = `${Math.min(input.scrollHeight + border, 200)}px`;
+  }
+
+  /** With messages waiting in a conversation at rest, an empty box lets them go. */
+  function canSend(text) {
+    return Boolean(text) || (held.length > 0 && current.status !== 'working' && current.status !== 'starting');
+  }
+
+  function setDraft(text) {
+    input.value = text || '';
+    grow();
   }
 
   async function submit() {
     const text = input.value.trim();
-    if (!text || sendBtn.disabled) return;
+    if (sendBtn.disabled || !canSend(text)) return;
     sending = true;
     render();
+    // A host that takes messages at any time clears the box now; a refusal brings the text back.
+    if (adapter.stop) setDraft('');
     const result = await act([], () => adapter.send(text));
     sending = false;
     if (destroyed) return;
     if (result && result.ok) {
-      input.value = '';
-      grow();
+      if (!adapter.stop) setDraft('');
+      else list.scrollTop = list.scrollHeight;
+    } else if (adapter.stop) {
+      setDraft(input.value.trim() ? `${text}\n\n${input.value}` : text);
     }
     render();
     input.focus();
@@ -322,6 +395,7 @@ function createChatView(container, adapter = {}) {
       events.clear();
       for (const e of T.orderEvents(list_)) events.set(e.seq, e);
       render();
+      list.scrollTop = list.scrollHeight;
     },
     /** One more event (a push); one already held is ignored. */
     addEvent(event) {
@@ -336,6 +410,23 @@ function createChatView(container, adapter = {}) {
       render();
     },
     setNotice,
+    /** Messages that wait to go out, oldest first; `note` says when they will. */
+    setHeld(messages, note = '') {
+      held = [...(messages || [])];
+      held.note = note;
+      drawHeld();
+      render();
+    },
+    setPhase(value) {
+      phase = value || null;
+      render();
+    },
+    setDraft,
+    draft: () => input.value,
+    setPlaceholder(text) { input.placeholder = text; },
+    redraw: render,
+    dock,
+    intro,
     state() {
       return { status: current.status, working: current.working, live: current.live };
     },

@@ -252,6 +252,175 @@
   cursor: default;
 }
 
+/* ─── Rich text (chat/richText.js) ─────────────────────────── */
+
+.chat-view-rich {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  white-space: normal;
+}
+
+.chat-view-rich p,
+.chat-view-rich ul,
+.chat-view-rich ol,
+.chat-view-rich blockquote,
+.chat-view-rich pre {
+  margin: 0;
+}
+
+.chat-view-rich .rich-h {
+  font-weight: 600;
+}
+
+.chat-view-rich ul,
+.chat-view-rich ol {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.chat-view-rich li > ul,
+.chat-view-rich li > ol {
+  margin-top: 3px;
+}
+
+.chat-view-rich .rich-todo::marker {
+  content: '☐  ';
+}
+
+.chat-view-rich .rich-done::marker {
+  content: '☑  ';
+}
+
+.chat-view-rich code,
+.chat-view-rich pre {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.chat-view-rich code {
+  padding: 1px 4px;
+}
+
+.chat-view-rich pre {
+  padding: 8px 10px;
+  overflow-x: auto;
+  line-height: 1.5;
+}
+
+.chat-view-rich blockquote {
+  padding-left: 12px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chat-view-rich table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.chat-view-rich th,
+.chat-view-rich td {
+  padding: 4px 12px 4px 0;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.chat-view-rich th {
+  font-weight: 600;
+}
+
+.chat-view-rich hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.chat-view-rich a {
+  color: var(--accent-secondary);
+}
+
+.chat-view-rich .rich-ref {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chat-view-rich .rich-ref:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ─── Messages that wait to go out ─────────────────────────── */
+
+.chat-view-held {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.chat-view-msg-held {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--text-muted);
+}
+
+.chat-view-held-note {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.chat-view-link {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 3px;
+}
+
+.chat-view-link:hover {
+  color: var(--text-primary);
+}
+
+.chat-view-intro {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat-view-dock:empty,
+.chat-view-intro[hidden],
+.chat-view-list[hidden],
+.chat-view-empty[hidden],
+.chat-view-status[hidden],
+.chat-view-stop[hidden] {
+  display: none;
+}
+
 /* ─── Status, notice and composer ──────────────────────────── */
 
 .chat-view-status {
@@ -345,6 +514,8 @@
 }
 
 .chat-view-btn:focus-visible,
+.chat-view-link:focus-visible,
+.chat-view-rich .rich-ref:focus-visible,
 .chat-view-option:focus-visible,
 .chat-view-send:focus-visible {
   outline: 2px solid var(--accent-primary);

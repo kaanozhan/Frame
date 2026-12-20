@@ -15753,7 +15753,7 @@
       ],
       "functions": {
         "el": {
-          "line": 29,
+          "line": 46,
           "params": [
             "tag",
             "className",
@@ -15761,7 +15761,7 @@
           ]
         },
         "button": {
-          "line": 36,
+          "line": 53,
           "params": [
             "className",
             "text",
@@ -15769,26 +15769,26 @@
           ]
         },
         "str": {
-          "line": 43,
+          "line": 60,
           "params": [
             "value"
           ]
         },
         "defaultToolLabel": {
-          "line": 47,
+          "line": 64,
           "params": [
             "item"
           ]
         },
         "createChatView": {
-          "line": 52,
+          "line": 69,
           "params": [
             "container",
             "adapter = {}"
           ]
         }
       },
-      "sizeBytes": 13443,
+      "sizeBytes": 18059,
       "extraction": {
         "status": "parsed"
       },
@@ -29138,7 +29138,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 7596,
+      "sizeBytes": 10649,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -54338,6 +54338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "67435c8e94b57d88ef3db9ae0c61bf06fe512469b45c33982171d973515d6869"
+    "revision": "65aaa66b968ec4c19d40ad04bc7b65c909ff7f8b45c956b499183d503de696fa"
   }
 }
