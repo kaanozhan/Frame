@@ -11,6 +11,16 @@
  * Terminal ids are the server's own `srv-<boot>-<n>`; ptyManager underneath
  * still knows them as `term-<n>`.
  *
+ * Two ways to talk to it (chief-chat-screen T11). A desktop with the Chief's
+ * screen uses the conversation: the same chiefChatHost the desktop runs, over
+ * agent sessions kept in this server's home, so the Chief goes on while no
+ * desktop is connected and any desktop finds the conversation as it is now.
+ * An older desktop opens a terminal for it and uses the `lead.*` methods,
+ * which stay as they were; approvals of both go through `lead.decide`.
+ *
+ * Conversation: chief.<method> for every method of shared/chiefChat; a server
+ *               without them answers "Unknown method", which is how a desktop tells
+ *               chief.event { projectPath, event } · chief.state { projectPath, state }
  * Methods: lead.start · lead.stop · lead.mode · lead.notes · lead.pending · lead.decide · lead.queueStart
  * Event:   lead.approvals { chiefId, projectPath, machine, pending[] }
  *          lead.answered { chiefId, projectPath, machine, target, question, answer } — a full-auto answer
@@ -26,6 +36,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { createLeadHost } = require('../main/leadHost');
+const { createChiefChatHost } = require('../main/chiefChatHost');
+const agentSessions = require('../main/agentSessionsService');
+const { METHODS, callChief } = require('../shared/chiefChat');
 const transcript = require('../shared/leadTranscript');
 const claudeSessionsManager = require('../main/claudeSessionsManager');
 const { toServerId, toLocalId } = require('./terminals');
@@ -41,9 +54,11 @@ function claudeConfigDir() {
  * @param {Function} o.registerMethods
  * @param {Function} o.broadcast
  * @param {object} o.terminals  what src/server/terminals.js setup() returned
+ * @param {object} [o.sessions] the agent sessions behind the conversation; tests bring their own
  */
-function setup({ registerMethods, broadcast, terminals }) {
+function setup({ registerMethods, broadcast, terminals, sessions = null }) {
   const pty = terminals.ptyManager;
+  let chats = null;
 
   // No sessionRestore on a server: a terminal's transcript comes from the
   // Claude CLI's own session file, by its pid (plan D16).
@@ -118,10 +133,43 @@ function setup({ registerMethods, broadcast, terminals }) {
     },
     onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending }),
     // A full-auto answer to an agent's prompt; connected desktops show a notice (chief-single-point-of-contact T09).
-    onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info })
+    onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info }),
+    // The conversation keeps a line of every decision (chief-chat-screen T7).
+    onApprovalSettled: (chief, record) => { if (chats) chats.approvalSettled(chief, record); }
   };
 
   const host = createLeadHost({ machine: 'server', machineLabel: `server ${os.hostname()}`, adapter, logger });
+
+  // The Chief as a conversation. Its sessions and the list of them are in the
+  // server's home (userData), each session in the project's clone.
+  if (!sessions) agentSessions.init();
+  chats = createChiefChatHost({
+    machine: 'server',
+    sessions: sessions || agentSessions,
+    lead: host,
+    storeFile: path.join(require('electron').app.getPath('userData'), 'chief-chats.json'),
+    emit: (name, payload) => broadcast(`chief.${name}`, payload),
+    logger
+  });
+
+  /** Items whose terminal is gone (a server restart) are interrupted (D19). */
+  function reconcileQueue(projectPath) {
+    try { queueStore.reconcile(projectPath, new Set(terminals.terminalsOf(projectPath).map((t) => t.id))); } catch (e) { logger.warn('lead', `queue reconcile failed: ${e.message}`); }
+  }
+  const reconciled = new Set(); // projects looked at since this server started
+
+  /** Before the Chief works in this run, the queue must not show items of the last one as running. */
+  function chiefMethod(method) {
+    return (params) => {
+      const projectPath = params && params.projectPath;
+      if ((method === 'send' || method === 'queueStart') && typeof projectPath === 'string' && !reconciled.has(projectPath)) {
+        reconciled.add(projectPath);
+        reconcileQueue(projectPath);
+      }
+      return callChief(chats, { ...params, method });
+    };
+  }
+  registerMethods(Object.fromEntries(Object.keys(METHODS).map((method) => [`chief.${method}`, chiefMethod(method)])));
 
   pty.onTerminalExit((localId) => {
     try { host.terminalGone(toServerId(localId)); } catch (e) { logger.warn('lead', `terminalGone failed: ${e.message}`); }
@@ -131,8 +179,7 @@ function setup({ registerMethods, broadcast, terminals }) {
     'lead.start': async ({ terminalId } = {}) => {
       const m = terminals.metaOf(terminalId);
       if (!m || !m.lead) throw new Error('Not a Chief terminal on this server');
-      // Items whose terminal is gone (a server restart) are interrupted (D19).
-      try { queueStore.reconcile(m.projectPath, new Set(terminals.terminalsOf(m.projectPath).map((t) => t.id))); } catch (e) { logger.warn('lead', `queue reconcile failed: ${e.message}`); }
+      reconcileQueue(m.projectPath);
       const res = await host.startChief({ chiefId: terminalId, projectPath: m.projectPath, platform: process.platform });
       return { command: res.command, mode: res.mode };
     },
@@ -142,13 +189,18 @@ function setup({ registerMethods, broadcast, terminals }) {
     'lead.notes': async ({ projectPath, on } = {}) => (typeof on === 'boolean' ? host.setNotes(projectPath, on) : host.getNotes(projectPath)),
     'lead.pending': async ({ projectPath = null } = {}) => host.chiefsFor(projectPath).map((c) => ({ ...c, pending: host.pending(c.chiefId) })),
     // The server is the authority: the first desktop to decide wins (D17).
-    'lead.decide': async ({ approvalId, decision, text = null } = {}) => host.decide(approvalId, { decision, text }),
+    'lead.decide': async ({ approvalId, decision, text = null, reason = null } = {}) => host.decide(approvalId, { decision, text, reason }),
     // The Start queue button on a desktop (work-queue T12).
     'lead.queueStart': async ({ terminalId } = {}) => host.queueStart(terminalId)
   });
 
   return {
-    stop() { host.close(); }
+    // Cards that end now still leave their line in the conversation, so it goes first.
+    stop() {
+      chats.close();
+      host.close();
+      if (!sessions) agentSessions.shutdown();
+    }
   };
 }
 

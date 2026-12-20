@@ -68,3 +68,10 @@ _Captured: 2026-12-20 · 8 file change(s)_
 _Captured: 2026-12-20 · 19 file change(s)_
 
 ---
+## T11 — The Chief's conversation on Frame Server
+
+`src/server/lead.js` builds the conversation host beside its leadHost and serves every method of `shared/chiefChat` as `chief.<method>`, with `chief.event` and `chief.state` sent to every connected desktop. Sessions, their logs and `chief-chats.json` are in the server's home, so the conversation goes on without a desktop and is there after a restart. Cards of both kinds of Chief go through `lead.approvals` and `lead.decide`, which now takes the reason for a rejection. The first message of a server run marks queue items whose terminal is gone as interrupted, as `lead.start` does. The server stops the conversation before its leadHost, so cards that end then still leave their line.
+
+_Captured: 2026-12-20 · 3 file change(s)_
+
+---

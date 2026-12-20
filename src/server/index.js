@@ -233,7 +233,7 @@ function start(argv = process.argv.slice(2)) {
   const terminals = require('./terminals').setup({ shim, registerMethods, broadcast });
   const parts = [
     terminals,
-    // The server Chief (lead-agent): the project's lead terminal on this server.
+    // The server Chief: its conversation, and the lead terminal older desktops open.
     require('./lead').setup({ registerMethods, broadcast, terminals }),
     require('./projects').setup({ shim, registerMethods, broadcast }),
     require('./panels').setup({ shim, registerMethods, broadcast }),

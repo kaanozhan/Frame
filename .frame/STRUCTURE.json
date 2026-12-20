@@ -38048,7 +38048,7 @@
           "purpose": "An installed package carries its exact version (a dev build's is"
         }
       },
-      "sizeBytes": 11965,
+      "sizeBytes": 11969,
       "extraction": {
         "status": "parsed"
       },
@@ -38075,6 +38075,9 @@
         "os",
         "path",
         "main/leadHost",
+        "main/chiefChatHost",
+        "main/agentSessionsService",
+        "shared/chiefChat",
         "shared/leadTranscript",
         "main/claudeSessionsManager",
         "terminals",
@@ -38084,22 +38087,24 @@
         "main/tasksManager",
         "main/gitBranchesManager",
         "main/specManager",
-        "main/agentRunPrep"
+        "main/agentRunPrep",
+        "electron"
       ],
       "functions": {
         "claudeConfigDir": {
-          "line": 35
+          "line": 48
         },
         "setup": {
-          "line": 45,
+          "line": 59,
           "params": [
             "{ registerMethods",
             "broadcast",
-            "terminals }"
+            "terminals",
+            "sessions = null }"
           ]
         }
       },
-      "sizeBytes": 8420,
+      "sizeBytes": 11066,
       "extraction": {
         "status": "parsed"
       },
@@ -48929,6 +48934,55 @@
         "description": "e610ffc5ef8aae69"
       }
     },
+    "test/serverChief.test": {
+      "file": "test/serverChief.test.js",
+      "description": "The Chief's conversation on Frame Server (chief-chat-screen T11): the real",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/server/electronShim",
+        "src/main/agentSessionHost",
+        "src/shared/chiefChat",
+        "src/server/lead",
+        "src/server/terminals",
+        "src/main/queueStore"
+      ],
+      "functions": {
+        "project": {
+          "line": 36
+        },
+        "server": {
+          "line": 44,
+          "params": [
+            "P",
+            "{ terms = {} } = {}"
+          ],
+          "purpose": "One run of the server over a home that outlives it. `terms`: server terminal id → { status, agent }."
+        },
+        "until": {
+          "line": 73,
+          "params": [
+            "pred",
+            "what",
+            "ms = 8000"
+          ]
+        }
+      },
+      "sizeBytes": 9019,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "85633b1790db630c",
+        "purposes": {
+          "server": "326b0e7ea35492e2"
+        }
+      }
+    },
     "test/serverConnectModel.test": {
       "file": "test/serverConnectModel.test.js",
       "description": "serverConnectModel — the Connect dialog's state rules (server-hardening S12).",
@@ -55047,7 +55101,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 561,
+        "parsed": 562,
         "unsupported": 106,
         "partial": 0
       }
@@ -55094,9 +55148,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 767,
+      "visitedEntries": 768,
       "traversedDirectories": 92,
-      "eligibleFiles": 667,
+      "eligibleFiles": 668,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -55113,7 +55167,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 667,
+      "indexedFiles": 668,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -55121,6 +55175,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "8cd9f6e3896e2e96fcb658ff2f1bec12a8bfae4e20b2c7bc159e2fcc857f56e5"
+    "revision": "2faf8ecc962937589afe81733978ac2028194d7c34e82ccf7059d9463ec2e6f5"
   }
 }
