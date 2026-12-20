@@ -61,3 +61,10 @@ _Captured: 2026-12-20 · 11 file change(s)_
 _Captured: 2026-12-20 · 8 file change(s)_
 
 ---
+## T10 — The Chief leaves the terminals on this Mac
+
+`chiefLane.js` now keeps the row, the machine menu and the terminal Chief of servers; this Mac never gets a lead terminal and the manager no longer starts one. The row shows what the selected Chief does, lights while the Chief is on screen, and carries the number waiting over every machine. The number, the same one under the crown in the collapsed strip, and the notice's Decide open `chief/chiefPeek.js`: the dock's own cards beside the sidebar, with edits shared between the two. The notice goes away by itself once its card is decided (`notify` now returns a function that takes a toast away). Needs you leaves out the cards that answer an agent's prompt, since that agent is listed itself. The Queue view links to the Chief; guide and README say how it works now. `ptyManager` still knows a local lead terminal; nothing asks for one, and the server side of the same code is in use.
+
+_Captured: 2026-12-20 · 19 file change(s)_
+
+---

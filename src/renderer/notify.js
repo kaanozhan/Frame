@@ -34,6 +34,9 @@
  * is one of them: "<spec> is set to full auto. Start the run?" with Start and
  * Not now (full-auto-start-for-outside-written-specs). Ignored without
  * `sticky`, which is what gives a toast its dismiss.
+ *
+ * Every call returns a function that takes the toast away, for a notice whose
+ * reason is gone before the user acted on it.
  */
 
 const VISIBLE_ERROR_MS = 4000;
@@ -104,10 +107,11 @@ function show(message, type = 'info', { sticky = false, action = null, visibleMs
     toast.classList.add('visible');
   });
 
-  if (sticky) return;
+  if (sticky) return dismiss;
 
   const defaultMs = hasAction ? VISIBLE_ACTION_MS : type === 'error' ? VISIBLE_ERROR_MS : VISIBLE_DEFAULT_MS;
   setTimeout(dismiss, Number.isFinite(visibleMs) && visibleMs > 0 ? visibleMs : defaultMs);
+  return dismiss;
 }
 
 module.exports = {

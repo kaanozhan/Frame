@@ -1,5 +1,6 @@
 /**
- * Frame's own start actions on a Chief terminal: the Start button
+ * Frame's own start actions on a server's Chief terminal (this Mac's Chief is
+ * a screen, chief-chat-screen): the Start button
  * (agentDispatch.startDefaultAgent), the menu's "Start <tool>" (RUN_COMMAND
  * with `start`) and a prompt dispatched to a Chief. None may type the plain
  * start command there — an idle Chief starts as a Chief, a running one is left
@@ -50,6 +51,7 @@ const ipcRenderer = {
     if (ch === IPC.LEAD_START) { await tick(5); return w.startReply; }
     if (ch === IPC.LEAD_LINK) return w.link;
     if (ch === IPC.CHECK_AI_TOOL_AVAILABLE) return { available: true, name: 'Claude Code', resolvedCommand: 'claude' };
+    if (ch === IPC.LEAD_SERVER_TARGETS) return [{ serverKey: 'k1', host: 'box', serverProjectPath: '/s' }];
     return ch === IPC.LEAD_MODE_GET ? 'user-guided' : [];
   }
 };
@@ -105,59 +107,48 @@ require('../src/renderer/terminal').initTerminal('x');
 agentDispatch.init(ui);
 chiefLane.init(ui);
 
-const LOCAL = 'term-1';
-const SERVER = 'srv-k1.ab12cd-1';
+const CHIEF = 'srv-k1.ab12cd-1';
+const ADOPTED = 'srv-k2.ab12cd-1'; // known to the manager, not drawn as a Chief yet
 
 beforeEach(async () => {
   chiefLane._chiefs.clear();
   Object.assign(w, {
-    terminals: new Map([[LOCAL, terminal({ lead: true })], [SERVER, terminal({ lead: true })], ['term-2', terminal()]]),
+    terminals: new Map([[CHIEF, terminal({ lead: true })], [ADOPTED, terminal({ lead: true })], ['term-2', terminal()]]),
     lanes: {}, sent: [], invoked: [], typed: [], closed: [], notes: [], viewing: true,
     link: 'connected', startReply: { ok: true, command: CHIEF_COMMAND, mode: 'user-guided' }
   });
-  await chiefLane.ensure('/p');
+  await chiefLane.ensureServers('/p');
 });
 after(() => { Module._load = loadOriginal; global.setInterval = realSetInterval; });
 
-/** Put the server Chief on screen the way ensureServers does. */
-async function drawServerChief() {
-  const invoke = ipcRenderer.invoke;
-  ipcRenderer.invoke = async (ch, p) => (ch === IPC.LEAD_SERVER_TARGETS ? [{ serverKey: 'k1', host: 'box', serverProjectPath: '/s' }] : invoke(ch, p));
-  await chiefLane.openChief('/p', 'k1');
-  ipcRenderer.invoke = invoke;
-}
 const menuStart = () => emit(IPC.RUN_COMMAND, 'claude', { start: true });
 const ACTIONS = [['the Start button', () => agentDispatch.startDefaultAgent()], ['the menu item', menuStart]];
 
 for (const [name, press] of ACTIONS) {
-  for (const [where, id] of [['local', LOCAL], ['server', SERVER]]) {
-    test(`${name} on an idle ${where} Chief starts it as a Chief`, async () => {
-      if (id === SERVER) await drawServerChief();
-      manager.activeTerminalId = id;
-      await press();
-      await tick();
-      assert.deepEqual(w.typed, [[id, CHIEF_COMMAND]]);
-      assert.deepEqual(w.invoked.filter(([ch]) => ch === IPC.LEAD_START), [[IPC.LEAD_START, { projectPath: '/p', terminalId: id }]]);
-    });
+  test(`${name} on an idle Chief starts it as a Chief`, async () => {
+    manager.activeTerminalId = CHIEF;
+    await press();
+    await tick();
+    assert.deepEqual(w.typed, [[CHIEF, CHIEF_COMMAND]]);
+    assert.deepEqual(w.invoked.filter(([ch]) => ch === IPC.LEAD_START), [[IPC.LEAD_START, { projectPath: '/p', terminalId: CHIEF }]]);
+  });
 
-    test(`${name} on a running ${where} Chief types nothing and kills nothing`, async () => {
-      if (id === SERVER) await drawServerChief();
-      manager.activeTerminalId = id;
-      w.lanes[id] = { agentName: 'claude', foreground: 'claude', status: 'agent-input' };
-      emit(IPC.TERMINAL_PROCESS_DATA, { terminalId: id, processName: 'claude', shellName: 'zsh' });
-      await tick(10);
-      await press();
-      await tick();
-      assert.deepEqual([w.typed, w.closed], [[], []]);
-      assert.match(w.notes.join(), /already running/);
-    });
-  }
+  test(`${name} on a running Chief types nothing and kills nothing`, async () => {
+    manager.activeTerminalId = CHIEF;
+    w.lanes[CHIEF] = { agentName: 'claude', foreground: 'claude', status: 'agent-input' };
+    emit(IPC.TERMINAL_PROCESS_DATA, { terminalId: CHIEF, processName: 'claude', shellName: 'zsh' });
+    await tick(10);
+    await press();
+    await tick();
+    assert.deepEqual([w.typed, w.closed], [[], []]);
+    assert.match(w.notes.join(), /already running on box/);
+  });
 
   test(`${name} on a Chief terminal with an unconnected claude types nothing and says what to do`, async () => {
-    manager.activeTerminalId = LOCAL;
+    manager.activeTerminalId = CHIEF;
     w.link = 'none';
-    w.lanes[LOCAL] = { agentName: 'claude', foreground: 'claude', status: 'agent-input' };
-    emit(IPC.TERMINAL_PROCESS_DATA, { terminalId: LOCAL, processName: 'claude', shellName: 'zsh' });
+    w.lanes[CHIEF] = { agentName: 'claude', foreground: 'claude', status: 'agent-input' };
+    emit(IPC.TERMINAL_PROCESS_DATA, { terminalId: CHIEF, processName: 'claude', shellName: 'zsh' });
     await tick(10);
     await press();
     await tick();
@@ -166,7 +157,7 @@ for (const [name, press] of ACTIONS) {
   });
 
   test(`${name} pressed twice starts the Chief once`, async () => {
-    manager.activeTerminalId = LOCAL;
+    manager.activeTerminalId = CHIEF;
     press();
     press();
     await tick();
@@ -183,15 +174,15 @@ for (const [name, press] of ACTIONS) {
 
 test('the menu item from Home shows the Chief it starts', async () => {
   w.viewing = false;
-  manager.activeTerminalId = LOCAL;
+  manager.activeTerminalId = CHIEF;
   menuStart();
   await tick();
   assert.equal(w.viewing, true);
-  assert.deepEqual(w.typed, [[LOCAL, CHIEF_COMMAND]]);
+  assert.deepEqual(w.typed, [[CHIEF, CHIEF_COMMAND]]);
 });
 
 test('a start the host refuses types nothing and can be tried again', async () => {
-  manager.activeTerminalId = LOCAL;
+  manager.activeTerminalId = CHIEF;
   w.startReply = { ok: false, error: 'That server is not connected.' };
   menuStart();
   await tick();
@@ -200,11 +191,11 @@ test('a start the host refuses types nothing and can be tried again', async () =
   w.startReply = { ok: true, command: CHIEF_COMMAND };
   menuStart();
   await tick();
-  assert.deepEqual(w.typed, [[LOCAL, CHIEF_COMMAND]]);
+  assert.deepEqual(w.typed, [[CHIEF, CHIEF_COMMAND]]);
 });
 
 test('a Chief just adopted from a server is never sent the plain command', async () => {
-  manager.activeTerminalId = SERVER; // known to the manager, not drawn as a Chief yet
+  manager.activeTerminalId = ADOPTED;
   menuStart();
   await tick();
   assert.deepEqual(w.typed, []);
@@ -212,15 +203,26 @@ test('a Chief just adopted from a server is never sent the plain command', async
 });
 
 test('other menu commands still go to the Chief as they are', () => {
-  manager.activeTerminalId = LOCAL;
+  manager.activeTerminalId = CHIEF;
   emit(IPC.RUN_COMMAND, '/compact', {});
   emit(IPC.RUN_COMMAND, '/help');
-  assert.deepEqual(w.typed, [[LOCAL, '/compact'], [LOCAL, '/help']]);
+  assert.deepEqual(w.typed, [[CHIEF, '/compact'], [CHIEF, '/help']]);
 });
 
 test('a prompt dispatched to a Chief whose agent has exited does not start the plain CLI', async () => {
-  const res = await agentDispatch.dispatch({ terminalId: LOCAL, prompt: 'hello' });
+  const res = await agentDispatch.dispatch({ terminalId: CHIEF, prompt: 'hello' });
   assert.equal(res.success, false);
   assert.match(res.error, /press Start Chief/);
   assert.deepEqual(w.typed, []);
+});
+
+test('no terminal is opened for this Mac\'s Chief', async () => {
+  const opened = [];
+  const { createTerminal } = manager;
+  manager.createTerminal = async (o) => { opened.push(o); return null; };
+  w.terminals.delete(CHIEF);
+  w.terminals.delete(ADOPTED);
+  await chiefLane.ensureServers('/p');
+  manager.createTerminal = createTerminal;
+  assert.deepEqual(opened.map((o) => [o.location, o.serverKey]), [['server-lead', 'k1']]);
 });

@@ -11,7 +11,7 @@
  * process. A draft is kept per project and machine while Frame runs.
  */
 
-const { Shield, PanelRight, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Plus, Bell, BellOff, Check, X, CornerDownRight, ListOrdered, CircleAlert } = require('lucide');
+const { Shield, PanelRight, ChevronDown, ChevronRight, Ellipsis, Plus, Bell, BellOff, Check, X, CornerDownRight, ListOrdered, CircleAlert } = require('lucide');
 const state = require('../state');
 const laneStatus = require('../laneStatus');
 const { createChatView } = require('../chat/chatView');
@@ -19,7 +19,7 @@ const { toTree, toDom } = require('../chat/richText');
 const chats = require('./chiefChats');
 const M = require('./chiefModel');
 const { terminalsOf, openTerminal } = require('./chiefTerminals');
-const { decisionCard, keepEdits } = require('./decisionCard');
+const { createDeck } = require('./decisionCard');
 const { createRail } = require('./chiefRail');
 const { el, button, icon, iconButton } = require('./chiefDom');
 
@@ -35,11 +35,10 @@ let menu = null;       // 'mode' | 'more' | 'fresh' | null
 let running = false;   // a tool line already says what the Chief is doing
 const drafts = new Map(); // projectPath#key → text
 const unfolded = new Set(); // keys of the tool runs the user opened
-const looking = new Map(); // projectPath#key → id of the waiting card on screen
 let rail = null;       // agents and queue beside the conversation
 let railOpen = false;  // only a narrow window folds it
 let clock = null;      // keeps "5m ago" true while the screen is open
-let docked = null;     // { id, sig, node } of the card as drawn
+let deck = null;       // what waits, docked above the message box
 let names = '';        // the terminals' names as last drawn, to redraw links when one changes
 
 const idOf = (s) => `${s.projectPath}#${s.key}`;
@@ -301,7 +300,13 @@ function build() {
   });
   view.id = idOf(shown);
   view.setDraft(drafts.get(view.id) || '');
-  docked = null;
+  deck = createDeck(view.dock, {
+    list: () => M.waitingOn(current(), terminals()),
+    decide: (d, reply) => chats.decide(shown.projectPath, shown.key, d, reply),
+    openTerminal: (d, id) => openHere(id),
+    problem: (text) => view.setNotice(text),
+    blocked: () => (current().connected ? '' : `You can decide once ${current().label} is connected again.`),
+  });
   after = el('div', 'chief-start-after');
   host.append(after);
   host.querySelector('.chat-view-input').setAttribute('aria-label', `Message the Chief on ${where(m)}`);
@@ -330,52 +335,7 @@ function drawState() {
 
 // ─── what waits, docked above the message box ───────────────
 
-/** One card at a time, the oldest first; ‹ › steps. Deciding brings the next one. */
-function drawDock() {
-  const m = current();
-  if (!view || !m) return;
-  const all = M.waitingOn(m, terminals());
-  const id = idOf(shown);
-  let at = all.findIndex((d) => d.id === looking.get(id));
-  if (at < 0) at = Math.min(docked && docked.at ? docked.at : 0, all.length - 1);
-  if (!all.length) {
-    docked = null;
-    looking.delete(id);
-    view.dock.replaceChildren();
-    return;
-  }
-  const d = all[at];
-  looking.set(id, d.id);
-  const had = view.dock.contains(document.activeElement);
-  const sig = JSON.stringify([d, m.connected]);
-  if (!docked || docked.id !== d.id || docked.sig !== sig || docked.node.classList.contains('deciding')) {
-    docked = {
-      id: d.id, sig,
-      node: decisionCard(d, {
-        decide: (reply) => chats.decide(shown.projectPath, shown.key, d, reply),
-        openTerminal: openHere,
-        problem: (text) => view.setNotice(text),
-        blocked: m.connected ? '' : `You can decide once ${m.label} is connected again.`,
-      }),
-    };
-  }
-  docked.at = at;
-  const head = el('div', 'chief-dock-head');
-  head.append(dot('approval', false), el('h2', null, 'Waiting on you'));
-  if (all.length > 1) {
-    const step = (by) => { looking.set(id, all[(at + by + all.length) % all.length].id); drawDock(); };
-    const before = iconButton(ChevronLeft, 'Previous', () => { step(-1); view.dock.querySelector('[data-id=before]').focus(); }, 14);
-    const next = iconButton(ChevronRight, 'Next', () => { step(1); view.dock.querySelector('[data-id=next]').focus(); }, 14);
-    before.dataset.id = 'before';
-    next.dataset.id = 'next';
-    head.append(el('span', 'chief-dock-at', `${at + 1} of ${all.length}`), el('span', 'chief-gap'), before, next);
-  }
-  if (view.dock.lastChild !== docked.node) {
-    view.dock.replaceChildren(head, docked.node);
-    // The next card, not its button: a second Enter must not decide it too.
-    if (had) docked.node.focus();
-  } else view.dock.firstChild.replaceWith(head);
-}
+const drawDock = () => { if (deck && shown) deck.draw(idOf(shown)); };
 
 /** Before the first message: what the Chief is for, something to ask, what it may do. */
 function drawStart(m) {
@@ -426,7 +386,6 @@ function onChats({ projectPath, key, what, event }) {
     else if (what === 'opened' || (what === 'state' && m.state.sessionId && view.sessionId !== m.state.sessionId) || (what === 'state' && !m.state.sessionId && m.state.status === 'none')) load(m);
     if (what !== 'event') drawState();
   }
-  if (what !== 'event') keepEdits(new Set(chats.machines(projectPath).flatMap((m) => [...m.pending.map((r) => r.id), ...m.state.requests.map((r) => r.requestId)])));
   if (what !== 'event') { rail.draw(); drawBar(); }
 }
 

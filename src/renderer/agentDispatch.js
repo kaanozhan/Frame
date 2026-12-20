@@ -148,7 +148,7 @@ async function dispatch({ terminalId = null, createNew = false, toolId = null, p
   let flagsDropped = false;
   const { agentName } = laneStatus.getStatus(targetId);
   if (!agentName) {
-    // A Chief is only ever started as a Chief: the plain CLI there would not
+    // A server's terminal Chief is only ever started as a Chief: the plain CLI there would not
     // be connected to Frame. Its agent exited since the caller picked it.
     const target = multiTerminalUI.getManager().getTerminal(targetId);
     if (target && target.state.lead) {
@@ -268,8 +268,8 @@ async function dispatch({ terminalId = null, createNew = false, toolId = null, p
  *     idle the agent starts right there — in place, without pulling the user
  *     out of Overview; if it's busy (a live agent or a foreground process)
  *     the user is asked whether to open a new terminal or kill this one and
- *     start fresh. A focused Chief is started as a Chief, and a running one
- *     is left alone (chiefLane.handleStart).
+ *     start fresh. A server's terminal Chief in focus is started as a Chief,
+ *     and a running one is left alone (chiefLane.handleStart).
  *   - Anywhere else (Home / any other surface) it always opens a new one.
  */
 async function startDefaultAgent() {

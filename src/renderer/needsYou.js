@@ -48,7 +48,7 @@ function compute() {
     if (s && s.pr) prs[ws.id] = s.pr;
   }
   let chiefPending = 0;
-  try { chiefPending = require('./chiefLane').pendingCount(projectPath); } catch (_) { /* Chief not ready */ }
+  try { chiefPending = require('./chiefLane').pendingCount(projectPath, { besidesAgents: true }); } catch (_) { /* Chief not ready */ }
   let queueReview = 0;
   try { queueReview = require('./queueView').reviewCount(); } catch (_) { /* queue not ready */ }
   return desk.needsYou({ workspaces, summaries, chiefPending, prs, queueReview });

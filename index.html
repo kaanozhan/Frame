@@ -244,6 +244,8 @@
           <button type="button" class="strip-btn" data-strip="tab:changes" data-strip-view="changes" tabindex="-1" title="Changes" aria-label="Changes"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg></button>
           <button type="button" class="strip-btn" data-strip="sidebar.github" data-strip-view="github" tabindex="-1" title="GitHub" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M6 9v12"/></svg></button>
         </div>
+        <!-- The Chief with what waits on you (chiefLane.js). -->
+        <div id="sidebar-strip-chief" class="sidebar-strip-chief"></div>
         <div id="sidebar-strip-items" class="sidebar-strip-items"></div>
         <!-- The foot's buttons, as icons. -->
         <div class="sidebar-strip-foot">
@@ -356,10 +358,10 @@
              whole project — the Chief, Needs you, the Queue, then Specs ·
              Tasks · Sessions · GitHub. -->
         <div id="project-rows" class="project-rows">
-          <!-- Chief (lead-agent): the project's lead terminal — a row that opens
-               it, with the machine it runs on and a menu of where else it can
-               run (this Mac, each connected server that holds the project).
-               chiefLane.js renders it. -->
+          <!-- Chief: a row that opens the Chief in the center, with the machine
+               it runs on, what waits on you as a number you can decide from,
+               and a menu of where else it can run (this Mac, each connected
+               server that holds the project). chiefLane.js renders it. -->
           <div id="chief-nav-wrap" class="desk-row-wrap chief-nav-wrap" hidden></div>
           <!-- Needs you: what waits on the user across the project — agents at
                a permission prompt or their input box, the Chief's approval

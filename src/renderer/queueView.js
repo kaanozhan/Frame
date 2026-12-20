@@ -348,7 +348,7 @@ function render() {
       </div>
       <div class="view-header-actions">
         ${renderConfirm()}
-        <span class="queue-hint">Start it from the Chief</span>
+        <button type="button" class="queue-hint" data-open-chief>Start it from the Chief</button>
       </div>
     </div>
     ${notes ? `<div class="queue-notes">${notes}</div>` : ''}
@@ -374,7 +374,7 @@ function renderEmpty() {
     <div class="queue-empty">
       <div class="queue-empty-title">The queue is empty</div>
       <p>Drag a task or a spec here or onto Queue in the sidebar. You can also use <b>Add to queue</b> in a task's Run dialog, or the queue icon on a spec card.</p>
-      <p>Each item runs in its own git worktree when you press <b>Start queue</b> on the Chief.</p>
+      <p>Each item runs in its own git worktree when you press <b>Start queue</b> beside the Chief.</p>
     </div>`;
 }
 
@@ -484,6 +484,12 @@ function itemOf(el) {
 }
 
 function onClick(e) {
+  if (e.target.closest('[data-open-chief]')) {
+    const projectPath = state.getProjectPath();
+    const { openChief } = require('./chiefLane');
+    openChief(projectPath, require('./chief/chiefChats').selected(projectPath));
+    return;
+  }
   const prBtn = e.target.closest('[data-pr]');
   if (prBtn) {
     if (prBtn.disabled) return;

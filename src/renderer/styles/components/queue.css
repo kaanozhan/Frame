@@ -19,6 +19,20 @@
   white-space: nowrap;
 }
 
+button.queue-hint {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+button.queue-hint:hover {
+  color: var(--text-primary);
+}
+
 .queue-confirm {
   display: inline-flex;
   align-items: center;

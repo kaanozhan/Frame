@@ -480,6 +480,7 @@ function refreshProjectNav() {
     ].filter(Boolean).join(' · ');
   }
 
+  try { require('./chiefLane').setSurface(surface); } catch (_) { /* Chief not ready */ }
   PROJECT_NAV_ITEMS.forEach((item) => {
     const row = projectNavEl.querySelector(`[data-view="${item.view}"]`);
     row.classList.toggle('on', item.surfaces.includes(surface));

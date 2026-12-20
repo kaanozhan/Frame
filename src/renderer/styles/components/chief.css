@@ -1,7 +1,8 @@
 /* ==================== CHIEF (lead-agent spec) ==================== */
-/* The project's permanent lead terminal: a Start overlay over the terminal
-   until its Claude session runs, a mode chip while it does, and approval
-   cards stacked at the top right. Tokens only — both themes follow. */
+/* The Chief's row in the sidebar, and the terminal Chief of a server without
+   the conversation: a Start overlay over the terminal until its Claude session
+   runs, a mode chip while it does, and approval cards stacked at the top
+   right. The Chief's own screen is chief-screen.css. Tokens only. */
 
 .terminal-instance.chief-host {
   position: relative;
@@ -235,7 +236,50 @@
    that looks like the project switcher; the chevron beside it opens the
    menu of where the Chief runs (sidebar-redesign-agent-desk). The pending
    badge goes red there: approvals are what Needs you counts. */
-.chief-row .chief-pending-badge { background: var(--error); }
+button.chief-pending-badge {
+  flex: none;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--error);
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+button.chief-pending-badge:hover,
+button.chief-pending-badge[aria-expanded="true"] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 35%, transparent);
+}
+
+button.chief-pending-badge:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+
+/* The collapsed strip: the crown, its number under it. */
+.sidebar-strip-chief {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.sidebar-strip-chief:empty {
+  display: none;
+}
+
+.chief-strip-btn {
+  color: var(--accent-primary);
+}
+
+.chief-strip-btn.on {
+  background: var(--bg-tertiary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
 
 .chief-nav-wrap[hidden] {
   display: none;
@@ -293,20 +337,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.chief-nav-dot {
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  opacity: 0.6;
-}
-
-.chief-nav-dot.running {
-  background: var(--accent-primary);
-  opacity: 1;
 }
 
 .chief-nav-note {

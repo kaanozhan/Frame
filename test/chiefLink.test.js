@@ -160,7 +160,7 @@ test('the host: none → starting → connected → lost, and none after a stop 
 
 // ─── the desktop's answer (leadManager) ───────────────────
 
-test('LEAD_LINK: local from this Mac\'s host, server from lead.pending; offline or too old is unknown', async () => {
+test('LEAD_LINK: a server\'s Chief from lead.pending; offline or too old is unknown', async () => {
   const links = new Map();
   const loadOriginal = Module._load;
   Module._load = function (request, ...rest) {
@@ -174,9 +174,8 @@ test('LEAD_LINK: local from this Mac\'s host, server from lead.pending; offline 
   try {
     leadManager.setupIPC({ handle: (ch, fn) => { handlers[ch] = fn; }, on() {} });
     const ask = (terminalId) => handlers[IPC.LEAD_LINK](null, { terminalId });
-    assert.equal(await ask('term-1'), LINK.UNKNOWN, 'no host yet');
     leadManager.init(null);
-    assert.equal(await ask('term-1'), LINK.NONE);
+    assert.equal(await ask('term-1'), LINK.UNKNOWN, 'this Mac has no terminal Chief');
 
     const server = (call) => ({ isConnected: () => true, call });
     const id = 'srv-k1.ab12cd-3';

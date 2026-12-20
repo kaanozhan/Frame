@@ -5,10 +5,17 @@
  * the terminal Chief of older servers are in chief.css.
  */
 
-#chief-panel {
+:is(#chief-panel, .chief-peek) {
   --chief-action: var(--accent-primary);
   --chief-action-ink: var(--bg-deep);
   --chief-card: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+#chief-panel {
   --chief-column: 720px;
   container: chief / inline-size;
   display: none;
@@ -18,14 +25,10 @@
   min-height: 0;
   overflow: hidden;
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 20px;
 }
 
 /* The light accent is too pale under small text. */
-[data-scheme="light"] #chief-panel {
+[data-scheme="light"] :is(#chief-panel, .chief-peek) {
   --chief-action: var(--accent-secondary);
   --chief-action-ink: var(--surface-card);
   --chief-card: var(--surface-card);
@@ -35,19 +38,19 @@
   display: flex;
 }
 
-#chief-panel [hidden] {
+:is(#chief-panel, .chief-peek) [hidden] {
   display: none;
 }
 
-#chief-panel button {
+:is(#chief-panel, .chief-peek) button {
   font-family: inherit;
 }
 
-#chief-panel button:not(:disabled) {
+:is(#chief-panel, .chief-peek) button:not(:disabled) {
   cursor: pointer;
 }
 
-#chief-panel :is(button, input, textarea, select):focus-visible {
+:is(#chief-panel, .chief-peek) :is(button, input, textarea, select):focus-visible {
   outline: 2px solid var(--accent-primary);
   outline-offset: 1px;
 }
@@ -1212,4 +1215,37 @@ button.chief-activity-head:hover {
     background: var(--bg-primary);
     box-shadow: var(--shadow-lg);
   }
+}
+
+/* ─── The same cards beside the sidebar, over whatever is open ─ */
+
+.chief-peek {
+  position: fixed;
+  z-index: 900;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 72px));
+  padding: 10px 12px 12px;
+  border: 1px solid var(--menu-border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+}
+
+[data-scheme="light"] .chief-peek {
+  background: var(--bg-primary);
+}
+
+.chief-peek .chief-ask {
+  box-shadow: none;
+}
+
+.chief-peek-trouble {
+  margin: 8px 2px 0;
+  color: var(--error);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.chief-peek-foot {
+  padding: 10px 2px 0;
 }

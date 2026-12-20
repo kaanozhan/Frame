@@ -290,37 +290,21 @@ function setupIPC(ipcMain) {
   // A project that leaves Frame takes its Chief's session with it; the conversation is kept.
   ipcMain.on(IPC.REMOVE_PROJECT_FROM_REGISTRY, (event, projectPath) => { if (chats) chats.leave(projectPath).catch(() => {}); });
 
-  ipcMain.handle(IPC.LEAD_START, async (event, { projectPath, terminalId } = {}) => {
-    if (isServerTerminalId(terminalId)) {
-      const route = serverRoute(terminalId);
-      if (!route) return { ok: false, error: 'That server is not connected.' };
-      try {
-        const res = await route.link.call('lead.start', { terminalId: route.serverTerminalId });
-        return { ok: true, command: res.command, mode: res.mode };
-      } catch (e) {
-        return { ok: false, error: e.message };
-      }
-    }
-    if (!host) return { ok: false, error: 'Chief host not ready' };
-    if (!terminalId || !ptyManager.isLeadTerminal(terminalId) || ptyManager.leadTerminalOf(projectPath) !== terminalId) {
-      return { ok: false, error: 'Not this project\'s Chief terminal' };
-    }
+  // A server's terminal Chief (lead-agent T12); this Mac's starts with its first message.
+  ipcMain.handle(IPC.LEAD_START, async (event, { terminalId } = {}) => {
+    const route = serverRoute(terminalId);
+    if (!route) return { ok: false, error: 'That server is not connected.' };
     try {
-      const res = await host.startChief({ chiefId: terminalId, projectPath });
+      const res = await route.link.call('lead.start', { terminalId: route.serverTerminalId });
       return { ok: true, command: res.command, mode: res.mode };
     } catch (e) {
-      logger.error('lead', `startChief failed: ${e.message}`);
       return { ok: false, error: e.message };
     }
   });
 
   ipcMain.on(IPC.LEAD_STOP, (event, { terminalId } = {}) => {
-    if (isServerTerminalId(terminalId)) {
-      const route = serverRoute(terminalId);
-      if (route) route.link.call('lead.stop', { terminalId: route.serverTerminalId }).catch(() => {});
-      return;
-    }
-    if (host && terminalId) host.stopChief(terminalId, { reason: 'The Chief session ended.' });
+    const route = serverRoute(terminalId);
+    if (route) route.link.call('lead.stop', { terminalId: route.serverTerminalId }).catch(() => {});
   });
 
   // Modes are per (project, machine): a server Chief's mode lives on its server.
@@ -349,12 +333,9 @@ function setupIPC(ipcMain) {
 
   // Start queue (work-queue T12): the Chief of that terminal works its machine's queue.
   ipcMain.handle(IPC.LEAD_QUEUE_START, async (event, { terminalId } = {}) => {
-    if (isServerTerminalId(terminalId)) {
-      const route = serverRoute(terminalId);
-      if (!route) return { ok: false, reason: 'That server is not connected.' };
-      try { return await route.link.call('lead.queueStart', { terminalId: route.serverTerminalId }); } catch (e) { return { ok: false, reason: e.message }; }
-    }
-    return host ? host.queueStart(terminalId) : { ok: false, reason: 'Chief host not ready' };
+    const route = serverRoute(terminalId);
+    if (!route) return { ok: false, reason: 'That server is not connected.' };
+    try { return await route.link.call('lead.queueStart', { terminalId: route.serverTerminalId }); } catch (e) { return { ok: false, reason: e.message }; }
   });
 
   ipcMain.handle(IPC.LEAD_SERVER_TARGETS, (event, { projectPath } = {}) => serverChiefTargets(projectPath));
@@ -378,7 +359,6 @@ function setupIPC(ipcMain) {
   // typed there (a plain `claude`)? A server that is away or cannot answer is
   // `unknown`, never "not connected".
   ipcMain.handle(IPC.LEAD_LINK, async (event, { terminalId } = {}) => {
-    if (!isServerTerminalId(terminalId)) return host ? linkFrom(host.chiefsFor(null), terminalId) : LINK.UNKNOWN;
     const route = serverRoute(terminalId);
     if (!route) return LINK.UNKNOWN;
     try {

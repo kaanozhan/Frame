@@ -101,8 +101,9 @@ shell beside them, in tabs or a grid of up to nine real terminals.
 
 ## Chief agent
 
-Every project gets a **Chief**: a pinned Claude Code session that can see every
-terminal on its machine. You talk to the Chief instead of ten terminals.
+Every project gets a **Chief**: a conversation with a Claude Code session that
+can see every terminal on its machine. You talk to the Chief instead of ten
+terminals.
 
 - **It sees the work.** It reads each agent's screen and status: working,
   waiting on you, done.
@@ -112,7 +113,8 @@ terminal on its machine. You talk to the Chief instead of ten terminals.
   each one in its own worktree and branch, watches it and marks it for review.
   Agents never push: Frame pushes and opens the pull request when you click.
 - **You decide how much it does alone.** In user-guided mode (the default),
-  every send and every answer waits for your approval on a card. In full auto
+  every send and every answer waits for your approval on a card, where you can
+  edit it, approve it or say why not. In full auto
   it goes ahead and tells you. An answer that would leave a lasting
   permission, such as "always allow", always asks you first.
 

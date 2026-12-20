@@ -166,11 +166,11 @@ const CHAPTERS = [
           { p: 'The project\'s rows hold what belongs to the whole project:' },
           { list: [
             'Needs you — every agent waiting for a yes (a permission or a question with options), in any workspace, and the Chief\'s approvals; ready pull requests and queue reviews are listed below them. An agent that just finished its turn is not listed: it waits for your next prompt.',
-            'Chief — the project\'s lead agent, on the machine named beside it.',
+            'Chief — the project\'s lead agent, on the machine named beside it. It opens in the center: you write to it there, and your first message starts it. The number on the row is what it waits on you for; click the number to decide without leaving where you are.',
             'Queue — tasks and specs waiting for the Chief; drop a task or a spec on it to queue it.',
             'Specs, Tasks, Sessions and GitHub {kbd:sidebar.github} — each opens as a page in the center.'
           ] },
-          { p: 'Under the switcher, three tabs: Project (all of the above), Files (the file tree) and Changes (what changed, with its count) — Files and Changes always show the workspace you are in. Project settings is a row under the tiles. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: one color square per workspace, with a dot on the ones that need you or are working.' }
+          { p: 'Under the switcher, three tabs: Project (all of the above), Files (the file tree) and Changes (what changed, with its count) — Files and Changes always show the workspace you are in. Project settings is a row under the tiles. {kbd:panel.toggleSidebar} collapses the sidebar to a thin strip when you want the room back: the Chief\'s crown with that number, then one color square per workspace, with a dot on the ones that need you or are working.' }
         ],
         actions: [
           { id: 'panel.toggleSidebar', label: 'Toggle the sidebar' }

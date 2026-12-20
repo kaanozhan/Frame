@@ -227,7 +227,7 @@ function nextAction({ ws, pr, git, missingFiles = 0 } = {}) {
  * @param {object} p
  * @param {Array<{id, name}>} p.workspaces   active records plus the main row
  * @param {Map<string, object>} p.summaries  rollup.summarize output
- * @param {number} p.chiefPending            approval cards across the Chiefs
+ * @param {number} p.chiefPending            what the Chiefs wait on you for, without answers to an agent's prompt: that agent is counted itself
  * @param {object} p.prs                     workspace id → PR (mapPrView)
  * @param {number} p.queueReview             queue items waiting for review
  */
@@ -237,7 +237,7 @@ function needsYou({ workspaces = [], summaries = null, chiefPending = 0, prs = {
   const chief = n(chiefPending);
   if (chief > 0) {
     count += chief;
-    urgent.push({ kind: 'chief', label: 'Chief', detail: `${plural(chief, 'message waits', 'messages wait')} for your approval` });
+    urgent.push({ kind: 'chief', label: 'Chief', detail: `${plural(chief, 'decision waits', 'decisions wait')} for you` });
   }
   for (const ws of workspaces) {
     if (!ws || ws.offline || ws.missing) continue;

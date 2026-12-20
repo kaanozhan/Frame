@@ -12,10 +12,10 @@
  *                     openTerminal?(id), problem(text), blocked? })
  */
 
-const { TriangleAlert } = require('lucide');
+const { TriangleAlert, ChevronLeft, ChevronRight } = require('lucide');
 const M = require('./chiefModel');
 const { questionForm } = require('../chat/questionForm');
-const { el, button, icon, onEnter, optionList, questionText } = require('./chiefDom');
+const { el, button, icon, iconButton, onEnter, optionList, questionText } = require('./chiefDom');
 
 const edits = new Map(); // decision id → { text?, choice?, rejecting?, reason?, chosen? }
 
@@ -141,4 +141,58 @@ function decisionCard(d, { decide, openTerminal = null, problem, blocked = '' })
   return card;
 }
 
-module.exports = { decisionCard, keepEdits };
+/**
+ * Everything that waits, one card at a time, the oldest first; ‹ › steps and
+ * deciding brings the next one. The card on screen is kept while its decision
+ * does not change, so a redraw never drops what is being typed.
+ *
+ *   createDeck(holder, { list() → decisions, decide(d, reply), openTerminal?(d, id),
+ *                        problem(text), blocked?(d) → text, note?(d) → text })
+ *   draw(scope) · focus()       `scope`: which list this is (a project and machine)
+ */
+function createDeck(holder, { list, decide, openTerminal = null, problem, blocked = () => '', note = () => '' }) {
+  const looking = new Map(); // scope → id of the decision on screen
+  let shown = null;          // { scope, id, sig, node, at }
+
+  function draw(scope = '') {
+    const all = list();
+    if (!all.length) {
+      shown = null;
+      looking.delete(scope);
+      holder.replaceChildren();
+      return;
+    }
+    let at = all.findIndex((d) => d.id === looking.get(scope));
+    if (at < 0) at = Math.min(shown && shown.scope === scope ? shown.at : 0, all.length - 1);
+    const d = all[at];
+    looking.set(scope, d.id);
+    const had = holder.contains(document.activeElement);
+    const why = blocked(d);
+    const sig = JSON.stringify([d, why]);
+    if (!shown || shown.scope !== scope || shown.id !== d.id || shown.sig !== sig || shown.node.classList.contains('deciding')) {
+      shown = { scope, id: d.id, sig, node: decisionCard(d, { decide: (reply) => decide(d, reply), openTerminal: openTerminal && ((id) => openTerminal(d, id)), problem, blocked: why }) };
+    }
+    shown.at = at;
+    const head = el('div', 'chief-dock-head');
+    head.append(el('span', 'chief-dot tone-approval'), el('h2', null, 'Waiting on you'));
+    if (all.length > 1) head.append(el('span', 'chief-dock-at', `${at + 1} of ${all.length}`));
+    if (note(d)) head.append(el('span', 'chief-dock-at', note(d)));
+    if (all.length > 1) {
+      const step = (by, id) => { looking.set(scope, all[(at + by + all.length) % all.length].id); draw(scope); holder.querySelector(`[data-id=${id}]`).focus(); };
+      const before = iconButton(ChevronLeft, 'Previous', () => step(-1, 'before'), 14);
+      const next = iconButton(ChevronRight, 'Next', () => step(1, 'next'), 14);
+      before.dataset.id = 'before';
+      next.dataset.id = 'next';
+      head.append(el('span', 'chief-gap'), before, next);
+    }
+    if (holder.lastChild !== shown.node) {
+      holder.replaceChildren(head, shown.node);
+      // The next card, not its button: a second Enter must not decide it too.
+      if (had) shown.node.focus();
+    } else holder.firstChild.replaceWith(head);
+  }
+
+  return { draw, focus: () => { if (shown) shown.node.focus(); } };
+}
+
+module.exports = { createDeck, keepEdits };

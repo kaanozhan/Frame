@@ -1,29 +1,19 @@
 /**
- * chiefLane — the Chief terminal in the renderer (lead-agent spec, T10).
+ * chiefLane — the Chief's row in the sidebar, and the terminal Chief of
+ * servers without the conversation (lead-agent spec; chief-chat-screen T10).
  *
- * Every project gets one Chief: a terminal Frame opens by itself in `main`,
- * pinned first, never closed by the user, outside the terminal cap. Its
- * Claude session does not run until the user clicks Start (spec: one click).
- * On top of the terminal this module draws:
- *   - the Start overlay (shown again whenever the session exits), with the
- *     send-mode switch (user-guided / full auto);
- *   - a small mode chip while the session runs;
- *   - a notice when an agent runs here without Start Chief (a plain `claude`):
- *     it has none of the Chief's tools, so it is not shown as the Chief
- *     (rules in shared/chiefLink);
- *   - approval cards — "Chief wants to send …" with Approve / Reject / Edit —
- *     plus a pending count on the Chief's chip and pane and a sticky toast,
- *     so an approval asked for while you are elsewhere is not missed (D17).
+ * The row opens the Chief on its remembered machine: a screen in the center
+ * (chief/chiefScreen.js), or a terminal on a Frame Server that cannot run the
+ * conversation. The number on it is everything waiting on the user over all
+ * machines; clicking it decides right there (chief/chiefPeek.js), also from
+ * the collapsed strip. A new card raises a notice while its Chief is not on
+ * screen. Needs you and the palette's Start queue read from here.
  *
- * Each connected Frame Server that holds the project's workspaces gets its
- * own Chief too ("Chief · host", T12): it runs on that server, in the
- * project's clone there, and keeps working while this Mac is away. Its
- * approvals arrive the same way, tagged with the server.
- *
- * While the session runs, a queue bar sits beside the mode chip (work-queue
- * T12): **Start queue** — the user's go for this machine's queue, never
- * automatic — and the parallel limit (default 9). It shows only when this
- * machine's queue has something to run.
+ * A server's terminal Chief ("Chief · host", T12) runs in the project's clone
+ * there and keeps working while this Mac is away. On top of it this module
+ * draws the Start overlay with the send-mode switch, a mode chip and the queue
+ * bar while the session runs, its approval cards, and a notice when a plain
+ * `claude` runs there without the Chief's tools (rules in shared/chiefLink).
  *
  * Everything the Chief can do is decided in the main process (leadHost);
  * this module only shows state and relays the user's clicks.
@@ -37,6 +27,11 @@ const state = require('./state');
 const notify = require('./notify');
 const laneStatus = require('./laneStatus');
 const chiefChats = require('./chief/chiefChats');
+const chiefScreen = require('./chief/chiefScreen');
+const M = require('./chief/chiefModel');
+const { terminalsOf, openTerminal } = require('./chief/chiefTerminals');
+const { keepEdits } = require('./chief/decisionCard');
+const { createPeek } = require('./chief/chiefPeek');
 
 // How often a running session's link is asked again: a Chief quit and a plain
 // `claude` started between two process polls changes no process name.
@@ -51,46 +46,23 @@ let ui = null;
 let manager = null;
 // terminalId → { projectPath, session (shared/chiefLink), mode, pending: [], els }
 const chiefs = new Map();
-const ensuring = new Set(); // projectPaths (and `projectPath#serverKey`) with an ensure in flight
+const ensuring = new Set(); // `projectPath#serverKey` with an ensure in flight
 let serverTimer = null;
 
-const LOCATION_KEY = 'frame-chief-location'; // { [projectPath]: 'local' | serverKey }
-let navTargets = [];   // the current project's server Chief targets [{ serverKey, host, serverProjectPath }]
 let navMenuOpen = false;
+let peek = null;       // the popover on the row's number
+let surface = null;    // what the center shows (projectListUI tells)
+let lit = false;       // the row as last drawn: the Chief is what the center shows
+const seen = new Map(); // projectPath#key → ids already announced
+let toast = null;      // { id, close } of the notice on a waiting card
 
-const isServerId = (id) => String(id).startsWith('srv-');
 const serverKeyOf = (id) => { const m = /^srv-([0-9a-z]+)\./.exec(String(id)); return m ? m[1] : null; };
 
 function escapeHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function chiefOf(projectPath) {
-  for (const [id, c] of chiefs) if (c.projectPath === projectPath) return id;
-  return null;
-}
-
-// ─── ensure one Chief per project ─────────────────────────
-
-async function ensure(projectPath) {
-  if (!projectPath || ensuring.has(projectPath)) return;
-  const known = manager.getTerminalsInScope(projectPath, 'main').find((t) => t.lead && !isServerId(t.id));
-  if (known) {
-    decorate(known.id, projectPath);
-    return;
-  }
-  ensuring.add(projectPath);
-  try {
-    const id = await manager.createTerminal({ projectPath, workspaceId: 'main', cwd: projectPath, lead: true, name: 'Chief' });
-    if (id) decorate(id, projectPath);
-  } catch (err) {
-    if (err && err.code === 'LEAD_EXISTS') return; // main already has one (another window); nothing to draw here
-    console.warn('chiefLane: could not open the Chief terminal:', err && err.message);
-  } finally {
-    ensuring.delete(projectPath);
-  }
-  ensureServers(projectPath);
-}
+// ─── a server's terminal Chief ────────────────────────────
 
 /** One Chief per connected server that holds this project's workspaces (T12). */
 async function ensureServers(projectPath) {
@@ -133,7 +105,7 @@ async function ensureServers(projectPath) {
 
 // ─── overlay + cards ──────────────────────────────────────
 
-function decorate(terminalId, projectPath, host = null) {
+function decorate(terminalId, projectPath, host) {
   if (chiefs.has(terminalId)) return;
   const instance = manager.getTerminal(terminalId);
   if (!instance) return;
@@ -148,9 +120,7 @@ function decorate(terminalId, projectPath, host = null) {
   overlay.innerHTML = `
     <div class="chief-card">
       <div class="chief-title">Chief</div>
-      <p class="chief-lede">${host
-        ? `Runs on ${escapeHtml(host)} and sees this project's terminals there — it keeps working while this Mac is away. Tells you what each agent is doing and passes your instructions to the right one.`
-        : 'Sees every terminal of this project on this Mac, tells you what each agent is doing, and passes your instructions to the right one.'}</p>
+      <p class="chief-lede">Runs on ${escapeHtml(host)} and sees this project's terminals there — it keeps working while this Mac is away. Tells you what each agent is doing and passes your instructions to the right one.</p>
       <div class="chief-modes" role="radiogroup" aria-label="Send mode">
         ${MODES.map((m) => `<button type="button" class="chief-mode" role="radio" data-mode="${m.id}" title="${escapeHtml(m.hint)}">${m.label}</button>`).join('')}
       </div>
@@ -286,12 +256,8 @@ function render(terminalId) {
 /** This Chief's machine's items and parallel limit, from the Queue view's data. */
 function queueFor(terminalId) {
   const c = chiefs.get(terminalId);
-  const q = require('./queueView').current();
-  if (!c || !q || q.projectPath !== c.projectPath) return { items: [], parallel: 9, serverKey: null };
-  const key = isServerId(terminalId) ? serverKeyOf(terminalId) : null;
-  const items = q.items.filter((it) => (key ? it.location === 'server' && it.serverKey === key : it.location !== 'server'));
-  const parallel = key ? ((q.parallels && q.parallels.servers && q.parallels.servers[key]) || 9) : ((q.parallels && q.parallels.mac) || q.parallel || 9);
-  return { items, parallel, serverKey: key };
+  const serverKey = serverKeyOf(terminalId);
+  return { ...M.queueOf(c && require('./queueView').current(), { projectPath: c && c.projectPath, serverKey }), serverKey };
 }
 
 function renderQueueBar(terminalId) {
@@ -320,7 +286,7 @@ async function startQueueOn(terminalId) {
   if (!viewOf(terminalId).chief) { notify.info('Start the Chief first, then start the queue.'); return; }
   let res;
   try { res = await ipcRenderer.invoke(IPC.LEAD_QUEUE_START, { terminalId }); } catch (err) { res = { ok: false, reason: err.message }; }
-  if (res && res.ok) notify.info(`The Chief is working the queue${c.host ? ` on ${c.host}` : ''}.`);
+  if (res && res.ok) notify.info(`The Chief is working the queue on ${c.host}.`);
   else notify.error((res && res.reason) || 'The queue could not be started.');
 }
 
@@ -331,9 +297,17 @@ function stepParallel(terminalId, delta) {
 }
 
 /** The palette's "Start queue": the Chief at the sidebar's selected location. */
-function startQueue(projectPath = state.getProjectPath && state.getProjectPath()) {
+async function startQueue(projectPath = state.getProjectPath && state.getProjectPath()) {
   if (!projectPath) return;
-  const id = chiefAt(projectPath, selectedLocation(projectPath));
+  const key = chiefChats.selected(projectPath);
+  const m = chiefChats.machine(projectPath, key);
+  if (m.kind === 'chat') {
+    const r = await chiefChats.call(projectPath, key, 'queueStart');
+    if (r.ok) openChief(projectPath, key);
+    else notify.error(r.message || r.reason || 'The queue could not be started.');
+    return;
+  }
+  const id = chiefAt(projectPath, key);
   if (!id) { notify.info('Open the Chief first (sidebar → Chief).'); return; }
   startQueueOn(id);
 }
@@ -396,12 +370,12 @@ function handleStart(terminalId) {
 async function startHere(terminalId, projectPath) {
   if (!ui.isViewingFrame()) ui.enterLane(terminalId);
   // Just adopted from a server, not drawn as a Chief yet.
-  if (!chiefs.has(terminalId)) await (isServerId(terminalId) ? ensureServers(projectPath) : ensure(projectPath));
+  if (!chiefs.has(terminalId)) await ensureServers(projectPath);
   const c = chiefs.get(terminalId);
   if (!c) { notify.info('The Chief terminal is not ready yet — try again in a moment.'); return; }
   const action = chiefLink.startAction(c.session);
   if (action === 'start') await start(terminalId);
-  else if (action === 'running') notify.info(`The Chief is already running${c.host ? ` on ${c.host}` : ''}.`);
+  else if (action === 'running') notify.info(`The Chief is already running on ${c.host}.`);
   else notify.info('Something else is running in the Chief terminal. Exit it, then press Start Chief.');
 }
 
@@ -545,52 +519,84 @@ function onApprovals(payload) {
   c.pending = Array.isArray(payload.pending) ? payload.pending.map((r) => ({ ...r, serverKey: r.serverKey || payload.serverKey || null })) : [];
   manager.setLeadPending(id, c.pending.length);
   renderCards(id);
+  onWaiting(c.projectPath, serverKeyOf(id));
+}
+
+// ─── what waits, over every machine ───────────────────────
+
+/** One machine's: the conversation's own list, or its terminal Chief's cards. */
+function waitingAt(projectPath, m) {
+  const terminals = terminalsOf(projectPath, m.serverKey);
+  const own = { key: m.key, label: m.label, connected: m.connected };
+  if (m.kind === 'chat') return M.waitingOn(m, terminals).map((d) => ({ ...d, ...own }));
+  const c = chiefs.get(chiefAt(projectPath, m.key));
+  if (!c) return [];
+  // Its records name terminals by this window's ids.
+  return M.waitingOn({ serverKey: m.serverKey, pending: c.pending }, terminals.map((t) => ({ ...t, id: t.windowId }))).map((d) => ({ ...d, ...own }));
+}
+
+/** Everything waiting on the user across the project's Chiefs, oldest first. */
+function waitingAll(projectPath) {
+  return chiefChats.machines(projectPath).flatMap((m) => waitingAt(projectPath, m)).sort((a, b) => a.at - b.at);
+}
+
+/** Go to the terminal a card is about. */
+function openTarget(d, id) {
+  const projectPath = state.getProjectPath();
+  const t = terminalsOf(projectPath, d.serverKey).find((x) => x.id === id || x.windowId === id);
+  if (!t || !openTerminal(t.windowId, t.workspaceId)) notify.info('That terminal is closed.');
+}
+
+/** The list at one machine changed: the row and its popover follow, and something new is announced. */
+function onWaiting(projectPath, key) {
+  const m = chiefChats.machine(projectPath, key);
+  if (!m) return;
+  const now = waitingAt(projectPath, m);
+  const at = `${projectPath}#${key}`;
+  const before = seen.get(at) || new Set();
+  seen.set(at, new Set(now.map((d) => d.id)));
+  const ids = new Set([...seen.values()].flatMap((s) => [...s]));
+  keepEdits(ids);
+  if (toast && !ids.has(toast.id)) { toast.close(); toast = null; }
+  if (peek) peek.draw();
   renderNav();
-  const fresh = c.pending.filter((r) => !before.has(r.id));
-  if (fresh.length) {
-    const project = `${c.projectPath.split(/[\\/]/).pop()}${c.host ? ` on ${c.host}` : ''}`;
-    notify.info(`Chief (${project}) is waiting for your approval: ${approvalTitle(fresh[0])}. Open the Chief terminal to approve or reject.`, { sticky: true });
-  }
+  const fresh = now.filter((d) => !before.has(d.id));
+  if (fresh.length) announce(projectPath, m, fresh[0]);
+}
+
+function announce(projectPath, m, d) {
+  const here = projectPath === state.getProjectPath();
+  if (here && ((chiefScreen.isShown() && chiefChats.selected(projectPath) === m.key) || peek.isOpen())) return; // already in front of the user
+  const who = `The Chief${m.serverKey ? ` on ${m.label}` : ''}${here ? '' : ` of ${projectPath.split(/[\\/]/).pop()}`}`;
+  const what = d.kind === 'question' ? 'has a question for you'
+    : d.kind === 'permission' ? `asks for your permission: ${d.verb.replace(/^The Chief itself wants to /, '')}`
+      : `waits for your approval: ${[d.verb, d.target && d.target.label].filter(Boolean).join(' ')}`;
+  const close = notify.info(`${who} ${what}.`, { sticky: true, ...(here ? { action: { label: 'Decide', onClick: () => peek.open() } } : {}) });
+  toast = { id: d.id, close };
 }
 
 // ─── sidebar item: "Chief · <location>" ────────────────────
 
-function readLocations() {
-  try { return JSON.parse(localStorage.getItem(LOCATION_KEY) || '{}') || {}; } catch (_) { return {}; }
-}
-
-function rememberLocation(projectPath, key) {
-  try {
-    const all = readLocations();
-    all[projectPath] = key;
-    localStorage.setItem(LOCATION_KEY, JSON.stringify(all));
-  } catch (_) { /* a convenience only */ }
-}
-
 /** Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces. */
-function locationsFor() {
-  return [{ key: 'local', label: 'This Mac' }, ...navTargets.map((t) => ({ key: t.serverKey, label: t.host, target: t }))];
-}
+const locationsFor = (projectPath) => chiefChats.machines(projectPath);
 
-/** The Chief terminal at a location, if this window has it. */
+/** A server's terminal Chief, if this window has it. */
 function chiefAt(projectPath, key) {
-  const lead = manager.getTerminalsInScope(projectPath, 'main').filter((t) => t.lead);
-  const found = key === 'local' ? lead.find((t) => !isServerId(t.id)) : lead.find((t) => serverKeyOf(t.id) === key);
+  const found = manager.getTerminalsInScope(projectPath, 'main').find((t) => t.lead && serverKeyOf(t.id) === key);
   return found ? found.id : null;
-}
-
-function selectedLocation(projectPath) {
-  const key = readLocations()[projectPath] || 'local';
-  return locationsFor().some((l) => l.key === key) ? key : 'local';
 }
 
 const CHIEF_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18h20"/><path d="M3 18 5 7l5 5 2-7 2 7 5-5 2 11"/></svg>';
 const CARET = '<svg class="sidebar-current-project-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
 const CHECK = '<svg class="sidebar-project-menu-item-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
-function chiefSummary(id) {
-  const c = id ? chiefs.get(id) : null;
-  return { running: !!c && viewOf(id).chief, pending: c ? c.pending.length : 0 };
+/** What one machine's Chief does now and how much waits there: `{ text, tone, pulse, waiting }`. */
+function chiefSummary(projectPath, m) {
+  const waiting = waitingAt(projectPath, m).length;
+  if (m.kind === 'chat') return { ...M.statusLine(m.state, waiting), waiting };
+  const id = chiefAt(projectPath, m.key);
+  const running = !!id && chiefs.has(id) && viewOf(id).chief;
+  return { text: running ? 'Running' : 'Not started', tone: running ? 'working' : 'off', pulse: false, waiting };
 }
 
 // What the sidebar's Needs you reads (sidebar-redesign-agent-desk D13): the
@@ -609,47 +615,58 @@ function emitChange() {
   }
 }
 
-/** Approval cards waiting across `projectPath`'s Chiefs, on every machine. */
-function pendingCount(projectPath) {
-  let n = 0;
-  for (const c of chiefs.values()) if (c.projectPath === projectPath) n += c.pending.length;
-  return n;
+/**
+ * Things waiting on the user across `projectPath`'s Chiefs, on every machine.
+ * `besidesAgents`: without the answers to an agent's prompt, for a list that
+ * already counts that agent (Needs you).
+ */
+function pendingCount(projectPath, { besidesAgents = false } = {}) {
+  return waitingAll(projectPath).filter((d) => !besidesAgents || d.kind !== 'answer').length;
 }
 
-/** Open the first Chief with approvals waiting, else the one at the remembered machine. */
+/** Open the Chief the oldest waiting thing is at, else the one at the remembered machine. */
 function openPending(projectPath) {
-  for (const [id, c] of chiefs) {
-    if (c.projectPath === projectPath && c.pending.length) {
-      return openChief(projectPath, isServerId(id) ? serverKeyOf(id) : 'local');
-    }
-  }
-  return openChief(projectPath, selectedLocation(projectPath));
+  const [first] = waitingAll(projectPath);
+  return openChief(projectPath, first ? first.key : chiefChats.selected(projectPath));
+}
+
+/** The number on the row and in the strip: a click decides right there. */
+function badgeHtml(n, className) {
+  if (!n) return '';
+  return `<button type="button" class="${className}" data-chief-peek tabindex="-1" aria-haspopup="dialog" aria-expanded="${!!peek && peek.isOpen()}" aria-label="${n} waiting on you. Decide here" title="Waiting on you — decide here">${n}</button>`;
 }
 
 /**
  * The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not
- * a selector — clicking it shows the Chief on its machine; the chevron
- * beside it is the menu of where it runs (this Mac, then every connected
- * server that holds the project's workspaces).
+ * a selector — clicking it shows the Chief on its machine; the number decides
+ * what waits; the chevron is the menu of where it runs (this Mac, then every
+ * connected server that holds the project's workspaces). The collapsed strip
+ * shows the same as the crown with its number.
  */
 function renderNav() {
   const wrap = document.getElementById('chief-nav-wrap');
   if (!wrap || !manager) return;
   const projectPath = state.getProjectPath && state.getProjectPath();
+  const strip = document.getElementById('sidebar-strip-chief');
   if (!projectPath) {
     wrap.hidden = true;
+    if (strip) strip.replaceChildren();
     emitChange();
     return;
   }
   wrap.hidden = false;
-  const locs = locationsFor();
-  const sel = selectedLocation(projectPath);
+  const locs = locationsFor(projectPath);
+  const sel = chiefChats.selected(projectPath);
   const selLoc = locs.find((l) => l.key === sel) || locs[0];
-  const s = chiefSummary(chiefAt(projectPath, sel));
-  const totalPending = locs.reduce((n, l) => n + chiefSummary(chiefAt(projectPath, l.key)).pending, 0);
+  const sums = new Map(locs.map((l) => [l.key, chiefSummary(projectPath, l)]));
+  const s = sums.get(selLoc.key);
+  const total = [...sums.values()].reduce((n, x) => n + x.waiting, 0);
+  lit = chiefIsOpen(projectPath);
+  const on = lit ? ' on' : '';
+  const dot = `<span class="chief-dot tone-${s.tone}${s.pulse ? ' pulse' : ''}" title="${escapeHtml(s.text)}"></span>`;
 
   wrap.innerHTML = `
-    <div class="desk-row chief-row">
+    <div class="desk-row chief-row${on}">
       <button type="button" class="desk-row-btn chief-open-btn" tabindex="-1" title="Open the Chief on ${escapeHtml(selLoc.label)} — it watches this project's terminals and works the Queue">
         <span class="chief-row-title">
           <span class="desk-row-icon chief-nav-icon">${CHIEF_ICON}</span>
@@ -657,23 +674,23 @@ function renderNav() {
         </span>
         <span class="chief-row-meta">
           <span class="desk-row-note">on ${escapeHtml(selLoc.label)}</span>
-          <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
-          ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
+          ${dot}
         </span>
       </button>
+      ${badgeHtml(total, 'chief-pending-badge')}
       <button type="button" class="desk-row-more chief-loc-btn" tabindex="-1" aria-haspopup="menu" aria-expanded="${navMenuOpen}" aria-label="Where the Chief runs" title="Where the Chief runs">${CARET}</button>
     </div>
     <div class="sidebar-project-menu chief-nav-menu" role="menu"${navMenuOpen ? '' : ' hidden'}>
       ${locs.map((l) => {
-        const ls = chiefSummary(chiefAt(projectPath, l.key));
-        const note = ls.pending ? `${ls.pending} waiting` : ls.running ? 'running' : '';
+        const ls = sums.get(l.key);
+        const note = ls.waiting ? `${ls.waiting} waiting` : ls.text === 'Not started' ? '' : ls.text.toLowerCase();
         return `<button type="button" class="sidebar-project-menu-item${l.key === sel ? ' active' : ''}" role="menuitem" data-loc="${escapeHtml(l.key)}">
           <span class="sidebar-project-menu-item-name">${escapeHtml(l.label)}</span>
           ${note ? `<span class="chief-nav-note">${escapeHtml(note)}</span>` : ''}
           ${l.key === sel ? CHECK : ''}
         </button>`;
       }).join('')}
-      ${navTargets.length ? '' : '<div class="chief-nav-hint">Connect a server that holds this project\'s workspaces to run a Chief there.</div>'}
+      ${locs.length > 1 ? '' : '<div class="chief-nav-hint">Connect a server that holds this project\'s workspaces to run a Chief there.</div>'}
     </div>`;
 
   wrap.querySelector('.chief-open-btn').addEventListener('click', (e) => {
@@ -684,7 +701,7 @@ function renderNav() {
   wrap.querySelector('.chief-loc-btn').addEventListener('click', (e) => {
     e.stopPropagation();
     navMenuOpen = !navMenuOpen;
-    if (navMenuOpen) refreshTargets(projectPath);
+    if (navMenuOpen) chiefChats.refresh(projectPath);
     renderNav();
   });
   wrap.querySelectorAll('[data-loc]').forEach((b) => b.addEventListener('click', (e) => {
@@ -692,38 +709,47 @@ function renderNav() {
     navMenuOpen = false;
     openChief(projectPath, b.dataset.loc);
   }));
+
+  if (strip) {
+    const label = `Chief on ${selLoc.label} — ${s.text}`;
+    strip.innerHTML = `<button type="button" class="strip-btn chief-strip-btn${on}" tabindex="-1" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${CHIEF_ICON}</button>${badgeHtml(total, 'chief-pending-badge')}`;
+    strip.querySelector('.chief-strip-btn').addEventListener('click', (e) => { e.stopPropagation(); openChief(projectPath, sel); });
+  }
+  for (const b of document.querySelectorAll('[data-chief-peek]')) b.addEventListener('click', (e) => { e.stopPropagation(); peek.toggle(); });
   emitChange();
 }
 
-async function refreshTargets(projectPath) {
-  try {
-    navTargets = (await ipcRenderer.invoke(IPC.LEAD_SERVER_TARGETS, { projectPath })) || [];
-  } catch (_) {
-    navTargets = [];
-  }
-  renderNav();
+/** The Chief is what the center shows: its screen, or a server's terminal Chief in front. */
+function chiefIsOpen(projectPath) {
+  if (surface === 'panel:chief') return true;
+  const id = surface === 'terminals' ? manager.activeTerminalId : null;
+  return !!id && id === chiefAt(projectPath, chiefChats.selected(projectPath));
 }
 
-/** Show the Chief at `key` ('local' or a server key), opening it there first if needed. */
+/** What the center shows now (projectListUI, with its own rows). */
+function setSurface(next) {
+  surface = next;
+  const projectPath = state.getProjectPath();
+  if (projectPath && manager && chiefIsOpen(projectPath) !== lit) renderNav();
+}
+
+/** Show the Chief at `key` ('local' or a server key): its screen, or the terminal of a server without one. */
 async function openChief(projectPath, key) {
-  if (key === 'local') { // this Mac's Chief is a screen of its own (chief-chat-screen)
-    chiefChats.select(projectPath, key);
-    renderNav();
+  const m = chiefChats.machine(projectPath, key);
+  chiefChats.select(projectPath, key);
+  if (!m || m.kind === 'chat') {
     ui.showPanel('chief');
     return;
   }
-  rememberLocation(projectPath, key);
-  renderNav();
-  // The Chief lives in main: leave a workspace first.
+  // Its terminal lives in main: leave a workspace first.
   try {
     const ws = require('./workspaceSection');
     if (ws.selectedWorkspace && ws.selectedWorkspace()) ws.select(null);
   } catch (_) { /* no workspace list */ }
-  if (key === 'local') await ensure(projectPath);
-  else await ensureServers(projectPath);
+  await ensureServers(projectPath);
   const id = chiefAt(projectPath, key);
   if (id) ui.enterLane(id);
-  else notify.error(key === 'local' ? 'The Chief terminal could not be opened.' : 'That server\'s Chief could not be opened — is the server connected?');
+  else notify.error(`The Chief on ${m.label} could not be opened — is the server connected?`);
 }
 
 function onDocClickForNav(e) {
@@ -740,24 +766,33 @@ function onDocClickForNav(e) {
 function init(multiTerminalUI) {
   ui = multiTerminalUI;
   manager = ui.manager;
+  peek = createPeek({
+    list: () => waitingAll(state.getProjectPath()),
+    decide: (d, reply) => chiefChats.decide(state.getProjectPath(), d.key, d, reply),
+    openTerminal: openTarget,
+    blocked: (d) => (d.connected ? '' : `You can decide once ${d.label} is connected again.`),
+    note: (d) => (chiefChats.machines(state.getProjectPath()).length > 1 ? `on ${d.label}` : ''),
+    openChief: () => openPending(state.getProjectPath()),
+    // The number where it is on screen: the row's, or the collapsed strip's.
+    anchor: () => ['[data-chief-peek]', '.chief-open-btn, .chief-strip-btn'].flatMap((q) => [...document.querySelectorAll(q)]).find((b) => b.offsetParent),
+    onToggle: () => renderNav(),
+  });
   chiefChats.init();
-  require('./chief/chiefScreen').init();
-  chiefChats.onChange(({ what }) => { if (what !== 'event') renderNav(); });
+  chiefScreen.init();
+  chiefChats.onChange(({ projectPath, key, what }) => {
+    if (what === 'event') return;
+    if (what === 'state' || what === 'pending') onWaiting(projectPath, key);
+    else renderNav();
+  });
 
   state.onProjectChange((projectPath) => {
     navMenuOpen = false;
-    navTargets = [];
+    peek.close();
     renderNav();
-    if (projectPath) {
-      ensure(projectPath);
-      refreshTargets(projectPath);
-    }
+    if (projectPath) ensureServers(projectPath);
   });
   const current = state.getProjectPath && state.getProjectPath();
-  if (current) {
-    ensure(current);
-    refreshTargets(current);
-  }
+  if (current) ensureServers(current);
   renderNav();
   document.addEventListener('click', onDocClickForNav, true);
   document.addEventListener('keydown', (e) => {
@@ -770,42 +805,32 @@ function init(multiTerminalUI) {
     for (const id of chiefs.keys()) checkLink(id);
   }, LINK_CHECK_MS);
 
-  // The Chief's shell itself ended (e.g. `exit`): the terminal is gone, so
-  // open a fresh one — the Chief is never simply gone (spec S5).
-  ipcRenderer.on(IPC.TERMINAL_DESTROYED, (event, { terminalId } = {}) => {
-    const c = chiefs.get(terminalId);
-    if (!c) return;
-    chiefs.delete(terminalId);
-    // A server Chief that went (server removed or its shell exited) comes
-    // back with the next connect / project open; a local one at once.
-    if (isServerId(terminalId)) return;
-    ipcRenderer.send(IPC.LEAD_STOP, { terminalId });
-    setTimeout(() => ensure(c.projectPath), 300);
-  });
+  // Its server was removed or its shell exited: it comes back with the next
+  // connect or project open.
+  ipcRenderer.on(IPC.TERMINAL_DESTROYED, (event, { terminalId } = {}) => chiefs.delete(terminalId));
 
   // A server came up: once its terminals are adopted, make sure it has its Chief.
   ipcRenderer.on(IPC.SERVER_STATUS_CHANGED, () => {
     clearTimeout(serverTimer);
     serverTimer = setTimeout(() => {
       const p = state.getProjectPath && state.getProjectPath();
-      if (p) {
-        ensureServers(p);
-        refreshTargets(p);
-      }
+      if (p) ensureServers(p);
     }, 2000);
   });
 
   ipcRenderer.on(IPC.LEAD_APPROVALS, (event, payload) => onApprovals(payload));
 
-  // A full-auto answer to an agent's prompt: the user sees what was chosen (chief-single-point-of-contact T10).
+  // A full-auto answer to an agent's prompt: the user sees what was chosen
+  // (chief-single-point-of-contact T10). On screen the conversation says so itself.
   ipcRenderer.on(IPC.LEAD_ANSWERED, (event, p = {}) => {
+    if (!p.serverKey && chiefScreen.isShown()) return;
     const question = String(p.question || '').split('\n').filter(Boolean).pop() || 'a prompt';
     const where = p.serverKey ? ` on ${(chiefs.get(p.chiefId) || {}).host || 'a server'}` : '';
-    notify.info(`Chief answered ${terminalLabel(p.target)}${where}: ${question} → ${p.answer}`);
+    notify.info(`The Chief answered ${terminalLabel(p.target)}${where}: ${question} → ${p.answer}`);
   });
 
   // The queue bar follows the queue (work-queue T12).
   require('./queueView').onChange(() => { for (const id of chiefs.keys()) renderQueueBar(id); });
 }
 
-module.exports = { init, handleStart, ensure, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };
+module.exports = { init, handleStart, ensureServers, setSurface, openChief, openPending, pendingCount, onChange, startQueue, _chiefs: chiefs };
