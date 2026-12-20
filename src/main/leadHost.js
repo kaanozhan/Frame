@@ -9,6 +9,12 @@
  *
  *   Claude ─stdio─ lead-mcp.js ─socket+token─ leadHost ─adapter─ PTYs
  *
+ * A Chief is either a terminal (the line above) or a conversation on Frame's
+ * own screen (chief-chat-screen): then it is registered with an `inbox`
+ * instead of a token, its tools come in through `callTool`, and what Frame
+ * writes into a Chief goes to the inbox, not to a terminal. Every rule below
+ * is the same for both.
+ *
  * Tools are a registry (`name → { description, inputSchema, approval, run }`)
  * so the work-queue spec adds tools without touching dispatch (D19).
  * Approvals are generic records shown as one "Chief wants to …" card.
@@ -28,6 +34,7 @@
  *   queue?                      → { load(projectPath), change(projectPath, fn) }  this machine's work queue (work-queue)
  *   setTaskStatus?(projectPath, taskId, status)                        (work-queue: a started task goes in_progress)
  *   onAnswered?(chief, { target, question, answer })                   (a full-auto answer: tell the user)
+ *   onApprovalSettled?(chief, record)                                  (an approval ended: decided, or cancelled with its `reason`)
  *   createTask?(projectPath, task) → task | Promise<task>              (delegation: a task in this machine's tasks.json)
  * }
  */
@@ -107,9 +114,17 @@ const expire = (ms) => new Promise((r) => { const t = setTimeout(() => r(null), 
  * mid-session — terminals_list reports the current one
  * (chief-single-point-of-contact T03).
  */
-function sessionBlock({ projectPath, machineLabel }) {
-  return `\n\n## This session\n\n- Project: ${projectPath}\n- Machine: ${machineLabel}\n- Send mode: terminals_list reports it; it can change during the session.\n`;
+function sessionBlock({ projectPath, machineLabel, chat = false }) {
+  return `\n\n## This session\n\n- Project: ${projectPath}\n- Machine: ${machineLabel}\n- Send mode: terminals_list reports it; it can change during the session.\n${chat ? CHAT_BLOCK : ''}`;
 }
+
+/** What is different for a Chief the user talks to on Frame's own screen (chief-chat-screen). */
+const CHAT_BLOCK = `- The user reads you on Frame's Chief screen, not in a terminal. Your replies are drawn as Markdown: short paragraphs and lists, no tables wider than three columns.
+- Each tool call already shows there as one line, and each action that waits on the user as a card with every detail. Do not announce or repeat them.
+- A terminal written as \`workspaceName · name\` becomes a link the user can click; write it exactly so.
+- File edits are off in this conversation, and any other tool that is not read-only asks the user. Delegate instead.
+- The user can write while you work; those messages arrive together as your next turn. A rejection may say what they want instead: do that.
+`;
 
 /**
  * @param {object} o
@@ -261,10 +276,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   }
 
   function instructionsFor(chief) {
+    const out = instructions(chief.projectPath);
+    return out.length <= INSTRUCTIONS_LIMIT ? out : out.slice(0, INSTRUCTIONS_LIMIT);
+  }
+
+  /** The Chief's role text: CHIEF.md and this session's facts. Only a terminal Chief's travels as MCP instructions, which are cut at a limit. */
+  function instructions(projectPath, { chat = false } = {}) {
     let role = '';
     try { role = fs.readFileSync(path.join(TEMPLATE_DIR, 'CHIEF.md'), 'utf8'); } catch (_) { role = '# Role: Chief\n'; }
-    const out = role + sessionBlock({ projectPath: chief.projectPath, machineLabel: machineLabel || machine });
-    return out.length <= INSTRUCTIONS_LIMIT ? out : out.slice(0, INSTRUCTIONS_LIMIT);
+    return role + sessionBlock({ projectPath, machineLabel: machineLabel || machine, chat });
   }
 
   // ─── terminals ─────────────────────────────────────────
@@ -282,7 +302,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     try { return new Set(adapter.orchestrationIds ? adapter.orchestrationIds(projectPath) || [] : []); } catch (_) { return new Set(); }
   }
 
+  /** The inbox of a Chief that is a conversation, or null for a terminal (chief-chat-screen). */
+  function inboxOf(id) {
+    const chief = byChiefId.get(id);
+    return (chief && chief.inbox) || null;
+  }
+
   function statusOf(id) {
+    const inbox = inboxOf(id);
+    if (inbox) return { status: inbox.ready() ? rules.STATUS.READY : rules.STATUS.WORKING, agent: 'claude' };
     try { return adapter.status(id) || { status: rules.STATUS.UNKNOWN, agent: null }; } catch (_) { return { status: rules.STATUS.UNKNOWN, agent: null }; }
   }
 
@@ -346,6 +374,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   /** Whether Claude's input box in a terminal holds text the user typed (its dim placeholder does not count). Unreadable → false. */
   async function hasDraft(id) {
+    if (inboxOf(id)) return false; // the message box on the screen is not where this lands
     let text = null;
     try { text = await adapter.readScreen(id, 40, { full: true, dropDim: true }); } catch (_) { text = null; }
     const box = promptAnswer.inputDraft(text);
@@ -356,7 +385,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   function recheck(item, s = statusOf(item.targetId)) {
     const chief = byChiefId.get(item.chiefId);
     if (!chief) return { code: 'cancelled', reason: 'The Chief that asked for this has stopped.' };
-    const target = { id: item.targetId, ...s, pasteMode: !!adapter.pasteMode(item.targetId) };
+    const target = { id: item.targetId, ...s, pasteMode: !!inboxOf(item.targetId) || !!adapter.pasteMode(item.targetId) };
     return rules.deliveryRefusal(item, target, {
       chiefId: chief.chiefId,
       inScope: item.system || !!findInScope(chief, item.targetId),
@@ -364,11 +393,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     });
   }
 
+  /** Write one item. False when a conversation could not take it just now; it is tried again. */
   async function deliver(item) {
+    const inbox = inboxOf(item.targetId);
+    if (inbox) return (await inbox.deliver(item.text)) !== false;
     const paste = !!adapter.pasteMode(item.targetId);
     adapter.write(item.targetId, paste ? programStatus.bracketedPaste(item.text) : item.text.replace(/[\r\n]+$/, ''));
     await sleep(T.pasteSettleMs);
     adapter.write(item.targetId, '\r');
+    return true;
   }
 
   async function pump(targetId) {
@@ -385,7 +418,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           for (const it of d.dropped) settle(it, { outcome: 'cancelled', reason: 'The terminal closed before the message could be delivered.' });
           break;
         }
-        const gate = rules.deliveryGate({ status: s.status, lastUserInputAt: adapter.lastUserInputAt(targetId), now: Date.now() });
+        const gate = rules.deliveryGate({ status: s.status, lastUserInputAt: inboxOf(targetId) ? null : adapter.lastUserInputAt(targetId), now: Date.now() });
         if (!gate.ok) {
           await sleep(gate.waitMs ? Math.min(gate.waitMs + 50, rules.USER_QUIET_MS) : T.pollMs);
           continue;
@@ -405,7 +438,11 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         }
         try {
           item.writing = true; // a note may no longer merge into it
-          await deliver(item);
+          if (!await deliver(item)) {
+            item.writing = false;
+            await sleep(T.pollMs);
+            continue;
+          }
           settle(item, { outcome: 'delivered' });
         } catch (e) {
           settle(item, { outcome: 'cancelled', reason: `Delivery failed: ${e.message}` });
@@ -431,6 +468,12 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     }
   }
 
+  /** An approval ended, however it did: the adapter may keep a trace of it (chief-chat-screen T7). */
+  function settled(chief, record) {
+    if (!adapter.onApprovalSettled || !chief) return;
+    try { adapter.onApprovalSettled(publicChief(chief), record); } catch (e) { log('warn', `approval trace failed: ${e.message}`); }
+  }
+
   function requestApproval(chief, { action, target, summary, payload }) {
     const r = rules.requestApproval(approvals, { id: `ap-${crypto.randomBytes(6).toString('hex')}`, action, target, summary, payload, chiefId: chief.chiefId, at: Date.now() });
     approvals = rules.pruneApprovals(r.state);
@@ -441,29 +484,49 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   }
 
   /** The user (or a second desktop) decided. First decision wins. */
-  function decide(approvalId, { decision, text = null } = {}) {
-    const r = rules.decideApproval(approvals, approvalId, { decision, text, at: Date.now() });
+  function decide(approvalId, { decision, text = null, reason = null } = {}) {
+    const r = rules.decideApproval(approvals, approvalId, { decision, text, reason, at: Date.now() });
     if (!r.changed) return { ok: false, record: r.record || null };
     approvals = r.state;
     const waiters = approvalWaiters.get(approvalId) || [];
     approvalWaiters.delete(approvalId);
     for (const fn of waiters) fn(r.record);
     notifyApprovals(byChiefId.get(r.record.chiefId));
+    settled(byChiefId.get(r.record.chiefId), r.record);
     return { ok: true, record: r.record };
   }
 
+  /** A rejection as the Chief reads it, with what the user wrote. */
+  function rejection(what, rec) {
+    return { outcome: 'rejected', reason: rec.reason ? `${what} They say: ${rec.reason}` : what };
+  }
+
+  /**
+   * The tool call returned `pending_approval` before the user decided: act on
+   * the decision when it comes. A reason given with a late rejection has no
+   * tool result left to travel in, so it goes into the Chief's session.
+   */
+  function whenDecided(chief, record, decided, go) {
+    decided.then((r) => {
+      if (r.status === 'approved' || r.status === 'edited') return go(r);
+      if (r.status === 'rejected' && r.reason) enqueueDelivery(chief, chief.chiefId, `I rejected "${record.summary}": ${r.reason}`, { system: true });
+      return null;
+    }).catch(() => {});
+  }
+
   function cancelWhere(pred, reason) {
-    const c = rules.cancelApprovals(approvals, pred, { at: Date.now() });
+    const c = rules.cancelApprovals(approvals, pred, { at: Date.now(), reason });
     if (!c.changed) return;
     approvals = c.state;
     const touched = new Set();
     for (const rec of c.cancelled) {
       const waiters = approvalWaiters.get(rec.id) || [];
       approvalWaiters.delete(rec.id);
-      for (const fn of waiters) fn({ ...rec, reason });
+      for (const fn of waiters) fn(rec);
       touched.add(rec.chiefId);
     }
     for (const id of touched) notifyApprovals(byChiefId.get(id));
+    for (const rec of c.cancelled) settled(byChiefId.get(rec.chiefId), rec);
   }
 
   function pending(chiefId = null) {
@@ -607,8 +670,9 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
    * What a registered tool gets as its third argument (work-queue D13):
    * the generic approval card, and whether its own action needs one now.
    */
-  function toolContext(chief) {
+  function toolContext(chief, { gone = () => false } = {}) {
     return {
+      gone, // the call nobody waits for any more: the conversation was stopped
       mode: getMode(chief.projectPath),
       needsApproval: (toolName) => rules.needsApproval(registry.get(toolName), getMode(chief.projectPath)),
       requestApproval: (rec) => requestApproval(chief, rec)
@@ -689,6 +753,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
    * same prompt is still on screen; then confirm it landed: the status left
    * approval, or the prompt changed (a multi-question form moves on without a
    * new status report). `{ outcome: answered|unconfirmed|cancelled, … }`.
+   * No `chief` = the user answers it themselves, from the Chief screen.
    */
   async function answerNow(chief, targetId, prompt, choice, { notify = false } = {}) {
     if (answering.has(targetId)) return { outcome: 'cancelled', reason: 'Another answer is being typed there.' };
@@ -701,7 +766,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (Date.now() > quietUntil) return { outcome: 'cancelled', reason: 'The user kept typing in that terminal.' };
         await sleep(Math.min(rules.USER_QUIET_MS, rules.USER_QUIET_MS - (Date.now() - last) + 50));
       }
-      if (!byChiefId.has(chief.chiefId)) return { outcome: 'cancelled', reason: 'The Chief stopped.' };
+      if (chief && !byChiefId.has(chief.chiefId)) return { outcome: 'cancelled', reason: 'The Chief stopped.' };
       if (statusOf(targetId).status !== rules.STATUS.APPROVAL) return { outcome: 'cancelled', reason: 'The prompt is gone — it was answered or closed in its terminal.' };
       const now = await readPrompt(targetId);
       if (!promptAnswer.samePrompt(prompt, now)) return { outcome: 'cancelled', reason: 'A different prompt is on screen now; read the terminal again.' };
@@ -769,10 +834,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
         const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
-          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') answerNow(chief, t.id, prompt, picked(r)).catch(() => {}); });
+          whenDecided(chief, record, decided, (r) => answerNow(chief, t.id, prompt, picked(r)));
           return { outcome: 'pending_approval', approval: record.id, reason: 'Waiting for the user to approve in Frame. Do not answer again.' };
         }
-        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this answer.' };
+        if (rec.status === 'rejected') return rejection('The user rejected this answer.', rec);
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         choice = picked(rec);
         if (promptAnswer.choiceRefusal(prompt, choice)) return { outcome: 'rejected', reason: 'The user picked no valid option.' };
@@ -821,10 +886,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const rec = await within(decided, timeLeft());
         if (!rec) {
           // Still undecided: deliver later if approved, but tell the Chief now.
-          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') enqueueDelivery(chief, t.id, r.status === 'edited' ? r.text : text, { expectAgent: !!target.agent }); });
+          whenDecided(chief, record, decided, (r) => { enqueueDelivery(chief, t.id, r.status === 'edited' ? r.text : text, { expectAgent: !!target.agent }); });
           return { outcome: 'pending_approval', approval: record.id, reason: 'Waiting for the user to approve in Frame. Do not resend.' };
         }
-        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this message.' };
+        if (rec.status === 'rejected') return rejection('The user rejected this message.', rec);
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         if (rec.status === 'edited') finalText = rec.text;
         if (!finalText || !finalText.trim()) return { outcome: 'rejected', reason: 'The user cleared the message.' };
@@ -850,7 +915,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       required: ['seconds'],
       additionalProperties: false
     },
-    async run(chief, args) {
+    async run(chief, args, ctx) {
       // `id` or `ids` (chief-single-point-of-contact T04), deduplicated, in the order given.
       const asked = [...new Set([...(Array.isArray(args.ids) ? args.ids : []), ...(typeof args.id === 'string' ? [args.id] : [])])];
       const found = asked.map((id) => findInScope(chief, id)).filter(Boolean).map((t) => t.id);
@@ -865,7 +930,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           const now = found.map((id) => [id, statusOf(id)]);
           const done = now.find(([, s]) => !busy(s.status));
           if (done) return { ...view(done[0], done[1]), timedOut: false, ...(notFound.length ? { notFound } : {}) };
-          if (Date.now() >= until || stopped) {
+          if (Date.now() >= until || stopped || ctx.gone()) {
             return { ...view(now[0][0], now[0][1]), timedOut: true, ...(found.length > 1 ? { all: now.map(([id, s]) => view(id, s)) } : {}), ...(notFound.length ? { notFound } : {}) };
           }
           await sleep(T.pollMs);
@@ -1059,7 +1124,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         }
         if (ctx.needsApproval('queue_start')) {
           const what = it.kind === 'spec' ? `spec ${it.ref} (${it.flowMode === 'step-by-step' ? 'next phase' : 'full auto'})` : `task "${it.title}"`;
-          const { decided } = ctx.requestApproval({
+          const { record, decided } = ctx.requestApproval({
             action: 'queue_start',
             target: it.id,
             summary: `Start ${what} in ${where} — opens a terminal`,
@@ -1069,10 +1134,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
           const rec = await Promise.race([decided, expire(waitS * 1000)]);
           if (!rec) {
             // Still undecided: start it if approved later, but answer the Chief now.
-            decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') launch(chief, it).catch(() => {}); });
+            whenDecided(chief, record, decided, () => launch(chief, it));
             return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It starts on approval; check queue_list later. Do not start it again.' };
           }
-          if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected starting it.' };
+          if (rec.status === 'rejected') return rejection('The user rejected starting it.', rec);
           if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         }
         return launch(chief, it);
@@ -1315,7 +1380,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (!work.start || !ctx.needsApproval('task_delegate')) return delegate(chief, work);
         const { nameFromWork } = require('../shared/workspaceNames');
         const workspace = nameFromWork(work.title) || null;
-        const { decided } = ctx.requestApproval({
+        const { record, decided } = ctx.requestApproval({
           action: 'task_delegate',
           target: null,
           summary: rules.workSummary({ action: 'task_delegate', title: work.title, workspace: { name: workspace } }),
@@ -1324,10 +1389,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
         const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
-          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') delegate(chief, work).catch(() => {}); });
+          whenDecided(chief, record, decided, () => delegate(chief, work));
           return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It is written and started on approval; check terminals_list later. Do not delegate it again.' };
         }
-        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected this task.' };
+        if (rec.status === 'rejected') return rejection('The user rejected this task.', rec);
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         return delegate(chief, work);
       }
@@ -1376,7 +1441,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         if (!ctx.needsApproval('work_start')) return startInWorkspace(chief, work);
         const { nameFromWork } = require('../shared/workspaceNames');
         const workspace = place ? place.name : (nameFromWork(source.kind === 'spec' ? source.ref : source.title) || null);
-        const { decided } = ctx.requestApproval({
+        const { record, decided } = ctx.requestApproval({
           action: 'work_start',
           target: `${source.kind}:${source.ref}`,
           summary: rules.workSummary({ action: 'work_start', kind: source.kind, title: source.title, ref: source.ref, flowMode, workspace: { name: workspace, existing: !!place } }),
@@ -1385,10 +1450,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
         const waitS = Math.max(0, Math.min(MAX_WAIT_S, args.wait === undefined ? DEFAULT_SEND_WAIT_S : Number(args.wait) || 0));
         const rec = await Promise.race([decided, expire(waitS * 1000)]);
         if (!rec) {
-          decided.then((r) => { if (r.status === 'approved' || r.status === 'edited') startInWorkspace(chief, work).catch(() => {}); });
+          whenDecided(chief, record, decided, () => startInWorkspace(chief, work));
           return { outcome: 'pending_approval', reason: 'Waiting for the user to approve in Frame. It starts on approval; check terminals_list later. Do not start it again.' };
         }
-        if (rec.status === 'rejected') return { outcome: 'rejected', reason: 'The user rejected starting it.' };
+        if (rec.status === 'rejected') return rejection('The user rejected starting it.', rec);
         if (rec.status === 'cancelled') return { outcome: 'cancelled', reason: rec.reason || 'The approval was cancelled.' };
         return startInWorkspace(chief, work);
       }
@@ -1402,14 +1467,21 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   // (work-queue T12). The user pressed it, so this is the user's instruction.
   const QUEUE_START_PROMPT = 'Work the queue now: call queue_list, start the items listed in `next` with queue_start, follow each with terminal_wait and terminal_read, record how each ended with queue_update, start the next ones as slots free up, and stop when nothing is left to start. Then report briefly: what ran, what is in review, what needs me.';
 
+  /** What the Start queue button says to the Chief, or why there is nothing to say: `{ ok, text }` | `{ ok: false, reason }`. */
+  function queuePrompt(projectPath) {
+    if (!adapter.queue) return { ok: false, reason: 'This machine has no queue.' };
+    const q = queueOf(projectPath);
+    if (!q.items.some((it) => ['queued', 'interrupted', 'running'].includes(it.state))) return { ok: false, reason: 'Nothing in this machine\'s queue to start.' };
+    return { ok: true, text: QUEUE_START_PROMPT };
+  }
+
   /** The Start queue button: one message into the Chief's session (`{ ok, reason? }`). */
   function queueStart(chiefId) {
     const chief = byChiefId.get(chiefId);
     if (!chief) return { ok: false, reason: 'The Chief is not running — start it first.' };
-    if (!adapter.queue) return { ok: false, reason: 'This machine has no queue.' };
-    const q = queueOf(chief.projectPath);
-    if (!q.items.some((it) => ['queued', 'interrupted', 'running'].includes(it.state))) return { ok: false, reason: 'Nothing in this machine\'s queue to start.' };
-    enqueueDelivery(chief, chiefId, QUEUE_START_PROMPT, { system: true });
+    const prompt = queuePrompt(chief.projectPath);
+    if (!prompt.ok) return prompt;
+    enqueueDelivery(chief, chiefId, prompt.text, { system: true });
     return { ok: true };
   }
 
@@ -1432,7 +1504,61 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   // ─── Chief lifecycle ───────────────────────────────────
 
   function publicChief(chief) {
-    return { chiefId: chief.chiefId, projectPath: chief.projectPath, machine };
+    return { chiefId: chief.chiefId, projectPath: chief.projectPath, machine, ...(chief.inbox ? { chat: true } : {}) };
+  }
+
+  /**
+   * Register a Chief that is a conversation on Frame's own screen
+   * (chief-chat-screen): no token and no socket, its tools come in through
+   * `callTool`. `inbox` = { ready() → boolean, deliver(text) → false to try
+   * again } takes what Frame writes to it; while it is not ready, notes wait
+   * and merge, as they do for a terminal Chief at work.
+   */
+  function registerChat({ chiefId, projectPath, inbox } = {}) {
+    if (!chiefId || !projectPath || !inbox) throw new Error('registerChat needs chiefId, projectPath and inbox');
+    stopChief(chiefId, { reason: 'The Chief restarted.' });
+    const chief = { token: null, chiefId, projectPath, inbox, conns: 0, linkedOnce: true };
+    byChiefId.set(chiefId, chief);
+    startWatcher(chief);
+    log('info', `Chief conversation ${chiefId} registered for ${projectPath} on ${machine}`);
+    return publicChief(chief);
+  }
+
+  /** One tool call of a registered Chief → `{ ok, result }` | `{ ok: false, code, message }`. `gone()` turns true when nobody waits for it any more. */
+  async function callTool(chiefId, name, args, { gone } = {}) {
+    const chief = byChiefId.get(chiefId);
+    if (!chief) return { ok: false, code: 'stopped', message: 'The Chief stopped.' };
+    const tool = registry.get(name);
+    if (!tool) return { ok: false, code: 'unknown-tool', message: `No tool ${name}` };
+    try {
+      return { ok: true, result: await tool.run(chief, args || {}, toolContext(chief, { gone })) };
+    } catch (e) {
+      return { ok: false, code: 'internal', message: e.message };
+    }
+  }
+
+  /** A terminal the user points at on the Chief screen, checked as the Chief's are; `refusal` when its prompt cannot be answered from there. */
+  function promptTarget(projectPath, terminalId) {
+    const all = (adapter.listTerminals(projectPath) || []).map((t) => ({ machine, ...t }));
+    const t = rules.scopeFilter(all, { projectPath, machine }).find((x) => x.id === terminalId) || null;
+    return { t, refusal: rules.answerRefusal(t ? { id: t.id, ...statusOf(t.id) } : null, {}) };
+  }
+
+  /** The prompt an agent waits on, for the user to answer on the Chief screen: `{ ok, prompt }` | `{ ok: false, code, reason }`. */
+  async function readPromptFor(projectPath, terminalId) {
+    const { refusal } = promptTarget(projectPath, terminalId);
+    if (refusal) return { ok: false, ...refusal };
+    const prompt = await readPrompt(terminalId);
+    return prompt ? { ok: true, prompt: promptView(prompt) } : { ok: false, code: 'unreadable', reason: 'Frame cannot read this prompt; answer it in its terminal.' };
+  }
+
+  /** The user's own answer to it, typed as the Chief's answers are: only if the same prompt is still there. Any listed option is theirs to pick. */
+  async function answerFor(projectPath, terminalId, { prompt, choice } = {}) {
+    const { refusal } = promptTarget(projectPath, terminalId);
+    if (refusal) return { outcome: 'refused', ...refusal };
+    const bad = promptAnswer.choiceRefusal(prompt, choice);
+    if (bad) return { outcome: 'refused', code: bad.code, reason: bad.reason };
+    return answerNow(null, terminalId, prompt, Number(choice));
   }
 
   /** Copy lead-mcp.js + leadProtocol.js out of the app (asar) so a plain node can run them. */
@@ -1481,10 +1607,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
   function stopChief(chiefId, { reason = 'The Chief stopped.' } = {}) {
     const chief = byChiefId.get(chiefId);
     if (!chief) return false;
-    chiefs.delete(chief.token);
+    cancelWhere((r) => r.chiefId === chiefId, reason); // still registered: the window and the trace hear of it
+    if (chief.token) chiefs.delete(chief.token);
     byChiefId.delete(chiefId);
     stopWatcher(chiefId);
-    cancelWhere((r) => r.chiefId === chiefId, reason);
     for (const [targetId, items] of queues) {
       const keep = items.filter((it) => it.chiefId !== chiefId);
       for (const it of items) if (it.chiefId === chiefId) settle(it, { outcome: 'cancelled', reason });
@@ -1506,6 +1632,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   /** Whether a registered Chief's session is on the socket: its MCP server connects at startup and stays (shared/chiefLink). */
   function linkOf(chief) {
+    if (chief.inbox) return LINK.CONNECTED; // no socket to lose
     if (chief.conns > 0) return LINK.CONNECTED;
     return chief.linkedOnce ? LINK.LOST : LINK.STARTING;
   }
@@ -1539,6 +1666,12 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     register, // the work-queue spec adds tools here (D19)
     startAgent: (chiefId, terminalId, opts) => startAgent(byChiefId.get(chiefId), terminalId, opts),
     queueStart,
+    queuePrompt,
+    registerChat,
+    callTool,
+    instructions,
+    readPromptFor,
+    answerFor,
     toolDefinitions,
     close,
     get socketPath() { return socketPath; },

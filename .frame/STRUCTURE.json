@@ -8480,29 +8480,30 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 79,
+          "line": 86,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 84,
+          "line": 91,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 110,
+          "line": 117,
           "params": [
             "{ projectPath",
-            "machineLabel }"
+            "machineLabel",
+            "chat = false }"
           ],
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 124,
+          "line": 139,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8511,7 +8512,7 @@
           ]
         }
       },
-      "sizeBytes": 83396,
+      "sizeBytes": 90686,
       "extraction": {
         "status": "parsed"
       },
@@ -39259,11 +39260,11 @@
           ]
         },
         "createApprovals": {
-          "line": 239,
+          "line": 241,
           "purpose": "A pure approval book. State is plain data so the host can persist or send"
         },
         "requestApproval": {
-          "line": 243,
+          "line": 245,
           "params": [
             "state",
             "{ id = null",
@@ -39276,33 +39277,35 @@
           ]
         },
         "decideApproval": {
-          "line": 253,
+          "line": 257,
           "params": [
             "state",
             "id",
             "{ decision",
             "text = null",
+            "reason = null",
             "at = 0 } = {}"
           ],
           "purpose": "Apply a decision. The first one wins: a record that is no longer pending"
         },
         "cancelApprovals": {
-          "line": 266,
+          "line": 271,
           "params": [
             "state",
             "pred",
-            "{ at = 0 } = {}"
+            "{ at = 0",
+            "reason = null } = {}"
           ],
-          "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away)."
+          "purpose": "Cancel every pending record matching `pred` (its target or its Chief went away), keeping why."
         },
         "pendingApprovals": {
-          "line": 277,
+          "line": 282,
           "params": [
             "state"
           ]
         },
         "pruneApprovals": {
-          "line": 282,
+          "line": 287,
           "params": [
             "state",
             "keep = 50"
@@ -39310,13 +39313,13 @@
           "purpose": "Drop decided records, keeping the book small; pending ones always stay."
         },
         "entriesOf": {
-          "line": 295,
+          "line": 300,
           "params": [
             "snapshot"
           ]
         },
         "statusEvents": {
-          "line": 310,
+          "line": 315,
           "params": [
             "prev",
             "next"
@@ -39324,7 +39327,7 @@
           "purpose": "What changed between two status snapshots (`id → { status, agent, kind? }`)"
         },
         "workspacePlace": {
-          "line": 351,
+          "line": 356,
           "params": [
             "workspace",
             "workspaceName"
@@ -39332,7 +39335,7 @@
           "purpose": "Where a terminal is, as the user reads it: its workspace's name; the"
         },
         "targetSummary": {
-          "line": 371,
+          "line": 376,
           "params": [
             "{ action",
             "name = null",
@@ -39346,7 +39349,7 @@
           "purpose": "What a send or answer card says (chief-report-each-terminal-by-the-name):"
         },
         "formatNote": {
-          "line": 400,
+          "line": 405,
           "params": [
             "events",
             "{ workspaceOf = ("
@@ -39354,7 +39357,7 @@
           "purpose": "The note Frame writes into the Chief's session. It is typed into the"
         },
         "workSummary": {
-          "line": 439,
+          "line": 444,
           "params": [
             "{ action",
             "kind = 'task'",
@@ -39366,7 +39369,7 @@
           "purpose": "What a Chief start says to the user (chief-delegation-without-the-queue):"
         },
         "deliveryGate": {
-          "line": 456,
+          "line": 461,
           "params": [
             "{ status",
             "lastUserInputAt = null",
@@ -39376,7 +39379,7 @@
           "purpose": "Whether the head of a target's queue may go out now, and if not, how long"
         },
         "enqueue": {
-          "line": 465,
+          "line": 470,
           "params": [
             "queues",
             "targetId",
@@ -39385,21 +39388,21 @@
           "purpose": "FIFO per target: enqueue keeps order; the head is the only deliverable item."
         },
         "head": {
-          "line": 471,
-          "params": [
-            "queues",
-            "targetId"
-          ]
-        },
-        "dequeue": {
           "line": 476,
           "params": [
             "queues",
             "targetId"
           ]
         },
+        "dequeue": {
+          "line": 481,
+          "params": [
+            "queues",
+            "targetId"
+          ]
+        },
         "dropTarget": {
-          "line": 484,
+          "line": 489,
           "params": [
             "queues",
             "targetId"
@@ -39407,7 +39410,7 @@
           "purpose": "Remove every queued item for a target (it closed); returns the dropped items too."
         }
       },
-      "sizeBytes": 24539,
+      "sizeBytes": 24933,
       "extraction": {
         "status": "parsed"
       },
@@ -39416,7 +39419,7 @@
         "purposes": {
           "answerRefusal": "844a9b70dca82dc2",
           "baseName": "77a1ac4e96806e83",
-          "cancelApprovals": "30a45ad8b0858b7e",
+          "cancelApprovals": "a90705c880cfb106",
           "createApprovals": "41652f36a07d5f1c",
           "decideApproval": "dcd7a6ec11cd23a4",
           "deliveryGate": "bf20a4b0b7ef9327",
@@ -42529,7 +42532,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 3629,
+      "sizeBytes": 3630,
       "extraction": {
         "status": "parsed"
       },
@@ -46518,15 +46521,25 @@
             "specWorkspace = null } = {}"
           ],
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
+        },
+        "chatSetup": {
+          "line": 521,
+          "params": [
+            "{ terms",
+            "mode = 'user-guided'",
+            "extra = {} } = {}"
+          ],
+          "purpose": "A host with a chat Chief: `box` is what Frame wrote into it, `box.ready` whether it takes more."
         }
       },
-      "sizeBytes": 29807,
+      "sizeBytes": 37927,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "5af29da2809643b9",
         "purposes": {
+          "chatSetup": "41717468a988556b",
           "onPrompt": "7677eede43e618dc",
           "setup": "b91f47e0d9ec4703",
           "workRig": "e6e3ec60c3de3dc9"
@@ -46613,7 +46626,7 @@
         "src/shared/leadRules"
       ],
       "functions": {},
-      "sizeBytes": 22402,
+      "sizeBytes": 23417,
       "extraction": {
         "status": "parsed"
       },
@@ -53668,6 +53681,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "dc5b5376ca24d3db63e230cea7860220f87c1ca9e15b7b46689ee9f29bd48643"
+    "revision": "db4b4a05200751929ae59c7065c4b258a18ebf075326cf0e1ea95209aec16007"
   }
 }

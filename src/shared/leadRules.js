@@ -231,6 +231,8 @@ function normalizeMode(mode) {
 // ─── approvals ─────────────────────────────────────────────
 
 const DECISIONS = ['approved', 'rejected', 'edited'];
+/** A rejection's reason: a message, not a document. */
+const MAX_REASON = 2000;
 
 /**
  * A pure approval book. State is plain data so the host can persist or send
@@ -248,26 +250,29 @@ function requestApproval(state, { id = null, action, target = null, summary = ''
 
 /**
  * Apply a decision. The first one wins: a record that is no longer pending
- * is left alone (two desktops answering the same server approval).
+ * is left alone (two desktops answering the same server approval). A
+ * rejection may carry the user's `reason`, which the Chief gets
+ * (chief-chat-screen T02).
  */
-function decideApproval(state, id, { decision, text = null, at = 0 } = {}) {
+function decideApproval(state, id, { decision, text = null, reason = null, at = 0 } = {}) {
   const i = state.records.findIndex((r) => r.id === id);
   const current = i >= 0 ? state.records[i] : null;
   if (!current || current.status !== 'pending' || !DECISIONS.includes(decision)) {
     return { state, changed: false, record: current };
   }
-  const record = { ...current, status: decision, decidedAt: at, text: decision === 'edited' ? (text || '') : null };
+  const why = decision === 'rejected' && typeof reason === 'string' ? reason.trim().slice(0, MAX_REASON) : '';
+  const record = { ...current, status: decision, decidedAt: at, text: decision === 'edited' ? (text || '') : null, ...(why ? { reason: why } : {}) };
   const records = state.records.slice();
   records[i] = record;
   return { state: { ...state, records }, changed: true, record };
 }
 
-/** Cancel every pending record matching `pred` (its target or its Chief went away). */
-function cancelApprovals(state, pred, { at = 0 } = {}) {
+/** Cancel every pending record matching `pred` (its target or its Chief went away), keeping why. */
+function cancelApprovals(state, pred, { at = 0, reason = null } = {}) {
   const cancelled = [];
   const records = state.records.map((r) => {
     if (r.status !== 'pending' || !pred(r)) return r;
-    const next = { ...r, status: 'cancelled', decidedAt: at };
+    const next = { ...r, status: 'cancelled', decidedAt: at, ...(reason ? { reason } : {}) };
     cancelled.push(next);
     return next;
   });

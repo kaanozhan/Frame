@@ -514,3 +514,149 @@ test('work_start in user-guided mode shows a card naming the work, its mode and 
   } finally { host.close(); }
 });
 
+
+// ─── a Chief that is a conversation (chief-chat-screen T02) ─
+
+/** A host with a chat Chief: `box` is what Frame wrote into it, `box.ready` whether it takes more. */
+async function chatSetup({ terms, mode = 'user-guided', extra = {} } = {}) {
+  const settled = [];
+  const changes = [];
+  const rig = await setup({
+    terms, mode, projectPath: '/p',
+    extra: { ...extra, onApprovalSettled: (chief, rec) => settled.push({ chief, rec }), onApprovalsChanged: (chief, list) => changes.push([chief.chiefId, list.length]) }
+  });
+  rig.host.stopChief('chief');
+  const box = { ready: true, got: [], refuse: 0 };
+  rig.host.registerChat({ chiefId: 'chat-1', projectPath: '/p', inbox: { ready: () => box.ready, deliver: (text) => { if (box.refuse > 0) { box.refuse -= 1; return false; } box.got.push(text); box.ready = false; return true; } } });
+  const tool = async (name, args, opts) => (await rig.host.callTool('chat-1', name, args, opts)).result;
+  return { ...rig, box, tool, settled, changes };
+}
+
+test('a chat Chief has the same tools and rules, without a token or a terminal', async () => {
+  const terms = { a: { status: 'ready', agent: 'claude', name: '1st Terminal' } };
+  const { host, tool, settled, textTo } = await chatSetup({ terms });
+  try {
+    assert.deepEqual(host.chiefsFor('/p'), [{ chiefId: 'chat-1', projectPath: '/p', machine: 'desktop', chat: true, link: 'connected' }]);
+    assert.deepEqual((await tool('terminals_list', {})).terminals.map((t) => t.id), ['a']);
+    assert.equal((await host.callTool('chat-1', 'nope', {})).code, 'unknown-tool');
+    assert.equal((await host.callTool('someone', 'terminals_list', {})).code, 'stopped');
+    assert.equal((await tool('terminal_send', { id: 'chat-1', text: 'hi' })).code, 'self');
+
+    const sent = tool('terminal_send', { id: 'a', text: 'run the tests', wait: 5 });
+    await sleep(30);
+    const [card] = host.pending('chat-1');
+    host.decide(card.id, { decision: 'edited', text: 'run only the failing test' });
+    assert.deepEqual(await sent, { outcome: 'delivered', deliveredText: 'run only the failing test' });
+    assert.deepEqual(textTo('a'), ['run only the failing test']);
+    assert.deepEqual(settled.map((s) => [s.chief.chiefId, s.rec.status, s.rec.text]), [['chat-1', 'edited', 'run only the failing test']]);
+  } finally { host.close(); }
+});
+
+test('a rejection reason reaches the Chief: in the tool result, or as a message when the call had already returned', async () => {
+  const terms = { a: { status: 'ready', agent: 'claude', name: '1st Terminal' } };
+  const { host, tool, box } = await chatSetup({ terms });
+  try {
+    const now = tool('terminal_send', { id: 'a', text: 'deploy', wait: 5 });
+    await sleep(30);
+    host.decide(host.pending('chat-1')[0].id, { decision: 'rejected', reason: 'not before the review' });
+    assert.deepEqual(await now, { outcome: 'rejected', reason: 'The user rejected this message. They say: not before the review' });
+    assert.deepEqual(box.got, [], 'it went with the result');
+
+    assert.equal((await tool('terminal_send', { id: 'a', text: 'deploy', wait: 0 })).outcome, 'pending_approval');
+    host.decide(host.pending('chat-1')[0].id, { decision: 'rejected', reason: 'still no' });
+    await sleep(60);
+    assert.deepEqual(box.got, ['I rejected "Send to 1st Terminal (Project folder)": still no']);
+
+    box.ready = true;
+    assert.equal((await tool('terminal_send', { id: 'a', text: 'deploy', wait: 0 })).outcome, 'pending_approval');
+    host.decide(host.pending('chat-1')[0].id, { decision: 'rejected' });
+    await sleep(60);
+    assert.equal(box.got.length, 1, 'no reason, nothing to say');
+  } finally { host.close(); }
+});
+
+test('every end of an approval leaves a trace, with why it was cancelled', async () => {
+  const terms = { a: { status: 'ready', agent: 'claude' }, b: { status: 'ready', agent: 'claude' }, q: onPrompt(QUESTION, 'question') };
+  const { host, tool, settled, changes } = await chatSetup({ terms });
+  try {
+    await tool('terminal_send', { id: 'a', text: 'one', wait: 0 });
+    await tool('terminal_answer', { id: 'q', choice: 1, wait: 0 });
+    await tool('terminal_send', { id: 'b', text: 'two', wait: 0 });
+    host.terminalGone('a');
+    terms.q.status = 'working'; // answered in its terminal
+    await sleep(80);
+    host.stopChief('chat-1', { reason: 'A new conversation began.' });
+    assert.deepEqual(settled.map((s) => [s.rec.target, s.rec.status, s.rec.reason]), [
+      ['a', 'cancelled', 'The target terminal closed.'],
+      ['q', 'cancelled', 'The prompt was answered or closed in its terminal.'],
+      ['b', 'cancelled', 'A new conversation began.']
+    ]);
+    assert.ok(settled.every((s) => s.chief.chat && s.chief.projectPath === '/p'));
+    assert.deepEqual(changes.at(-1), ['chat-1', 0], 'the window hears that nothing waits any more');
+  } finally { host.close(); }
+});
+
+test('notes wait while the conversation is not ready, merge into one, and are tried again when it could not take them', async () => {
+  const terms = { a: { status: 'working', agent: 'claude' }, b: { status: 'working', agent: 'claude' } };
+  const { host, box } = await chatSetup({ terms });
+  try {
+    box.ready = false;
+    await sleep(40);
+    terms.a = { status: 'ready', agent: 'claude' };
+    await sleep(150);
+    terms.b = { status: 'ready', agent: 'claude' };
+    await sleep(150);
+    assert.deepEqual(box.got, []);
+    box.refuse = 1;
+    box.ready = true;
+    await sleep(120);
+    assert.equal(box.got.length, 1);
+    assert.match(box.got[0], /^\[Frame\] Terminal update/);
+    assert.match(box.got[0], /\(a\): finished/);
+    assert.match(box.got[0], /\(b\): finished/);
+  } finally { host.close(); }
+});
+
+test('a wait nobody follows any more ends, and its terminals are news again', async () => {
+  const terms = { a: { status: 'working', agent: 'claude' } };
+  const { host, tool, box } = await chatSetup({ terms });
+  try {
+    let gone = false;
+    const waiting = tool('terminal_wait', { id: 'a', seconds: 60 }, { gone: () => gone });
+    await sleep(40);
+    gone = true; // the user pressed Stop
+    assert.equal((await waiting).timedOut, true);
+    terms.a = { status: 'ready', agent: 'claude' };
+    await sleep(200);
+    assert.equal(box.got.length, 1);
+  } finally { host.close(); }
+});
+
+test('the user answers an agent\'s prompt from the Chief screen: any option, never a sign-in, only the same prompt', async () => {
+  const terms = { w: onPrompt(PERMISSION, 'permission'), s: { status: 'approval', agent: 'claude', kind: 'auth' }, r: { status: 'ready', agent: 'claude' } };
+  const { host, writes } = await chatSetup({ terms });
+  try {
+    const read = await host.readPromptFor('/p', 'w');
+    assert.deepEqual(read.prompt.options.map((o) => o.n), [1, 2, 3, 4]);
+    assert.equal((await host.readPromptFor('/p', 's')).code, 'sign-in');
+    assert.equal((await host.readPromptFor('/p', 'r')).code, 'not-waiting');
+    assert.equal((await host.readPromptFor('/p', 'nope')).code, 'not-found');
+    assert.equal((await host.answerFor('/p', 'w', { prompt: { ...read.prompt, question: 'Another one?' }, choice: 1 })).outcome, 'cancelled');
+    assert.equal((await host.answerFor('/p', 'w', { prompt: read.prompt, choice: 9 })).code, 'bad-choice');
+    assert.deepEqual(writes.filter(([id]) => id === 'w'), []);
+    assert.equal((await host.answerFor('/p', 'w', { prompt: read.prompt, choice: 2 })).outcome, 'answered', 'a lasting permission is the user\'s to give');
+    assert.deepEqual(writes.filter(([id]) => id === 'w').map(([, d]) => d), ['\x1b[B', '\r']);
+  } finally { host.close(); }
+});
+
+test('the role text of a chat Chief adds how its screen works, past the MCP limit', async () => {
+  const { host } = await chatSetup({ terms: {} });
+  try {
+    const terminal = host.instructions('/p');
+    const chat = host.instructions('/p', { chat: true });
+    assert.ok(chat.startsWith(terminal));
+    assert.match(chat, /Chief screen, not in a terminal/);
+    assert.match(chat, /File edits are off/);
+    assert.equal(host.queuePrompt('/p').ok, false, 'no queue on this machine');
+  } finally { host.close(); }
+});

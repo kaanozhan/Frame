@@ -183,6 +183,19 @@ test('approvals: request, first decision wins, edit carries text, cancel, prune'
   assert.equal(R.pendingApprovals(pruned).length, 1, 'pending survives pruning');
 });
 
+test('a rejection carries the user\'s reason, a cancellation why; nothing else does (chief-chat-screen T02)', () => {
+  let s = R.createApprovals();
+  const add = (id) => { s = R.requestApproval(s, { id, action: 'terminal_send', chiefId: 'c' }).state; };
+  add('a'); add('b'); add('c');
+  const no = R.decideApproval(s, 'a', { decision: 'rejected', reason: '  ask for the test name first \n' });
+  assert.equal(no.record.reason, 'ask for the test name first');
+  assert.equal('reason' in R.decideApproval(s, 'a', { decision: 'rejected', reason: '  ' }).record, false);
+  assert.equal('reason' in R.decideApproval(s, 'b', { decision: 'approved', reason: 'x' }).record, false);
+  assert.equal(R.decideApproval(s, 'a', { decision: 'rejected', reason: 'x'.repeat(5000) }).record.reason.length, 2000);
+  const gone = R.cancelApprovals(no.state, (r) => r.id === 'c', { reason: 'The target terminal closed.' });
+  assert.deepEqual(gone.cancelled.map((r) => [r.id, r.reason]), [['c', 'The target terminal closed.']]);
+});
+
 test('delivery gate: ready only, and never within the quiet period after the user typed', () => {
   assert.deepEqual(R.deliveryGate({ status: 'working', now: 10 }), { ok: false, waitMs: null, why: 'working' });
   assert.deepEqual(R.deliveryGate({ status: 'ready', now: 10 }), { ok: true, waitMs: 0, why: null });
