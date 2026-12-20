@@ -49,4 +49,36 @@ function onEnter(input, fn) {
   });
 }
 
-module.exports = { el, button, icon, iconButton, terminalName, onEnter };
+/**
+ * An agent's options to pick from. `options` are chiefModel.answerOptions';
+ * one that needs typing is answered in its terminal. `suggested`: the Chief's.
+ */
+function optionList(options, { name, picked, suggested = null, onPick }) {
+  const group = el('div', 'chief-ask-options');
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-label', 'Answer');
+  const mark = (n) => { for (const row of group.children) row.classList.toggle('on', Number(row.dataset.n) === n); };
+  for (const o of options) {
+    const row = el('label', 'chief-ask-option');
+    row.dataset.n = o.n;
+    const radio = el('input');
+    radio.type = 'radio';
+    radio.name = name;
+    radio.dataset.id = `${name}-${o.n}`;
+    radio.checked = o.n === picked;
+    radio.disabled = !!o.typed;
+    radio.dataset.off = String(!!o.typed);
+    radio.addEventListener('change', () => { mark(o.n); onPick(o.n); });
+    row.append(radio, el('span', null, o.label));
+    if (o.typed) { row.classList.add('off'); row.append(el('em', null, 'Answer this one in the terminal')); }
+    else if (o.n === suggested) row.append(el('em', null, "Chief's pick"));
+    group.append(row);
+  }
+  mark(picked);
+  return group;
+}
+
+/** A question as its screen shows it: kept in lines when it has them. */
+const questionText = (text) => (text.includes('\n') ? el('pre', 'chief-ask-code', text) : el('p', null, text));
+
+module.exports = { el, button, icon, iconButton, terminalName, onEnter, optionList, questionText };

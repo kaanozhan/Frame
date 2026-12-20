@@ -11,7 +11,7 @@
  * process. A draft is kept per project and machine while Frame runs.
  */
 
-const { Shield, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Plus, Bell, BellOff, Check, X, CornerDownRight, ListOrdered, CircleAlert } = require('lucide');
+const { Shield, PanelRight, ChevronDown, ChevronLeft, ChevronRight, Ellipsis, Plus, Bell, BellOff, Check, X, CornerDownRight, ListOrdered, CircleAlert } = require('lucide');
 const state = require('../state');
 const laneStatus = require('../laneStatus');
 const { createChatView } = require('../chat/chatView');
@@ -20,6 +20,7 @@ const chats = require('./chiefChats');
 const M = require('./chiefModel');
 const { terminalsOf, openTerminal } = require('./chiefTerminals');
 const { decisionCard, keepEdits } = require('./decisionCard');
+const { createRail } = require('./chiefRail');
 const { el, button, icon, iconButton } = require('./chiefDom');
 
 const IDEAS = ["What's everyone doing?", 'Which agents need me, and for what?', 'Work the queue.'];
@@ -35,6 +36,9 @@ let running = false;   // a tool line already says what the Chief is doing
 const drafts = new Map(); // projectPath#key → text
 const unfolded = new Set(); // keys of the tool runs the user opened
 const looking = new Map(); // projectPath#key → id of the waiting card on screen
+let rail = null;       // agents and queue beside the conversation
+let railOpen = false;  // only a narrow window folds it
+let clock = null;      // keeps "5m ago" true while the screen is open
 let docked = null;     // { id, sig, node } of the card as drawn
 let names = '';        // the terminals' names as last drawn, to redraw links when one changes
 
@@ -93,7 +97,14 @@ function drawBar() {
   more.setAttribute('aria-expanded', String(menu === 'more' || menu === 'fresh'));
   moreWrap.append(more);
   if (menu === 'more' || menu === 'fresh') moreWrap.append(morePanel(m));
-  nodes.push(modeWrap, moreWrap);
+  const side = button('chief-rail-btn', null, () => { railOpen = !railOpen; drawBar(); });
+  side.dataset.id = 'rail';
+  side.setAttribute('aria-expanded', String(railOpen));
+  const stuck = rail.agentsWaiting();
+  side.append(icon(PanelRight, 15), el('span', null, 'Agents'));
+  if (stuck) side.append(el('span', 'chief-count', stuck));
+  panel.classList.toggle('rail-open', railOpen);
+  nodes.push(modeWrap, moreWrap, side);
   bar.replaceChildren(...nodes);
   if (focus) { const back = bar.querySelector(`[data-id="${CSS.escape(focus)}"]`); if (back) back.focus(); }
 }
@@ -401,6 +412,7 @@ function draw() {
     build();
     if (!current().opened) chats.open(shown.projectPath, shown.key);
   }
+  rail.draw(shown);
   drawBar();
 }
 
@@ -415,12 +427,15 @@ function onChats({ projectPath, key, what, event }) {
     if (what !== 'event') drawState();
   }
   if (what !== 'event') keepEdits(new Set(chats.machines(projectPath).flatMap((m) => [...m.pending.map((r) => r.id), ...m.state.requests.map((r) => r.requestId)])));
-  if (what !== 'event') drawBar();
+  if (what !== 'event') { rail.draw(); drawBar(); }
 }
 
-/** A terminal opened, closed or got another name: the names in the conversation follow. */
+/** A terminal changed: the side list follows, and the names in the conversation when one opened, closed or was renamed. */
 function onTerminals() {
   if (!panel || !panel.classList.contains('visible') || !view) return;
+  rail.draw();
+  const stuck = bar.querySelector('.chief-rail-btn .chief-count');
+  if (Number(stuck ? stuck.textContent : 0) !== rail.agentsWaiting()) drawBar();
   const now = terminals().map((t) => `${t.id}:${t.workspaceName}:${t.name}`).join('|');
   if (now === names) return;
   names = now;
@@ -438,16 +453,19 @@ function init() {
   host = el('section', 'chief-chat');
   host.setAttribute('aria-label', 'Conversation with the Chief');
   const body = el('div', 'chief-body');
-  body.append(host);
+  rail = createRail();
+  body.append(host, rail.node);
   panel.replaceChildren(bar, body);
   chats.onChange(onChats);
   laneStatus.onChange(onTerminals);
+  require('../queueView').onChange(() => { if (isShown()) rail.draw(); });
   state.onProjectChange(() => draw());
   document.addEventListener('mousedown', (e) => {
     if (menu && !e.target.closest('.chief-menu-wrap')) setMenu(null);
   }, true);
   panel.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu) { e.stopPropagation(); const id = menu === 'mode' ? 'mode' : 'more'; setMenu(null); bar.querySelector(`[data-id="${id}"]`).focus(); }
+    else if (e.key === 'Escape' && railOpen) { e.stopPropagation(); railOpen = false; drawBar(); bar.querySelector('.chief-rail-btn').focus(); }
   });
 }
 
@@ -458,12 +476,16 @@ function show() {
   draw();
   drawState();
   if (view) view.focus();
+  clearInterval(clock);
+  clock = setInterval(() => rail.draw(), 30000);
 }
 
 function hide() {
   if (!panel) return;
   if (view) drafts.set(view.id, view.draft());
   menu = null;
+  railOpen = false;
+  clearInterval(clock);
   panel.classList.remove('visible');
 }
 

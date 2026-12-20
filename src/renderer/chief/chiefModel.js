@@ -343,7 +343,17 @@ function agentGroups(rows) {
   return GROUPS.map(([key, label]) => ({ key, label, agents: (rows || []).filter((r) => group(r) === key) })).filter((g) => g.agents.length);
 }
 
+/** One machine's part of the queue (queueView's payload): what is not done, and how many may run at once. */
+function queueOf(payload, { projectPath, serverKey = null }) {
+  const q = obj(payload);
+  if (q.projectPath !== projectPath) return { items: [], waiting: 0, parallel: 9 };
+  const items = (q.items || []).filter((it) => it.state !== 'done' && (serverKey ? it.location === 'server' && it.serverKey === serverKey : it.location !== 'server'));
+  const limits = obj(q.parallels);
+  const parallel = (serverKey ? obj(limits.servers)[serverKey] : limits.mac || q.parallel) || 9;
+  return { items, waiting: items.filter((it) => ['queued', 'interrupted'].includes(it.state)).length, parallel };
+}
+
 module.exports = {
   MODES, GROUPS, terminalLabel, targetLabel, linkTerminals, toolLine, noteLines, decisionLine, timeline, decision,
-  answerOptions, answerButton, waitingOn, matrix, modeName, statusLine, agentGroups,
+  answerOptions, answerButton, waitingOn, matrix, modeName, statusLine, agentGroups, queueOf,
 };

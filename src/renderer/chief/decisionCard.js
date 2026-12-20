@@ -15,7 +15,7 @@
 const { TriangleAlert } = require('lucide');
 const M = require('./chiefModel');
 const { questionForm } = require('../chat/questionForm');
-const { el, button, icon, onEnter } = require('./chiefDom');
+const { el, button, icon, onEnter, optionList, questionText } = require('./chiefDom');
 
 const edits = new Map(); // decision id → { text?, choice?, rejecting?, reason?, chosen? }
 
@@ -85,33 +85,14 @@ function decisionCard(d, { decide, openTerminal = null, problem, blocked = '' })
     changed();
     body.append(area);
   } else if (d.kind === 'answer') {
-    if (d.question) body.append(el(d.question.includes('\n') ? 'pre' : 'p', d.question.includes('\n') ? 'chief-ask-code' : '', d.question));
-    const group = el('div', 'chief-ask-options');
-    group.setAttribute('role', 'radiogroup');
-    group.setAttribute('aria-label', 'Answer');
+    if (d.question) body.append(questionText(d.question));
     const picked = () => (edit.choice === undefined ? d.choice : edit.choice);
     const follow = () => {
       const b = M.answerButton(d.options, picked());
       Object.assign(primary, { label: b.label, enabled: b.enabled, reply: () => (picked() === d.choice ? { decision: 'approved' } : { decision: 'edited', text: String(picked()) }) });
       warn(b.warning);
-      for (const row of group.children) row.classList.toggle('on', Number(row.dataset.n) === picked());
     };
-    for (const o of d.options) {
-      const row = el('label', 'chief-ask-option');
-      row.dataset.n = o.n;
-      const radio = el('input');
-      radio.type = 'radio';
-      radio.name = `chief-answer-${d.id}`;
-      radio.checked = o.n === picked();
-      radio.disabled = !!o.typed;
-      radio.dataset.off = String(!!o.typed);
-      radio.addEventListener('change', () => { edit.choice = o.n; follow(); drawFoot(); });
-      row.append(radio, el('span', null, o.label));
-      if (o.typed) { row.classList.add('off'); row.append(el('em', null, 'Answer this one in the terminal')); }
-      else if (o.n === d.choice) row.append(el('em', null, "Chief's pick"));
-      group.append(row);
-    }
-    body.append(group);
+    body.append(optionList(d.options, { name: `chief-answer-${d.id}`, picked: picked(), suggested: d.choice, onPick: (n) => { edit.choice = n; follow(); drawFoot(); } }));
     follow();
   } else if (d.kind === 'work') {
     const list = el('dl', 'chief-ask-facts');

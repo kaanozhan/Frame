@@ -577,6 +577,7 @@ function clearDropMarks(endDrag = true) {
 
 module.exports = {
   SOURCE_MIME,
+  STATE_LABELS,
   init,
   load,
   mountInline,

@@ -54,3 +54,10 @@ _Captured: 2026-12-20 · 10 file change(s)_
 _Captured: 2026-12-20 · 11 file change(s)_
 
 ---
+## T09 — Agents and the queue beside the conversation
+
+`chief/chiefRail.js` lists the terminals of the Chief's machine by Needs you, Working, Running and Ready. A name opens its workspace and terminal. An agent that waits on a prompt shows its question in place; the answer is typed into its terminal only if the same prompt is still there, a form's next question follows, and an answer that lasts says so. Under it is the machine's queue with Start queue and the parallel limit. When the panel is narrower than 860 px the list folds behind an Agents button that carries the number of waiting agents, and opens over the conversation. The option list is shared with the decision card (`chiefDom.optionList`).
+
+_Captured: 2026-12-20 · 8 file change(s)_
+
+---

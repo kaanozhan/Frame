@@ -174,3 +174,16 @@ test('the modes, the status and the side list', () => {
   const groups = M.agentGroups([{ id: 1, status: 'ready' }, { id: 2, status: 'approval' }, { id: 3, status: 'working' }, { id: 4, status: 'unknown' }]);
   assert.deepEqual(groups.map((g) => [g.label, g.agents.map((a) => a.id)]), [['Needs you', [2]], ['Working', [3]], ['Ready', [1, 4]]]);
 });
+
+test('the queue beside the conversation is one machine\'s, without what is done', () => {
+  const payload = {
+    projectPath: '/p', parallel: 4, parallels: { mac: 3, servers: { s1: 2 } },
+    items: [{ id: 'a', state: 'queued' }, { id: 'b', state: 'done' }, { id: 'c', state: 'running', location: 'server', serverKey: 's1' }, { id: 'd', state: 'interrupted', location: 'server', serverKey: 's1' }, { id: 'e', state: 'queued', location: 'server', serverKey: 's2' }],
+  };
+  const mac = M.queueOf(payload, { projectPath: '/p' });
+  assert.deepEqual([mac.items.map((i) => i.id), mac.waiting, mac.parallel], [['a'], 1, 3]);
+  const s1 = M.queueOf(payload, { projectPath: '/p', serverKey: 's1' });
+  assert.deepEqual([s1.items.map((i) => i.id), s1.waiting, s1.parallel], [['c', 'd'], 1, 2]);
+  assert.equal(M.queueOf(payload, { projectPath: '/p', serverKey: 's2' }).parallel, 9);
+  assert.deepEqual(M.queueOf(payload, { projectPath: '/other' }).items, [], 'another project is loading');
+});

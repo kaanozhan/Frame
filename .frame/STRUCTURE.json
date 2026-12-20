@@ -16165,7 +16165,9 @@
         "icon",
         "iconButton",
         "terminalName",
-        "onEnter"
+        "onEnter",
+        "optionList",
+        "questionText"
       ],
       "depends": [
         "dock",
@@ -16206,9 +16208,20 @@
             "fn"
           ],
           "purpose": "Enter decides, without the key reaching the terminal shortcuts; an IME's Enter does not."
+        },
+        "optionList": {
+          "line": 56,
+          "params": [
+            "options",
+            "{ name",
+            "picked",
+            "suggested = null",
+            "onPick }"
+          ],
+          "purpose": "An agent's options to pick from. `options` are chiefModel.answerOptions';"
         }
       },
-      "sizeBytes": 1790,
+      "sizeBytes": 3205,
       "extraction": {
         "status": "parsed"
       },
@@ -16217,6 +16230,7 @@
         "purposes": {
           "icon": "6b25be270029ed31",
           "onEnter": "446fc08774677e82",
+          "optionList": "705d3aaa6d13e306",
           "terminalName": "71f27b06b18ef5fe"
         }
       }
@@ -16241,7 +16255,8 @@
         "matrix",
         "modeName",
         "statusLine",
-        "agentGroups"
+        "agentGroups",
+        "queueOf"
       ],
       "depends": [
         "../shared/promptAnswer",
@@ -16391,6 +16406,15 @@
           ],
           "purpose": "The agents beside the conversation: `[{ key, label, agents }]`, the ones"
         },
+        "queueOf": {
+          "line": 347,
+          "params": [
+            "payload",
+            "{ projectPath",
+            "serverKey = null }"
+          ],
+          "purpose": "One machine's part of the queue (queueView's payload): what is not done, and how many may run at once."
+        },
         "oneLine": {
           "line": 25,
           "params": [
@@ -16406,7 +16430,7 @@
           ]
         }
       },
-      "sizeBytes": 21800,
+      "sizeBytes": 22509,
       "extraction": {
         "status": "parsed"
       },
@@ -16425,12 +16449,42 @@
           "matrix": "ab04fafd382fc005",
           "noteLines": "f957a59740ad60b6",
           "permissionBody": "9b4d83b777cd00d5",
+          "queueOf": "b11109d90ec4c1ac",
           "statusLine": "f6f671f33acc8c37",
           "targetLabel": "41c83fc841c917bd",
           "timeline": "f5a05a6f779a36f9",
           "toolLine": "68c7a99e37a4b22f",
           "waitingOn": "f1e844853d9740af"
         }
+      }
+    },
+    "renderer/chief/chiefRail": {
+      "file": "src/renderer/chief/chiefRail.js",
+      "description": "chiefRail — beside the conversation: the project's agents on the Chief's",
+      "exports": [
+        "createRail"
+      ],
+      "depends": [
+        "lucide",
+        "laneStatus",
+        "queueView",
+        "chiefChats",
+        "chiefModel",
+        "chiefTerminals",
+        "chiefDom",
+        "terminal"
+      ],
+      "functions": {
+        "createRail": {
+          "line": 23
+        }
+      },
+      "sizeBytes": 9927,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f4355293a7588a4b"
       }
     },
     "renderer/chief/chiefScreen": {
@@ -16452,21 +16506,23 @@
         "chiefModel",
         "chiefTerminals",
         "decisionCard",
+        "chiefRail",
         "chiefDom",
-        "chiefLane"
+        "chiefLane",
+        "queueView"
       ],
       "functions": {
         "drawBar": {
-          "line": 50
+          "line": 54
         },
         "matrixTable": {
-          "line": 103,
+          "line": 114,
           "params": [
             "mode"
           ]
         },
         "switchRow": {
-          "line": 121,
+          "line": 132,
           "params": [
             "m",
             "primary"
@@ -16474,38 +16530,38 @@
           "purpose": "The one place the mode changes: an explicit button under what each mode does."
         },
         "modePanel": {
-          "line": 137,
+          "line": 148,
           "params": [
             "m"
           ]
         },
         "morePanel": {
-          "line": 145,
+          "line": 156,
           "params": [
             "m"
           ]
         },
         "setMenu": {
-          "line": 175,
+          "line": 186,
           "params": [
             "next"
           ]
         },
         "pick": {
-          "line": 182,
+          "line": 193,
           "params": [
             "m"
           ],
           "purpose": "Another machine's Chief: the screen changes to it; one in a terminal opens there."
         },
         "drawRow": {
-          "line": 192,
+          "line": 203,
           "params": [
             "row"
           ]
         },
         "lineNode": {
-          "line": 225,
+          "line": 236,
           "params": [
             "className",
             "mark",
@@ -16515,53 +16571,53 @@
           ]
         },
         "time": {
-          "line": 235,
+          "line": 246,
           "params": [
             "at"
           ]
         },
         "activityNode": {
-          "line": 243,
+          "line": 254,
           "params": [
             "row"
           ],
           "purpose": "A run of reading: one line, its steps on a click. Open runs stay open while the line grows."
         },
         "rowsOf": {
-          "line": 266,
+          "line": 277,
           "params": [
             "items"
           ]
         },
         "build": {
-          "line": 276
+          "line": 287
         },
         "load": {
-          "line": 302,
+          "line": 313,
           "params": [
             "m"
           ],
           "purpose": "The whole conversation as it is now."
         },
         "drawState": {
-          "line": 307
+          "line": 318
         },
         "drawDock": {
-          "line": 323,
+          "line": 334,
           "purpose": "One card at a time, the oldest first; ‹ › steps. Deciding brings the next one."
         },
         "drawStart": {
-          "line": 370,
+          "line": 381,
           "params": [
             "m"
           ],
           "purpose": "Before the first message: what the Chief is for, something to ask, what it may do."
         },
         "draw": {
-          "line": 391
+          "line": 402
         },
         "onChats": {
-          "line": 407,
+          "line": 419,
           "params": [
             "{ projectPath",
             "key",
@@ -16570,27 +16626,27 @@
           ]
         },
         "onTerminals": {
-          "line": 422,
-          "purpose": "A terminal opened, closed or got another name: the names in the conversation follow."
+          "line": 434,
+          "purpose": "A terminal changed: the side list follows, and the names in the conversation when one opened, closed or was renamed."
         },
         "init": {
-          "line": 431
+          "line": 446
         },
         "show": {
-          "line": 455,
+          "line": 473,
           "purpose": "multiTerminalUI's contract for a panel: the element carries `.visible` while it is on screen."
         },
         "hide": {
-          "line": 463
+          "line": 483
         },
         "openHere": {
-          "line": 45,
+          "line": 49,
           "params": [
             "id"
           ]
         }
       },
-      "sizeBytes": 21604,
+      "sizeBytes": 22853,
       "extraction": {
         "status": "parsed"
       },
@@ -16601,7 +16657,7 @@
           "drawDock": "d7432ca5740def9b",
           "drawStart": "05f8234b5e0d004e",
           "load": "3911c99aa039317b",
-          "onTerminals": "75d1b40194778794",
+          "onTerminals": "348816a374f2a65d",
           "pick": "2366bd57bd89372b",
           "show": "9944593915745f9b",
           "switchRow": "737db9c71d32db9c"
@@ -16693,7 +16749,7 @@
           ]
         }
       },
-      "sizeBytes": 7719,
+      "sizeBytes": 6865,
       "extraction": {
         "status": "parsed"
       },
@@ -26418,6 +26474,7 @@
       "description": "queueView — the Queue center view (work-queue spec, T05).",
       "exports": [
         "SOURCE_MIME",
+        "STATE_LABELS",
         "init",
         "load",
         "mountInline",
@@ -26684,7 +26741,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 24530,
+      "sizeBytes": 24546,
       "extraction": {
         "status": "parsed"
       },
@@ -29718,7 +29775,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 18030,
+      "sizeBytes": 22354,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -44503,7 +44560,7 @@
           ]
         }
       },
-      "sizeBytes": 14708,
+      "sizeBytes": 15696,
       "extraction": {
         "status": "parsed"
       },
@@ -53084,6 +53141,11 @@
         "description": "chiefModel — what the Chief screen shows, from plain data (chief-chat-screen T05)."
       },
       {
+        "module": "renderer/chief/chiefRail",
+        "file": "src/renderer/chief/chiefRail.js",
+        "description": "chiefRail — beside the conversation: the project's agents on the Chief's"
+      },
+      {
         "module": "renderer/chief/chiefScreen",
         "file": "src/renderer/chief/chiefScreen.js",
         "description": "chiefScreen — the Chief as a screen in the center (chief-chat-screen)."
@@ -54127,6 +54189,11 @@
     ],
     "rail": [
       {
+        "module": "renderer/chief/chiefRail",
+        "file": "src/renderer/chief/chiefRail.js",
+        "description": "chiefRail — beside the conversation: the project's agents on the Chief's"
+      },
+      {
         "module": "renderer/otherTerminalsRail",
         "file": "src/renderer/otherTerminalsRail.js",
         "description": "Other Terminals Rail Module"
@@ -54898,7 +54965,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 559,
+        "parsed": 560,
         "unsupported": 106,
         "partial": 0
       }
@@ -54945,9 +55012,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 765,
+      "visitedEntries": 766,
       "traversedDirectories": 92,
-      "eligibleFiles": 665,
+      "eligibleFiles": 666,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54964,7 +55031,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 665,
+      "indexedFiles": 666,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54972,6 +55039,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "dc484aa1692c9c169fb0f96fa32d086dd3a6569463d9768f7a26265f7c03aeff"
+    "revision": "118d55d3deae4451c40197c5a43fe093e58dc74d669a4bd84c1c857ae8648f6b"
   }
 }
