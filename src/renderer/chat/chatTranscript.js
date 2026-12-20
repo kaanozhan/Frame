@@ -8,7 +8,11 @@
  *
  *   events (in seq order) ──transcript()──▶ { items, status, working, live }
  *
- * - The session's first `user` event is the host's opening prompt: not drawn.
+ * - The session's first `user` event is the host's opening prompt: not drawn,
+ *   unless the host says the user wrote it (`opening: true`, the Chief's).
+ * - A `user` event with an `origin` was written by the host, not the user: the
+ *   item keeps the origin, and the host decides how it reads.
+ * - A `host` event (agentSessionHost.annotate) is an item of kind `host`.
  * - A tool the agent used is one `activity` item, done or failed when its
  *   result arrives. AskUserQuestion's own use is not drawn: its `question`
  *   item is.
@@ -49,18 +53,19 @@ function errorText(event) {
 
 /**
  * Events → `{ items, status, working, live }`.
- *   items:   [{ key, kind, … }] in order — kinds: user, agent, activity,
- *            question, permission, notice, error
+ *   items:   [{ key, at?, kind, … }] in order — kinds: user, agent, activity,
+ *            question, permission, host, notice, error
  *   status:  'idle' | 'working' | 'stopped' (before any event: 'idle')
  *   working: the agent is mid-turn and nothing waits on the user
  *   live:    request ids of questions and permissions still waiting
  */
-function transcript(events, { status: initial = 'idle' } = {}) {
+function transcript(events, { status: initial = 'idle', opening = false } = {}) {
   const items = [];
+  const stamped = (e, item) => (str(e.at) ? { key: e.seq, at: e.at, ...item } : { key: e.seq, ...item });
   const activities = new Map(); // toolUseId → item
   const requests = new Map(); // requestId → item
   let status = initial;
-  let promptSeen = false;
+  let promptSeen = opening;
 
   const settleAll = () => {
     for (const item of requests.values()) item.live = false;
@@ -74,17 +79,20 @@ function transcript(events, { status: initial = 'idle' } = {}) {
           promptSeen = true; // the host's opening prompt
           break;
         }
-        items.push({ key: e.seq, kind: 'user', text: str(e.text) });
+        items.push(stamped(e, { kind: 'user', text: str(e.text), ...(str(e.origin) ? { origin: e.origin } : {}) }));
         break;
       case 'text':
-        if (str(e.text)) items.push({ key: e.seq, kind: 'agent', text: e.text });
+        if (str(e.text)) items.push(stamped(e, { kind: 'agent', text: e.text }));
+        break;
+      case 'host':
+        items.push(stamped(e, { kind: 'host', name: str(e.name), data: obj(e.data) }));
         break;
       case 'tool_use': {
         if (e.name === ASK_USER_QUESTION) break;
-        const item = {
-          key: e.seq, kind: 'activity', name: str(e.name), input: obj(e.input), hostTool: e.hostTool === true,
+        const item = stamped(e, {
+          kind: 'activity', name: str(e.name), input: obj(e.input), hostTool: e.hostTool === true,
           state: 'running', resultText: '',
-        };
+        });
         items.push(item);
         if (str(e.toolUseId)) activities.set(e.toolUseId, item);
         break;
@@ -99,13 +107,13 @@ function transcript(events, { status: initial = 'idle' } = {}) {
       }
       case 'question': {
         const questions = (Array.isArray(e.questions) ? e.questions : []).filter((q) => str(obj(q).question));
-        const item = { key: e.seq, kind: 'question', requestId: str(e.requestId), questions, live: true, answers: undefined };
+        const item = stamped(e, { kind: 'question', requestId: str(e.requestId), questions, live: true, answers: undefined });
         items.push(item);
         requests.set(item.requestId, item);
         break;
       }
       case 'permission': {
-        const item = { key: e.seq, kind: 'permission', requestId: str(e.requestId), tool: str(e.tool), input: obj(e.input), live: true, allow: undefined };
+        const item = stamped(e, { kind: 'permission', requestId: str(e.requestId), tool: str(e.tool), input: obj(e.input), live: true, allow: undefined });
         items.push(item);
         requests.set(item.requestId, item);
         break;
@@ -119,18 +127,18 @@ function transcript(events, { status: initial = 'idle' } = {}) {
         break;
       }
       case 'turn_end':
-        if (e.ok === false) items.push({ key: e.seq, kind: 'error', text: str(e.text) || messageFor('cliError') });
+        if (e.ok === false) items.push(stamped(e, { kind: 'error', text: str(e.text) || messageFor('cliError') }));
         break;
       case 'error':
-        items.push({ key: e.seq, kind: 'error', text: errorText(e) });
+        items.push(stamped(e, { kind: 'error', text: errorText(e) }));
         break;
       case 'stopped':
         settleAll();
         for (const item of activities.values()) if (item.state === 'running') item.state = 'stopped';
-        items.push({ key: e.seq, kind: 'notice', text: 'The session stopped.' });
+        items.push(stamped(e, { kind: 'notice', what: 'stopped', text: 'The session stopped.', ...(str(e.reason) ? { reason: e.reason } : {}) }));
         break;
       case 'resumed':
-        items.push({ key: e.seq, kind: 'notice', text: 'The session resumed.' });
+        items.push(stamped(e, { kind: 'notice', what: 'resumed', text: 'The session resumed.' }));
         break;
       default:
         break; // started, tool_call (the host answers it), and events this view does not draw

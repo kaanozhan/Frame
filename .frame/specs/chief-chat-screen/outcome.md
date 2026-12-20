@@ -26,3 +26,10 @@ _Captured: 2026-12-20 · 5 file change(s)_
 _Captured: 2026-12-20 · 5 file change(s)_
 
 ---
+## T05 — What the screen shows, as pure data
+
+Added `chief/chiefModel.js` (the conversation as rows, decisions as sentences, waiting decisions ready to draw, terminal names as links, the modes' table, agent groups) and `chat/richText.js` (marked's tokens to a tree to DOM nodes, never an HTML string). `chatTranscript` can show the opening message and keeps `origin`, the time, and `host` events; its callers' items are otherwise unchanged. An action and the decision it needed are one line, and an approved action that then failed says why. A permission card shows every field of the tool, not a shortened one. `toolDetail` moved to its own file so the pure model does not load the DOM module.
+
+_Captured: 2026-12-20 · 7 file change(s)_
+
+---

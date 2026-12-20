@@ -22,6 +22,7 @@
  */
 
 const T = require('./chatTranscript');
+const { toolDetail } = require('./toolDetail');
 
 const SCROLL_SLACK = 48;
 
@@ -41,15 +42,6 @@ function button(className, text, onClick) {
 
 function str(value) {
   return typeof value === 'string' ? value : '';
-}
-
-/** The one input field that says what a tool was used on. */
-function toolDetail(input) {
-  const i = input && typeof input === 'object' ? input : {};
-  for (const key of ['file_path', 'path', 'command', 'pattern', 'url', 'query', 'description']) {
-    if (str(i[key])) return i[key].length > 120 ? `${i[key].slice(0, 117)}…` : i[key];
-  }
-  return '';
 }
 
 function defaultToolLabel(item) {

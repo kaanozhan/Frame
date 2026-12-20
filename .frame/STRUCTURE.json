@@ -15667,40 +15667,41 @@
       ],
       "functions": {
         "obj": {
-          "line": 28,
-          "params": [
-            "value"
-          ]
-        },
-        "str": {
           "line": 32,
           "params": [
             "value"
           ]
         },
+        "str": {
+          "line": 36,
+          "params": [
+            "value"
+          ]
+        },
         "orderEvents": {
-          "line": 37,
+          "line": 41,
           "params": [
             "events"
           ],
           "purpose": "Events by seq, each once, in order: what arrives twice (the view's load racing a push) counts once."
         },
         "errorText": {
-          "line": 46,
+          "line": 50,
           "params": [
             "event"
           ]
         },
         "transcript": {
-          "line": 58,
+          "line": 62,
           "params": [
             "events",
-            "{ status"
+            "{ status",
+            "opening = false } = {}"
           ],
           "purpose": "Events → `{ items, status, working, live }`."
         },
         "questionAnswers": {
-          "line": 150,
+          "line": 158,
           "params": [
             "questions",
             "picks = {}",
@@ -15709,14 +15710,14 @@
           "purpose": "A question's answers as the layer takes them: `{ [question text]: label |"
         },
         "answersOnClick": {
-          "line": 164,
+          "line": 172,
           "params": [
             "questions"
           ],
           "purpose": "One click answers it outright: a single question that takes one pick."
         },
         "answerLines": {
-          "line": 169,
+          "line": 177,
           "params": [
             "questions",
             "answers"
@@ -15724,7 +15725,7 @@
           "purpose": "How an answered question reads afterwards: \"Q — A\" lines; null answers → skipped."
         }
       },
-      "sizeBytes": 7227,
+      "sizeBytes": 7909,
       "extraction": {
         "status": "parsed"
       },
@@ -15747,11 +15748,12 @@
         "toolDetail"
       ],
       "depends": [
-        "chatTranscript"
+        "chatTranscript",
+        "toolDetail"
       ],
       "functions": {
         "el": {
-          "line": 28,
+          "line": 29,
           "params": [
             "tag",
             "className",
@@ -15759,7 +15761,7 @@
           ]
         },
         "button": {
-          "line": 35,
+          "line": 36,
           "params": [
             "className",
             "text",
@@ -15767,38 +15769,126 @@
           ]
         },
         "str": {
-          "line": 42,
+          "line": 43,
           "params": [
             "value"
           ]
         },
-        "toolDetail": {
-          "line": 47,
-          "params": [
-            "input"
-          ],
-          "purpose": "The one input field that says what a tool was used on."
-        },
         "defaultToolLabel": {
-          "line": 55,
+          "line": 47,
           "params": [
             "item"
           ]
         },
         "createChatView": {
-          "line": 60,
+          "line": 52,
           "params": [
             "container",
             "adapter = {}"
           ]
         }
       },
-      "sizeBytes": 13754,
+      "sizeBytes": 13443,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "912a8a823b9f881f",
+        "description": "912a8a823b9f881f"
+      }
+    },
+    "renderer/chat/richText": {
+      "file": "src/renderer/chat/richText.js",
+      "description": "richText — an agent's Markdown as DOM nodes, never as HTML (chief-chat-screen T05).",
+      "exports": [
+        "toTree",
+        "toDom"
+      ],
+      "depends": [
+        "marked"
+      ],
+      "functions": {
+        "toTree": {
+          "line": 22,
+          "params": [
+            "markdown",
+            "{ links = plain } = {}"
+          ],
+          "purpose": "Markdown → [node]. A node is a string or { tag, children, href?, ref?, start?, align?, checked? }."
+        },
+        "text": {
+          "line": 33,
+          "params": [
+            "value",
+            "links"
+          ]
+        },
+        "blocks": {
+          "line": 37,
+          "params": [
+            "tokens",
+            "links",
+            "depth"
+          ]
+        },
+        "inline": {
+          "line": 68,
+          "params": [
+            "tokens",
+            "links",
+            "depth"
+          ]
+        },
+        "unescape": {
+          "line": 97,
+          "params": [
+            "value"
+          ],
+          "purpose": "marked escapes nothing in its tokens but a few entities the author wrote."
+        },
+        "toDom": {
+          "line": 102,
+          "params": [
+            "tree",
+            "parent",
+            "{ onRef = ("
+          ],
+          "purpose": "The tree as nodes of `doc`, appended to `parent`."
+        }
+      },
+      "sizeBytes": 5619,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f2b45c75f9cc1afc",
+        "purposes": {
+          "toDom": "405f5c6ce697c66b",
+          "toTree": "461bf8ebe67d24fc",
+          "unescape": "76ffaf970a749dac"
+        }
+      }
+    },
+    "renderer/chat/toolDetail": {
+      "file": "src/renderer/chat/toolDetail.js",
+      "description": "",
+      "exports": [
+        "toolDetail"
+      ],
+      "depends": [],
+      "functions": {
+        "toolDetail": {
+          "line": 6,
+          "params": [
+            "input"
+          ],
+          "purpose": "The one input field that says what a tool was used on."
+        }
+      },
+      "sizeBytes": 571,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
         "purposes": {
           "toolDetail": "3785d695efa5f3db"
         }
@@ -15847,6 +15937,218 @@
       },
       "provenance": {
         "description": "629c22fb058fd80e"
+      }
+    },
+    "renderer/chief/chiefModel": {
+      "file": "src/renderer/chief/chiefModel.js",
+      "description": "chiefModel — what the Chief screen shows, from plain data (chief-chat-screen T05).",
+      "exports": [
+        "MODES",
+        "GROUPS",
+        "terminalLabel",
+        "targetLabel",
+        "linkTerminals",
+        "toolLine",
+        "noteLines",
+        "decisionLine",
+        "timeline",
+        "decision",
+        "answerOptions",
+        "answerButton",
+        "waitingOn",
+        "matrix",
+        "modeName",
+        "statusLine",
+        "agentGroups"
+      ],
+      "depends": [
+        "../shared/promptAnswer",
+        "chat/toolDetail"
+      ],
+      "functions": {
+        "terminalLabel": {
+          "line": 29,
+          "params": [
+            "t"
+          ]
+        },
+        "targetLabel": {
+          "line": 34,
+          "params": [
+            "id",
+            "names",
+            "terminals"
+          ],
+          "purpose": "A target as words: the terminal as it is called now, else as it was called then."
+        },
+        "linkTerminals": {
+          "line": 45,
+          "params": [
+            "text",
+            "terminals"
+          ],
+          "purpose": "The terminals named in a text: → [{ text, ref? }], `ref` the terminal's id."
+        },
+        "parseResult": {
+          "line": 72,
+          "params": [
+            "text"
+          ]
+        },
+        "toolLine": {
+          "line": 77,
+          "params": [
+            "item",
+            "terminals"
+          ],
+          "purpose": "One tool use in words: { now, done } — while it runs, and after."
+        },
+        "activityRow": {
+          "line": 100,
+          "params": [
+            "items",
+            "terminals"
+          ],
+          "purpose": "A run of reading as one row: its line when it is one thing, else how much was looked at."
+        },
+        "noteLines": {
+          "line": 113,
+          "params": [
+            "text"
+          ],
+          "purpose": "Frame's note in words: [{ text }] lines without the ids a person has no use for."
+        },
+        "decisionLine": {
+          "line": 124,
+          "params": [
+            "data",
+            "terminals",
+            "{ by = 'You' } = {}"
+          ],
+          "purpose": "A decision as it reads afterwards: { verdict: 'yes'|'no'|'off', text, quote?, detail? }."
+        },
+        "actionRow": {
+          "line": 153,
+          "params": [
+            "item",
+            "terminals"
+          ],
+          "purpose": "What an action did without asking (full auto), or why it did not: the same words, the Chief's doing."
+        },
+        "decisionOf": {
+          "line": 169,
+          "params": [
+            "item",
+            "d"
+          ],
+          "purpose": "Whether a settled decision is the one this action asked for."
+        },
+        "timeline": {
+          "line": 184,
+          "params": [
+            "items",
+            "{ terminals = []",
+            "gaps = [] } = {}"
+          ],
+          "purpose": "The conversation, from chatTranscript's items:"
+        },
+        "permissionBody": {
+          "line": 239,
+          "params": [
+            "input"
+          ],
+          "purpose": "Everything a tool would be used with, so the user sees what they allow: the command, else every field."
+        },
+        "decision": {
+          "line": 251,
+          "params": [
+            "record",
+            "terminals"
+          ],
+          "purpose": "One thing that waits on the user, ready to draw: an approval of the Chief's"
+        },
+        "answerOptions": {
+          "line": 282,
+          "params": [
+            "prompt"
+          ],
+          "purpose": "A prompt's options for a person: which leave a lasting permission, which need typing in the terminal."
+        },
+        "answerButton": {
+          "line": 288,
+          "params": [
+            "options",
+            "choice"
+          ],
+          "purpose": "The button that answers with `choice`, and what to know before pressing it."
+        },
+        "waitingOn": {
+          "line": 296,
+          "params": [
+            "machine",
+            "terminals"
+          ],
+          "purpose": "Everything waiting on one machine's Chief, oldest first."
+        },
+        "matrix": {
+          "line": 305,
+          "purpose": "What each send mode does by itself. The rules are leadRules'; this is how they read."
+        },
+        "statusLine": {
+          "line": 321,
+          "params": [
+            "state",
+            "waiting = 0"
+          ],
+          "purpose": "The Chief's state in a word or two, and the color of its dot."
+        },
+        "agentGroups": {
+          "line": 339,
+          "params": [
+            "rows"
+          ],
+          "purpose": "The agents beside the conversation: `[{ key, label, agents }]`, the ones"
+        },
+        "oneLine": {
+          "line": 25,
+          "params": [
+            "v",
+            "max = 90"
+          ]
+        },
+        "optionLabel": {
+          "line": 117,
+          "params": [
+            "payload",
+            "n"
+          ]
+        }
+      },
+      "sizeBytes": 21564,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f0fda7735ace8100",
+        "purposes": {
+          "actionRow": "cb026365e4fc70f8",
+          "activityRow": "b34a454a24d876d5",
+          "agentGroups": "97375aae5691c48d",
+          "answerButton": "8d335e5855c829a9",
+          "answerOptions": "858d29f9d348f936",
+          "decision": "10045559b1ca92af",
+          "decisionLine": "95c0c59db9d6b192",
+          "decisionOf": "d1f89d56de838a36",
+          "linkTerminals": "93c569bb2a563d85",
+          "matrix": "ab04fafd382fc005",
+          "noteLines": "f957a59740ad60b6",
+          "permissionBody": "9b4d83b777cd00d5",
+          "statusLine": "f6f671f33acc8c37",
+          "targetLabel": "41c83fc841c917bd",
+          "timeline": "f5a05a6f779a36f9",
+          "toolLine": "68c7a99e37a4b22f",
+          "waitingOn": "f1e844853d9740af"
+        }
       }
     },
     "renderer/chiefLane": {
@@ -43610,6 +43912,37 @@
         }
       }
     },
+    "test/chiefModel.test": {
+      "file": "test/chiefModel.test.js",
+      "description": "chiefModel — what the Chief screen shows, from plain data (chief-chat-screen T05).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/renderer/chief/chiefModel",
+        "src/renderer/chat/chatTranscript",
+        "src/shared/leadRules"
+      ],
+      "functions": {
+        "tool": {
+          "line": 25,
+          "params": [
+            "name",
+            "input",
+            "result",
+            "{ hostTool = true",
+            "isError = false } = {}"
+          ]
+        }
+      },
+      "sizeBytes": 14635,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f0fda7735ace8100"
+      }
+    },
     "test/chiefStart.test": {
       "file": "test/chiefStart.test.js",
       "description": "Frame's own start actions on a Chief terminal: the Start button",
@@ -47640,6 +47973,24 @@
       },
       "provenance": {
         "description": "4a2577f22d647b51"
+      }
+    },
+    "test/richText.test": {
+      "file": "test/richText.test.js",
+      "description": "richText — an agent's Markdown as nodes, never as HTML (chief-chat-screen T05).",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/renderer/chat/richText"
+      ],
+      "functions": {},
+      "sizeBytes": 3930,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "d565985381c93a27"
       }
     },
     "test/screenMirror.test": {
@@ -52145,6 +52496,11 @@
         "description": "chiefChatHost — the Chief as a conversation, one per project on a machine"
       },
       {
+        "module": "renderer/chief/chiefModel",
+        "file": "src/renderer/chief/chiefModel.js",
+        "description": "chiefModel — what the Chief screen shows, from plain data (chief-chat-screen T05)."
+      },
+      {
         "module": "renderer/chiefLane",
         "file": "src/renderer/chiefLane.js",
         "description": "chiefLane — the Chief terminal in the renderer (lead-agent spec, T10)."
@@ -52887,6 +53243,11 @@
       }
     ],
     "model": [
+      {
+        "module": "renderer/chief/chiefModel",
+        "file": "src/renderer/chief/chiefModel.js",
+        "description": "chiefModel — what the Chief screen shows, from plain data (chief-chat-screen T05)."
+      },
       {
         "module": "renderer/serverConnectModel",
         "file": "src/renderer/serverConnectModel.js",
@@ -53903,7 +54264,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 547,
+        "parsed": 552,
         "unsupported": 105,
         "partial": 0
       }
@@ -53950,9 +54311,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 751,
-      "traversedDirectories": 91,
-      "eligibleFiles": 652,
+      "visitedEntries": 757,
+      "traversedDirectories": 92,
+      "eligibleFiles": 657,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53969,7 +54330,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 652,
+      "indexedFiles": 657,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53977,6 +54338,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "1524f33f8e993a83c549fd48ba86fedc6aaeab941306fc40f6b2eba7f9a80951"
+    "revision": "67435c8e94b57d88ef3db9ae0c61bf06fe512469b45c33982171d973515d6869"
   }
 }
