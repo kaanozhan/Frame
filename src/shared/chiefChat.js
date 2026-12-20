@@ -122,4 +122,37 @@ function withChat(store, projectPath, chat) {
   return { version: 1, chats: kept ? { ...rest, [projectPath]: kept } : rest };
 }
 
-module.exports = { HOST, POLICY, MAX_MESSAGE, MAX_RESULT, MAX_EVENTS, chiefIdFor, hold, takeBack, drain, trimEvent, trimEvents, roleKey, prefaceFor, normalizeStore, withChat };
+// ─── calls from a window ────────────────────────────────────
+
+/**
+ * What a window may ask of a conversation host, the same list over IPC (this
+ * machine) and over the server protocol (`chief.<method>`). Each takes its
+ * arguments from the request by name.
+ */
+const METHODS = Object.freeze({
+  summary: (h, p) => h.summary(p),
+  open: (h, p) => h.open(p),
+  send: (h, p, r) => h.send(p, r.text),
+  takeBack: (h, p, r) => h.takeBack(p, r.heldId),
+  stop: (h, p) => h.stop(p),
+  fresh: (h, p) => h.fresh(p),
+  queueStart: (h, p) => h.queueStart(p),
+  answer: (h, p, r) => h.answer(p, r.requestId, obj(r.reply)),
+  settings: (h, p, r) => h.settings(p, obj(r.patch)),
+  readPrompt: (h, p, r) => h.readPrompt(p, r.terminalId),
+  answerPrompt: (h, p, r) => h.answerPrompt(p, r.terminalId, obj(r.reply))
+});
+
+/** Run one request `{ method, projectPath, … }` against a host. Never throws: a failure is an answer. */
+async function callChief(host, request) {
+  const r = obj(request);
+  const run = Object.prototype.hasOwnProperty.call(METHODS, str(r.method)) ? METHODS[r.method] : null;
+  if (!host || !run || !str(r.projectPath)) return { ok: false, reason: 'badRequest', message: 'Frame could not do that with the Chief.' };
+  try {
+    return await run(host, r.projectPath, r);
+  } catch (e) {
+    return { ok: false, reason: 'failed', message: e.message };
+  }
+}
+
+module.exports = { HOST, METHODS, callChief, POLICY, MAX_MESSAGE, MAX_RESULT, MAX_EVENTS, chiefIdFor, hold, takeBack, drain, trimEvent, trimEvents, roleKey, prefaceFor, normalizeStore, withChat };

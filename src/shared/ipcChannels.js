@@ -226,6 +226,11 @@ const IPC = {
   ORCH_RESUME_WORKER: 'orch-resume-worker',          // renderer → main: relaunch a recovered worker's lane in its existing worktree
 
   // Chief (lead-agent spec) — one per project per machine
+  // The Chief's conversation (chief-chat-screen); serverKey null = this machine
+  CHIEF_CALL: 'chief-call',                          // renderer → main (invoke): { method, projectPath, serverKey?, … } → its answer — one request to a Chief's conversation; the methods are shared/chiefChat METHODS
+  CHIEF_MACHINES: 'chief-machines',                  // renderer → main (invoke): { projectPath } → [{ serverKey, label, kind: 'chat'|'terminal', connected }] — where the project has a Chief
+  CHIEF_EVENT: 'chief-event',                        // main → renderer: { projectPath, serverKey, event } — one event of the conversation (agentSessionHost's)
+  CHIEF_STATE: 'chief-state',                        // main → renderer: { projectPath, serverKey, state } — its status, waiting messages, open requests
   LEAD_START: 'lead-start',                          // renderer → main (invoke): { projectPath, terminalId } → { command, mode } — register the Chief, get its launch command
   LEAD_STOP: 'lead-stop',                            // renderer → main: { terminalId } — the Chief session ended
   LEAD_MODE_GET: 'lead-mode-get',                    // renderer → main (invoke): { projectPath } → 'user-guided' | 'full-auto'
@@ -233,7 +238,7 @@ const IPC = {
   LEAD_APPROVALS: 'lead-approvals',                  // main → renderer: { chiefId, projectPath, machine, pending[] } — cards to show
   LEAD_PENDING: 'lead-pending',                      // renderer → main (invoke): { projectPath } → [{ chiefId, machine, pending[] }]
   LEAD_LINK: 'lead-link',                            // renderer → main (invoke): { terminalId } → 'connected' | 'starting' | 'lost' | 'none' | 'unknown' — is the session in a Chief terminal connected (shared/chiefLink)
-  LEAD_DECIDE: 'lead-decide',                        // renderer → main (invoke): { approvalId, decision, text?, serverKey? } → { ok }
+  LEAD_DECIDE: 'lead-decide',                        // renderer → main (invoke): { approvalId, decision, text?, reason?, serverKey? } → { ok }
   LEAD_SERVER_TARGETS: 'lead-server-targets',        // renderer → main (invoke): { projectPath } → [{ serverKey, host, serverProjectPath }] — servers that should have a Chief
   LEAD_SCREEN_REQUEST: 'lead-screen-request',        // main → renderer: { requestId, terminalId, lines } — plain screen text, please
   LEAD_SCREEN_REPLY: 'lead-screen-reply',

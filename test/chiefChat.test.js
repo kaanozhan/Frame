@@ -70,3 +70,17 @@ test('the store keeps what it can read and forgets the rest', () => {
   assert.deepEqual(Object.keys(C.withChat(more, '/a', { sessionId: null, held: [] }).chats), ['/b']);
   assert.ok(C.POLICY.deny.includes('Write') && C.POLICY.deny.includes('Edit') && C.POLICY.deny.includes('NotebookEdit'));
 });
+
+test('a window\'s request runs a known method with its arguments, and a failure is an answer', async () => {
+  const calls = [];
+  const host = new Proxy({}, { get: (_, name) => (...args) => { calls.push([name, ...args]); if (name === 'stop') throw new Error('boom'); return { ok: true }; } });
+  await C.callChief(host, { method: 'send', projectPath: '/p', text: 'hi', extra: 1 });
+  await C.callChief(host, { method: 'answerPrompt', projectPath: '/p', terminalId: 't1', reply: { choice: 2 } });
+  await C.callChief(host, { method: 'settings', projectPath: '/p' });
+  assert.deepEqual(calls, [['send', '/p', 'hi'], ['answerPrompt', '/p', 't1', { choice: 2 }], ['settings', '/p', {}]]);
+  assert.deepEqual(await C.callChief(host, { method: 'stop', projectPath: '/p' }), { ok: false, reason: 'failed', message: 'boom' });
+  for (const bad of [null, {}, { method: 'close', projectPath: '/p' }, { method: 'constructor', projectPath: '/p' }, { method: 'open' }]) {
+    assert.equal((await C.callChief(host, bad)).reason, 'badRequest', JSON.stringify(bad));
+  }
+  assert.equal((await C.callChief(null, { method: 'open', projectPath: '/p' })).ok, false, 'no host yet');
+});

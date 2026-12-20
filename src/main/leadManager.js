@@ -10,6 +10,9 @@
  * (spec C4). For a server Chief this module is only a bridge (T12): Start,
  * mode and decisions are forwarded to its server; that server's
  * `lead.approvals` events come back as LEAD_APPROVALS with desktop ids.
+ *
+ * This Mac's own Chief is a conversation on Frame's screen (chief-chat-screen):
+ * chiefChatHost over this leadHost and the agent sessions, behind CHIEF_CALL.
  */
 
 const fs = require('fs');
@@ -18,6 +21,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { IPC } = require('../shared/ipcChannels');
 const { createLeadHost } = require('./leadHost');
+const { createChiefChatHost } = require('./chiefChatHost');
+const agentSessions = require('./agentSessionsService');
+const { callChief } = require('../shared/chiefChat');
 const transcript = require('../shared/leadTranscript');
 const { LINK, linkFrom } = require('../shared/chiefLink');
 const ptyManager = require('./ptyManager');
@@ -32,6 +38,7 @@ const MACHINE = 'desktop';
 
 let mainWindow = null;
 let host = null;
+let chats = null; // this Mac's Chief conversations (chiefChatHost)
 const screenWaiters = new Map(); // requestId → resolve
 const openWaiters = new Map();   // requestId → resolve
 
@@ -175,7 +182,9 @@ const adapter = {
   specWorkspace: (projectPath, slug) => specWorkspace(projectPath, slug),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
-  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })
+  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info }),
+  // The conversation keeps a line of every decision (chief-chat-screen T7).
+  onApprovalSettled: (chief, record) => { if (chats) chats.approvalSettled(chief, record); }
 };
 
 // ─── server Chiefs (T12) ───────────────────────────────────
@@ -229,6 +238,15 @@ async function serverChiefTargets(projectPath) {
   return [...seen.values()];
 }
 
+/** Where a project has a Chief: this Mac first, then its servers. */
+async function machines(projectPath) {
+  const servers = await serverChiefTargets(projectPath);
+  return [
+    { serverKey: null, label: 'This Mac', kind: 'chat', connected: true },
+    ...servers.map((t) => ({ serverKey: t.serverKey, label: t.host, kind: 'terminal', connected: true }))
+  ];
+}
+
 function init(window) {
   mainWindow = window;
   if (host) return;
@@ -244,6 +262,14 @@ function init(window) {
     server().on('lead.terminalOpened', (payload, key) => send(IPC.LEAD_TERMINAL_OPENED, { serverKey: key }));
   } catch (e) { logger.warn('lead', `server events not wired: ${e.message}`); }
   host = createLeadHost({ machine: MACHINE, machineLabel: 'this Mac', adapter, logger });
+  chats = createChiefChatHost({
+    machine: MACHINE,
+    sessions: agentSessions,
+    lead: host,
+    storeFile: path.join(require('electron').app.getPath('userData'), 'chief-chats.json'),
+    emit: (name, payload) => send(name === 'event' ? IPC.CHIEF_EVENT : IPC.CHIEF_STATE, { ...payload, serverKey: null }),
+    logger
+  });
   ptyManager.onTerminalExit((terminalId) => {
     try { host.terminalGone(terminalId); } catch (e) { logger.warn('lead', `terminalGone failed: ${e.message}`); }
   });
@@ -255,6 +281,15 @@ function getHost() {
 }
 
 function setupIPC(ipcMain) {
+  // The Chief's conversation (chief-chat-screen). A server's Chief is still a terminal.
+  ipcMain.handle(IPC.CHIEF_CALL, (event, request = {}) => {
+    if (request.serverKey) return { ok: false, reason: 'terminal', message: 'The Chief on that server runs in a terminal.' };
+    return callChief(chats, request);
+  });
+  ipcMain.handle(IPC.CHIEF_MACHINES, (event, { projectPath } = {}) => machines(projectPath));
+  // A project that leaves Frame takes its Chief's session with it; the conversation is kept.
+  ipcMain.on(IPC.REMOVE_PROJECT_FROM_REGISTRY, (event, projectPath) => { if (chats) chats.leave(projectPath).catch(() => {}); });
+
   ipcMain.handle(IPC.LEAD_START, async (event, { projectPath, terminalId } = {}) => {
     if (isServerTerminalId(terminalId)) {
       const route = serverRoute(terminalId);
@@ -353,9 +388,9 @@ function setupIPC(ipcMain) {
     }
   });
 
-  ipcMain.handle(IPC.LEAD_DECIDE, (event, { approvalId, decision, text = null, serverKey = null } = {}) => {
-    if (serverKey) return module.exports.decideOnServer(serverKey, { approvalId, decision, text });
-    return host ? host.decide(approvalId, { decision, text }) : { ok: false };
+  ipcMain.handle(IPC.LEAD_DECIDE, (event, { approvalId, decision, text = null, reason = null, serverKey = null } = {}) => {
+    if (serverKey) return module.exports.decideOnServer(serverKey, { approvalId, decision, text, reason });
+    return host ? host.decide(approvalId, { decision, text, reason }) : { ok: false };
   });
 
   ipcMain.on(IPC.LEAD_OPEN_TERMINAL_REPLY, (event, reply = {}) => {
@@ -374,17 +409,20 @@ function setupIPC(ipcMain) {
 }
 
 /** A server Chief's approval, decided here; the server applies the first decision only. */
-async function decideOnServer(serverKey, { approvalId, decision, text = null } = {}) {
+async function decideOnServer(serverKey, { approvalId, decision, text = null, reason = null } = {}) {
   const link = server().of(serverKey);
   if (!link || !link.isConnected()) return { ok: false, error: 'That server is not connected.' };
   try {
-    return await link.call('lead.decide', { approvalId, decision, text });
+    return await link.call('lead.decide', { approvalId, decision, text, reason });
   } catch (e) {
     return { ok: false, error: e.message };
   }
 }
 
+/** Before the agent sessions close: cards that end now still leave their line in the conversation. */
 function shutdown() {
+  if (chats) chats.close();
+  chats = null;
   if (host) host.close();
   host = null;
 }

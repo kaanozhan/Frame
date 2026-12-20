@@ -19,3 +19,10 @@ Added `src/shared/chiefChat.js` (stable Chief id, messages that wait, trimming f
 _Captured: 2026-12-20 · 5 file change(s)_
 
 ---
+## T04 — Desktop wiring
+
+`leadManager` builds the conversation host beside its `leadHost`, over the agent sessions service, with `chief-chats.json` in userData; `onApprovalSettled` feeds it and a rejection's reason passes through `LEAD_DECIDE`, to a server too. Deviation from the plan's one-channel-per-action: a single `CHIEF_CALL { method, … }` with the method table in `shared/chiefChat` (`METHODS`, `callChief`), because Frame Server needs the same list as `chief.*` methods in T11, so both sides validate once. Besides it there are `CHIEF_MACHINES`, `CHIEF_EVENT` and `CHIEF_STATE`. On quit the cards end with a line in the conversation before the sessions close; removing a project from Frame ends its Chief's session and keeps the conversation.
+
+_Captured: 2026-12-20 · 5 file change(s)_
+
+---

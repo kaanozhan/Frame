@@ -231,11 +231,17 @@ function createChiefChatHost({ machine, sessions, lead, storeFile, emit, logger 
     return { mode: lead.getMode(projectPath), notes: lead.getNotes(projectPath) };
   }
 
+  /** The Chief at a glance: what the sidebar needs. */
+  function summary(projectPath) {
+    const room = roomOf(projectPath);
+    return { state: stateOf(room), ...settings(projectPath), pending: lead.pending(room.chiefId) };
+  }
+
   /** Everything a window needs to draw the conversation. */
   function open(projectPath) {
     const room = roomOf(projectPath);
     const { events, truncated } = core.trimEvents(sessionOf(room) ? sessions.events(room.sessionId) : []);
-    return { state: stateOf(room), events, truncated, ...settings(projectPath), pending: lead.pending(room.chiefId) };
+    return { ...summary(projectPath), events, truncated };
   }
 
   function state(projectPath) {
@@ -392,7 +398,7 @@ function createChiefChatHost({ machine, sessions, lead, storeFile, emit, logger 
   }
 
   return {
-    open, state, send, takeBack, stop, fresh, queueStart, answer, settings, leave, close, approvalSettled,
+    summary, open, state, send, takeBack, stop, fresh, queueStart, answer, settings, leave, close, approvalSettled,
     readPrompt: (projectPath, terminalId) => lead.readPromptFor(projectPath, terminalId),
     answerPrompt: (projectPath, terminalId, reply) => lead.answerFor(projectPath, terminalId, reply)
   };

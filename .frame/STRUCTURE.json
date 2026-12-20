@@ -1418,7 +1418,7 @@
           ]
         }
       },
-      "sizeBytes": 16246,
+      "sizeBytes": 16428,
       "extraction": {
         "status": "parsed"
       },
@@ -8574,6 +8574,9 @@
         "crypto",
         "shared/ipcChannels",
         "leadHost",
+        "chiefChatHost",
+        "agentSessionsService",
+        "shared/chiefChat",
         "shared/leadTranscript",
         "shared/chiefLink",
         "ptyManager",
@@ -8588,11 +8591,12 @@
         "specManager",
         "queueManager",
         "tasksManager",
-        "serverConnection"
+        "serverConnection",
+        "electron"
       ],
       "functions": {
         "openTerminal": {
-          "line": 43,
+          "line": 50,
           "params": [
             "{ projectPath",
             "workspaceId = 'main'",
@@ -8603,14 +8607,14 @@
           "purpose": "A terminal the Chief opens for a queue item (work-queue D11): the renderer"
         },
         "send": {
-          "line": 57,
+          "line": 64,
           "params": [
             "channel",
             "payload"
           ]
         },
         "readScreen": {
-          "line": 62,
+          "line": 69,
           "params": [
             "terminalId",
             "lines",
@@ -8620,24 +8624,24 @@
           "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
-          "line": 72
+          "line": 79
         },
         "transcriptFor": {
-          "line": 77,
+          "line": 84,
           "params": [
             "terminalId"
           ],
           "purpose": "A terminal's transcript: the SessionStart report, else ~/.claude/sessions/<pid>.json (D16)."
         },
         "orchestrationIds": {
-          "line": 96,
+          "line": 103,
           "params": [
             "projectPath"
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "createWorkspace": {
-          "line": 115,
+          "line": 122,
           "params": [
             "projectPath",
             "{ nameHint = null",
@@ -8647,7 +8651,7 @@
           "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
         },
         "prepareRun": {
-          "line": 128,
+          "line": 135,
           "params": [
             "projectPath",
             "{ kind",
@@ -8660,7 +8664,7 @@
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
         "specWorkspace": {
-          "line": 143,
+          "line": 150,
           "params": [
             "projectPath",
             "slug"
@@ -8668,17 +8672,17 @@
           "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
         },
         "server": {
-          "line": 183
+          "line": 192
         },
         "serverRoute": {
-          "line": 188,
+          "line": 197,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 197,
+          "line": 206,
           "params": [
             "rec",
             "key"
@@ -8686,51 +8690,63 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 201,
+          "line": 210,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 214,
+          "line": 223,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
+        "machines": {
+          "line": 242,
+          "params": [
+            "projectPath"
+          ],
+          "purpose": "Where a project has a Chief: this Mac first, then its servers."
+        },
         "init": {
-          "line": 232,
+          "line": 250,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 253,
+          "line": 279,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 257,
+          "line": 283,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 377,
+          "line": 412,
           "params": [
             "serverKey",
             "{ approvalId",
             "decision",
-            "text = null } = {}"
+            "text = null",
+            "reason = null } = {}"
           ],
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 387
+          "line": 423,
+          "purpose": "Before the agent sessions close: cards that end now still leave their line in the conversation."
         }
       },
       "ipc": {
         "listens": [
+          "CHIEF_CALL",
+          "CHIEF_MACHINES",
+          "REMOVE_PROJECT_FROM_REGISTRY",
           "LEAD_START",
           "LEAD_STOP",
           "LEAD_MODE_GET",
@@ -8749,7 +8765,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 18960,
+      "sizeBytes": 21067,
       "extraction": {
         "status": "parsed"
       },
@@ -8759,12 +8775,14 @@
           "createWorkspace": "33555e079beb51d2",
           "decideOnServer": "95fb498338b936a5",
           "getHost": "342291fb849308f9",
+          "machines": "b417ae2d44ffcaaf",
           "openTerminal": "cc4b0e760102b4b6",
           "orchestrationIds": "09cf2bc3a3a897fc",
           "prepareRun": "fc99eb4b17edb677",
           "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
+          "shutdown": "e4cf0a0377c48ac4",
           "specWorkspace": "96122fbd3276c28c",
           "toDesktopRecord": "b0106d43a6535737",
           "transcriptFor": "5526c60a58c5e60f"
@@ -37801,6 +37819,8 @@
       "description": "chiefChat — the pure core of the Chief's conversation (chief-chat-screen T03).",
       "exports": [
         "HOST",
+        "METHODS",
+        "callChief",
         "POLICY",
         "MAX_MESSAGE",
         "MAX_RESULT",
@@ -37906,15 +37926,24 @@
             "chat"
           ],
           "purpose": "The store with one project's chat changed, or removed (null, or nothing left to keep)."
+        },
+        "callChief": {
+          "line": 147,
+          "params": [
+            "host",
+            "request"
+          ],
+          "purpose": "Run one request `{ method, projectPath, … }` against a host. Never throws: a failure is an answer."
         }
       },
-      "sizeBytes": 5553,
+      "sizeBytes": 7019,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "927dcd644dad7f22",
         "purposes": {
+          "callChief": "f8ec4bfe83ef9cf3",
           "chiefIdFor": "75d981bf9816e3f4",
           "drain": "6359a24a412f9cd0",
           "prefaceFor": "2153f39feff13863",
@@ -39080,7 +39109,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30145,
+      "sizeBytes": 30977,
       "extraction": {
         "status": "parsed"
       },
@@ -43486,7 +43515,7 @@
         "src/shared/chiefChat"
       ],
       "functions": {},
-      "sizeBytes": 4004,
+      "sizeBytes": 5173,
       "extraction": {
         "status": "parsed"
       },
@@ -51901,6 +51930,28 @@
         "direction": "",
         "description": ""
       }
+    },
+    "chief": {
+      "CHIEF_CALL": {
+        "name": "chief-call",
+        "direction": "",
+        "description": ""
+      },
+      "CHIEF_MACHINES": {
+        "name": "chief-machines",
+        "direction": "",
+        "description": ""
+      },
+      "CHIEF_EVENT": {
+        "name": "chief-event",
+        "direction": "",
+        "description": ""
+      },
+      "CHIEF_STATE": {
+        "name": "chief-state",
+        "direction": "",
+        "description": ""
+      }
     }
   },
   "dataFlow": [],
@@ -53926,6 +53977,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "0c820e2b59c29a372cdbc4bf09365b9b261c477ed2d56bb3c4e1e2a93b3dcf59"
+    "revision": "1524f33f8e993a83c549fd48ba86fedc6aaeab941306fc40f6b2eba7f9a80951"
   }
 }
