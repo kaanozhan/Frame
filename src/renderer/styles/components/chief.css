@@ -230,7 +230,7 @@
   text-align: center;
 }
 
-/* ─── Sidebar row: Chief · on <machine> ─── */
+/* ─── Sidebar row: Chief / Orchestration · <machine> ─── */
 /* A project row (sidebar-desk.css .desk-row) — a row you open, not a box
    that looks like the project switcher; the chevron beside it opens the
    menu of where the Chief runs (sidebar-redesign-agent-desk). The pending
@@ -262,37 +262,43 @@
   font-size: 17px;
 }
 
-/* Mark and label sit in the middle of the row; the machine note, the
-   running dot and the pending badge stay at its right edge. Equal side
-   columns keep the middle one truly centred. */
+/* Two lines: mark and label, and under them what the Chief does and where.
+   The running dot and the pending badge stay at the right edge, centred on
+   both lines. Line one spans every column, so it is always truly centred.
+   The equal side columns centre line two as well while there is room; a long
+   machine name then takes the left one and is cut before the dot (the right
+   one, a plain 1fr, never gets narrower than the dot and badge). */
 .chief-row .chief-open-btn {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  column-gap: 6px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) 1fr;
+  gap: 0;
 }
 
 .chief-row-title {
-  grid-column: 2;
+  grid-area: 1 / 1 / 2 / -1;
+  justify-self: center;
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
+.chief-row-sub {
+  grid-area: 2 / 2;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-tertiary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .chief-row-meta {
-  grid-column: 3;
-  min-width: 0;
+  grid-area: 1 / 3 / 3 / 4;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 6px;
-}
-
-.chief-row-meta .desk-row-note {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-left: 4px;
 }
 
 .chief-nav-dot {
