@@ -41,9 +41,14 @@ global.window = global;
 global.document = { createElement: fakeElement, getElementById: () => null, addEventListener() {}, documentElement: { getAttribute: () => null }, head: fakeElement(), body: fakeElement() };
 global.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, v) };
 
+// xterm takes a global `navigator` (Node 21+) for a browser at load and throws
+// on the fake DOM; hide it while the modules load (see server/screenMirror.js).
+const navigatorDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+if (navigatorDesc) delete globalThis.navigator;
 const { TerminalManager } = require('../src/renderer/terminalManager');
 const { TerminalsView } = require('../src/renderer/terminalsView');
 const { TerminalTabBar } = require('../src/renderer/terminalTabBar');
+if (navigatorDesc) Object.defineProperty(globalThis, 'navigator', navigatorDesc);
 after(() => { Module._load = loadOriginal; Object.assign(global, saved); });
 
 let manager;

@@ -42550,7 +42550,7 @@
           "line": 16
         },
         "add": {
-          "line": 54,
+          "line": 59,
           "params": [
             "id",
             "{ projectPath = '/p'",
@@ -42560,14 +42560,14 @@
           ]
         },
         "barHtml": {
-          "line": 156,
+          "line": 161,
           "params": [
             "state"
           ],
           "purpose": "The bar's HTML for one state."
         }
       },
-      "sizeBytes": 8228,
+      "sizeBytes": 8599,
       "extraction": {
         "status": "parsed"
       },
@@ -52603,6 +52603,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3f29d4dcae352212bac4938c4924d0145264bda388047a5478b1dec2f78dcba1"
+    "revision": "aa2a96142d39df71d37fd6d8c2402da51cc8e4b919279481048e27bde60f8053"
   }
 }
