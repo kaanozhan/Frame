@@ -353,8 +353,13 @@ test('repairPathspecIndex skips a repository whose HEAD has no map', (t) => {
 
 test('blobId matches git hash-object for SHA-1 ids and follows a SHA-256 id', (t) => {
   const { dir } = repo(t);
+  // By file, not --stdin: a spawnSync that pipes into Git now and then never
+  // returns on macOS, and it held the whole suite until CI cancelled it.
+  const file = path.join(dir, 'blob.bin');
   for (const bytes of [Buffer.from(''), Buffer.from('{"a":1}\n'), Buffer.from('ç\u0000x'.repeat(5000))]) {
-    const expected = spawnSync('git', ['hash-object', '--stdin'], { cwd: dir, input: bytes, encoding: 'utf8' }).stdout.trim();
+    fs.writeFileSync(file, bytes);
+    const expected = spawnSync('git', ['hash-object', '--no-filters', file], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+    assert.match(expected, /^[0-9a-f]{40}$/);
     assert.equal(commit.blobId(bytes, expected), expected);
   }
   const sha256 = commit.blobId(Buffer.from('x'), 'f'.repeat(64));
