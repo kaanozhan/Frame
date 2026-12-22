@@ -805,6 +805,22 @@
   border-radius: 2px;
 }
 
+/* The Chief's row: its name, and under it what it does and where. */
+.gs-nav-lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gs-nav-lines .gs-nav-sub {
+  overflow: hidden;
+  color: var(--text-tertiary);
+  font-size: 8px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .gs-nav-foot {
   margin-top: auto;
   padding-top: 4px;

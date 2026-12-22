@@ -21900,7 +21900,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41507,
+      "sizeBytes": 41506,
       "extraction": {
         "status": "parsed"
       },
@@ -21978,14 +21978,14 @@
           "purpose": "The sketch's outer frame."
         },
         "render": {
-          "line": 656,
+          "line": 657,
           "params": [
             "kind",
             "focus"
           ]
         }
       },
-      "sizeBytes": 37250,
+      "sizeBytes": 37422,
       "extraction": {
         "status": "parsed"
       },
@@ -28634,7 +28634,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 35666,
+      "sizeBytes": 35984,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -52603,6 +52603,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "26a727340e4fa7e04f0e8022dc4628949e8f9eac90e50db3aedc671d571ec654"
+    "revision": "3f29d4dcae352212bac4938c4924d0145264bda388047a5478b1dec2f78dcba1"
   }
 }
