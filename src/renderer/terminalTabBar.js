@@ -4,7 +4,8 @@
  * Persistent bar above the terminal content area. Home is permanent. After
  * it comes Terminals and, as a breadcrumb beside it, a chip for **every live
  * terminal of the project** — enlarged or not, the terminals are always
- * reachable from up here. Terminals itself is the grid of all of them; a
+ * reachable from up here. The project's Chiefs come first, in `main` and in
+ * every workspace. Terminals itself is the grid of the selected workspace's; a
  * chip is that one terminal enlarged. Then a chip per open section
  * (task / spec / diff / orchestrator).
  *
@@ -204,13 +205,15 @@ class TerminalTabBar {
     const onSection = !!activeKey;
     const onHome = state.viewMode === 'board' && !onSection;
     const onTerminals = state.viewMode === 'terminals' && !onSection;
-    const showTerminals = state.terminalsInStrip !== false;
     // Two different counts, and mixing them up is easy: the breadcrumb draws
     // what is left in the bar, while Terminals' own × asks whether the
     // *project* has terminals. Dropping every chip must not make Terminals
     // itself droppable while its terminals are still running.
     const liveCount = (state.terminals || []).length;
     const terminals = state.barTerminals || state.terminals || [];
+    // The Chiefs' tabs always show, so Terminals beside them does too.
+    const hasChief = terminals.some(t => t.lead);
+    const showTerminals = hasChief || state.terminalsInStrip !== false;
     const shownId = state.shownTerminalId || null;
     const specDrawer = state.specDrawer || null;
     const taskDrawer = state.taskDrawer || null;
@@ -230,7 +233,7 @@ class TerminalTabBar {
         <button class="lane-bar-section lane-bar-terminals ${onTerminals && !shownId ? 'current' : ''}" title="All terminals">
           <span class="lane-bar-terminals-icon" aria-hidden="true">›_</span>
           <span class="lane-bar-section-label">Terminals</span>
-          ${liveCount ? '' : `<span class="lane-bar-section-close" title="Remove from the bar">${lucideIcon(X, 12)}</span>`}
+          ${liveCount || hasChief ? '' : `<span class="lane-bar-section-close" title="Remove from the bar">${lucideIcon(X, 12)}</span>`}
         </button>
       ` : ''}
       ${pagesDivider}

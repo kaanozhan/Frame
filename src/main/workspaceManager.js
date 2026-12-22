@@ -30,6 +30,7 @@ const git = require('./gitBranchesManager');
 const { isValidBranchName } = require('../shared/gitRefNames');
 const prFlow = require('../shared/prFlow');
 const userSettings = require('./userSettings');
+const analytics = require('./analytics');
 const logger = require('./logger');
 
 const DEFAULT_ROOT = path.join(os.homedir(), 'frame', 'workspaces');
@@ -527,8 +528,21 @@ async function status(projectPath, id) {
  *                    taken is refused (frame-cloud-start-on-server D6).
  *   from: 'branch' → an existing branch (local, or remote-only via git's DWIM)
  * A new branch's answer carries `startSha`, the commit it was cut from.
+ * `origin` names the feature asking, for analytics only
+ * (analyticsEvents.workspace_created); without one it is the kind of branch.
  */
-async function create(projectPath, { from = 'new', base, branch, location = 'local', serverKey = null, copyFiles = null, nameHint = null, task = null } = {}) {
+async function create(projectPath, { origin = null, ...opts } = {}) {
+  const res = await createWorkspace(projectPath, opts);
+  if (res && !res.error && res.workspace) {
+    analytics.track('workspace_created', {
+      location: opts.location === 'server' ? 'server' : 'local',
+      origin: origin || (opts.from === 'branch' ? 'existing_branch' : 'new_branch')
+    });
+  }
+  return res;
+}
+
+async function createWorkspace(projectPath, { from = 'new', base, branch, location = 'local', serverKey = null, copyFiles = null, nameHint = null, task = null } = {}) {
   if (!projectPath) return { error: 'No project selected' };
   // Branch text from the dialog (or the server protocol) reaches git argv:
   // refuse anything that is not a plain branch name before any git runs

@@ -57,6 +57,9 @@ userSettings.init();
 // A build with one saved server (multi-server-connections S7), left
 // disconnected so init does not connect it before the tests do.
 userSettings.set('server', { host: 'box', autoConnect: false });
+// What reaches analytics, in order (the SDKs are stubbed above).
+const tracked = [];
+require('../src/main/analytics').track = (name, props) => tracked.push([name, props]);
 const sc = require('../src/main/serverConnection');
 const installer = require('../src/main/serverInstaller');
 const { IPC } = require('../src/shared/ipcChannels');
@@ -254,6 +257,24 @@ test('the same machine through a second alias is refused, naming the first', asy
   assert.deepEqual({ kind: notice.kind, host: notice.host, existingHost: notice.existingHost }, { kind: 'duplicate', host: 'box-alias', existingHost: 'box' });
   assert.ok(sc.of(keyOf('box')).isConnected(), 'the first entry is untouched');
   sc.init(null, '9.0.0');
+  // box and boxb once each: every drop and reconnect above, and the refused alias, count nothing.
+  assert.deepEqual(tracked, [['server_connected', undefined], ['server_connected', undefined]]);
+});
+
+test('server_installed: one per action that succeeded — not for a consent question or a failure', async () => {
+  const link = sc.of(keyOf('box'));
+  const real = link.runAction;
+  tracked.length = 0;
+  try {
+    for (const res of [{ error: null, needsConsent: true, agents: [] }, { error: 'The install failed.' }]) {
+      link.runAction = async () => res;
+      assert.equal(await sc.runAction('update', { key: keyOf('box') }), res);
+    }
+    assert.deepEqual(tracked, []);
+    link.runAction = async () => ({ error: null, result: { ok: true } });
+    for (const kind of ['install', 'update', 'rollback']) await sc.runAction(kind, { key: keyOf('box') });
+    assert.deepEqual(tracked, ['install', 'update', 'rollback'].map((action) => ['server_installed', { action }]));
+  } finally { link.runAction = real; }
 });
 
 test('S10: updating one server asks only about its own agents and leaves the other connected', async () => {

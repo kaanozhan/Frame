@@ -320,7 +320,7 @@ function orThrow(result) {
  * → `{ workspace, setupScript }`; throws on failure.
  */
 async function createWorkspace(folderPath, branch, base) {
-  const result = await workspaceManager.create(folderPath, { from: 'branch', branch, base: base || undefined });
+  const result = await workspaceManager.create(folderPath, { from: 'branch', branch, base: base || undefined, origin: 'cloud' });
   orThrow(result);
   if (!result || !result.workspace) throw new Error('the workspace was not created');
   return { workspace: result.workspace, setupScript: result.setupScript || '' };
@@ -355,7 +355,7 @@ function serverDeps(folderPath, serverKey) {
       }
     },
     createWorkspace: async (branch, base) => {
-      const result = await workspaceManager.create(folderPath, { from: 'new', branch, base: base || undefined, location: 'server', serverKey });
+      const result = await workspaceManager.create(folderPath, { from: 'new', branch, base: base || undefined, location: 'server', serverKey, origin: 'cloud' });
       orThrow(result);
       if (!result || !result.workspace) throw new Error('the workspace was not created');
       return { workspace: result.workspace, setupScript: result.setupScript || '', startSha: result.startSha || null };

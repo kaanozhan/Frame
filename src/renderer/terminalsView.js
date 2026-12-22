@@ -154,15 +154,17 @@ class TerminalsView {
   }
 
   /**
-   * What the top bar's breadcrumb draws: the grid's terminals in the grid's
-   * own order — so dragging a pane moves its chip too — minus the chips the
-   * user dropped. The grid is unaffected: a dropped chip is out of the way,
-   * not out of the project.
+   * What the top bar's breadcrumb draws: the project's Chiefs, pinned first
+   * in every workspace, then the grid's terminals in the grid's own order —
+   * so dragging a pane moves its chip too — minus the chips the user dropped.
+   * The grid is unaffected: a dropped chip is out of the way, not out of the
+   * project.
    */
   barTerminals() {
     const prefs = this._prefs();
     const hidden = new Set(prefs.hiddenFromBar);
-    return this._orderedTerminals(prefs).filter(t => !hidden.has(t.id));
+    const own = this._orderedTerminals(prefs).filter(t => !t.lead && !hidden.has(t.id));
+    return [...this.manager.getChiefStates(), ...own];
   }
 
   /**
@@ -185,11 +187,22 @@ class TerminalsView {
     const terminals = this._orderedTerminals(this._prefs());
     // Persist the normalized order so drag indices stay stable
     let prefs = this._updatePrefs({ order: terminals.map(t => t.id) });
-    prefs = this._normalizeShown(prefs, terminals);
+    // A Chief can be enlarged from any workspace (its tab is pinned in all of
+    // them); the grid still holds only the selected workspace's terminals.
+    const showable = [...terminals, ...this.manager.getChiefStates().filter(c => !terminals.some(t => t.id === c.id))];
+    prefs = this._normalizeShown(prefs, showable);
 
     const view = document.createElement('div');
     view.className = 'terminals-view';
     container.appendChild(view);
+
+    const shown = prefs.shownTerminal
+      ? showable.find(t => t.id === prefs.shownTerminal)
+      : null;
+    if (shown) {
+      this._renderSingle(view, shown, prefs, terminals);
+      return;
+    }
 
     // No terminals: the same frame as the grid — layout bar on top, the grid
     // below — with the ghost pane standing where the first terminal will be,
@@ -204,14 +217,7 @@ class TerminalsView {
       return;
     }
 
-    const shown = prefs.shownTerminal
-      ? terminals.find(t => t.id === prefs.shownTerminal)
-      : null;
-    if (shown) {
-      this._renderSingle(view, shown, prefs, terminals);
-    } else {
-      this._renderOverview(view, terminals, prefs);
-    }
+    this._renderOverview(view, terminals, prefs);
   }
 
   /**
@@ -232,8 +238,8 @@ class TerminalsView {
       this.manager.mountTerminal(t.id, pane.querySelector('.tv-pane-content'));
     });
 
-    // Ghost pane: create in place
-    if (terminals.length < this.manager.maxTerminals) {
+    // Ghost pane: create in place. A Chief is outside the cap.
+    if (terminals.filter(t => !t.lead).length < this.manager.maxTerminals) {
       grid.appendChild(this._buildGhostPane());
     }
 

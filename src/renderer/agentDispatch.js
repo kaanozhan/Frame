@@ -541,7 +541,7 @@ async function _workspaceForNewSpec(projectPath) {
   if (current && current.id !== state.MAIN_WORKSPACE_ID) return current.root;
   let result;
   try {
-    result = await ipcRenderer.invoke(IPC.WORKSPACE_CREATE, { projectPath, from: 'new' });
+    result = await ipcRenderer.invoke(IPC.WORKSPACE_CREATE, { projectPath, from: 'new', origin: 'spec' });
   } catch (err) {
     result = { error: err.message };
   }

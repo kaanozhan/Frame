@@ -24,6 +24,7 @@ const ptyManager = require('./ptyManager');
 const sessionRestore = require('./sessionRestore');
 const claudeSessionsManager = require('./claudeSessionsManager');
 const logger = require('./logger');
+const analytics = require('./analytics');
 const { isServerTerminalId, splitDesktopTerminalId, desktopTerminalId } = require('../shared/serverRouting');
 
 const SCREEN_TIMEOUT_MS = 3000;
@@ -115,7 +116,7 @@ function orchestrationIds(projectPath) {
 async function createWorkspace(projectPath, { nameHint = null, base = null, task = null } = {}) {
   const from = base || (await require('./gitBranchesManager').queueBase(projectPath)).base;
   if (!from) return { error: 'Could not tell which branch to start from — the project has no main, master or default branch.' };
-  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task });
+  return require('./workspaceManager').createQueued(projectPath, { from: 'new', nameHint, base: from, task, origin: 'chief' });
 }
 
 /**
@@ -175,7 +176,8 @@ const adapter = {
   specWorkspace: (projectPath, slug) => specWorkspace(projectPath, slug),
   onApprovalsChanged: (chief, pending) => send(IPC.LEAD_APPROVALS, { ...chief, pending }),
   // A full-auto answer to an agent's prompt: the user gets a notice (chief-single-point-of-contact T09).
-  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info })
+  onAnswered: (chief, info) => send(IPC.LEAD_ANSWERED, { ...chief, ...info }),
+  onWorkStarted: (how) => analytics.track('chief_work_started', { how })
 };
 
 // ─── server Chiefs (T12) ───────────────────────────────────
@@ -261,6 +263,7 @@ function setupIPC(ipcMain) {
       if (!route) return { ok: false, error: 'That server is not connected.' };
       try {
         const res = await route.link.call('lead.start', { terminalId: route.serverTerminalId });
+        analytics.track('chief_started', { machine: 'server', mode: res.mode });
         return { ok: true, command: res.command, mode: res.mode };
       } catch (e) {
         return { ok: false, error: e.message };
@@ -272,6 +275,7 @@ function setupIPC(ipcMain) {
     }
     try {
       const res = await host.startChief({ chiefId: terminalId, projectPath });
+      analytics.track('chief_started', { machine: 'local', mode: res.mode });
       return { ok: true, command: res.command, mode: res.mode };
     } catch (e) {
       logger.error('lead', `startChief failed: ${e.message}`);
@@ -353,9 +357,13 @@ function setupIPC(ipcMain) {
     }
   });
 
-  ipcMain.handle(IPC.LEAD_DECIDE, (event, { approvalId, decision, text = null, serverKey = null } = {}) => {
-    if (serverKey) return module.exports.decideOnServer(serverKey, { approvalId, decision, text });
-    return host ? host.decide(approvalId, { decision, text }) : { ok: false };
+  ipcMain.handle(IPC.LEAD_DECIDE, async (event, { approvalId, decision, text = null, serverKey = null } = {}) => {
+    const res = serverKey
+      ? await module.exports.decideOnServer(serverKey, { approvalId, decision, text })
+      : host ? host.decide(approvalId, { decision, text }) : { ok: false };
+    // `ok` only for the decision that counted: a second desktop's comes back false.
+    if (res && res.ok) analytics.track('chief_approval_decided', { decision });
+    return res;
   });
 
   ipcMain.on(IPC.LEAD_OPEN_TERMINAL_REPLY, (event, reply = {}) => {
