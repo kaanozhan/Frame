@@ -341,6 +341,48 @@ test('the origin enum matches PRIVACY.md', () => {
   }
 });
 
+// ─── The Chief, servers and workspaces ────────────────────
+
+const CHIEF_SERVER_WORKSPACE_EVENTS = {
+  chief_started: { machine: ['local', 'server'], mode: ['user-guided', 'full-auto'] },
+  chief_work_started: { how: ['delegate', 'task', 'spec'] },
+  chief_approval_decided: { decision: ['approved', 'rejected', 'edited'] },
+  server_connected: {},
+  server_installed: { action: ['install', 'update', 'rollback'] },
+  workspace_created: { location: ['local', 'server'], origin: ['new_branch', 'existing_branch', 'spec', 'chief', 'cloud'] }
+};
+
+test('the Chief, server and workspace events accept exactly their registered values', () => {
+  for (const [event, schema] of Object.entries(CHIEF_SERVER_WORKSPACE_EVENTS)) {
+    assert.deepEqual(EVENTS[event], schema, event);
+    assert.deepEqual(validateEvent(event, {}), {}, `${event} without properties`);
+    for (const [prop, values] of Object.entries(schema)) {
+      for (const v of values) assert.deepEqual(validateEvent(event, { [prop]: v }), { [prop]: v });
+      for (const bad of ['/Users/someone/project', 'box.example.com', '', null, 3, ['local']]) {
+        assert.deepEqual(validateEvent(event, { [prop]: bad }), {}, `${event}.${prop} must refuse ${JSON.stringify(bad)}`);
+      }
+    }
+  }
+});
+
+test('names, hosts, paths and ids never get through on the Chief, server and workspace events', () => {
+  const leak = { name: 'blue', host: 'box', path: '/Users/x', id: 'srv-1', text: 'hi', branch: 'ws/blue', serverKey: 'k1' };
+  for (const event of Object.keys(CHIEF_SERVER_WORKSPACE_EVENTS)) assert.deepEqual(validateEvent(event, leak), {}, event);
+});
+
+test('PRIVACY.md documents every registered event with every value it can carry', () => {
+  const lines = require('fs').readFileSync(require('path').join(__dirname, '..', 'PRIVACY.md'), 'utf8').split('\n');
+  for (const [event, schema] of Object.entries(EVENTS)) {
+    const row = lines.find((line) => line.startsWith(`| \`${event}\` |`));
+    assert.ok(row, `PRIVACY.md must carry a ${event} row`);
+    if (event === 'error_occurred') continue; // its row gives the categories as examples
+    for (const [prop, spec] of Object.entries(schema)) {
+      assert.ok(row.includes(`\`${prop}\``), `${event} row must name ${prop}`);
+      for (const v of Array.isArray(spec) ? spec : []) assert.ok(row.includes(`\`${v}\``), `${event} row must list ${v}`);
+    }
+  }
+});
+
 test('tool props are normalized before the enum check', () => {
   assert.deepEqual(validateEvent('agent_run_started', { tool: 'claude-code' }), { tool: 'claude' });
   assert.deepEqual(validateEvent('ai_tool_selected', { tool: 'my-secret-tool' }), { tool: 'custom' });

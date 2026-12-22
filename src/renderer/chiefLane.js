@@ -649,13 +649,13 @@ function renderNav() {
 
   wrap.innerHTML = `
     <div class="desk-row chief-row">
-      <button type="button" class="desk-row-btn chief-open-btn" tabindex="-1" title="Open the Chief on ${escapeHtml(selLoc.label)} — it watches this project's terminals and works the Queue">
+      <button type="button" class="desk-row-btn chief-open-btn" tabindex="-1" title="Open the Chief on ${escapeHtml(selLoc.label)} — it orchestrates this project's agents and works the Queue">
         <span class="chief-row-title">
           <span class="desk-row-icon chief-nav-icon">${CHIEF_ICON}</span>
           <span class="desk-row-label">Chief</span>
         </span>
+        <span class="chief-row-sub">Orchestration · ${escapeHtml(selLoc.label)}</span>
         <span class="chief-row-meta">
-          <span class="desk-row-note">on ${escapeHtml(selLoc.label)}</span>
           <span class="chief-nav-dot${s.running ? ' running' : ''}" title="${s.running ? 'Session running' : 'Not started'}"></span>
           ${totalPending ? `<span class="chief-pending-badge" title="Waiting for your approval">${totalPending}</span>` : ''}
         </span>

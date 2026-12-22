@@ -328,7 +328,7 @@ function workRig({ terms, queue = true, setupScript = null, prepareError = null,
     fs.mkdirSync(path.join(P, '.frame', 'specs', slug), { recursive: true });
     fs.writeFileSync(path.join(P, '.frame', 'specs', slug, 'status.json'), JSON.stringify({ slug, generated_task_ids: [], ...status }));
   }
-  const calls = { createWorkspace: [], prepareRun: [], createTerminal: [] };
+  const calls = { workStarted: [], createWorkspace: [], prepareRun: [], createTerminal: [] };
   let n = 0;
   const extra = {
     createTask: (p, task) => tasksManager.addTask(p, task),
@@ -363,6 +363,7 @@ function workRig({ terms, queue = true, setupScript = null, prepareError = null,
       return id;
     },
     specWorkspace: (p, slug) => (specWorkspace ? specWorkspace(slug) : null),
+    onWorkStarted: (how) => calls.workStarted.push(how),
     ...(queue ? { queue: { load: (p) => store.load(p), change: (p, fn) => store.update(p, fn) } } : {})
   };
   return { P, calls, extra, store, tasksManager };
@@ -514,3 +515,28 @@ test('work_start in user-guided mode shows a card naming the work, its mode and 
   } finally { host.close(); }
 });
 
+test('onWorkStarted: once per start with how it was started — not for a written task, a waiting approval or a failure', async () => {
+  const terms = {};
+  const rig = workRig({ terms, specs: { 'demo-spec': { title: 'Demo spec', phase: 'planned' } } });
+  const { host, call } = await setup({ terms, mode: 'full-auto', projectPath: rig.P, extra: rig.extra });
+  const task = { title: 'Fix it', description: 'Y.', acceptanceCriteria: 'Z.' };
+  try {
+    await call('task_delegate', { ...task, start: false });
+    assert.deepEqual(rig.calls.workStarted, []);
+    const r = await call('task_delegate', task);
+    assert.equal(r.outcome, 'started');
+    assert.equal((await call('work_start', { kind: 'task', ref: r.task.id })).outcome, 'started');
+    assert.equal((await call('work_start', { kind: 'spec', ref: 'demo-spec' })).outcome, 'started');
+    assert.deepEqual(rig.calls.workStarted, ['delegate', 'task', 'spec']);
+    host.setMode(rig.P, 'user-guided');
+    assert.equal((await call('task_delegate', { ...task, title: 'Later', wait: 0 })).outcome, 'pending_approval');
+    assert.equal(rig.calls.workStarted.length, 3);
+  } finally { host.close(); }
+
+  const bad = workRig({ terms: {}, prepareError: 'no' });
+  const second = await setup({ terms: {}, mode: 'full-auto', projectPath: bad.P, extra: bad.extra });
+  try {
+    assert.equal((await second.call('task_delegate', task)).outcome, 'failed');
+    assert.deepEqual(bad.calls.workStarted, []);
+  } finally { second.host.close(); }
+});

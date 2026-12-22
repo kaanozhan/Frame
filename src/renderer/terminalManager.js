@@ -870,6 +870,18 @@ class TerminalManager {
   }
 
   /**
+   * The open project's Chiefs, whichever workspace is selected: this Mac's,
+   * then each server's. They live in `main`, but their tabs are pinned in the
+   * top bar of every workspace (terminalsView.barTerminals).
+   */
+  getChiefStates() {
+    return Array.from(this.terminals.values())
+      .filter(t => t.state.lead && t.state.projectPath === this.currentProjectPath)
+      .map(t => ({ ...t.state }))
+      .sort(chiefFirst);
+  }
+
+  /**
    * Get terminal instance
    */
   getTerminal(terminalId) {

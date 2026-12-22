@@ -56,6 +56,28 @@ const EVENTS = {
   // analytics *off* never arrives here: track() is gated on the new state.
   // The opt-out is counted by analytics_disabled instead.
   settings_changed: { setting: ['analytics', 'error_reporting', 'crash_dumps', 'ui_zoom'] },
+  // ── The Chief, servers and workspaces ──
+  //
+  // All sent by the desktop: Frame Server loads a no-op in place of
+  // analytics.js (src/server/electronShim.js). So a server Chief counts when
+  // it is started or answered from here; what it starts on its own there
+  // (chief_work_started, workspace_created) is not counted at all.
+  // `machine` / `location` say this computer or a server, never which one.
+  chief_started: { machine: ['local', 'server'], mode: ['user-guided', 'full-auto'] },
+  // Work the Chief started outside the queue: a task it wrote itself
+  // (`delegate`), or an existing task or spec.
+  chief_work_started: { how: ['delegate', 'task', 'spec'] },
+  chief_approval_decided: { decision: ['approved', 'rejected', 'edited'] },
+  // A server's first connection of the run: a link that drops and comes back
+  // reconnects on its own, and that is not somebody connecting a server.
+  server_connected: {},
+  server_installed: { action: ['install', 'update', 'rollback'] },
+  // A queue item runs in a plain worktree, not a workspace, so there is no
+  // `queue` origin. `spec`: Frame made the workspace for a new spec.
+  workspace_created: {
+    location: ['local', 'server'],
+    origin: ['new_branch', 'existing_branch', 'spec', 'chief', 'cloud'],
+  },
   // Sent once, just before analytics turns off, by analytics.trackOptOut —
   // never through track(). Frame puts no install id, session id or location
   // on it; the Aptabase SDK still adds its own per-run session id, see there.

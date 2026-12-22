@@ -123,6 +123,7 @@ const KINDS = {
    */
   shell(focused) {
     const navRow = (text, extra = '') => `<div class="gs-nav-row">${bar(0, 'gs-nav-icon')}${label(text)}${extra}</div>`;
+    const chiefRow = `<div class="gs-nav-row">${bar(0, 'gs-nav-icon')}<div class="gs-nav-lines">${label('Chief')}${label('Orchestration · This Mac', 'gs-nav-sub')}</div></div>`;
     const footBtn = (data, text, name) => region(name, focused, 'gs-nav-row gs-foot-btn', `${icon(data, 10)}${label(text)}`);
 
     const header = `
@@ -137,8 +138,8 @@ const KINDS = {
 
     const sidebar = region('sidebar-nav', focused, 'gs-sidebar', `
       ${region('sidebar-switcher', focused, 'gs-switcher', `${label('my-project')}${icon(ChevronDown, 10)}`)}
+      ${chiefRow}
       ${navRow('Needs you', chip('1', { dot: 'warn', cls: 'gs-chip-tiny' }))}
-      ${navRow('Chief')}
       ${navRow('Queue')}
       ${navRow('Specs · Tasks · Sessions · GitHub')}
       ${region('sidebar-desk', focused, 'gs-nav-group', `${label('WORKSPACES', 'gs-eyebrow')}${navRow('Project folder')}`)}

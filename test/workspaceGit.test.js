@@ -662,3 +662,26 @@ test('W1: PR creation stops at the same check, before gh is asked anything', asy
   assert.match(res.error || '', /^Push failed: This workspace's folder is on branch "feat\/agent"/);
   assert.equal(calls.includes('pr create'), false, 'no pull request was opened');
 });
+
+// ─── analytics (workspace_created) ─────────────────────────
+
+test('workspace_created: once per created workspace, with where and what asked for it; a refused create sends nothing', async () => {
+  const analytics = require('../src/main/analytics');
+  const track = analytics.track;
+  const seen = [];
+  analytics.track = (name, props) => { if (name === 'workspace_created') seen.push(props); };
+  try {
+    const { project } = makeProject();
+    git(['branch', 'feat'], project);
+    assert.equal((await workspaceManager.create(project, { from: 'new', base: 'main' })).error, null);
+    assert.equal((await workspaceManager.create(project, { from: 'branch', branch: 'feat' })).error, null);
+    assert.equal((await workspaceManager.createQueued(project, { from: 'new', base: 'main', nameHint: 'fix-login', origin: 'chief' })).error, null);
+    assert.ok((await workspaceManager.create(project, { from: 'branch', branch: 'feat' })).error, 'already open');
+    assert.ok((await workspaceManager.create(project, { from: 'new', location: 'server', serverKey: 'nope' })).error, 'no such server');
+    assert.deepEqual(seen, [
+      { location: 'local', origin: 'new_branch' },
+      { location: 'local', origin: 'existing_branch' },
+      { location: 'local', origin: 'chief' }
+    ]);
+  } finally { analytics.track = track; }
+});

@@ -4738,3 +4738,14 @@ Context: a user opened the pull request of a second Chief job and the form held 
 - In local sharing mode git ignores the spec files, so an untracked document counts unless it is identical to the main checkout's copy.
 - With several changed specs, a queued spec's own one comes first, then the most recently updated.
 - Only the pull request text changed. The project-wide slug → checkout map has the same flaw for where a spec is opened, run, renamed or deleted; that is left for a decision of its own.
+
+### [2026-12-22] Chief tabs in every workspace; Chief, server and workspace analytics
+
+Context: the user asked for the project's Chief tabs to stay, pinned first, in every workspace, and for analytics on the Chief, servers and workspace creation.
+
+- The Chiefs still live in `main`. Only the top bar (`terminalsView.barTerminals`) and the enlarged view reach them from a workspace; the grid, Home, Needs you and the sidebar's Chief row keep their behaviour. The grid's New terminal pane no longer counts Chiefs toward the cap.
+- `NOTICE_VERSION` stays 5. The rule bumps it when the disclosure itself changes; the card already says Frame sees which features get used, and the six behaviour events of 2026-09-21 were added without a bump. PRIVACY.md lists the new events.
+- `machine` is `local` / `server`, not `mac`: Frame's own ids say `local`, and the OS is already sent.
+- Frame Server sends nothing, so work and workspaces a server Chief starts there are not counted. Starting it and answering its cards from the desktop are.
+- `server_connected` counts a server's first connection per launch. Links reconnect on their own after a drop, and counting those would measure network quality.
+- `workspace_created` has no `queue` origin: queue items run in plain worktrees, not workspaces.

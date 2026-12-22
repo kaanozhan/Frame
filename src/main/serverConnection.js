@@ -39,6 +39,7 @@ const L = require('../shared/serverList');
 const { createLink } = require('./serverLink');
 const userSettings = require('./userSettings');
 const logger = require('./logger');
+const analytics = require('./analytics');
 
 const SETTING = 'servers';
 const LEGACY_SETTING = 'server';
@@ -50,6 +51,7 @@ const bus = new EventEmitter();
 bus.setMaxListeners(100);
 
 const links = new Map(); // key → link
+const counted = new Set(); // keys already counted as server_connected in this run
 let notice = null;       // { kind: 'duplicate', host, existingHost } — sent once with the next status
 
 function toWindow(channel, payload) {
@@ -110,6 +112,10 @@ function linkOf(entry) {
     onStatus: (status, prev, l) => {
       if (links.get(l.key) !== l) return;
       if (checkDuplicate(l, status) && status.state === 'connected') return;
+      if (status.state === 'connected' && !counted.has(l.key)) {
+        counted.add(l.key);
+        analytics.track('server_connected');
+      }
       bus.emit('status', status, l.key);
       broadcast();
     },
@@ -271,7 +277,9 @@ async function runAction(kind, { key: givenKey, host: givenHost, confirmAgents =
   }
   const link = key ? of(key) : defaultLink();
   if (!link) return { error: 'Choose a server first.' };
-  return link.runAction(kind, { confirmAgents });
+  const res = await link.runAction(kind, { confirmAgents });
+  if (res && !res.error && !res.needsConsent) analytics.track('server_installed', { action: kind });
+  return res;
 }
 
 function setupIPC(ipcMain) {

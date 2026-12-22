@@ -1209,7 +1209,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
 
   /**
    * Start one piece of work in its own workspace, after any approval:
-   * `work` = { kind: 'task'|'spec', ref, title, flowMode?, place? } where
+   * `work` = { kind: 'task'|'spec', ref, title, flowMode?, place?, how? } where
    * `place` is a workspace the work already lives in ({ id, name, path,
    * branch }); otherwise a new one is created, named after the work. A
    * workspace that was created stays when a later step fails — the result
@@ -1264,6 +1264,9 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       // Frame answers "trust this folder?" only in the workspace it just made (C6).
       const started = await startAgent(chief, terminalId, { command, prompt: prepared.prompt, trustedRoot: created ? chief.projectPath : null });
       if (!started.ok && !started.waiting) return { outcome: 'failed', terminal: terminalId, workspace: where, reason: started.reason };
+      if (adapter.onWorkStarted) {
+        try { adapter.onWorkStarted(work.how || work.kind); } catch (e) { log('warn', `work-started notice failed: ${e.message}`); }
+      }
       return {
         outcome: started.ok ? 'started' : 'started-waiting',
         terminal: terminalId,
@@ -1289,7 +1292,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       if (!task || !task.id) return { outcome: 'failed', reason: 'The task could not be created.' };
       const taskView = { id: task.id, title: task.title };
       if (!start) return { outcome: 'created', task: taskView, reason: 'Written as a task, not started (start: false).' };
-      const res = await startInWorkspace(chief, { kind: 'task', ref: task.id, title: task.title });
+      const res = await startInWorkspace(chief, { kind: 'task', ref: task.id, title: task.title, how: 'delegate' });
       return { ...res, task: taskView };
     }
 

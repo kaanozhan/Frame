@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-22",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -106,7 +106,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 18855,
+      "sizeBytes": 20155,
       "extraction": {
         "status": "parsed"
       },
@@ -1123,14 +1123,14 @@
       ],
       "functions": {
         "normalizeTool": {
-          "line": 94,
+          "line": 116,
           "params": [
             "id"
           ],
           "purpose": "Collapse a tool id to the fixed dashboard enum. User-defined custom tool"
         },
         "validateEvent": {
-          "line": 109,
+          "line": 131,
           "params": [
             "name",
             "props"
@@ -1138,7 +1138,7 @@
           "purpose": "Validate an (event, props) pair against the registry."
         },
         "effectiveEnabled": {
-          "line": 147,
+          "line": 169,
           "params": [
             "{ value",
             "loadFailed }"
@@ -1146,7 +1146,7 @@
           "purpose": "Effective analytics state from the persisted setting plus settings-load"
         },
         "shouldShowNotice": {
-          "line": 177,
+          "line": 199,
           "params": [
             "{ storedVersion",
             "legacyShown",
@@ -1155,33 +1155,33 @@
           "purpose": "Whether the disclosure notice should be shown."
         },
         "stripAbsolutePaths": {
-          "line": 205,
+          "line": 227,
           "params": [
             "text"
           ]
         },
         "sanitizeException": {
-          "line": 221,
+          "line": 243,
           "params": [
             "err"
           ],
           "purpose": "Make an exception safe to send."
         },
         "createActiveTimer": {
-          "line": 246,
+          "line": 268,
           "params": [
             "options"
           ]
         },
         "planLegacyMigration": {
-          "line": 289,
+          "line": 311,
           "params": [
             "snapshot"
           ],
           "purpose": "What the rename owes this install."
         },
         "resolveInstallId": {
-          "line": 331,
+          "line": 353,
           "params": [
             "{ stored",
             "enabled }",
@@ -1190,21 +1190,21 @@
           "purpose": "Decide this launch's install id from what is stored and whether analytics"
         },
         "createRateLimiter": {
-          "line": 362,
+          "line": 384,
           "params": [
             "options"
           ],
           "purpose": "A rolling-window limiter. `check(now)` decides one event and returns"
         },
         "stampedSince": {
-          "line": 422,
+          "line": 444,
           "params": [
             "stamp",
             "since"
           ]
         },
         "diffSpecLifecycle": {
-          "line": 441,
+          "line": 463,
           "params": [
             "previous",
             "specs",
@@ -1213,7 +1213,7 @@
           "purpose": "Compare one push of a project's specs with this run's earlier looks at it."
         },
         "renameSpecLifecycle": {
-          "line": 480,
+          "line": 502,
           "params": [
             "state",
             "oldSlug",
@@ -1222,7 +1222,7 @@
           "purpose": "Carry a renamed spec's history to its new slug, so the rename does not read"
         }
       },
-      "sizeBytes": 21285,
+      "sizeBytes": 22575,
       "extraction": {
         "status": "parsed"
       },
@@ -4666,7 +4666,7 @@
           "TASKS_DATA"
         ]
       },
-      "sizeBytes": 22087,
+      "sizeBytes": 22121,
       "extraction": {
         "status": "parsed"
       },
@@ -8359,7 +8359,7 @@
           ]
         }
       },
-      "sizeBytes": 83396,
+      "sizeBytes": 83595,
       "extraction": {
         "status": "parsed"
       },
@@ -8394,6 +8394,7 @@
         "sessionRestore",
         "claudeSessionsManager",
         "logger",
+        "analytics",
         "shared/serverRouting",
         "orchestrationManager",
         "gitBranchesManager",
@@ -8406,7 +8407,7 @@
       ],
       "functions": {
         "openTerminal": {
-          "line": 43,
+          "line": 44,
           "params": [
             "{ projectPath",
             "workspaceId = 'main'",
@@ -8417,14 +8418,14 @@
           "purpose": "A terminal the Chief opens for a queue item (work-queue D11): the renderer"
         },
         "send": {
-          "line": 57,
+          "line": 58,
           "params": [
             "channel",
             "payload"
           ]
         },
         "readScreen": {
-          "line": 62,
+          "line": 63,
           "params": [
             "terminalId",
             "lines",
@@ -8434,24 +8435,24 @@
           "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
-          "line": 72
+          "line": 73
         },
         "transcriptFor": {
-          "line": 77,
+          "line": 78,
           "params": [
             "terminalId"
           ],
           "purpose": "A terminal's transcript: the SessionStart report, else ~/.claude/sessions/<pid>.json (D16)."
         },
         "orchestrationIds": {
-          "line": 96,
+          "line": 97,
           "params": [
             "projectPath"
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "createWorkspace": {
-          "line": 115,
+          "line": 116,
           "params": [
             "projectPath",
             "{ nameHint = null",
@@ -8461,7 +8462,7 @@
           "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
         },
         "prepareRun": {
-          "line": 128,
+          "line": 129,
           "params": [
             "projectPath",
             "{ kind",
@@ -8474,7 +8475,7 @@
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
         "specWorkspace": {
-          "line": 143,
+          "line": 144,
           "params": [
             "projectPath",
             "slug"
@@ -8482,17 +8483,17 @@
           "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
         },
         "server": {
-          "line": 183
+          "line": 185
         },
         "serverRoute": {
-          "line": 188,
+          "line": 190,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 197,
+          "line": 199,
           "params": [
             "rec",
             "key"
@@ -8500,37 +8501,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 201,
+          "line": 203,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 214,
+          "line": 216,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 232,
+          "line": 234,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 253,
+          "line": 255,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 257,
+          "line": 259,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 377,
+          "line": 385,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8540,7 +8541,7 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 387
+          "line": 395
         }
       },
       "ipc": {
@@ -8563,7 +8564,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 18960,
+      "sizeBytes": 19449,
       "extraction": {
         "status": "parsed"
       },
@@ -10924,37 +10925,38 @@
         "shared/serverList",
         "serverLink",
         "userSettings",
-        "logger"
+        "logger",
+        "analytics"
       ],
       "functions": {
         "toWindow": {
-          "line": 55,
+          "line": 57,
           "params": [
             "channel",
             "payload"
           ]
         },
         "load": {
-          "line": 61
+          "line": 63
         },
         "save": {
-          "line": 67,
+          "line": 69,
           "params": [
             "list"
           ]
         },
         "entries": {
-          "line": 71
+          "line": 73
         },
         "list": {
-          "line": 76,
+          "line": 78,
           "purpose": "The saved servers with their live status, in list order."
         },
         "broadcast": {
-          "line": 82
+          "line": 84
         },
         "checkDuplicate": {
-          "line": 89,
+          "line": 91,
           "params": [
             "link",
             "status"
@@ -10962,56 +10964,56 @@
           "purpose": "A newly connected server that turns out to be one already listed."
         },
         "linkOf": {
-          "line": 104,
+          "line": 106,
           "params": [
             "entry"
           ]
         },
         "of": {
-          "line": 127,
+          "line": 133,
           "params": [
             "key"
           ],
           "purpose": "That server's link, or null."
         },
         "all": {
-          "line": 135,
+          "line": 141,
           "purpose": "Every saved server's link, in list order."
         },
         "defaultLink": {
-          "line": 140,
+          "line": 146,
           "purpose": "The server keyless callers use: the first connected one, else the first saved."
         },
         "resolveKey": {
-          "line": 146,
+          "line": 152,
           "params": [
             "keyOrHost"
           ],
           "purpose": "The key for `keyOrHost`: a saved key, a saved host, or null."
         },
         "add": {
-          "line": 159,
+          "line": 165,
           "params": [
             "host"
           ],
           "purpose": "Save a new server (not connected yet). `{ error, entry }`."
         },
         "remove": {
-          "line": 169,
+          "line": 175,
           "params": [
             "key"
           ],
           "purpose": "Forget a server: its link stops, its entry goes. Nothing on the server is touched."
         },
         "connect": {
-          "line": 184,
+          "line": 190,
           "params": [
             "keyOrHost"
           ],
           "purpose": "Connect a saved server by key, or a host (added when not listed yet)."
         },
         "disconnect": {
-          "line": 201,
+          "line": 207,
           "params": [
             "keyOrOpts",
             "maybeOpts"
@@ -11019,13 +11021,13 @@
           "purpose": "Disconnect one server (`key`), or every server when no key is given."
         },
         "getStatus": {
-          "line": 218
+          "line": 224
         },
         "isConnected": {
-          "line": 223
+          "line": 229
         },
         "on": {
-          "line": 232,
+          "line": 238,
           "params": [
             "name",
             "fn"
@@ -11033,18 +11035,18 @@
           "purpose": "Subscribe to a server event channel (`terminal.output`, …) or `connected` /"
         },
         "sshHosts": {
-          "line": 239,
+          "line": 245,
           "purpose": "Host aliases from ~/.ssh/config for the Connect dialog."
         },
         "init": {
-          "line": 249,
+          "line": 255,
           "params": [
             "window",
             "version"
           ]
         },
         "runAction": {
-          "line": 265,
+          "line": 271,
           "params": [
             "kind",
             "{ key",
@@ -11054,7 +11056,7 @@
           "purpose": "Run an installer action on one server (`key`, or `host`, else the default"
         },
         "setupIPC": {
-          "line": 277,
+          "line": 285,
           "params": [
             "ipcMain"
           ]
@@ -11078,7 +11080,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 11841,
+      "sizeBytes": 12238,
       "extraction": {
         "status": "parsed"
       },
@@ -13928,6 +13930,7 @@
         "shared/gitRefNames",
         "shared/prFlow",
         "userSettings",
+        "analytics",
         "logger",
         "specManager",
         "workspaceGitState",
@@ -13939,13 +13942,13 @@
       ],
       "functions": {
         "init": {
-          "line": 40,
+          "line": 41,
           "params": [
             "window"
           ]
         },
         "serialize": {
-          "line": 46,
+          "line": 47,
           "params": [
             "projectPath",
             "fn"
@@ -13953,41 +13956,41 @@
           "purpose": "Run `fn` after every earlier mutation for this project has settled."
         },
         "notify": {
-          "line": 53,
+          "line": 54,
           "params": [
             "projectPath"
           ]
         },
         "expandHome": {
-          "line": 69,
+          "line": 70,
           "params": [
             "p"
           ]
         },
         "workspacesRoot": {
-          "line": 77,
+          "line": 78,
           "purpose": "Where this machine keeps workspace folders (machine-local user setting)."
         },
         "projectDir": {
-          "line": 82,
+          "line": 83,
           "params": [
             "projectPath"
           ]
         },
         "settingsFor": {
-          "line": 86,
+          "line": 87,
           "params": [
             "projectPath"
           ]
         },
         "records": {
-          "line": 91,
+          "line": 92,
           "params": [
             "projectPath"
           ]
         },
         "nameOf": {
-          "line": 96,
+          "line": 97,
           "params": [
             "projectPath",
             "id"
@@ -13995,23 +13998,23 @@
           "purpose": "A workspace's name by id, as its sidebar row shows it (the Chief names terminals by it), or null."
         },
         "persist": {
-          "line": 101,
+          "line": 102,
           "params": [
             "projectPath",
             "next"
           ]
         },
         "listDir": {
-          "line": 105,
+          "line": 106,
           "params": [
             "dir"
           ]
         },
         "newId": {
-          "line": 109
+          "line": 110
         },
         "copyIgnoredFiles": {
-          "line": 118,
+          "line": 119,
           "params": [
             "projectPath",
             "worktreePath",
@@ -14020,14 +14023,14 @@
           "purpose": "Copy the `copyFiles` selection from the main checkout into a worktree."
         },
         "server": {
-          "line": 167
+          "line": 168
         },
         "links": {
-          "line": 172,
+          "line": 173,
           "purpose": "Every saved server's link, in list order."
         },
         "rowsFor": {
-          "line": 177,
+          "line": 178,
           "params": [
             "projectPath",
             "serverKey"
@@ -14035,31 +14038,31 @@
           "purpose": "The cached entry of one server for `projectPath`, or null."
         },
         "setRows": {
-          "line": 182,
+          "line": 183,
           "params": [
             "projectPath",
             "entry"
           ]
         },
         "currentEntries": {
-          "line": 192,
+          "line": 193,
           "purpose": "`[projectPath, entry]` of every saved server, in the saved list's order (the"
         },
         "originOf": {
-          "line": 201,
+          "line": 202,
           "params": [
             "projectPath"
           ]
         },
         "localIdentity": {
-          "line": 211,
+          "line": 212,
           "params": [
             "projectPath"
           ],
           "purpose": "How the server knows `projectPath`: its remote, its root commit, and the key (serverRouting.projectKey)."
         },
         "findOnServer": {
-          "line": 219,
+          "line": 220,
           "params": [
             "link",
             "id"
@@ -14067,7 +14070,7 @@
           "purpose": "`link`'s clone of `projectPath`, matched by remote or (no remote) by root commit; null when none."
         },
         "ensureOnServer": {
-          "line": 233,
+          "line": 234,
           "params": [
             "projectPath",
             "link"
@@ -14075,7 +14078,7 @@
           "purpose": "Make sure `link`'s server has `projectPath` (server-onboarding): the"
         },
         "serverProjectFor": {
-          "line": 262,
+          "line": 263,
           "params": [
             "projectPath",
             "link"
@@ -14083,7 +14086,7 @@
           "purpose": "`link`'s clone of `projectPath`, or null (cached per server; matched by remote or root commit)."
         },
         "toServerRow": {
-          "line": 270,
+          "line": 271,
           "params": [
             "row",
             "serverProjectPath",
@@ -14091,7 +14094,7 @@
           ]
         },
         "listOn": {
-          "line": 279,
+          "line": 280,
           "params": [
             "projectPath",
             "link"
@@ -14099,18 +14102,18 @@
           "purpose": "One server's workspaces of `projectPath`: `{ rows, archived }`. While the"
         },
         "listServer": {
-          "line": 303,
+          "line": 304,
           "params": [
             "projectPath"
           ],
           "purpose": "Every saved server's workspaces of `projectPath`, server by server in list order: `{ workspaces, archived }`."
         },
         "serverRoots": {
-          "line": 314,
+          "line": 315,
           "purpose": "Every known server workspace folder (server-workspace-panels): what panel"
         },
         "serverLocation": {
-          "line": 328,
+          "line": 329,
           "params": [
             "workspaceId",
             "serverKey = null"
@@ -14118,14 +14121,14 @@
           "purpose": "Where a workspace id lives on a server, or null when it is not a server"
         },
         "linkOfLocation": {
-          "line": 339,
+          "line": 340,
           "params": [
             "loc"
           ],
           "purpose": "The connected link of `loc`'s server, or null."
         },
         "serverCall": {
-          "line": 344,
+          "line": 345,
           "params": [
             "method",
             "projectPath",
@@ -14134,7 +14137,7 @@
           ]
         },
         "serverProject": {
-          "line": 365,
+          "line": 366,
           "params": [
             "projectPath",
             "serverKey",
@@ -14143,7 +14146,7 @@
           "purpose": "One saved server's link and its clone of `projectPath`, for a caller that"
         },
         "createOnServer": {
-          "line": 386,
+          "line": 387,
           "params": [
             "projectPath",
             "{ from",
@@ -14154,35 +14157,35 @@
           "purpose": "Create a workspace on one server (`serverKey`). Without a key — a caller"
         },
         "notifyRenderer": {
-          "line": 414,
+          "line": 415,
           "params": [
             "projectPath"
           ],
           "purpose": "Tell the renderer only (no spec/git refresh — those are local concerns)."
         },
         "wireServerEvents": {
-          "line": 419
+          "line": 420
         },
         "list": {
-          "line": 440,
+          "line": 441,
           "params": [
             "projectPath"
           ]
         },
         "realPath": {
-          "line": 453,
+          "line": 454,
           "params": [
             "p"
           ]
         },
         "listLocal": {
-          "line": 457,
+          "line": 458,
           "params": [
             "projectPath"
           ]
         },
         "withHeadBranch": {
-          "line": 482,
+          "line": 483,
           "params": [
             "rows",
             "worktrees"
@@ -14190,7 +14193,7 @@
           "purpose": "Display only: each row's `headBranch` is the branch git reports for its"
         },
         "withBase": {
-          "line": 492,
+          "line": 493,
           "params": [
             "projectPath",
             "rows"
@@ -14198,7 +14201,7 @@
           "purpose": "Records stored before workspaces knew their base (`base: null`) read as the"
         },
         "baseForBranch": {
-          "line": 499,
+          "line": 500,
           "params": [
             "projectPath",
             "branch"
@@ -14206,14 +14209,23 @@
           "purpose": "The base to prefill for a workspace opened from `branch` (decision B2)."
         },
         "status": {
-          "line": 508,
+          "line": 509,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "create": {
-          "line": 531,
+          "line": 534,
+          "params": [
+            "projectPath",
+            "{ origin = null",
+            "...opts } = {}"
+          ],
+          "purpose": "Create a workspace."
+        },
+        "createWorkspace": {
+          "line": 545,
           "params": [
             "projectPath",
             "{ from = 'new'",
@@ -14224,18 +14236,17 @@
             "copyFiles = null",
             "nameHint = null",
             "task = null } = {}"
-          ],
-          "purpose": "Create a workspace."
+          ]
         },
         "refExists": {
-          "line": 656,
+          "line": 670,
           "params": [
             "ref",
             "projectPath"
           ]
         },
         "archive": {
-          "line": 672,
+          "line": 686,
           "params": [
             "projectPath",
             "id",
@@ -14246,7 +14257,7 @@
           "purpose": "Archive. With uncommitted changes and no `action`, nothing happens and"
         },
         "restore": {
-          "line": 733,
+          "line": 747,
           "params": [
             "projectPath",
             "id"
@@ -14254,7 +14265,7 @@
           "purpose": "Restore: recreate the worktree from the branch, copy files again; refused when the branch is open elsewhere."
         },
         "rename": {
-          "line": 761,
+          "line": 775,
           "params": [
             "projectPath",
             "id",
@@ -14264,7 +14275,7 @@
           "purpose": "Rename the short name (label only; the folder stays) and/or the branch (`git branch -m`)."
         },
         "removeRecord": {
-          "line": 795,
+          "line": 809,
           "params": [
             "projectPath",
             "id"
@@ -14272,13 +14283,13 @@
           "purpose": "Forget a record whose worktree is gone (missing) or that is archived."
         },
         "setupIPC": {
-          "line": 811,
+          "line": 825,
           "params": [
             "ipcMain"
           ]
         },
         "provision": {
-          "line": 840,
+          "line": 854,
           "params": [
             "projectPath",
             "id"
@@ -14286,7 +14297,7 @@
           "purpose": "Refresh Frame's gitignored tooling in a workspace (on selection): copied"
         },
         "createQueued": {
-          "line": 859,
+          "line": 873,
           "params": [
             "projectPath",
             "opts"
@@ -14294,7 +14305,7 @@
           "purpose": "`create` behind the per-project queue, for callers outside IPC (a Chief start)."
         },
         "archiveQueued": {
-          "line": 864,
+          "line": 878,
           "params": [
             "projectPath",
             "id",
@@ -14321,7 +14332,7 @@
           "WORKSPACES_UPDATED"
         ]
       },
-      "sizeBytes": 40142,
+      "sizeBytes": 40719,
       "extraction": {
         "status": "parsed"
       },
@@ -15126,7 +15137,7 @@
           "SPEC_AGENT_ACTIVITY"
         ]
       },
-      "sizeBytes": 63341,
+      "sizeBytes": 63357,
       "extraction": {
         "status": "parsed"
       },
@@ -15801,7 +15812,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 37851,
+      "sizeBytes": 37865,
       "extraction": {
         "status": "parsed"
       },
@@ -21889,7 +21900,7 @@
           "purpose": "Check the content against every rule the host relies on."
         }
       },
-      "sizeBytes": 41507,
+      "sizeBytes": 41506,
       "extraction": {
         "status": "parsed"
       },
@@ -21967,14 +21978,14 @@
           "purpose": "The sketch's outer frame."
         },
         "render": {
-          "line": 656,
+          "line": 657,
           "params": [
             "kind",
             "focus"
           ]
         }
       },
-      "sizeBytes": 37250,
+      "sizeBytes": 37422,
       "extraction": {
         "status": "parsed"
       },
@@ -28491,7 +28502,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 9959,
+      "sizeBytes": 10314,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -28623,7 +28634,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 35666,
+      "sizeBytes": 35984,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -30178,7 +30189,7 @@
           "LEAD_SCREEN_REPLY"
         ]
       },
-      "sizeBytes": 49687,
+      "sizeBytes": 50133,
       "extraction": {
         "status": "parsed"
       },
@@ -30215,21 +30226,21 @@
       ],
       "functions": {
         "lucideIcon": {
-          "line": 41,
+          "line": 42,
           "params": [
             "data",
             "size = 18"
           ]
         },
         "applyTheme": {
-          "line": 57,
+          "line": 58,
           "params": [
             "name"
           ],
           "purpose": "Apply a theme app-wide. Writing data-theme (the id) and data-scheme"
         },
         "currentTheme": {
-          "line": 68,
+          "line": 69,
           "purpose": "The theme currently applied — a themes.js id."
         }
       },
@@ -30239,7 +30250,7 @@
           "THEME_CHANGED"
         ]
       },
-      "sizeBytes": 25084,
+      "sizeBytes": 25313,
       "extraction": {
         "status": "parsed"
       },
@@ -30287,7 +30298,7 @@
           ]
         }
       },
-      "sizeBytes": 27205,
+      "sizeBytes": 27664,
       "extraction": {
         "status": "parsed"
       },
@@ -42268,13 +42279,13 @@
       ],
       "functions": {
         "seed": {
-          "line": 423,
+          "line": 465,
           "params": [
             "specs"
           ]
         }
       },
-      "sizeBytes": 21674,
+      "sizeBytes": 24101,
       "extraction": {
         "status": "parsed"
       },
@@ -42400,6 +42411,41 @@
         }
       }
     },
+    "test/chiefAnalytics.test": {
+      "file": "test/chiefAnalytics.test.js",
+      "description": "The Chief's analytics events (leadManager): sent by the desktop, once per",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "src/shared/ipcChannels",
+        "src/main/analyticsEvents",
+        "src/main/leadManager"
+      ],
+      "functions": {
+        "sentBy": {
+          "line": 48,
+          "params": [
+            "fn"
+          ],
+          "purpose": "What `fn` sent; every event must pass the registry whole."
+        }
+      },
+      "sizeBytes": 5001,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b7d7aa0b3b7308b5",
+        "purposes": {
+          "sentBy": "c634173cf2ebb25e"
+        }
+      }
+    },
     "test/chiefLink.test": {
       "file": "test/chiefLink.test.js",
       "description": "chiefLink — a connected Chief told from any other program in the Chief",
@@ -42484,6 +42530,51 @@
         "description": "1e11850545496556",
         "purposes": {
           "drawServerChief": "299db1ba25d279bf"
+        }
+      }
+    },
+    "test/chiefTabs.test": {
+      "file": "test/chiefTabs.test.js",
+      "description": "The project's Chief tabs are pinned first in the top bar of every",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "node:module",
+        "src/renderer/terminalManager",
+        "src/renderer/terminalsView",
+        "src/renderer/terminalTabBar"
+      ],
+      "functions": {
+        "fakeElement": {
+          "line": 16
+        },
+        "add": {
+          "line": 59,
+          "params": [
+            "id",
+            "{ projectPath = '/p'",
+            "workspaceId = 'main'",
+            "lead = false",
+            "name = id } = {}"
+          ]
+        },
+        "barHtml": {
+          "line": 161,
+          "params": [
+            "state"
+          ],
+          "purpose": "The bar's HTML for one state."
+        }
+      },
+      "sizeBytes": 8599,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "9400a82da5c65f17",
+        "purposes": {
+          "barHtml": "f1d3216c1c377d98"
         }
       }
     },
@@ -45455,7 +45546,7 @@
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 29807,
+      "sizeBytes": 31380,
       "extraction": {
         "status": "parsed"
       },
@@ -46580,25 +46671,26 @@
         "child_process",
         "node:module",
         "src/main/userSettings",
+        "src/main/analytics",
         "src/main/serverConnection",
         "src/main/serverInstaller",
         "src/shared/ipcChannels"
       ],
       "functions": {
         "remotePid": {
-          "line": 72,
+          "line": 75,
           "params": [
             "home = REMOTE_HOME"
           ]
         },
         "alive": {
-          "line": 75,
+          "line": 78,
           "params": [
             "pid"
           ]
         },
         "waitFor": {
-          "line": 77,
+          "line": 80,
           "params": [
             "pred",
             "ms",
@@ -46606,20 +46698,20 @@
           ]
         },
         "installRemote": {
-          "line": 86,
+          "line": 89,
           "params": [
             "version",
             "home = REMOTE_HOME"
           ]
         },
         "keyOf": {
-          "line": 200,
+          "line": 203,
           "params": [
             "host"
           ]
         }
       },
-      "sizeBytes": 17697,
+      "sizeBytes": 18886,
       "extraction": {
         "status": "parsed"
       },
@@ -48064,7 +48156,7 @@
           ]
         }
       },
-      "sizeBytes": 17362,
+      "sizeBytes": 17635,
       "extraction": {
         "status": "parsed"
       },
@@ -48815,7 +48907,8 @@
         "src/main/frameProject",
         "src/main/specManager",
         "src/main/gitStatusManager",
-        "src/main/githubManager"
+        "src/main/githubManager",
+        "src/main/analytics"
       ],
       "functions": {
         "withGh": {
@@ -48869,7 +48962,7 @@
           ]
         }
       },
-      "sizeBytes": 35968,
+      "sizeBytes": 37354,
       "extraction": {
         "status": "parsed"
       },
@@ -52436,7 +52529,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 529,
+        "parsed": 531,
         "unsupported": 104,
         "partial": 0
       }
@@ -52483,9 +52576,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 730,
+      "visitedEntries": 732,
       "traversedDirectories": 89,
-      "eligibleFiles": 633,
+      "eligibleFiles": 635,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52502,7 +52595,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 633,
+      "indexedFiles": 635,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52510,6 +52603,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3d7919422498276a1f34eb1388ce4578b066d2b6821fea4ee08aa4f9cacfd017"
+    "revision": "9df7d7d6e6c848b12e3ce2c83846d0e4ef180b102340b2774e1132b261c690a6"
   }
 }
