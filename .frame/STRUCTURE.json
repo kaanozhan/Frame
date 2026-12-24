@@ -8318,6 +8318,7 @@
         "shared/programStatus",
         "shared/leadTranscript",
         "shared/promptAnswer",
+        "shared/machineNote",
         "shared/queueRules",
         "aiToolManager",
         "tasksManager",
@@ -8328,21 +8329,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 79,
+          "line": 80,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 84,
+          "line": 85,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 110,
+          "line": 111,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8350,7 +8351,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 124,
+          "line": 125,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8359,7 +8360,7 @@
           ]
         }
       },
-      "sizeBytes": 83595,
+      "sizeBytes": 84100,
       "extraction": {
         "status": "parsed"
       },
@@ -36849,7 +36850,8 @@
         "main/tasksManager",
         "main/gitBranchesManager",
         "main/specManager",
-        "main/agentRunPrep"
+        "main/agentRunPrep",
+        "machine"
       ],
       "functions": {
         "claudeConfigDir": {
@@ -36864,7 +36866,7 @@
           ]
         }
       },
-      "sizeBytes": 8420,
+      "sizeBytes": 8689,
       "extraction": {
         "status": "parsed"
       },
@@ -39288,15 +39290,15 @@
           "purpose": "The same facts in one line, for the top of a heavy-job run."
         },
         "withNote": {
-          "line": 68,
+          "line": 72,
           "params": [
             "prompt",
             "note"
           ],
-          "purpose": "`prompt` with the note after a blank line; `prompt` itself when there is no note."
+          "purpose": "`prompt` followed by the note; `prompt` itself when there is no note. On"
         }
       },
-      "sizeBytes": 3571,
+      "sizeBytes": 3725,
       "extraction": {
         "status": "parsed"
       },
@@ -39307,7 +39309,7 @@
           "runHeader": "bd9f05b4dd5244ef",
           "startNote": "33b6a7f49936895c",
           "suggestWorkers": "f7c68019f6b5be2b",
-          "withNote": "789e025951f9b9d4"
+          "withNote": "958c6f65bd6bce77"
         }
       }
     },
@@ -46149,7 +46151,7 @@
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 31380,
+      "sizeBytes": 32915,
       "extraction": {
         "status": "parsed"
       },
@@ -46306,7 +46308,7 @@
         "src/shared/machineNote"
       ],
       "functions": {},
-      "sizeBytes": 4033,
+      "sizeBytes": 4260,
       "extraction": {
         "status": "parsed"
       },
@@ -53362,6 +53364,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6c0dd18055fb23997314994cab09ed89bad72c12fe6e7809164d563c1a96366c"
+    "revision": "040268d82d89e941394ea1b3db3051aaab8cba7f704c77e7421f35afee1a0009"
   }
 }

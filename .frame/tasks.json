@@ -11832,13 +11832,13 @@
       "title": "Make server Chief and server queue starts carry the note: `adapter.startNote` in `src/server/lead.js`, `startAgent` in `src/main/leadHost.js` sending `withNote(prompt, adapter.startNote())` when the adapter has it, and a case in `test/leadHost.test.js` for both a start with the note and one without",
       "description": "",
       "source": "spec:server-memory-and-test-load:T10",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:57:47.847Z",
+      "completedAt": "2026-12-24T09:57:47.847Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T11",

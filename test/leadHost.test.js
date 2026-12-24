@@ -395,6 +395,33 @@ test('task_delegate starts the work in a new workspace named after it — the qu
   } finally { host.close(); }
 });
 
+test('a start on a server carries the machine note after the work prompt; without startNote the prompt is unchanged', async () => {
+  const NOTE = 'Machine note from Frame Server: this machine has 4 CPU cores and 7.6 GB of memory.';
+  const start = async (extraAdapter) => {
+    const terms = {};
+    const rig = workRig({ terms, tasks: [{ id: 'task-1', title: 'Fix it', description: 'd', acceptanceCriteria: 'a', status: 'pending' }] });
+    const { host, call, textTo } = await setup({ terms, projectPath: rig.P, mode: 'full-auto', extra: { ...rig.extra, ...extraAdapter } });
+    try {
+      const r = await call('work_start', { kind: 'task', ref: 'task-1' });
+      assert.equal(r.outcome, 'started', JSON.stringify(r));
+      return textTo(r.terminal).join('');
+    } finally { host.close(); }
+  };
+  // The Mac's adapter has no startNote.
+  const plain = await start({});
+  assert.ok(plain.endsWith('PROMPT for task-1'), plain);
+  assert.doesNotMatch(plain, /Machine note/);
+  // Frame Server's has.
+  const seen = [];
+  const noted = await start({ startNote: (projectPath) => { seen.push(projectPath); return NOTE; } });
+  assert.ok(noted.endsWith(`PROMPT for task-1 ${NOTE}`), noted);
+  assert.equal(seen.length, 1, 'asked once per start');
+  // A note that cannot be built never costs the prompt.
+  const broken = await start({ startNote: () => { throw new Error('no os'); } });
+  assert.ok(broken.endsWith('PROMPT for task-1'), broken);
+  assert.ok((await start({ startNote: () => '' })).endsWith('PROMPT for task-1'));
+});
+
 test('task_delegate with start: false only writes the task; user-guided asks first and names the workspace', async () => {
   const terms = {};
   const rig = workRig({ terms });

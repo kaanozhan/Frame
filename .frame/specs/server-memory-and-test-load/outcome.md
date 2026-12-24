@@ -70,3 +70,11 @@ _Captured: 2026-12-24 · 3 file change(s)_
 
 ---
 
+## T10 — Server Chief and queue starts carry the note
+
+Added `adapter.startNote` in `src/server/lead.js` and its use in `leadHost.startAgent`; a missing, empty or throwing `startNote` leaves the prompt as it is. Deviation: `withNote` (T06) now appends the note on the same line after one space, not after a blank line, because a prompt typed outside bracketed paste would turn the line break into a key press. `test/leadHost.test.js` and `test/machineNote.test.js` cover both.
+
+_Captured: 2026-12-24 · 5 file change(s)_
+
+---
+

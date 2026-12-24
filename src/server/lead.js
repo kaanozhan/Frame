@@ -116,6 +116,10 @@ function setup({ registerMethods, broadcast, terminals }) {
         settingsDir: created ? prep.runtimeDir(projectPath, prep.AGENTS_DIR) : null
       });
     },
+    // What an agent started here is told about this machine: its cores and
+    // memory, that it is shared, the worker maximum and the heavy-job command
+    // (server-memory-and-test-load). Only this adapter has it.
+    startNote: () => require('./machine').note(),
     onApprovalsChanged: (chief, pending) => broadcast('lead.approvals', { ...chief, pending }),
     // A full-auto answer to an agent's prompt; connected desktops show a notice (chief-single-point-of-contact T09).
     onAnswered: (chief, info) => broadcast('lead.answered', { ...chief, ...info })

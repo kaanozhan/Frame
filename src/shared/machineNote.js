@@ -64,9 +64,13 @@ function runHeader(f) {
   return `${machineOf(f)}, shared with other agents. Use ${workersOf(f)}.`;
 }
 
-/** `prompt` with the note after a blank line; `prompt` itself when there is no note. */
+/**
+ * `prompt` followed by the note; `prompt` itself when there is no note. On
+ * the same line, after one space: a prompt is typed into a terminal, where a
+ * line break outside a bracketed paste is a key press.
+ */
 function withNote(prompt, note) {
-  return typeof note === 'string' && note.trim() ? `${prompt}\n\n${note.trim()}` : prompt;
+  return typeof note === 'string' && note.trim() ? `${String(prompt).replace(/\s+$/, '')} ${note.trim()}` : prompt;
 }
 
 module.exports = { suggestWorkers, facts, startNote, runHeader, withNote };

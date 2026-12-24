@@ -79,7 +79,9 @@ test('the run header repeats the machine and the workers in one line', () => {
   assert.doesNotMatch(line, /[\r\n]/);
 });
 
-test('withNote appends after a blank line and leaves a prompt alone when there is no note', () => {
-  assert.equal(withNote('Work on this task.', 'Machine note.'), 'Work on this task.\n\nMachine note.');
+test('withNote appends on the same line and leaves a prompt alone when there is no note', () => {
+  assert.equal(withNote('Work on this task.', 'Machine note.'), 'Work on this task. Machine note.');
+  assert.equal(withNote('Work on this task.\n', ' Machine note.\n'), 'Work on this task. Machine note.');
+  assert.doesNotMatch(withNote('Work on this task.', 'Machine note.'), /[\r\n]/, 'no line break is typed into the terminal');
   for (const none of [null, undefined, '', '   ', 42]) assert.equal(withNote('Work on this task.', none), 'Work on this task.');
 });
