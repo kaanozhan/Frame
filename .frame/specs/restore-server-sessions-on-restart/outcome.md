@@ -14,3 +14,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T03 — The restore's rules
+
+Added the pure `src/server/restoreRules.js` and `test/serverRestoreRules.test.js`. Three unclean ends within an hour stop the automatic resume; a clean stop, a quiet hour or another version clears the count. No deviation from the plan.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+

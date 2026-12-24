@@ -37331,6 +37331,68 @@
         "description": "0a0731735c299bb0"
       }
     },
+    "server/restoreRules": {
+      "file": "src/server/restoreRules.js",
+      "description": "The rules of bringing sessions back after a Frame Server restart",
+      "exports": [
+        "CRASH_LIMIT",
+        "HOUR_MS",
+        "nextBoot",
+        "cleanStop",
+        "resumeCommand",
+        "refusal"
+      ],
+      "depends": [
+        "main/sessionRestoreStore"
+      ],
+      "functions": {
+        "nextBoot": {
+          "line": 20,
+          "params": [
+            "previous",
+            "{ now",
+            "version }"
+          ],
+          "purpose": "What the boot file (`{ running, version, crashes }`, as the last start left"
+        },
+        "cleanStop": {
+          "line": 29,
+          "params": [
+            "version"
+          ],
+          "purpose": "The boot file after a clean stop."
+        },
+        "resumeCommand": {
+          "line": 40,
+          "params": [
+            "{ tool",
+            "sessionId } = {}"
+          ],
+          "purpose": "The command that resumes a saved session, or null. The id reaches a command line: a UUID, nothing else."
+        },
+        "refusal": {
+          "line": 51,
+          "params": [
+            "s",
+            "{ workspaces = new Set("
+          ],
+          "purpose": "Why a saved session does not come back, or null when it does."
+        }
+      },
+      "sizeBytes": 2633,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "50fdf0f1e0f98775",
+        "purposes": {
+          "cleanStop": "551dd21cfb50f5f3",
+          "nextBoot": "d5e1e973c5a627b9",
+          "refusal": "84bbd8940941848d",
+          "resumeCommand": "b2ec53fc8c80eda1"
+        }
+      }
+    },
     "server/screenMirror": {
       "file": "src/server/screenMirror.js",
       "description": "screenMirror — what a server terminal looks like right now",
@@ -48102,6 +48164,35 @@
         }
       }
     },
+    "test/serverRestoreRules.test": {
+      "file": "test/serverRestoreRules.test.js",
+      "description": "",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/server/restoreRules"
+      ],
+      "functions": {
+        "starts": {
+          "line": 9,
+          "params": [
+            "minutes",
+            "{ version = ("
+          ],
+          "purpose": "Starts at the given minutes, each finding what the one before left; `stop(i)` ends start i cleanly."
+        }
+      },
+      "sizeBytes": 2885,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "starts": "234a401b87bafbce"
+        }
+      }
+    },
     "test/serverRestoreWorkspace.test": {
       "file": "test/serverRestoreWorkspace.test.js",
       "description": "Frame Server restores an archived workspace (workspaces.restore), the",
@@ -53160,6 +53251,11 @@
         "module": "renderer/sessionRestore",
         "file": "src/renderer/sessionRestore.js",
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
+      },
+      {
+        "module": "server/restoreRules",
+        "file": "src/server/restoreRules.js",
+        "description": "The rules of bringing sessions back after a Frame Server restart"
       }
     ],
     "review": [
@@ -53187,6 +53283,11 @@
       }
     ],
     "rules": [
+      {
+        "module": "server/restoreRules",
+        "file": "src/server/restoreRules.js",
+        "description": "The rules of bringing sessions back after a Frame Server restart"
+      },
       {
         "module": "shared/heavyJobRules",
         "file": "src/shared/heavyJobRules.js",
@@ -53823,7 +53924,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 546,
+        "parsed": 548,
         "unsupported": 104,
         "partial": 0
       }
@@ -53870,9 +53971,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 747,
+      "visitedEntries": 749,
       "traversedDirectories": 89,
-      "eligibleFiles": 650,
+      "eligibleFiles": 652,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53889,7 +53990,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 650,
+      "indexedFiles": 652,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53897,6 +53998,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "767914947caa7bd08d5d68e8515d1a2feb556419db62725ba975fc52a86c27cf"
+    "revision": "38aa37b41e9c2c0ca09300190615d4a4a41b426c032847a34069701989675c13"
   }
 }
