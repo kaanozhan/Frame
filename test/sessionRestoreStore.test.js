@@ -253,3 +253,109 @@ test('workspaceId round-trips from a terminal to the restore plan; main is the d
   const legacy = { sessions: [{ ...rec.sessions[0], workspaceId: undefined }] };
   assert.equal(store.planRestore(legacy, () => true).sessions[0].workspaceId, 'main', 'records written before workspaces restore in main');
 });
+
+// ─── the Chief (reverses lead-agent D11) ──────────────────
+
+const T = (id) => `/home/u/.claude/projects/x/${id}.jsonl`;
+const SHELL = { processName: 'zsh', shellName: 'zsh' };
+const CLAUDE = { processName: 'claude', shellName: 'zsh' };
+
+function chiefReport(sessionId, pid, source) {
+  return store.parseReport(`term-1.claude.${pid}.json`, payload(sessionId, { source }));
+}
+
+/** A project with its Chief in term-1 and an ordinary terminal in term-2. */
+function withChief({ start = true } = {}) {
+  const live = {};
+  store.registerTerminal(live, 'term-1', { projectPath: P, createdAt: 1, lead: true });
+  store.registerTerminal(live, 'term-2', { projectPath: P, createdAt: 2 });
+  if (start) store.applyChiefStart(live, 'term-1');
+  return live;
+}
+
+test('the Chief is recorded apart from the ordinary sessions and never planned as one', () => {
+  const live = withChief();
+  assert.equal(store.applyReport(live, chiefReport(S1, 50, 'startup')), P);
+  store.applyReport(live, report('term-2', 'claude', S3));
+  const r = store.projectRecord(live, P, 1);
+  assert.deepEqual(r.chief, { sessionId: S1, transcriptPath: T(S1) });
+  assert.deepEqual(r.sessions.map((s) => s.sessionId), [S3]);
+  assert.deepEqual(store.planRestore(r, () => true).sessions.map((s) => s.sessionId), [S3]);
+  assert.deepEqual(store.planChief(r, () => true), { sessionId: S1, transcriptPath: T(S1) });
+
+  // The same conversation open in an ordinary terminal too: only the Chief gets it.
+  store.applyReport(live, report('term-2', 'claude', S1));
+  assert.deepEqual(store.planRestore(store.projectRecord(live, P, 1), () => true).sessions, []);
+});
+
+test('/clear in the Chief: the latest session is the one kept', () => {
+  const live = withChief();
+  store.applyReport(live, chiefReport(S1, 50, 'startup'));
+  assert.equal(store.applyReport(live, chiefReport(S3, 50, 'clear')), P);
+  assert.equal(store.projectRecord(live, P, 1).chief.sessionId, S3);
+});
+
+test('a plain claude in the Chief terminal is not the Chief', () => {
+  const idle = withChief({ start: false });
+  assert.equal(store.applyReport(idle, chiefReport(S1, 50, 'startup')), null);
+  assert.equal(store.projectRecord(idle, P, 1).chief, undefined);
+
+  // Chief left and a plain claude typed between two foreground polls.
+  const live = withChief();
+  store.applyReport(live, chiefReport(S1, 50, 'startup'));
+  assert.equal(store.applyReport(live, chiefReport(S3, 51, 'startup')), P);
+  assert.equal(store.projectRecord(live, P, 1).chief, undefined);
+});
+
+test('an exited Chief leaves the record, reported or not', () => {
+  const live = withChief();
+  store.applyReport(live, chiefReport(S1, 50, 'startup'));
+  store.applyForeground(live, 'term-1', CLAUDE);
+  assert.equal(store.applyForeground(live, 'term-1', SHELL), P);
+  assert.equal(store.projectRecord(live, P, 1).chief, undefined);
+
+  const silent = withChief();
+  store.applyForeground(silent, 'term-1', CLAUDE);
+  store.applyForeground(silent, 'term-1', SHELL);
+  store.applyReport(silent, chiefReport(S3, 60, 'startup'));
+  assert.equal(store.projectRecord(silent, P, 1).chief, undefined, 'a plain claude after it is still not the Chief');
+});
+
+test('a resumed Chief is recorded before its CLI reports, and dropped when the resume fails', () => {
+  const live = withChief({ start: false });
+  assert.equal(store.applyChiefStart(live, 'term-1', { sessionId: S1, transcriptPath: T(S1) }), P);
+  assert.equal(store.applyForeground(live, 'term-1', SHELL), null, 'its prompt before the command lands is not an exit');
+  assert.equal(store.projectRecord(live, P, 1).chief.sessionId, S1);
+  assert.equal(store.applyChiefStop(live, 'term-1'), P);
+  assert.equal(store.projectRecord(live, P, 1).chief, undefined);
+});
+
+test('a new Chief terminal replaces the one a reload left behind; other projects keep theirs', () => {
+  const live = withChief();
+  store.applyReport(live, chiefReport(S1, 50, 'startup'));
+  store.registerTerminal(live, 'term-8', { projectPath: Q, createdAt: 8, lead: true });
+  assert.equal(store.projectRecord(live, P, 1).chief.sessionId, S1);
+  store.registerTerminal(live, 'term-9', { projectPath: P, createdAt: 9, lead: true });
+  assert.equal(store.projectRecord(live, P, 1).chief, undefined);
+});
+
+test('focusing the Chief leaves the ordinary terminal that was focused as it was', () => {
+  const live = withChief();
+  store.applyReport(live, chiefReport(S1, 50, 'startup'));
+  store.applyReport(live, report('term-2', 'claude', S3));
+  store.applyMeta(live, 'term-2', { active: true });
+  assert.equal(store.applyMeta(live, 'term-1', { active: true }), null);
+  assert.equal(store.projectRecord(live, P, 1).activeSessionId, S3);
+});
+
+test('a record with only a Chief is kept; planChief skips what cannot be resumed', () => {
+  const s = store.normalizeStore(null);
+  const only = { savedAt: 1, activeSessionId: null, sessions: [], chief: { sessionId: S1, transcriptPath: '/c' } };
+  store.putRecord(s, P, only);
+  assert.ok(s.projects[P]);
+  assert.deepEqual(Object.keys(store.normalizeStore(JSON.parse(JSON.stringify(s))).projects), [P]);
+  assert.equal(store.planChief(only, () => false), null);
+  assert.equal(store.planChief({ ...only, chief: { sessionId: 'x; rm -rf ~', transcriptPath: '/c' } }, () => true), null);
+  assert.equal(store.planChief(rec([]), () => true), null, 'a record from before the Chief was saved');
+  assert.equal(store.planChief(undefined, () => true), null);
+});

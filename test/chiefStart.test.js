@@ -226,6 +226,70 @@ test('a prompt dispatched to a Chief whose agent has exited does not start the p
   assert.deepEqual(w.typed, []);
 });
 
+// ─── The Chief resumed on the first open after a launch ───
+
+const RESUME_COMMAND = CHIEF_COMMAND.replace('claude ', 'claude --resume a89de792-a745-4fbb-a9a5-df6df97cb566 ');
+let project = 0;
+
+/** Open a project this window has not seen; its Chief terminal is created. `checks`: the pending LEAD_RESUME_CHECK timers. */
+async function openProject(startReply, { up = true } = {}) {
+  const path = `/restore-${++project}`;
+  const id = `term-r${project}`;
+  const { createTerminal } = manager;
+  const { invoke } = ipcRenderer;
+  const realSetTimeout = global.setTimeout;
+  const checks = [];
+  manager.createTerminal = async (o) => { w.terminals.set(id, terminal({ lead: true, projectPath: o.projectPath })); return id; };
+  manager.getTerminalsInScope = (p) => [...w.terminals].map(([tid, t]) => ({ id: tid, ...t.state })).filter((t) => t.projectPath === p);
+  ipcRenderer.invoke = async (ch, p) => (ch === IPC.LEAD_RESUME_CHECK ? up : invoke(ch, p));
+  global.setTimeout = (fn, ms, ...rest) => (ms === 8000 ? (checks.push(fn), 0) : realSetTimeout(fn, ms, ...rest));
+  w.startReply = startReply;
+  manager.activeTerminalId = 'term-2';
+  try {
+    await chiefLane.ensure(path);
+    await tick(30);
+    for (const fn of checks) await fn();
+  } finally {
+    manager.createTerminal = createTerminal;
+    ipcRenderer.invoke = invoke;
+    global.setTimeout = realSetTimeout;
+  }
+  return { path, id, chief: chiefLane._chiefs.get(id) };
+}
+
+test('the first open resumes the saved Chief in its own terminal, once, without taking focus', async () => {
+  const { path, id, chief } = await openProject({ ok: true, command: RESUME_COMMAND, mode: 'full-auto' });
+  assert.deepEqual(w.typed, [[id, RESUME_COMMAND]]);
+  assert.deepEqual(w.invoked.filter(([ch]) => ch === IPC.LEAD_START), [[IPC.LEAD_START, { projectPath: path, terminalId: id, resume: true }]]);
+  assert.equal(manager.activeTerminalId, 'term-2');
+  assert.equal(chief.els.overlay.hidden, true);
+  assert.equal(chief.mode, 'full-auto');
+  assert.equal(w.invoked.some(([ch]) => ch === IPC.LEAD_QUEUE_START), false);
+  await chiefLane.ensure(path);
+  await tick(30);
+  assert.equal(w.typed.length, 1);
+});
+
+test('nothing to resume: the Start overlay, no message, and Start Chief works', async () => {
+  const { id, chief } = await openProject({ ok: false, nothingToResume: true });
+  assert.deepEqual([w.typed, w.notes], [[], []]);
+  assert.equal(chief.els.overlay.hidden, false);
+  w.startReply = { ok: true, command: CHIEF_COMMAND };
+  chiefLane.handleStart(id);
+  await tick();
+  assert.deepEqual(w.typed, [[id, CHIEF_COMMAND]]);
+});
+
+test('a resume that does not come up brings the Start overlay back, and Start Chief works', async () => {
+  const { id, chief } = await openProject({ ok: true, command: RESUME_COMMAND }, { up: false });
+  assert.equal(chief.els.overlay.hidden, false);
+  assert.match(w.notes.join(), /could not be resumed/);
+  w.startReply = { ok: true, command: CHIEF_COMMAND };
+  chiefLane.handleStart(id);
+  await tick();
+  assert.deepEqual(w.typed.pop(), [id, CHIEF_COMMAND]);
+});
+
 // ─── The machine note on a prompt to a server workspace (server-memory-and-test-load) ───
 
 const NOTE = 'Machine note from Frame Server: this machine has 4 CPU cores and 7.6 GB of memory.';

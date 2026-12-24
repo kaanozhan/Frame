@@ -8319,6 +8319,7 @@
         "shared/leadTranscript",
         "shared/promptAnswer",
         "shared/machineNote",
+        "sessionRestoreStore",
         "shared/queueRules",
         "aiToolManager",
         "tasksManager",
@@ -8329,21 +8330,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 80,
+          "line": 81,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 85,
+          "line": 86,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 111,
+          "line": 112,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8351,7 +8352,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 125,
+          "line": 126,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8360,7 +8361,7 @@
           ]
         }
       },
-      "sizeBytes": 84100,
+      "sizeBytes": 85067,
       "extraction": {
         "status": "parsed"
       },
@@ -8391,6 +8392,7 @@
         "leadHost",
         "shared/leadTranscript",
         "shared/chiefLink",
+        "shared/leadRules",
         "ptyManager",
         "sessionRestore",
         "claudeSessionsManager",
@@ -8408,7 +8410,7 @@
       ],
       "functions": {
         "openTerminal": {
-          "line": 44,
+          "line": 47,
           "params": [
             "{ projectPath",
             "workspaceId = 'main'",
@@ -8419,14 +8421,14 @@
           "purpose": "A terminal the Chief opens for a queue item (work-queue D11): the renderer"
         },
         "send": {
-          "line": 58,
+          "line": 61,
           "params": [
             "channel",
             "payload"
           ]
         },
         "readScreen": {
-          "line": 63,
+          "line": 66,
           "params": [
             "terminalId",
             "lines",
@@ -8436,24 +8438,24 @@
           "purpose": "Plain screen text from the renderer's xterm (D5); null when it cannot answer. `full`: the whole screen, not just up to the cursor."
         },
         "claudeConfigDir": {
-          "line": 73
+          "line": 76
         },
         "transcriptFor": {
-          "line": 78,
+          "line": 81,
           "params": [
             "terminalId"
           ],
           "purpose": "A terminal's transcript: the SessionStart report, else ~/.claude/sessions/<pid>.json (D16)."
         },
         "orchestrationIds": {
-          "line": 97,
+          "line": 100,
           "params": [
             "projectPath"
           ],
           "purpose": "Conductor and worker lanes of a running orchestration session (read-only to the Chief)."
         },
         "createWorkspace": {
-          "line": 116,
+          "line": 119,
           "params": [
             "projectPath",
             "{ nameHint = null",
@@ -8463,7 +8465,7 @@
           "purpose": "A workspace for a Chief start (chief-delegation-without-the-queue T06):"
         },
         "prepareRun": {
-          "line": 129,
+          "line": 132,
           "params": [
             "projectPath",
             "{ kind",
@@ -8476,25 +8478,32 @@
           "purpose": "The run preparation the queue uses (agentRunPrep), for a Chief start. A"
         },
         "specWorkspace": {
-          "line": 144,
+          "line": 147,
           "params": [
             "projectPath",
             "slug"
           ],
           "purpose": "The workspace a spec already lives in, for a Chief start (B4): `{ id, name,"
         },
+        "shellReady": {
+          "line": 191,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "A new terminal's shell is at its prompt (it turns bracketed paste on), or"
+        },
         "server": {
-          "line": 185
+          "line": 198
         },
         "serverRoute": {
-          "line": 190,
+          "line": 203,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId, info }` for a server Chief's desktop id, or null."
         },
         "toDesktopRecord": {
-          "line": 199,
+          "line": 212,
           "params": [
             "rec",
             "key"
@@ -8502,37 +8511,37 @@
           "purpose": "Server-local ids in an approval record → desktop ids, so the renderer can name the target."
         },
         "forwardServerApprovals": {
-          "line": 203,
+          "line": 216,
           "params": [
             "payload",
             "key"
           ]
         },
         "serverChiefTargets": {
-          "line": 216,
+          "line": 229,
           "params": [
             "projectPath"
           ],
           "purpose": "Connected servers that hold workspaces of this project, each with its clone path: where a server Chief belongs."
         },
         "init": {
-          "line": 234,
+          "line": 247,
           "params": [
             "window"
           ]
         },
         "getHost": {
-          "line": 255,
+          "line": 268,
           "purpose": "The desktop host (T12's server bridge and tests)."
         },
         "setupIPC": {
-          "line": 259,
+          "line": 272,
           "params": [
             "ipcMain"
           ]
         },
         "decideOnServer": {
-          "line": 385,
+          "line": 415,
           "params": [
             "serverKey",
             "{ approvalId",
@@ -8542,12 +8551,13 @@
           "purpose": "A server Chief's approval, decided here; the server applies the first decision only."
         },
         "shutdown": {
-          "line": 395
+          "line": 425
         }
       },
       "ipc": {
         "listens": [
           "LEAD_START",
+          "LEAD_RESUME_CHECK",
           "LEAD_STOP",
           "LEAD_MODE_GET",
           "LEAD_MODE_SET",
@@ -8565,7 +8575,7 @@
           "channel"
         ]
       },
-      "sizeBytes": 19449,
+      "sizeBytes": 21078,
       "extraction": {
         "status": "parsed"
       },
@@ -8581,6 +8591,7 @@
           "readScreen": "5453e93fb6b6c35b",
           "serverChiefTargets": "98889df6e9e29a4a",
           "serverRoute": "da1c3ebd33df7df5",
+          "shellReady": "1db10f317ce80b52",
           "specWorkspace": "96122fbd3276c28c",
           "toDesktopRecord": "b0106d43a6535737",
           "transcriptFor": "5526c60a58c5e60f"
@@ -9976,7 +9987,7 @@
           "purpose": "Create a new terminal instance"
         },
         "noteProgramStatus": {
-          "line": 431,
+          "line": 432,
           "params": [
             "inst",
             "data"
@@ -9984,34 +9995,34 @@
           "purpose": "Claude Code's OSC 7501 program status and the bracketed-paste mode, read"
         },
         "onTerminalExit": {
-          "line": 453,
+          "line": 454,
           "params": [
             "fn"
           ],
           "purpose": "Call `fn(terminalId, exitCode)` when a local PTY exits; returns an unsubscribe."
         },
         "leadTerminalOf": {
-          "line": 459,
+          "line": 460,
           "params": [
             "projectPath"
           ],
           "purpose": "The Chief terminal of a project on this machine, or null (lead-agent T08)."
         },
         "isLeadTerminal": {
-          "line": 466,
+          "line": 467,
           "params": [
             "terminalId"
           ]
         },
         "listTerminals": {
-          "line": 472,
+          "line": 473,
           "params": [
             "projectPath"
           ],
           "purpose": "This machine's terminals of a project, as the Chief host lists them; `name` is the one the window shows (null until it says)."
         },
         "setTerminalLabel": {
-          "line": 486,
+          "line": 487,
           "params": [
             "terminalId",
             "label"
@@ -10019,42 +10030,42 @@
           "purpose": "The name the window shows for a terminal (the renderer's TERMINAL_LABELS):"
         },
         "getForegroundName": {
-          "line": 499,
+          "line": 500,
           "params": [
             "terminalId"
           ],
           "purpose": "The live foreground process name (node-pty), read now rather than from the gated poll."
         },
         "getShellPid": {
-          "line": 514,
+          "line": 515,
           "params": [
             "terminalId"
           ],
           "purpose": "Pid of a terminal's shell — the PTY's own child, which leads its session —"
         },
         "getForegroundPid": {
-          "line": 521,
+          "line": 522,
           "params": [
             "terminalId"
           ],
           "purpose": "Pid of the program in the foreground of a terminal (a CLI the user started), or null."
         },
         "agentStatus": {
-          "line": 532,
+          "line": 533,
           "params": [
             "terminalId"
           ],
           "purpose": "What a terminal is doing, for the Chief (leadRules.deriveStatus): agent"
         },
         "pasteMode": {
-          "line": 545,
+          "line": 546,
           "params": [
             "terminalId"
           ],
           "purpose": "Whether the program in a terminal has bracketed paste on (D14)."
         },
         "noteUserInput": {
-          "line": 555,
+          "line": 556,
           "params": [
             "terminalId",
             "data"
@@ -10062,35 +10073,35 @@
           "purpose": "The user typed into a terminal (D15). Called from the input path only —"
         },
         "getLastUserInputAt": {
-          "line": 562,
+          "line": 563,
           "params": [
             "terminalId"
           ],
           "purpose": "When the user last typed there (epoch ms), or null."
         },
         "getTerminalsByProject": {
-          "line": 572,
+          "line": 573,
           "params": [
             "projectPath"
           ],
           "purpose": "Get terminals for a specific project"
         },
         "getTerminalInfo": {
-          "line": 587,
+          "line": 588,
           "params": [
             "terminalId"
           ],
           "purpose": "Get terminal info"
         },
         "getLastOutputAt": {
-          "line": 599,
+          "line": 600,
           "params": [
             "terminalId"
           ],
           "purpose": "Last time this terminal produced output (epoch ms), or null if unknown."
         },
         "writeToTerminal": {
-          "line": 607,
+          "line": 608,
           "params": [
             "terminalId",
             "data"
@@ -10098,7 +10109,7 @@
           "purpose": "Write data to specific terminal"
         },
         "resizeTerminal": {
-          "line": 617,
+          "line": 618,
           "params": [
             "terminalId",
             "cols",
@@ -10107,13 +10118,13 @@
           "purpose": "Resize specific terminal"
         },
         "wasDestroyedOnRequest": {
-          "line": 632,
+          "line": 633,
           "params": [
             "terminalId"
           ]
         },
         "destroyTerminal": {
-          "line": 640,
+          "line": 641,
           "params": [
             "terminalId",
             "{ teardown = false } = {}"
@@ -10121,56 +10132,56 @@
           "purpose": "Destroy specific terminal. `teardown` marks one that dies with its"
         },
         "destroyAll": {
-          "line": 661,
+          "line": 662,
           "purpose": "Destroy all terminals"
         },
         "getTerminalCount": {
-          "line": 681,
+          "line": 682,
           "purpose": "Get terminal count"
         },
         "getTerminalIds": {
-          "line": 688,
+          "line": 689,
           "purpose": "Get all terminal IDs"
         },
         "destroyExcept": {
-          "line": 698,
+          "line": 699,
           "params": [
             "knownIds"
           ],
           "purpose": "Destroy every PTY the renderer doesn't know about. A renderer reload"
         },
         "hasTerminal": {
-          "line": 708,
+          "line": 709,
           "params": [
             "terminalId"
           ],
           "purpose": "Check if terminal exists"
         },
         "serverLocationOf": {
-          "line": 737,
+          "line": 738,
           "params": [
             "workspaceId"
           ]
         },
         "server": {
-          "line": 746
+          "line": 747
         },
         "connectedLink": {
-          "line": 751,
+          "line": 752,
           "params": [
             "key"
           ],
           "purpose": "The connected link of `key`, or null."
         },
         "routeOfTerminal": {
-          "line": 757,
+          "line": 758,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId }` a desktop id routes to, or null when its server is unknown."
         },
         "createServerTerminal": {
-          "line": 763,
+          "line": 764,
           "params": [
             "loc",
             "{ cwd",
@@ -10182,14 +10193,14 @@
           ]
         },
         "serverTerminalInfo": {
-          "line": 780,
+          "line": 781,
           "params": [
             "terminalId"
           ],
           "purpose": "Local project/workspace (and server) of a server terminal this window knows, or null."
         },
         "noteServerTerminal": {
-          "line": 785,
+          "line": 786,
           "params": [
             "terminalId",
             "info"
@@ -10197,10 +10208,10 @@
           "purpose": "Remember a server terminal found on reconnect (adopted by the renderer)."
         },
         "wireServerEvents": {
-          "line": 791
+          "line": 792
         },
         "adoptFrom": {
-          "line": 844,
+          "line": 845,
           "params": [
             "link",
             "projectPath",
@@ -10209,14 +10220,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 899,
+          "line": 900,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 929,
+          "line": 930,
           "params": [
             "ipcMain"
           ]
@@ -10240,7 +10251,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 44852,
+      "sizeBytes": 44899,
       "extraction": {
         "status": "parsed"
       },
@@ -11454,6 +11465,9 @@
         "onForeground",
         "onClose",
         "freeze",
+        "savedChief",
+        "chiefStarted",
+        "chiefStopped",
         "setupIPC"
       ],
       "depends": [
@@ -11468,44 +11482,45 @@
       ],
       "functions": {
         "init": {
-          "line": 55,
+          "line": 62,
           "purpose": "Create the report directory, drop last run's leftovers (their terminals"
         },
         "transcriptFor": {
-          "line": 83,
+          "line": 90,
           "params": [
             "terminalId"
           ],
           "purpose": "The transcript of the session running in a terminal, as its SessionStart"
         },
         "envFor": {
-          "line": 89,
+          "line": 96,
           "params": [
             "terminalId"
           ],
           "purpose": "The env a PTY needs so its CLIs can report. Empty when init failed."
         },
         "writeStore": {
-          "line": 96
+          "line": 103
         },
         "persist": {
-          "line": 109,
+          "line": 116,
           "params": [
             "projectPath"
           ],
           "purpose": "Rewrite one project's record from its live terminals."
         },
         "registerTerminal": {
-          "line": 121,
+          "line": 129,
           "params": [
             "terminalId",
             "{ projectPath = null",
             "workspaceId = 'main'",
-            "shellPid = null } = {}"
+            "shellPid = null",
+            "lead = false } = {}"
           ]
         },
         "onForeground": {
-          "line": 128,
+          "line": 136,
           "params": [
             "terminalId",
             "processName",
@@ -11513,24 +11528,47 @@
           ]
         },
         "onClose": {
-          "line": 134,
+          "line": 142,
           "params": [
             "terminalId"
           ],
           "purpose": "The user closed the terminal or its shell exited."
         },
         "freeze": {
-          "line": 141,
+          "line": 149,
           "purpose": "App teardown: keep every record exactly as it is."
         },
+        "savedChief": {
+          "line": 159,
+          "params": [
+            "projectPath"
+          ],
+          "purpose": "The Chief session this project left running, still to be resumed: `{ sessionId, transcriptPath }` or null."
+        },
+        "chiefStarted": {
+          "line": 165,
+          "params": [
+            "terminalId",
+            "projectPath",
+            "session = null"
+          ],
+          "purpose": "The Chief was launched in its terminal: fresh, or resuming `session`."
+        },
+        "chiefStopped": {
+          "line": 171,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "Its launch failed; there is nothing to bring back next time."
+        },
         "scheduleScan": {
-          "line": 147
+          "line": 178
         },
         "scanReports": {
-          "line": 155
+          "line": 186
         },
         "isForegroundJob": {
-          "line": 187,
+          "line": 218,
           "params": [
             "pid",
             "shellPid",
@@ -11539,30 +11577,30 @@
           "purpose": "Is `pid` the terminal's foreground job? A CLI started from inside a"
         },
         "take": {
-          "line": 210,
+          "line": 241,
           "params": [
             "projectPath"
           ],
           "purpose": "A project's restore plan. Holds the project's record until the renderer"
         },
         "restoreDone": {
-          "line": 219,
+          "line": 250,
           "params": [
             "projectPath"
           ]
         },
         "launchProject": {
-          "line": 231,
+          "line": 262,
           "purpose": "The project to open on launch instead of the default one: the project the"
         },
         "setLastActiveProject": {
-          "line": 238,
+          "line": 270,
           "params": [
             "projectPath"
           ]
         },
         "setupIPC": {
-          "line": 245,
+          "line": 277,
           "params": [
             "ipcMain"
           ]
@@ -11579,13 +11617,15 @@
         ],
         "emits": []
       },
-      "sizeBytes": 9678,
+      "sizeBytes": 11260,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "56e0dc7645f72d66",
         "purposes": {
+          "chiefStarted": "527f66a50f876bef",
+          "chiefStopped": "88bfa0c596235e0c",
           "envFor": "30895657cf37f5c8",
           "freeze": "8af1f3193e28563a",
           "init": "d53665acde5503bc",
@@ -11593,6 +11633,7 @@
           "launchProject": "11a50d0b9f2e3a19",
           "onClose": "4eedc38351ae9028",
           "persist": "5e8a9c379af7ca5c",
+          "savedChief": "5c7e9f1138e1c18d",
           "take": "d506f8cc1cf5a1ec",
           "transcriptFor": "f61a82a828b2527c"
         }
@@ -11615,10 +11656,14 @@
         "applyMeta",
         "applyForeground",
         "applyClose",
+        "applyChiefStart",
+        "applyChiefStop",
         "normalizeStore",
         "projectRecord",
         "putRecord",
-        "planRestore"
+        "isEmptyRecord",
+        "planRestore",
+        "planChief"
       ],
       "depends": [
         "path",
@@ -11626,26 +11671,26 @@
       ],
       "functions": {
         "isAbsolutePath": {
-          "line": 48,
-          "params": [
-            "value"
-          ]
-        },
-        "isSessionId": {
           "line": 52,
           "params": [
             "value"
           ]
         },
+        "isSessionId": {
+          "line": 56,
+          "params": [
+            "value"
+          ]
+        },
         "parseReportName": {
-          "line": 60,
+          "line": 64,
           "params": [
             "name"
           ],
           "purpose": "Parse a report file's name. Anything else in the directory — the hook's"
         },
         "parseReport": {
-          "line": 72,
+          "line": 76,
           "params": [
             "name",
             "text"
@@ -11653,33 +11698,66 @@
           "purpose": "A report is the CLI's SessionStart payload, verbatim. Returns null for a"
         },
         "emptyEntry": {
-          "line": 95,
+          "line": 99,
           "params": [
             "terminalId",
             "projectPath",
             "createdAt",
-            "workspaceId"
+            "workspaceId",
+            "lead"
           ]
         },
         "hasSession": {
-          "line": 116,
+          "line": 125,
+          "params": [
+            "entry"
+          ]
+        },
+        "endSession": {
+          "line": 129,
           "params": [
             "entry"
           ]
         },
         "registerTerminal": {
-          "line": 121,
+          "line": 139,
           "params": [
             "live",
             "terminalId",
             "{ projectPath = null",
             "createdAt = 0",
-            "workspaceId = 'main' } = {}"
+            "workspaceId = 'main'",
+            "lead = false } = {}"
           ],
           "purpose": "A PTY was spawned. Terminals without a project (global) are never restored."
         },
+        "applyChiefStart": {
+          "line": 155,
+          "params": [
+            "live",
+            "terminalId",
+            "session = null"
+          ],
+          "purpose": "Frame is launching the Chief in its terminal: fresh, or resuming `session`."
+        },
+        "applyChiefStop": {
+          "line": 169,
+          "params": [
+            "live",
+            "terminalId"
+          ],
+          "purpose": "The Chief's launch came to nothing: its terminal is back at the shell."
+        },
+        "isChiefReport": {
+          "line": 182,
+          "params": [
+            "entry",
+            "report"
+          ],
+          "purpose": "Whether a report from the Chief terminal is about the Chief. Another CLI"
+        },
         "applyReport": {
-          "line": 131,
+          "line": 193,
           "params": [
             "live",
             "report"
@@ -11687,7 +11765,7 @@
           "purpose": "A CLI reported its session. The caller has already checked the reporter is"
         },
         "applyClaim": {
-          "line": 149,
+          "line": 215,
           "params": [
             "live",
             "terminalId",
@@ -11700,7 +11778,7 @@
           "purpose": "The renderer opened this terminal to resume a saved session. Registered"
         },
         "applyMeta": {
-          "line": 164,
+          "line": 231,
           "params": [
             "live",
             "terminalId",
@@ -11710,7 +11788,7 @@
           "purpose": "Rename and focus, from the renderer. `active: true` clears the flag on"
         },
         "applyForeground": {
-          "line": 187,
+          "line": 254,
           "params": [
             "live",
             "terminalId",
@@ -11720,7 +11798,7 @@
           "purpose": "The terminal's foreground process changed (ptyManager's poll). Anything"
         },
         "applyClose": {
-          "line": 204,
+          "line": 272,
           "params": [
             "live",
             "terminalId"
@@ -11728,22 +11806,29 @@
           "purpose": "The user closed the terminal, or its shell exited. Never called during"
         },
         "normalizeStore": {
-          "line": 213,
+          "line": 281,
           "params": [
             "raw"
           ]
         },
         "projectRecord": {
-          "line": 226,
+          "line": 295,
           "params": [
             "live",
             "projectPath",
             "now"
           ],
-          "purpose": "A project's record, projected from its live terminals, oldest first."
+          "purpose": "A project's record, projected from its live terminals, oldest first. The"
+        },
+        "isEmptyRecord": {
+          "line": 318,
+          "params": [
+            "record"
+          ],
+          "purpose": "Nothing to restore: no ordinary session and no Chief."
         },
         "putRecord": {
-          "line": 250,
+          "line": 327,
           "params": [
             "store",
             "projectPath",
@@ -11752,30 +11837,43 @@
           "purpose": "Write a project's record into the store. An empty record removes the"
         },
         "planRestore": {
-          "line": 273,
+          "line": 350,
           "params": [
             "record",
             "exists"
           ],
           "purpose": "What to reopen for a project: its saved sessions whose transcript still"
+        },
+        "planChief": {
+          "line": 379,
+          "params": [
+            "record",
+            "exists"
+          ],
+          "purpose": "The Chief session to resume for a project, or null: `{ sessionId, transcriptPath }`."
         }
       },
-      "sizeBytes": 11305,
+      "sizeBytes": 14903,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "39452a27c5316c5e",
         "purposes": {
+          "applyChiefStart": "48f1632c6ef0cffc",
+          "applyChiefStop": "788ea6275f3f6f67",
           "applyClaim": "1cc0d12c21c21ae8",
           "applyClose": "e90adb56b8be1847",
           "applyForeground": "1f33efe107f397b9",
           "applyMeta": "5a08aefb4602cba9",
           "applyReport": "b47508eaeef2c9cf",
+          "isChiefReport": "8fabb89985a3bc5d",
+          "isEmptyRecord": "eff2a82bd082ca45",
           "parseReport": "4773a8490cd2c87d",
           "parseReportName": "01988f96928080e1",
+          "planChief": "4b4a0937b3727ac9",
           "planRestore": "7af52cb2256369f6",
-          "projectRecord": "285caec9896e0c76",
+          "projectRecord": "6698294b0736510c",
           "putRecord": "209518f20ff09823",
           "registerTerminal": "4d5af1e749a027e8"
         }
@@ -15576,32 +15674,40 @@
       ],
       "functions": {
         "escapeHtml": {
-          "line": 63,
+          "line": 69,
           "params": [
             "s"
           ]
         },
         "chiefOf": {
-          "line": 67,
+          "line": 73,
           "params": [
             "projectPath"
           ]
         },
         "ensure": {
-          "line": 74,
+          "line": 80,
           "params": [
             "projectPath"
           ]
         },
+        "resumeSaved": {
+          "line": 108,
+          "params": [
+            "terminalId",
+            "projectPath"
+          ],
+          "purpose": "Bring back the conversation the Chief had when Frame quit, once per project"
+        },
         "ensureServers": {
-          "line": 95,
+          "line": 132,
           "params": [
             "projectPath"
           ],
           "purpose": "One Chief per connected server that holds this project's workspaces (T12)."
         },
         "decorate": {
-          "line": 135,
+          "line": 172,
           "params": [
             "terminalId",
             "projectPath",
@@ -15609,94 +15715,96 @@
           ]
         },
         "refreshPending": {
-          "line": 240,
+          "line": 277,
           "params": [
             "projectPath"
           ],
           "purpose": "Approvals asked while this window could not see them (reload, a server reconnect)."
         },
         "viewOf": {
-          "line": 248,
+          "line": 285,
           "params": [
             "terminalId"
           ],
           "purpose": "What this Chief terminal shows now: `{ overlay, chief, notice }` (shared/chiefLink)."
         },
         "render": {
-          "line": 255,
+          "line": 292,
           "params": [
             "terminalId"
           ]
         },
         "queueFor": {
-          "line": 286,
+          "line": 323,
           "params": [
             "terminalId"
           ],
           "purpose": "This Chief's machine's items and parallel limit, from the Queue view's data."
         },
         "renderQueueBar": {
-          "line": 296,
+          "line": 333,
           "params": [
             "terminalId"
           ]
         },
         "startQueueOn": {
-          "line": 316,
+          "line": 353,
           "params": [
             "terminalId"
           ]
         },
         "stepParallel": {
-          "line": 326,
+          "line": 363,
           "params": [
             "terminalId",
             "delta"
           ]
         },
         "startQueue": {
-          "line": 333,
+          "line": 370,
           "params": [
             "projectPath = state.getProjectPath && state.getProjectPath("
           ],
           "purpose": "The palette's \"Start queue\": the Chief at the sidebar's selected location."
         },
         "setNotes": {
-          "line": 340,
+          "line": 377,
           "params": [
             "terminalId",
             "on"
           ]
         },
         "setMode": {
-          "line": 349,
+          "line": 386,
           "params": [
             "terminalId",
             "mode"
           ]
         },
         "start": {
-          "line": 358,
+          "line": 396,
           "params": [
-            "terminalId"
-          ]
+            "terminalId",
+            "{ resume = false } = {}"
+          ],
+          "purpose": "Start the Chief; `resume`: the conversation it had at the last quit, in the background."
         },
         "handleStart": {
-          "line": 388,
+          "line": 427,
           "params": [
             "terminalId"
           ],
           "purpose": "A start action (the Start button, the menu's Start item) aimed at"
         },
         "startHere": {
-          "line": 395,
+          "line": 434,
           "params": [
             "terminalId",
             "projectPath"
           ]
         },
         "onForeground": {
-          "line": 408,
+          "line": 447,
           "params": [
             "terminalId",
             "data"
@@ -15704,69 +15812,69 @@
           "purpose": "Session in / out of the Chief terminal, from the PTY's foreground process."
         },
         "renderIfChanged": {
-          "line": 420,
+          "line": 459,
           "params": [
             "terminalId"
           ],
           "purpose": "Render only when the view changed: a render rebuilds the approval cards, dropping an edit in one."
         },
         "checkLink": {
-          "line": 425,
+          "line": 464,
           "params": [
             "terminalId"
           ],
           "purpose": "Ask the Chief's host whether the running session is its Chief or something typed here."
         },
         "approvalTitle": {
-          "line": 441,
+          "line": 480,
           "params": [
             "rec"
           ],
           "purpose": "\"Send to 1st Terminal (blue)\", \"Answer 2nd Terminal (Project folder)\": the"
         },
         "terminalLabel": {
-          "line": 451,
+          "line": 490,
           "params": [
             "id"
           ],
           "purpose": "The name the user sees for a terminal, else its id."
         },
         "approvalDetail": {
-          "line": 457,
+          "line": 496,
           "params": [
             "rec"
           ],
           "purpose": "One line on what a non-message action will do (a start: where it runs, its terminal)."
         },
         "renderCards": {
-          "line": 478,
+          "line": 517,
           "params": [
             "terminalId"
           ]
         },
         "onApprovals": {
-          "line": 539,
+          "line": 578,
           "params": [
             "payload"
           ],
           "purpose": "main → renderer: a Chief's pending approvals changed."
         },
         "readLocations": {
-          "line": 557
+          "line": 596
         },
         "rememberLocation": {
-          "line": 561,
+          "line": 600,
           "params": [
             "projectPath",
             "key"
           ]
         },
         "locationsFor": {
-          "line": 570,
+          "line": 609,
           "purpose": "Where the Chief can run for this project: this Mac, then each connected server that holds its workspaces."
         },
         "chiefAt": {
-          "line": 575,
+          "line": 614,
           "params": [
             "projectPath",
             "key"
@@ -15774,52 +15882,52 @@
           "purpose": "The Chief terminal at a location, if this window has it."
         },
         "selectedLocation": {
-          "line": 581,
+          "line": 620,
           "params": [
             "projectPath"
           ]
         },
         "chiefSummary": {
-          "line": 590,
+          "line": 629,
           "params": [
             "id"
           ]
         },
         "onChange": {
-          "line": 600,
+          "line": 639,
           "params": [
             "fn"
           ]
         },
         "emitChange": {
-          "line": 605
+          "line": 644
         },
         "pendingCount": {
-          "line": 612,
+          "line": 651,
           "params": [
             "projectPath"
           ],
           "purpose": "Approval cards waiting across `projectPath`'s Chiefs, on every machine."
         },
         "openPending": {
-          "line": 619,
+          "line": 658,
           "params": [
             "projectPath"
           ],
           "purpose": "Open the first Chief with approvals waiting, else the one at the remembered machine."
         },
         "renderNav": {
-          "line": 634,
+          "line": 673,
           "purpose": "The sidebar's Chief row (sidebar-redesign-agent-desk): a row you open, not"
         },
         "refreshTargets": {
-          "line": 697,
+          "line": 736,
           "params": [
             "projectPath"
           ]
         },
         "openChief": {
-          "line": 707,
+          "line": 746,
           "params": [
             "projectPath",
             "key"
@@ -15827,19 +15935,19 @@
           "purpose": "Show the Chief at `key` ('local' or a server key), opening it there first if needed."
         },
         "onDocClickForNav": {
-          "line": 722,
+          "line": 761,
           "params": [
             "e"
           ]
         },
         "init": {
-          "line": 733,
+          "line": 772,
           "params": [
             "multiTerminalUI"
           ]
         },
         "serverKeyOf": {
-          "line": 61,
+          "line": 67,
           "params": [
             "id"
           ]
@@ -15858,7 +15966,7 @@
           "LEAD_STOP"
         ]
       },
-      "sizeBytes": 37865,
+      "sizeBytes": 39580,
       "extraction": {
         "status": "parsed"
       },
@@ -15881,6 +15989,8 @@
           "refreshPending": "42dadb6ef3cbe71f",
           "renderIfChanged": "70f4008f72fec373",
           "renderNav": "3755e07c9a2bf58c",
+          "resumeSaved": "a020f3b4f9d3a6c0",
+          "start": "70862445b39f6910",
           "startQueue": "d7bd2eb9f33eb845",
           "terminalLabel": "218507a62d065a1b",
           "viewOf": "db9fd94d211f2766"
@@ -38659,7 +38769,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30411,
+      "sizeBytes": 30670,
       "extraction": {
         "status": "parsed"
       },
@@ -43043,6 +43153,56 @@
         }
       }
     },
+    "test/chiefRestore.test": {
+      "file": "test/chiefRestore.test.js",
+      "description": "The Chief across a relaunch: the real sessionRestore, leadManager and",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "src/shared/ipcChannels",
+        "src/main/sessionRestore",
+        "src/main/leadManager",
+        "src/main/fsSafe",
+        "src/main/ptyManager"
+      ],
+      "functions": {
+        "launch": {
+          "line": 66,
+          "params": [
+            "projects"
+          ],
+          "purpose": "Frame starts: main's modules read what the last run left; `projects` is the store file."
+        },
+        "openChiefTerminal": {
+          "line": 80,
+          "params": [
+            "id",
+            "projectPath"
+          ]
+        },
+        "transcript": {
+          "line": 59,
+          "params": [
+            "id"
+          ]
+        }
+      },
+      "sizeBytes": 11469,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "952eea44c334cd8a",
+        "purposes": {
+          "launch": "1246e762d5abc0a9"
+        }
+      }
+    },
     "test/chiefStart.test": {
       "file": "test/chiefStart.test.js",
       "description": "Frame's own start actions on a Chief terminal: the Start button",
@@ -43071,8 +43231,16 @@
           "line": 124,
           "purpose": "Put the server Chief on screen the way ensureServers does."
         },
-        "dispatched": {
+        "openProject": {
           "line": 235,
+          "params": [
+            "startReply",
+            "{ up = true } = {}"
+          ],
+          "purpose": "Open a project this window has not seen; its Chief terminal is created. `checks`: the pending LEAD_RESUME_CHECK timers."
+        },
+        "dispatched": {
+          "line": 299,
           "params": [
             "id",
             "state",
@@ -43081,7 +43249,7 @@
           "purpose": "Dispatch `prompt` to a lane where an agent already runs; returns what was typed there."
         }
       },
-      "sizeBytes": 13189,
+      "sizeBytes": 16259,
       "extraction": {
         "status": "parsed"
       },
@@ -43089,7 +43257,8 @@
         "description": "1e11850545496556",
         "purposes": {
           "dispatched": "30d1a2e43923ed6b",
-          "drawServerChief": "299db1ba25d279bf"
+          "drawServerChief": "299db1ba25d279bf",
+          "openProject": "2a258aeee3046932"
         }
       }
     },
@@ -48195,14 +48364,32 @@
             "sessions",
             "activeSessionId = null"
           ]
+        },
+        "chiefReport": {
+          "line": 263,
+          "params": [
+            "sessionId",
+            "pid",
+            "source"
+          ]
+        },
+        "withChief": {
+          "line": 268,
+          "params": [
+            "{ start = true } = {}"
+          ],
+          "purpose": "A project with its Chief in term-1 and an ordinary terminal in term-2."
         }
       },
-      "sizeBytes": 12955,
+      "sizeBytes": 18410,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
-        "description": "134639e22914d629"
+        "description": "134639e22914d629",
+        "purposes": {
+          "withChief": "b06644197a8c3a9b"
+        }
       }
     },
     "test/shapeBrief.test": {
@@ -51236,6 +51423,11 @@
         "name": "lead-link",
         "direction": "",
         "description": ""
+      },
+      "LEAD_RESUME_CHECK": {
+        "name": "lead-resume-check",
+        "direction": "",
+        "description": ""
       }
     },
     "queue": {
@@ -53325,7 +53517,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 543,
+        "parsed": 544,
         "unsupported": 104,
         "partial": 0
       }
@@ -53372,9 +53564,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 744,
+      "visitedEntries": 745,
       "traversedDirectories": 89,
-      "eligibleFiles": 647,
+      "eligibleFiles": 648,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53391,7 +53583,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 647,
+      "indexedFiles": 648,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53399,6 +53591,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "016433f1b8b7ba5bdb470a5827f5f2073de4b73788f78ae585227afedfe5c47b"
+    "revision": "339041919c1d66c55ce7e8ca03da8854a79b772c9d44ff616dbdc5b284e44d98"
   }
 }

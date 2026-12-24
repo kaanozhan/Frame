@@ -17,6 +17,10 @@
  *    from live events that concern it, so a project nobody opened this run
  *    keeps the record it had at the last quit.
  *
+ * The Chief's session is kept apart from the ordinary ones, as the record's
+ * `chief`: it goes back into the Chief terminal, through Start Chief's own
+ * launch, and must never be reopened as an ordinary terminal.
+ *
  * Reducers mutate `live` and return the project path whose record must be
  * rewritten, or null when nothing persistent changed.
  */
@@ -92,9 +96,14 @@ function parseReport(name, text) {
 
 // ─── live map ─────────────────────────────────────────────
 
-function emptyEntry(terminalId, projectPath, createdAt, workspaceId) {
+function emptyEntry(terminalId, projectPath, createdAt, workspaceId, lead) {
   return {
     terminalId,
+    // The Chief terminal. Its session counts only while `chiefRunning`: a
+    // plain `claude` typed there is not the Chief. `pid` is the Chief's CLI.
+    lead: !!lead,
+    chiefRunning: false,
+    pid: null,
     projectPath: projectPath || null,
     // Which workspace of the project the terminal belongs to (workspaces
     // spec); 'main' is the project's own checkout.
@@ -117,10 +126,63 @@ function hasSession(entry) {
   return !!(entry && entry.sessionId);
 }
 
+function endSession(entry) {
+  entry.tool = null;
+  entry.sessionId = null;
+  entry.transcriptPath = null;
+  entry.seenAgent = false;
+  entry.chiefRunning = false;
+  entry.pid = null;
+}
+
 /** A PTY was spawned. Terminals without a project (global) are never restored. */
-function registerTerminal(live, terminalId, { projectPath = null, createdAt = 0, workspaceId = 'main' } = {}) {
-  if (!live[terminalId]) live[terminalId] = emptyEntry(terminalId, projectPath, createdAt, workspaceId);
+function registerTerminal(live, terminalId, { projectPath = null, createdAt = 0, workspaceId = 'main', lead = false } = {}) {
+  if (lead) {
+    // One Chief per project: a new Chief terminal means the earlier one is
+    // gone (a window reload), and its session must not outlive it here.
+    for (const other of Object.values(live)) {
+      if (other.lead && other.projectPath === projectPath && other.terminalId !== terminalId) delete live[other.terminalId];
+    }
+  }
+  if (!live[terminalId]) live[terminalId] = emptyEntry(terminalId, projectPath, createdAt, workspaceId, lead);
   return null;
+}
+
+/**
+ * Frame is launching the Chief in its terminal: fresh, or resuming `session`.
+ * A resumed one is recorded at once, before its CLI reports.
+ */
+function applyChiefStart(live, terminalId, session = null) {
+  const entry = live[terminalId];
+  if (!entry || !entry.lead || !entry.projectPath) return null;
+  endSession(entry);
+  entry.chiefRunning = true;
+  if (session && isSessionId(session.sessionId)) {
+    entry.tool = 'claude';
+    entry.sessionId = session.sessionId;
+    entry.transcriptPath = session.transcriptPath || null;
+  }
+  return entry.projectPath;
+}
+
+/** The Chief's launch came to nothing: its terminal is back at the shell. */
+function applyChiefStop(live, terminalId) {
+  const entry = live[terminalId];
+  if (!entry || !entry.lead) return null;
+  const had = hasSession(entry);
+  endSession(entry);
+  return had ? entry.projectPath : null;
+}
+
+/**
+ * Whether a report from the Chief terminal is about the Chief. Another CLI
+ * process there — the Chief left and a plain `claude` started between two
+ * foreground polls — is not; /clear and compaction stay in the same one.
+ */
+function isChiefReport(entry, report) {
+  if (!entry.chiefRunning || report.tool !== 'claude') return false;
+  const newProcess = entry.pid !== null && report.pid !== entry.pid && ['startup', 'resume'].includes(report.source);
+  return !newProcess;
 }
 
 /**
@@ -131,6 +193,10 @@ function registerTerminal(live, terminalId, { projectPath = null, createdAt = 0,
 function applyReport(live, report) {
   const entry = live[report.terminalId];
   if (!entry || !entry.projectPath) return null;
+  if (entry.lead) {
+    if (!isChiefReport(entry, report)) return applyChiefStop(live, report.terminalId);
+    entry.pid = report.pid;
+  }
   const changed = entry.sessionId !== report.sessionId || entry.tool !== report.tool
     || entry.transcriptPath !== report.transcriptPath;
   entry.tool = report.tool;
@@ -160,10 +226,11 @@ function applyClaim(live, terminalId, { tool, sessionId, transcriptPath, cwd = n
 }
 
 /** Rename and focus, from the renderer. `active: true` clears the flag on
- *  the project's other terminals — one active terminal per project. */
+ *  the project's other terminals — one active terminal per project. The Chief
+ *  has neither: its name is fixed and restoring it moves no focus. */
 function applyMeta(live, terminalId, { name, active } = {}) {
   const entry = live[terminalId];
-  if (!entry || !entry.projectPath) return null;
+  if (!entry || !entry.projectPath || entry.lead) return null;
   let changed = false;
   if (name !== undefined && (name || null) !== entry.name) {
     entry.name = name || null;
@@ -191,11 +258,12 @@ function applyForeground(live, terminalId, { processName, shellName } = {}) {
     entry.seenAgent = true;
     return null;
   }
-  if (!entry.seenAgent || !hasSession(entry)) return null;
-  entry.tool = null;
-  entry.sessionId = null;
-  entry.transcriptPath = null;
-  entry.seenAgent = false;
+  if (!entry.seenAgent) return null;
+  if (!hasSession(entry)) {
+    entry.chiefRunning = false; // a Chief that left before its CLI reported
+    return null;
+  }
+  endSession(entry);
   return entry.projectPath;
 }
 
@@ -222,11 +290,14 @@ function normalizeStore(raw) {
   return store;
 }
 
-/** A project's record, projected from its live terminals, oldest first. */
+/** A project's record, projected from its live terminals, oldest first. The
+ *  Chief is in `chief`, present only while one runs. */
 function projectRecord(live, projectPath, now) {
-  const entries = Object.values(live)
+  const running = Object.values(live)
     .filter((e) => e.projectPath === projectPath && hasSession(e))
     .sort((a, b) => a.createdAt - b.createdAt);
+  const entries = running.filter((e) => !e.lead);
+  const chief = running.find((e) => e.lead);
   const active = entries.find((e) => e.active);
   return {
     savedAt: now,
@@ -238,8 +309,14 @@ function projectRecord(live, projectPath, now) {
       cwd: e.cwd,
       name: e.name,
       workspaceId: e.workspaceId || 'main'
-    }))
+    })),
+    ...(chief ? { chief: { sessionId: chief.sessionId, transcriptPath: chief.transcriptPath } } : {})
   };
+}
+
+/** Nothing to restore: no ordinary session and no Chief. */
+function isEmptyRecord(record) {
+  return !record || (record.sessions.length === 0 && !record.chief);
 }
 
 /**
@@ -249,7 +326,7 @@ function projectRecord(live, projectPath, now) {
  */
 function putRecord(store, projectPath, record) {
   if (!projectPath) return store;
-  if (!record || record.sessions.length === 0) {
+  if (isEmptyRecord(record)) {
     delete store.projects[projectPath];
     return store;
   }
@@ -272,7 +349,10 @@ function putRecord(store, projectPath, record) {
  */
 function planRestore(record, exists) {
   if (!record || !Array.isArray(record.sessions)) return { sessions: [], activeSessionId: null };
-  const seen = new Set();
+  // The Chief's conversation is never also an ordinary terminal, even when
+  // the user had it open in one as well.
+  const chief = planChief(record, exists);
+  const seen = new Set(chief ? [chief.sessionId] : []);
   const sessions = [];
   for (const s of record.sessions) {
     if (!s || !TOOLS.includes(s.tool) || !isSessionId(s.sessionId)) continue;
@@ -295,6 +375,13 @@ function planRestore(record, exists) {
   return { sessions, activeSessionId };
 }
 
+/** The Chief session to resume for a project, or null: `{ sessionId, transcriptPath }`. */
+function planChief(record, exists) {
+  const c = record && record.chief;
+  if (!c || !isSessionId(c.sessionId) || !c.transcriptPath || !exists(c.transcriptPath)) return null;
+  return { sessionId: c.sessionId, transcriptPath: c.transcriptPath };
+}
+
 module.exports = {
   STORE_VERSION,
   TOOLS,
@@ -309,8 +396,12 @@ module.exports = {
   applyMeta,
   applyForeground,
   applyClose,
+  applyChiefStart,
+  applyChiefStop,
   normalizeStore,
   projectRecord,
   putRecord,
-  planRestore
+  isEmptyRecord,
+  planRestore,
+  planChief
 };

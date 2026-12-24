@@ -17,6 +17,9 @@
  * Every decision about what those inputs mean lives in the pure
  * `sessionRestoreStore`; this module only does the I/O around it.
  *
+ * The Chief (lead terminal) is recorded too, but restored by its own path:
+ * leadManager asks for `savedChief` and launches it like Start Chief does.
+ *
  * Teardown is not a close. Quit, window close and reload all go through
  * `ptyManager.destroyAll()`, which freezes this module before a single PTY is
  * killed — otherwise the dying CLIs would read as "the user left the
@@ -44,6 +47,10 @@ let state = core.normalizeStore(null);
 const live = {};
 const shellPids = new Map(); // terminalId → PTY shell pid, for the foreground check
 const restoring = new Map(); // projectPath → hold timer while its restore runs
+// Projects whose Chief was started or resumed in this window's life. Until
+// then the saved Chief is still to come back, so a rewrite of the record (an
+// ordinary session restored first) must carry it over.
+const chiefSettled = new Set();
 let frozen = false;
 let watcher = null;
 let scanTimer = null;
@@ -110,7 +117,8 @@ function persist(projectPath) {
   if (!projectPath || frozen || restoring.has(projectPath)) return;
   const record = core.projectRecord(live, projectPath, Date.now());
   const previous = state.projects[projectPath];
-  if (record.sessions.length === 0 && !previous) return;
+  if (!record.chief && previous && previous.chief && !chiefSettled.has(projectPath)) record.chief = previous.chief;
+  if (core.isEmptyRecord(record) && !previous) return;
   if (previous && sameRecord(previous, record)) return;
   core.putRecord(state, projectPath, record);
   writeStore();
@@ -118,11 +126,11 @@ function persist(projectPath) {
 
 // ─── terminal lifecycle (ptyManager) ──────────────────────
 
-function registerTerminal(terminalId, { projectPath = null, workspaceId = 'main', shellPid = null } = {}) {
+function registerTerminal(terminalId, { projectPath = null, workspaceId = 'main', shellPid = null, lead = false } = {}) {
   // A new terminal after a teardown means the app is in use again (reload).
   frozen = false;
   if (shellPid) shellPids.set(terminalId, shellPid);
-  core.registerTerminal(live, terminalId, { projectPath, workspaceId, createdAt: Date.now() });
+  core.registerTerminal(live, terminalId, { projectPath, workspaceId, lead, createdAt: Date.now() });
 }
 
 function onForeground(terminalId, processName, shellName) {
@@ -140,6 +148,29 @@ function onClose(terminalId) {
 /** App teardown: keep every record exactly as it is. */
 function freeze() {
   frozen = true;
+  chiefSettled.clear(); // the next window restores the Chief again
+}
+
+// ─── the Chief (leadManager) ──────────────────────────────
+
+const transcriptExists = (p) => fs.existsSync(p);
+
+/** The Chief session this project left running, still to be resumed: `{ sessionId, transcriptPath }` or null. */
+function savedChief(projectPath) {
+  if (chiefSettled.has(projectPath)) return null;
+  return core.planChief(state.projects[projectPath], transcriptExists);
+}
+
+/** The Chief was launched in its terminal: fresh, or resuming `session`. */
+function chiefStarted(terminalId, projectPath, session = null) {
+  chiefSettled.add(projectPath);
+  persist(core.applyChiefStart(live, terminalId, session));
+}
+
+/** Its launch failed; there is nothing to bring back next time. */
+function chiefStopped(terminalId) {
+  if (frozen) return;
+  persist(core.applyChiefStop(live, terminalId));
 }
 
 // ─── reports ──────────────────────────────────────────────
@@ -208,7 +239,7 @@ function isForegroundJob(pid, shellPid, callback) {
  * the record down to one session while the rest are still being opened.
  */
 function take(projectPath) {
-  const plan = core.planRestore(state.projects[projectPath], (p) => fs.existsSync(p));
+  const plan = core.planRestore(state.projects[projectPath], transcriptExists);
   if (plan.sessions.length > 0) {
     clearTimeout(restoring.get(projectPath));
     restoring.set(projectPath, setTimeout(() => restoreDone(projectPath), RESTORE_HOLD_MS));
@@ -225,14 +256,15 @@ function restoreDone(projectPath) {
 
 /**
  * The project to open on launch instead of the default one: the project the
- * user left, but only when it has sessions to resume. Otherwise null, and the
+ * user left, but only when it has sessions (or a Chief) to resume. Otherwise null, and the
  * default project (the front of the project list) opens as it always has.
  */
 function launchProject() {
   const last = state.lastActiveProject;
   if (!last) return null;
-  const plan = core.planRestore(state.projects[last], (p) => fs.existsSync(p));
-  return plan.sessions.length > 0 ? last : null;
+  const record = state.projects[last];
+  const any = core.planRestore(record, transcriptExists).sessions.length > 0 || core.planChief(record, transcriptExists);
+  return any ? last : null;
 }
 
 function setLastActiveProject(projectPath) {
@@ -263,5 +295,8 @@ module.exports = {
   onForeground,
   onClose,
   freeze,
+  savedChief,
+  chiefStarted,
+  chiefStopped,
   setupIPC
 };
