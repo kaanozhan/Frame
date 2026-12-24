@@ -22,3 +22,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T04 — Quiet notes and re-tied queue items
+
+Added `holdNotes`, `trackQueueTerminal` and `queueTerminalLost` to `src/main/leadHost.js` and `rebindTerminals` to `src/shared/queueRules.js`, with tests. Nothing calls them on the desktop. No deviation from the plan.
+
+_Captured: 2026-12-24 · 4 file change(s)_
+
+---
+

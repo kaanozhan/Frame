@@ -266,6 +266,24 @@ function markInterrupted(queue, liveIds) {
 }
 
 /**
+ * Running items whose agent came back in another terminal after a server
+ * restart (restore-server-sessions-on-restart D5): `moved` maps old terminal
+ * ids to new ones. Answers the re-tied items; `refused` when there are none,
+ * so nothing is saved.
+ */
+function rebindTerminals(queue, moved) {
+  const q = normalizeQueue(queue);
+  const rebound = [];
+  const items = q.items.map((it) => {
+    const to = it.state === STATES.RUNNING && it.terminalId ? moved.get(it.terminalId) : null;
+    if (!to) return it;
+    rebound.push({ itemId: it.id, terminalId: to });
+    return { ...it, terminalId: to };
+  });
+  return rebound.length ? { queue: { ...q, items }, rebound } : { queue: q, rebound, refused: 'none' };
+}
+
+/**
  * Items as shown: an unfinished item whose task id or spec slug no longer
  * exists reads `missing` (C1, S18). `known` = `{ taskIds, specSlugs }`
  * (Sets or arrays); a kind without a known set is left alone.
@@ -472,6 +490,7 @@ module.exports = {
   activeCount,
   nextRunnable,
   markInterrupted,
+  rebindTerminals,
   deriveMissing,
   mergeQueues,
   homeOf,

@@ -561,12 +561,24 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     if (moot.length) cancelWhere((r) => moot.some((m) => m.id === r.id), 'The prompt was answered or closed in its terminal.');
     const events = w.snapshot ? rules.statusEvents(w.snapshot, next).filter((e) => !w.waiting.has(e.id)) : [];
     w.snapshot = next;
+    if (notesHeld) return;
     if (!events.length || !getNotes(chief.projectPath)) return;
     w.pending.push(...events);
     if (!w.batchTimer) {
       w.batchTimer = setTimeout(() => flushNote(chiefId), T.noteBatchMs);
       if (w.batchTimer.unref) w.batchTimer.unref();
     }
+  }
+
+  /**
+   * While Frame Server brings its sessions back, agents starting again are not
+   * news: what changes meanwhile is taken as seen and never becomes a note
+   * (restore-server-sessions-on-restart D14).
+   */
+  let notesHeld = false;
+  function holdNotes(on) {
+    if (notesHeld && !on) for (const id of watchers.keys()) watchTick(id); // the picture to start from
+    notesHeld = !!on;
   }
 
   function startWatcher(chief) {
@@ -1432,8 +1444,13 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     return { ok: true };
   }
 
-  /** A queue item's terminal went away while it ran: interrupted (D19), unless the Chief already recorded the end. */
-  function queueTerminalGone(terminalId) {
+  /** A queue item's agent came back in this terminal after a server restart: its end is the item's again. */
+  function trackQueueTerminal(terminalId, { projectPath, itemId }) {
+    queueTerminals.set(terminalId, { projectPath, itemId });
+  }
+
+  /** A queue item's terminal went away (or its agent did not come back, `note`) while it ran: interrupted (D19), unless the Chief already recorded the end. */
+  function queueTerminalGone(terminalId, note = 'Its terminal closed.') {
     const rec = queueTerminals.get(terminalId);
     if (!rec) return;
     queueTerminals.delete(terminalId);
@@ -1441,7 +1458,7 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
       const qrules = require('../shared/queueRules');
       const it = qrules.find(queueOf(rec.projectPath), rec.itemId);
       if (it && it.state === 'running' && it.terminalId === terminalId) {
-        queueChange(rec.projectPath, (cur) => qrules.setState(cur, rec.itemId, 'interrupted', { note: 'Its terminal closed.' }, { now: new Date().toISOString() }));
+        queueChange(rec.projectPath, (cur) => qrules.setState(cur, rec.itemId, 'interrupted', { note }, { now: new Date().toISOString() }));
       }
     } catch (e) {
       log('warn', `queue interrupt failed: ${e.message}`);
@@ -1562,6 +1579,10 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
     register, // the work-queue spec adds tools here (D19)
     startAgent: (chiefId, terminalId, opts) => startAgent(byChiefId.get(chiefId), terminalId, opts),
     queueStart,
+    // Frame Server after a restart (restore-server-sessions-on-restart)
+    holdNotes,
+    trackQueueTerminal,
+    queueTerminalLost: queueTerminalGone,
     toolDefinitions,
     close,
     get socketPath() { return socketPath; },

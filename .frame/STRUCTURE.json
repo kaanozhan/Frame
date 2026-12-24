@@ -8361,7 +8361,7 @@
           ]
         }
       },
-      "sizeBytes": 85067,
+      "sizeBytes": 85939,
       "extraction": {
         "status": "parsed"
       },
@@ -40234,6 +40234,7 @@
         "activeCount",
         "nextRunnable",
         "markInterrupted",
+        "rebindTerminals",
         "deriveMissing",
         "mergeQueues",
         "homeOf",
@@ -40414,8 +40415,16 @@
           ],
           "purpose": "Running items whose terminal is not in `liveIds` become interrupted (D19)."
         },
+        "rebindTerminals": {
+          "line": 274,
+          "params": [
+            "queue",
+            "moved"
+          ],
+          "purpose": "Running items whose agent came back in another terminal after a server"
+        },
         "deriveMissing": {
-          "line": 273,
+          "line": 291,
           "params": [
             "items",
             "{ taskIds = null",
@@ -40424,7 +40433,7 @@
           "purpose": "Items as shown: an unfinished item whose task id or spec slug no longer"
         },
         "mergeQueues": {
-          "line": 290,
+          "line": 308,
           "params": [
             "macItems",
             "servers = []"
@@ -40432,7 +40441,7 @@
           "purpose": "The project's queues as one list: the Mac's first, then each server's,"
         },
         "homeOf": {
-          "line": 301,
+          "line": 319,
           "params": [
             "itemId",
             "merged"
@@ -40440,13 +40449,13 @@
           "purpose": "Where an item of the merged list lives: `{ location:'mac' }`, a server home, or null."
         },
         "slugPart": {
-          "line": 308,
+          "line": 326,
           "params": [
             "s"
           ]
         },
         "worktreeKey": {
-          "line": 317,
+          "line": 335,
           "params": [
             "item",
             "takenBranches = []"
@@ -40454,34 +40463,34 @@
           "purpose": "The worktree key of an item (plan D14): the spec slug, or the task id"
         },
         "queueBranch": {
-          "line": 327,
+          "line": 345,
           "params": [
             "key"
           ]
         },
         "queueWorktreeRel": {
-          "line": 332,
+          "line": 350,
           "params": [
             "key"
           ],
           "purpose": "`.frame/worktrees/queue-<key>`, relative to the checkout (posix)."
         },
         "worktreeRoots": {
-          "line": 340,
+          "line": 358,
           "params": [
             "items"
           ],
           "purpose": "The worktrees whose spec copies are live (plan D16): every item that has"
         },
         "queueTargets": {
-          "line": 356,
+          "line": 374,
           "params": [
             "items"
           ],
           "purpose": "Queue items as review / PR targets (queue-review-and-pr D4): every item"
         },
         "cleanupRisk": {
-          "line": 386,
+          "line": 404,
           "params": [
             "{ dirty = 0",
             "unmerged = 0",
@@ -40491,14 +40500,14 @@
           "purpose": "Whether cleaning up a queue worktree would lose work (D8), or null."
         },
         "reviewCount": {
-          "line": 393,
+          "line": 411,
           "params": [
             "items"
           ],
           "purpose": "Items waiting for the user's review."
         },
         "pickQueueBase": {
-          "line": 411,
+          "line": 429,
           "params": [
             "{ originHead = null",
             "remote = []",
@@ -40508,14 +40517,14 @@
           "purpose": "Where a new queue worktree starts, and so its PR's base. Never the branch"
         },
         "nextPhaseCommand": {
-          "line": 424,
+          "line": 442,
           "params": [
             "phase"
           ],
           "purpose": "The next single phase for step-by-step (D20); null when nothing is left."
         },
         "startCommand": {
-          "line": 438,
+          "line": 456,
           "params": [
             "item",
             "phase"
@@ -40523,7 +40532,7 @@
           "purpose": "The spec command an item starts with: `spec.auto` in full auto, the next"
         }
       },
-      "sizeBytes": 18840,
+      "sizeBytes": 19580,
       "extraction": {
         "status": "parsed"
       },
@@ -40544,6 +40553,7 @@
           "pickQueueBase": "b38611fa88e90a30",
           "queueTargets": "1eae4b67a6cfe13d",
           "queueWorktreeRel": "b8f5dc4c9f021f44",
+          "rebindTerminals": "1f90b05b80d65a1d",
           "refusal": "fa514f8257eccfd6",
           "remove": "6a0a0ca02b78e804",
           "reorder": "7794d1b9e4379f47",
@@ -46634,7 +46644,8 @@
         "src/main/leadHost",
         "fixtures/claudePrompts",
         "src/main/queueStore",
-        "src/main/tasksManager"
+        "src/main/tasksManager",
+        "src/shared/queueRules"
       ],
       "functions": {
         "tmpDir": {
@@ -46675,7 +46686,7 @@
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 32915,
+      "sizeBytes": 34854,
       "extraction": {
         "status": "parsed"
       },
@@ -47375,7 +47386,7 @@
           ]
         }
       },
-      "sizeBytes": 12967,
+      "sizeBytes": 13715,
       "extraction": {
         "status": "parsed"
       }
@@ -53998,6 +54009,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "38aa37b41e9c2c0ca09300190615d4a4a41b426c032847a34069701989675c13"
+    "revision": "2d9fcc0ae0b12e2bc0d1d76e955edd17a4982c035f1115b242c657ba17a4c8a7"
   }
 }

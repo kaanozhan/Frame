@@ -567,3 +567,41 @@ test('onWorkStarted: once per start with how it was started — not for a writte
     assert.deepEqual(bad.calls.workStarted, []);
   } finally { second.host.close(); }
 });
+
+// ─── Frame Server after a restart (restore-server-sessions-on-restart) ──
+
+test('held notes: agents coming back are not news; what happens afterwards is', async () => {
+  const terms = { a: { status: 'ready', agent: null }, b: { status: 'working', agent: 'claude' } };
+  const { host, textTo } = await setup({ terms });
+  try {
+    host.holdNotes(true);
+    await sleep(50);
+    terms.a = { status: 'approval', agent: 'claude', kind: 'question' };
+    terms.b = { status: 'ready', agent: null };
+    await sleep(60);
+    terms.b = { status: 'working', agent: 'claude' };
+    host.holdNotes(false);
+    await sleep(250);
+    assert.deepEqual(textTo('chief'), []);
+    terms.b = { status: 'ready', agent: 'claude' };
+    await sleep(300);
+    assert.equal(textTo('chief').length, 1);
+    assert.match(textTo('chief')[0], /\(b\): finished its turn/);
+    assert.doesNotMatch(textTo('chief')[0], /\(a\)/);
+  } finally { host.close(); }
+});
+
+test('a queue item re-tied to its agent\'s new terminal is interrupted when that terminal goes, with the reason given', async () => {
+  const q = require('../src/shared/queueRules');
+  let queue = q.add(q.emptyQueue(), { kind: 'task', ref: 'a', title: 'A' }, { id: 'q1', now: '2026-12-24T00:00:00Z' }).queue;
+  queue = q.setState(queue, 'q1', 'running', { terminalId: 'new' }).queue;
+  const extra = { queue: { load: () => queue, change: (p, fn) => { const r = fn(queue); if (r.queue) queue = r.queue; return r; } } };
+  const { host } = await setup({ terms: {}, extra });
+  try {
+    host.queueTerminalLost('new');
+    assert.equal(queue.items[0].state, 'running', 'not one of its terminals');
+    host.trackQueueTerminal('new', { projectPath: '/p', itemId: 'q1' });
+    host.queueTerminalLost('new', 'Its session did not come back.');
+    assert.deepEqual([queue.items[0].state, queue.items[0].note], ['interrupted', 'Its session did not come back.']);
+  } finally { host.close(); }
+});

@@ -208,3 +208,13 @@ test('pickQueueBase: origin HEAD, then origin main/master, then local main/maste
   assert.deepStrictEqual(q.pickQueueBase({}), { base: null, startPoint: null });
   assert.deepStrictEqual(q.pickQueueBase({ originHead: 'gone', remote: ['main'] }), { base: 'main', startPoint: 'origin/main' }, 'an origin HEAD with no ref is skipped');
 });
+
+test('rebindTerminals re-ties running items to their agents\' new terminals, and changes nothing else', () => {
+  let queue = withItems(task('a'), task('b'), task('c'));
+  queue = q.setState(queue, 'q1', 'running', { terminalId: 'srv-old-1' }).queue;
+  queue = q.setState(queue, 'q2', 'running', { terminalId: 'srv-old-2' }).queue;
+  const r = q.rebindTerminals(queue, new Map([['srv-old-1', 'srv-new-5'], ['srv-old-9', 'srv-new-6']]));
+  assert.deepStrictEqual(r.rebound, [{ itemId: 'q1', terminalId: 'srv-new-5' }]);
+  assert.deepStrictEqual(r.queue.items.map((i) => [i.state, i.terminalId]), [['running', 'srv-new-5'], ['running', 'srv-old-2'], ['queued', null]]);
+  assert.strictEqual(q.rebindTerminals(queue, new Map()).refused, 'none');
+});
