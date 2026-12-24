@@ -1,0 +1,25 @@
+{
+  "slug": "server-memory-and-test-load",
+  "title": "Frame Server memory overflow containment and test load",
+  "phase": "done",
+  "generated_task_ids": [
+    "task-spec-server-memory-and-test-load-T01",
+    "task-spec-server-memory-and-test-load-T02",
+    "task-spec-server-memory-and-test-load-T03",
+    "task-spec-server-memory-and-test-load-T04",
+    "task-spec-server-memory-and-test-load-T05",
+    "task-spec-server-memory-and-test-load-T06",
+    "task-spec-server-memory-and-test-load-T07",
+    "task-spec-server-memory-and-test-load-T08",
+    "task-spec-server-memory-and-test-load-T09",
+    "task-spec-server-memory-and-test-load-T10",
+    "task-spec-server-memory-and-test-load-T11",
+    "task-spec-server-memory-and-test-load-T12"
+  ],
+  "ai_tool": "claude-code",
+  "flow_mode": "full-auto",
+  "implement_mode": "autonomous",
+  "created_at": "2026-12-24T09:03:12Z",
+  "updated_at": "2026-12-24T10:01:20.322Z",
+  "last_phase_at": "2026-12-24T10:01:20.322Z"
+}

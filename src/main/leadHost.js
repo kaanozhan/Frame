@@ -43,6 +43,7 @@ const proto = require('../shared/leadProtocol');
 const programStatus = require('../shared/programStatus');
 const transcript = require('../shared/leadTranscript');
 const promptAnswer = require('../shared/promptAnswer');
+const { withNote } = require('../shared/machineNote');
 
 const SERVER_NAME = 'frame-lead';
 const SERVER_VERSION = '1.0.0';
@@ -925,7 +926,15 @@ function createLeadHost({ machine, machineLabel = null, adapter, homeDir = os.ho
    * through the same gated, bracketed delivery terminal_send uses.
    * `{ ok, status }` or `{ ok:false, reason }`.
    */
-  async function startAgent(chief, terminalId, { command, prompt, trustedRoot = null }) {
+  async function startAgent(chief, terminalId, { command, prompt: workPrompt, trustedRoot = null }) {
+    // Frame Server's adapter adds what the agent should know about the
+    // machine it runs on (server-memory-and-test-load). The desktop's adapter
+    // has no startNote, so a start on the Mac sends the prompt as it is.
+    let note = '';
+    if (typeof adapter.startNote === 'function') {
+      try { note = adapter.startNote(chief.projectPath) || ''; } catch (_) { note = ''; }
+    }
+    const prompt = withNote(workPrompt, note);
     await waitFor(() => !!adapter.pasteMode(terminalId), SHELL_READY_MAX_MS);
     adapter.write(terminalId, `${command}\r`);
     const settled = () => {

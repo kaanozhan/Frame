@@ -278,6 +278,7 @@ const IPC = {
   WORKSPACE_REMOVE_RECORD: 'workspace-remove-record', // renderer → main (invoke): { projectPath, id } → { error } (missing/archived records only)
   WORKSPACES_UPDATED: 'workspaces-updated',          // main → renderer: { projectPath } after any workspace change
   WORKSPACE_PROVISION: 'workspace-provision',
+  WORKSPACE_MACHINE_NOTE: 'workspace-machine-note', // renderer → main (invoke): { id } → { note } — a server workspace's machine note from its Frame Server; { note: null } for a local workspace, an older or an unreachable server (server-memory-and-test-load)
   // Workspace PR flow (workspace-pr-flow)
   WORKSPACE_GIT_STATE: 'workspace-git-state',        // main → renderer: { projectPath, access: { gh, authed, repoName }, workspaces: { [id]: RowState } }
   WORKSPACE_GIT_REFRESH: 'workspace-git-refresh',    // renderer → main (invoke): { projectPath } → payload; also makes it the polled project

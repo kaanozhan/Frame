@@ -13,6 +13,10 @@
  *          tools.check (is the agent CLI installed *here*?).
  * Event:   workspaces.updated { projectPath }
  *
+ * `workspaces.archive` also closes the workspace's terminals on this server
+ * (through workspaceManager's archive hook), so no agent or test is left
+ * running in a folder that is gone.
+ *
  * A created or restored workspace of a Frame project gets Frame's gitignored
  * tooling (spec templates, hook scripts, spec index), and `workspaces.provision`
  * refreshes it when the desktop selects one (server-workspace-tooling): without
@@ -37,7 +41,7 @@ function projectsRoot() {
   return path.resolve(process.env.FRAME_SERVER_PROJECTS || path.join(os.homedir(), 'frame', 'projects'));
 }
 
-function setup({ shim, registerMethods, broadcast }) {
+function setup({ shim, registerMethods, broadcast, terminals = null }) {
   const projectRegistry = require('../main/projectRegistry');
   const workspaceManager = require('../main/workspaceManager');
   const workspaceRegistry = require('../shared/workspaceRegistry');
@@ -50,6 +54,13 @@ function setup({ shim, registerMethods, broadcast }) {
   const { isFrameProject } = tooling;
   projectRegistry.init(null, shim.fakeWindow);
   workspaceManager.init(shim.fakeWindow);
+  // An archived workspace's terminals are closed here, by the server, before
+  // its folder goes — whether or not a desktop is connected to do it
+  // (server-memory-and-test-load). The hook runs only once the archive can no
+  // longer answer dirty or head-off.
+  if (terminals && typeof terminals.closeWorkspace === 'function') {
+    workspaceManager.setArchiveHook(({ projectPath, id }) => terminals.closeWorkspace(projectPath, id, 'its workspace was archived'));
+  }
 
   shim.onSend((channel, payload) => {
     if (channel === IPC.WORKSPACES_UPDATED) broadcast('workspaces.updated', payload || {});

@@ -12,6 +12,8 @@
  * (server-hardening T3: `<boot>` is a nonce per server process).
  *
  * Methods: terminals.create / input / resize / destroy / list / attach / label.
+ * For the server's own parts: closeWorkspace (an archived workspace's
+ * terminals are closed here, whether or not a desktop is connected).
  * Events:  terminal.output { terminalId, data }
  *          terminal.process { terminalId, processName, shellName, commandLine }
  *          terminal.destroyed { terminalId, exitCode }
@@ -26,8 +28,50 @@ const { serverTerminalId, parseServerTerminalId } = require('../shared/serverRou
 const { createMirror } = require('./screenMirror');
 const { cleanLabel } = require('../shared/terminalLabels');
 const logger = require('../main/logger');
+const { execFile } = require('child_process');
+const procTable = require('../shared/procTable');
 
 const LOCAL_PREFIX = 'term-';
+// After an archived workspace's terminals were closed: how long what they
+// started may take to go on its own before it is killed.
+const SWEEP_GRACE_MS = 2000;
+const SWEEP_POLL_MS = 250;
+
+/** Every process with its session id: `ps -A -o pid=,sess=` (Linux procps). */
+function listSessions() {
+  return new Promise((resolve) => {
+    execFile('ps', ['-A', '-o', 'pid=,sess='], { timeout: 5000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+      resolve(err ? '' : String(stdout || ''));
+    });
+  });
+}
+
+/**
+ * What a closed terminal left behind (server-memory-and-test-load). Closing a
+ * PTY hangs up its session; a process that ignores that keeps running and
+ * keeps its memory. `sessionIds` are the closed terminals' shell pids, which
+ * are their session ids: whatever is still in those sessions after the grace
+ * time is sent SIGKILL. A process that started a session of its own is not
+ * found. Linux only — elsewhere `ps` has no numeric session column.
+ * Resolves `{ killed }`.
+ */
+async function sweepSessions(sessionIds, { platform = process.platform, list = listSessions, kill = (pid) => process.kill(pid, 'SIGKILL'), graceMs = SWEEP_GRACE_MS, pollMs = SWEEP_POLL_MS } = {}) {
+  const ids = (sessionIds || []).filter((id) => Number.isInteger(id) && id > 0);
+  if (platform !== 'linux' || !ids.length) return { killed: 0 };
+  const left = async () => procTable.sessionMembers(procTable.parseRows(await list(), ['pid', 'sess']), ids);
+  const deadline = Date.now() + graceMs;
+  let members = await left();
+  while (members.length && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, pollMs));
+    members = await left();
+  }
+  let killed = 0;
+  for (const pid of members) {
+    try { kill(pid); killed += 1; } catch (_) { /* gone in the meantime */ }
+  }
+  return { killed };
+}
+
 const BOOT = crypto.randomBytes(3).toString('hex');
 const toServerId = (id) => (id && id.startsWith(LOCAL_PREFIX) ? serverTerminalId(id.slice(LOCAL_PREFIX.length), BOOT) : id);
 // An id of another boot names no terminal here.
@@ -41,7 +85,7 @@ const toLocalId = (id) => {
  * Wire terminals into the server: `shim` is the installed electron shim,
  * `registerMethods` / `broadcast` come from the server entry.
  */
-function setup({ shim, registerMethods, broadcast }) {
+function setup({ shim, registerMethods, broadcast, sweep = sweepSessions }) {
   const ptyManager = require('../main/ptyManager');
   ptyManager.init(shim.fakeWindow);
   const meta = new Map(); // srv id → { projectPath, workspaceId, cwd, createdAt, mirror, process }
@@ -112,6 +156,20 @@ function setup({ shim, registerMethods, broadcast }) {
     return { terminalId, cols, rows };
   }
 
+  /**
+   * Close one terminal; `why` is logged next to ptyManager's "Destroyed
+   * terminal" so a vanished terminal is traceable. The PTY's exit sends
+   * terminal.destroyed (ptyManager → fake window).
+   */
+  function destroy(terminalId, why) {
+    if (meta.has(terminalId)) {
+      logger.info('terminals', `Close requested for ${terminalId} ${why}`);
+      ptyManager.destroyTerminal(toLocalId(terminalId));
+    }
+    const m = meta.get(terminalId);
+    if (m) { m.mirror.dispose(); meta.delete(terminalId); }
+  }
+
   registerMethods({
     // The shells that exist on this machine (server-linux-readiness): a
     // server workspace's "+" menu lists these, not the desktop's.
@@ -134,15 +192,8 @@ function setup({ shim, registerMethods, broadcast }) {
       return null;
     },
     'terminals.destroy': async ({ terminalId, reason = null }) => {
-      // The desktop says why (its closeTerminal callers); logged next to
-      // ptyManager's "Destroyed terminal" so a vanished terminal is traceable.
-      if (meta.has(terminalId)) {
-        logger.info('terminals', `Close requested for ${terminalId} by the desktop: ${typeof reason === 'string' && reason ? reason.slice(0, 500) : 'no reason given (older desktop)'}`);
-        ptyManager.destroyTerminal(toLocalId(terminalId));
-      }
-      const m = meta.get(terminalId);
-      if (m) { m.mirror.dispose(); meta.delete(terminalId); }
-      // The PTY's exit sends terminal.destroyed (ptyManager → fake window).
+      // The desktop says why (its closeTerminal callers).
+      destroy(terminalId, `by the desktop: ${typeof reason === 'string' && reason ? reason.slice(0, 500) : 'no reason given (older desktop)'}`);
       return null;
     },
     'terminals.list': async ({ projectPath = null } = {}) => {
@@ -190,6 +241,29 @@ function setup({ shim, registerMethods, broadcast }) {
       const where = typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main';
       return create({ projectPath, workspaceId: where, cwd }, { queue: true, name }).terminalId;
     },
+    /**
+     * Close every terminal of one workspace of a project — its agents and
+     * their tests with them — and kill what the close left behind
+     * (server-memory-and-test-load). The server calls it when the workspace
+     * is archived, so nothing depends on a desktop being connected. `main`
+     * is never a target: the project's Chief lives there.
+     * Resolves `{ closed, killed }`.
+     */
+    async closeWorkspace(projectPath, workspaceId, reason = null) {
+      if (!projectPath || typeof workspaceId !== 'string' || !workspaceId || workspaceId === 'main') return { closed: 0, killed: 0 };
+      const ids = [];
+      for (const [terminalId, m] of meta) {
+        if (m.home || m.projectPath !== projectPath || m.workspaceId !== workspaceId) continue;
+        ids.push(terminalId);
+      }
+      if (!ids.length) return { closed: 0, killed: 0 };
+      const sessions = ids.map((id) => ptyManager.getShellPid(toLocalId(id))).filter(Boolean);
+      for (const id of ids) destroy(id, `by the server: ${reason || 'its workspace is going'}`);
+      let killed = 0;
+      try { ({ killed } = await sweep(sessions)); } catch (err) { logger.warn('terminals', `leftover sweep failed: ${err.message}`); }
+      if (killed) logger.info('terminals', `Killed ${killed} process(es) left behind by ${ids.length} closed terminal(s) of ${workspaceId}`);
+      return { closed: ids.length, killed };
+    },
     stop() {
       for (const m of meta.values()) m.mirror.dispose();
       meta.clear();
@@ -198,4 +272,4 @@ function setup({ shim, registerMethods, broadcast }) {
   };
 }
 
-module.exports = { setup, toServerId, toLocalId, BOOT };
+module.exports = { setup, toServerId, toLocalId, BOOT, sweepSessions };

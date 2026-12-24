@@ -43,6 +43,12 @@ function fakeLink(key, host) {
         h.workspaces.push(w);
         return { error: null, workspace: w };
       }
+      if (method === 'machine.note') {
+        // A Frame Server that predates server-memory-and-test-load.
+        if (h.oldServer) throw new Error('Unknown method machine.note');
+        if (h.slow) throw new Error('Request timed out');
+        return { note: `Machine note from Frame Server ${host}.`, cores: 4, memoryGb: 7.6, workers: 2, command: 'frame-server heavy' };
+      }
       if (method === 'workspaces.provision') {
         // A Frame Server that predates server-workspace-tooling.
         if (h.oldServer) throw new Error('Unknown method: workspaces.provision');
@@ -144,6 +150,38 @@ test('selecting a server workspace asks its own server to provision it; an older
   try {
     assert.deepEqual(await wm.provision(project, 'wb'), { error: null, copied: [] }, 'a down server: no error');
     assert.equal(linkB.calls.length, 0, 'and nothing is sent');
+  } finally {
+    linkB.up = true;
+  }
+});
+
+// ─── A server workspace's machine note (server-memory-and-test-load) ───
+
+test('the machine note of a server workspace comes from its own server; a local workspace has none', async () => {
+  await wm.list(project);
+  linkA.calls.length = 0;
+  linkB.calls.length = 0;
+
+  assert.deepEqual(await wm.machineNote('wb'), { note: 'Machine note from Frame Server B.' });
+  assert.deepEqual(linkB.calls.map((c) => [c.method, c.params]), [['machine.note', {}]]);
+  assert.equal(linkA.calls.length, 0, 'never the other server');
+
+  linkB.calls.length = 0;
+  for (const local of ['main', 'no-such-workspace', null, undefined]) assert.deepEqual(await wm.machineNote(local), { note: null });
+  assert.equal(linkA.calls.length + linkB.calls.length, 0, 'no server is asked about a local workspace');
+});
+
+test('an older, a slow or a down server gives no note and no error', async () => {
+  await wm.list(project);
+  HOSTS.B.oldServer = true;
+  try { assert.deepEqual(await wm.machineNote('wb'), { note: null }); } finally { delete HOSTS.B.oldServer; }
+  HOSTS.B.slow = true;
+  try { assert.deepEqual(await wm.machineNote('wb'), { note: null }); } finally { delete HOSTS.B.slow; }
+  linkB.up = false;
+  linkB.calls.length = 0;
+  try {
+    assert.deepEqual(await wm.machineNote('wb'), { note: null });
+    assert.equal(linkB.calls.length, 0, 'a server that is down is not called');
   } finally {
     linkB.up = true;
   }

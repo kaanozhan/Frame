@@ -50,6 +50,7 @@ const ipcRenderer = {
     if (ch === IPC.LEAD_START) { await tick(5); return w.startReply; }
     if (ch === IPC.LEAD_LINK) return w.link;
     if (ch === IPC.CHECK_AI_TOOL_AVAILABLE) return { available: true, name: 'Claude Code', resolvedCommand: 'claude' };
+    if (ch === IPC.WORKSPACE_MACHINE_NOTE) { if (w.noteError) throw new Error(w.noteError); return w.noteReply; }
     return ch === IPC.LEAD_MODE_GET ? 'user-guided' : [];
   }
 };
@@ -223,4 +224,60 @@ test('a prompt dispatched to a Chief whose agent has exited does not start the p
   assert.equal(res.success, false);
   assert.match(res.error, /press Start Chief/);
   assert.deepEqual(w.typed, []);
+});
+
+// ─── The machine note on a prompt to a server workspace (server-memory-and-test-load) ───
+
+const NOTE = 'Machine note from Frame Server: this machine has 4 CPU cores and 7.6 GB of memory.';
+const SERVER_LANE = 'srv-k1.ab12cd-7';
+
+/** Dispatch `prompt` to a lane where an agent already runs; returns what was typed there. */
+async function dispatched(id, state, prompt = 'Work on this task: fix it.') {
+  w.terminals.set(id, terminal(state));
+  w.lanes[id] = { agentName: 'claude' };
+  const typed = [];
+  const bridge = window.terminalSendPromptThenEnter;
+  window.terminalSendPromptThenEnter = (text, target) => typed.push([target, text]);
+  try {
+    const res = await agentDispatch.dispatch({ terminalId: id, prompt });
+    assert.equal(res.success, true, res.error);
+  } finally {
+    window.terminalSendPromptThenEnter = bridge;
+  }
+  return typed;
+}
+const asked = () => w.invoked.filter(([ch]) => ch === IPC.WORKSPACE_MACHINE_NOTE).map(([, p]) => p);
+
+test('a prompt dispatched to a lane of a server workspace carries that server\'s machine note', async () => {
+  w.noteReply = { note: NOTE };
+  const typed = await dispatched(SERVER_LANE, { workspaceId: 'ws-sage' });
+  assert.deepEqual(typed, [[SERVER_LANE, `Work on this task: fix it. ${NOTE}`]]);
+  assert.deepEqual(asked(), [{ id: 'ws-sage' }], 'asked for that lane\'s workspace');
+});
+
+test('a prompt dispatched on the Mac is unchanged, and no server is asked', async () => {
+  w.noteReply = { note: NOTE };
+  assert.deepEqual(await dispatched('term-7', { workspaceId: 'main' }), [['term-7', 'Work on this task: fix it.']]);
+  assert.deepEqual(await dispatched('term-8', { workspaceId: 'ws-local' }), [['term-8', 'Work on this task: fix it.']], 'a local workspace too');
+  assert.deepEqual(asked(), []);
+});
+
+test('a server lane outside a workspace gets no note', async () => {
+  w.noteReply = { note: NOTE };
+  assert.deepEqual(await dispatched('srv-k1.ab12cd-8', { workspaceId: 'main' }), [['srv-k1.ab12cd-8', 'Work on this task: fix it.']]);
+  assert.deepEqual(await dispatched('srv-k1.ab12cd-9', { workspaceId: null, home: true }), [['srv-k1.ab12cd-9', 'Work on this task: fix it.']]);
+  assert.deepEqual(asked(), []);
+});
+
+test('no note to give — an older server, one that is down, a failed call — never costs the prompt', async () => {
+  w.noteReply = { note: null };
+  assert.deepEqual(await dispatched(SERVER_LANE, { workspaceId: 'ws-sage' }), [[SERVER_LANE, 'Work on this task: fix it.']]);
+  w.noteReply = { error: 'boom' };
+  assert.deepEqual(await dispatched(SERVER_LANE, { workspaceId: 'ws-sage' }), [[SERVER_LANE, 'Work on this task: fix it.']]);
+  w.noteError = 'ipc is gone';
+  try {
+    assert.deepEqual(await dispatched(SERVER_LANE, { workspaceId: 'ws-sage' }), [[SERVER_LANE, 'Work on this task: fix it.']]);
+  } finally {
+    w.noteError = null;
+  }
 });

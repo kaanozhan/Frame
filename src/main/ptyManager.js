@@ -506,6 +506,17 @@ function getForegroundName(terminalId) {
   }
 }
 
+/**
+ * Pid of a terminal's shell — the PTY's own child, which leads its session —
+ * or null. Frame Server reads it before closing an archived workspace's
+ * terminals, to find what the close left behind (server-memory-and-test-load).
+ */
+function getShellPid(terminalId) {
+  const inst = ptyInstances.get(terminalId);
+  const pid = inst && inst.pty ? inst.pty.pid : null;
+  return Number.isInteger(pid) && pid > 0 ? pid : null;
+}
+
 /** Pid of the program in the foreground of a terminal (a CLI the user started), or null. */
 function getForegroundPid(terminalId) {
   const inst = ptyInstances.get(terminalId);
@@ -1119,5 +1130,6 @@ module.exports = {
   getLastUserInputAt,
   getForegroundName,
   getForegroundPid,
+  getShellPid,
   setupIPC
 };

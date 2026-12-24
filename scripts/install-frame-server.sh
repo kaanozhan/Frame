@@ -151,6 +151,10 @@ uses_systemd() {
   [ "$HOME_REAL" = "$def" ] && systemd_ok
 }
 
+# The server, its terminals, their agents and tests are one service. Without
+# an OOM policy systemd stops all of it when the kernel kills any one process
+# for memory; `continue` leaves the rest running (server-memory-and-test-load).
+# systemd older than 243 does not know the key and ignores it.
 write_unit() {
   local dir="$HOME/.config/systemd/user"
   mkdir -p "$dir"
@@ -163,6 +167,7 @@ After=network-online.target
 ExecStart=%h/.frame-server/current/bin/frame-server run
 Restart=on-failure
 RestartSec=3
+OOMPolicy=continue
 
 [Install]
 WantedBy=default.target

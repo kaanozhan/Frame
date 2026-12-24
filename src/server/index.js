@@ -235,14 +235,17 @@ function start(argv = process.argv.slice(2)) {
     terminals,
     // The server Chief (lead-agent): the project's lead terminal on this server.
     require('./lead').setup({ registerMethods, broadcast, terminals }),
-    require('./projects').setup({ shim, registerMethods, broadcast }),
+    // Projects close an archived workspace's terminals through `terminals`.
+    require('./projects').setup({ shim, registerMethods, broadcast, terminals }),
     require('./panels').setup({ shim, registerMethods, broadcast }),
     require('./specs').setup({ shim, registerMethods, broadcast }),
     require('./tasks').setup({ shim, registerMethods, broadcast }),
     // The work queue (work-queue): this server's queue of a project.
     require('./queue').setup({ shim, registerMethods, broadcast }),
     require('./sendFiles').setup({ shim, registerMethods, broadcast }),
-    require('./doctor').setup({ shim, registerMethods, broadcast })
+    require('./doctor').setup({ shim, registerMethods, broadcast }),
+    // What this machine is, for the agents on it (server-memory-and-test-load).
+    require('./machine').setup({ registerMethods })
   ];
   onLastClientGone(() => {
     for (const part of parts) if (part && typeof part.idle === 'function') part.idle();

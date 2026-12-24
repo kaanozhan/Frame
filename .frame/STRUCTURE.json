@@ -1,7 +1,7 @@
 {
   "version": "1.1",
   "description": "Auto-generated module structure",
-  "lastUpdated": "2026-12-22",
+  "lastUpdated": "2026-12-24",
   "architecture": {},
   "modules": {
     ".claude/settings.json": {
@@ -8318,6 +8318,7 @@
         "shared/programStatus",
         "shared/leadTranscript",
         "shared/promptAnswer",
+        "shared/machineNote",
         "shared/queueRules",
         "aiToolManager",
         "tasksManager",
@@ -8328,21 +8329,21 @@
       ],
       "functions": {
         "shellQuote": {
-          "line": 79,
+          "line": 80,
           "params": [
             "s",
             "platform = process.platform"
           ]
         },
         "readTail": {
-          "line": 84,
+          "line": 85,
           "params": [
             "file",
             "bytes = TRANSCRIPT_TAIL_BYTES"
           ]
         },
         "sessionBlock": {
-          "line": 110,
+          "line": 111,
           "params": [
             "{ projectPath",
             "machineLabel }"
@@ -8350,7 +8351,7 @@
           "purpose": "The live context appended to CHIEF.md in the Chief's instructions. It names"
         },
         "createLeadHost": {
-          "line": 124,
+          "line": 125,
           "params": [
             "{ machine",
             "machineLabel = null",
@@ -8359,7 +8360,7 @@
           ]
         }
       },
-      "sizeBytes": 83595,
+      "sizeBytes": 84100,
       "extraction": {
         "status": "parsed"
       },
@@ -9879,6 +9880,7 @@
         "getLastUserInputAt",
         "getForegroundName",
         "getForegroundPid",
+        "getShellPid",
         "setupIPC"
       ],
       "depends": [
@@ -10023,29 +10025,36 @@
           ],
           "purpose": "The live foreground process name (node-pty), read now rather than from the gated poll."
         },
+        "getShellPid": {
+          "line": 514,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "Pid of a terminal's shell — the PTY's own child, which leads its session —"
+        },
         "getForegroundPid": {
-          "line": 510,
+          "line": 521,
           "params": [
             "terminalId"
           ],
           "purpose": "Pid of the program in the foreground of a terminal (a CLI the user started), or null."
         },
         "agentStatus": {
-          "line": 521,
+          "line": 532,
           "params": [
             "terminalId"
           ],
           "purpose": "What a terminal is doing, for the Chief (leadRules.deriveStatus): agent"
         },
         "pasteMode": {
-          "line": 534,
+          "line": 545,
           "params": [
             "terminalId"
           ],
           "purpose": "Whether the program in a terminal has bracketed paste on (D14)."
         },
         "noteUserInput": {
-          "line": 544,
+          "line": 555,
           "params": [
             "terminalId",
             "data"
@@ -10053,35 +10062,35 @@
           "purpose": "The user typed into a terminal (D15). Called from the input path only —"
         },
         "getLastUserInputAt": {
-          "line": 551,
+          "line": 562,
           "params": [
             "terminalId"
           ],
           "purpose": "When the user last typed there (epoch ms), or null."
         },
         "getTerminalsByProject": {
-          "line": 561,
+          "line": 572,
           "params": [
             "projectPath"
           ],
           "purpose": "Get terminals for a specific project"
         },
         "getTerminalInfo": {
-          "line": 576,
+          "line": 587,
           "params": [
             "terminalId"
           ],
           "purpose": "Get terminal info"
         },
         "getLastOutputAt": {
-          "line": 588,
+          "line": 599,
           "params": [
             "terminalId"
           ],
           "purpose": "Last time this terminal produced output (epoch ms), or null if unknown."
         },
         "writeToTerminal": {
-          "line": 596,
+          "line": 607,
           "params": [
             "terminalId",
             "data"
@@ -10089,7 +10098,7 @@
           "purpose": "Write data to specific terminal"
         },
         "resizeTerminal": {
-          "line": 606,
+          "line": 617,
           "params": [
             "terminalId",
             "cols",
@@ -10098,13 +10107,13 @@
           "purpose": "Resize specific terminal"
         },
         "wasDestroyedOnRequest": {
-          "line": 621,
+          "line": 632,
           "params": [
             "terminalId"
           ]
         },
         "destroyTerminal": {
-          "line": 629,
+          "line": 640,
           "params": [
             "terminalId",
             "{ teardown = false } = {}"
@@ -10112,56 +10121,56 @@
           "purpose": "Destroy specific terminal. `teardown` marks one that dies with its"
         },
         "destroyAll": {
-          "line": 650,
+          "line": 661,
           "purpose": "Destroy all terminals"
         },
         "getTerminalCount": {
-          "line": 670,
+          "line": 681,
           "purpose": "Get terminal count"
         },
         "getTerminalIds": {
-          "line": 677,
+          "line": 688,
           "purpose": "Get all terminal IDs"
         },
         "destroyExcept": {
-          "line": 687,
+          "line": 698,
           "params": [
             "knownIds"
           ],
           "purpose": "Destroy every PTY the renderer doesn't know about. A renderer reload"
         },
         "hasTerminal": {
-          "line": 697,
+          "line": 708,
           "params": [
             "terminalId"
           ],
           "purpose": "Check if terminal exists"
         },
         "serverLocationOf": {
-          "line": 726,
+          "line": 737,
           "params": [
             "workspaceId"
           ]
         },
         "server": {
-          "line": 735
+          "line": 746
         },
         "connectedLink": {
-          "line": 740,
+          "line": 751,
           "params": [
             "key"
           ],
           "purpose": "The connected link of `key`, or null."
         },
         "routeOfTerminal": {
-          "line": 746,
+          "line": 757,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId }` a desktop id routes to, or null when its server is unknown."
         },
         "createServerTerminal": {
-          "line": 752,
+          "line": 763,
           "params": [
             "loc",
             "{ cwd",
@@ -10173,14 +10182,14 @@
           ]
         },
         "serverTerminalInfo": {
-          "line": 769,
+          "line": 780,
           "params": [
             "terminalId"
           ],
           "purpose": "Local project/workspace (and server) of a server terminal this window knows, or null."
         },
         "noteServerTerminal": {
-          "line": 774,
+          "line": 785,
           "params": [
             "terminalId",
             "info"
@@ -10188,10 +10197,10 @@
           "purpose": "Remember a server terminal found on reconnect (adopted by the renderer)."
         },
         "wireServerEvents": {
-          "line": 780
+          "line": 791
         },
         "adoptFrom": {
-          "line": 833,
+          "line": 844,
           "params": [
             "link",
             "projectPath",
@@ -10200,14 +10209,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 888,
+          "line": 899,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 918,
+          "line": 929,
           "params": [
             "ipcMain"
           ]
@@ -10231,7 +10240,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 44401,
+      "sizeBytes": 44852,
       "extraction": {
         "status": "parsed"
       },
@@ -10256,6 +10265,7 @@
           "getForegroundPid": "f06d551ae0e1910a",
           "getLastOutputAt": "4ad8bccf6ad1c484",
           "getLastUserInputAt": "95cb38a9dfc47e83",
+          "getShellPid": "e3bed43467ce54d1",
           "getTerminalCount": "946350489b072cc3",
           "getTerminalIds": "eb3fa4ee8efdd797",
           "getTerminalInfo": "daaf7eb3ca940c30",
@@ -13905,12 +13915,14 @@
         "serverRoots",
         "serverProject",
         "provision",
+        "machineNote",
         "status",
         "baseForBranch",
         "create",
         "createQueued",
         "archive",
         "archiveQueued",
+        "setArchiveHook",
         "restore",
         "rename",
         "removeRecord"
@@ -13947,8 +13959,22 @@
             "window"
           ]
         },
+        "setArchiveHook": {
+          "line": 53,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`fn({ projectPath, id })`, awaited by `archive`; null removes it."
+        },
+        "runArchiveHook": {
+          "line": 57,
+          "params": [
+            "projectPath",
+            "id"
+          ]
+        },
         "serialize": {
-          "line": 47,
+          "line": 68,
           "params": [
             "projectPath",
             "fn"
@@ -13956,41 +13982,41 @@
           "purpose": "Run `fn` after every earlier mutation for this project has settled."
         },
         "notify": {
-          "line": 54,
+          "line": 75,
           "params": [
             "projectPath"
           ]
         },
         "expandHome": {
-          "line": 70,
+          "line": 91,
           "params": [
             "p"
           ]
         },
         "workspacesRoot": {
-          "line": 78,
+          "line": 99,
           "purpose": "Where this machine keeps workspace folders (machine-local user setting)."
         },
         "projectDir": {
-          "line": 83,
+          "line": 104,
           "params": [
             "projectPath"
           ]
         },
         "settingsFor": {
-          "line": 87,
+          "line": 108,
           "params": [
             "projectPath"
           ]
         },
         "records": {
-          "line": 92,
+          "line": 113,
           "params": [
             "projectPath"
           ]
         },
         "nameOf": {
-          "line": 97,
+          "line": 118,
           "params": [
             "projectPath",
             "id"
@@ -13998,23 +14024,23 @@
           "purpose": "A workspace's name by id, as its sidebar row shows it (the Chief names terminals by it), or null."
         },
         "persist": {
-          "line": 102,
+          "line": 123,
           "params": [
             "projectPath",
             "next"
           ]
         },
         "listDir": {
-          "line": 106,
+          "line": 127,
           "params": [
             "dir"
           ]
         },
         "newId": {
-          "line": 110
+          "line": 131
         },
         "copyIgnoredFiles": {
-          "line": 119,
+          "line": 140,
           "params": [
             "projectPath",
             "worktreePath",
@@ -14023,14 +14049,14 @@
           "purpose": "Copy the `copyFiles` selection from the main checkout into a worktree."
         },
         "server": {
-          "line": 168
+          "line": 189
         },
         "links": {
-          "line": 173,
+          "line": 194,
           "purpose": "Every saved server's link, in list order."
         },
         "rowsFor": {
-          "line": 178,
+          "line": 199,
           "params": [
             "projectPath",
             "serverKey"
@@ -14038,31 +14064,31 @@
           "purpose": "The cached entry of one server for `projectPath`, or null."
         },
         "setRows": {
-          "line": 183,
+          "line": 204,
           "params": [
             "projectPath",
             "entry"
           ]
         },
         "currentEntries": {
-          "line": 193,
+          "line": 214,
           "purpose": "`[projectPath, entry]` of every saved server, in the saved list's order (the"
         },
         "originOf": {
-          "line": 202,
+          "line": 223,
           "params": [
             "projectPath"
           ]
         },
         "localIdentity": {
-          "line": 212,
+          "line": 233,
           "params": [
             "projectPath"
           ],
           "purpose": "How the server knows `projectPath`: its remote, its root commit, and the key (serverRouting.projectKey)."
         },
         "findOnServer": {
-          "line": 220,
+          "line": 241,
           "params": [
             "link",
             "id"
@@ -14070,7 +14096,7 @@
           "purpose": "`link`'s clone of `projectPath`, matched by remote or (no remote) by root commit; null when none."
         },
         "ensureOnServer": {
-          "line": 234,
+          "line": 255,
           "params": [
             "projectPath",
             "link"
@@ -14078,7 +14104,7 @@
           "purpose": "Make sure `link`'s server has `projectPath` (server-onboarding): the"
         },
         "serverProjectFor": {
-          "line": 263,
+          "line": 284,
           "params": [
             "projectPath",
             "link"
@@ -14086,7 +14112,7 @@
           "purpose": "`link`'s clone of `projectPath`, or null (cached per server; matched by remote or root commit)."
         },
         "toServerRow": {
-          "line": 271,
+          "line": 292,
           "params": [
             "row",
             "serverProjectPath",
@@ -14094,7 +14120,7 @@
           ]
         },
         "listOn": {
-          "line": 280,
+          "line": 301,
           "params": [
             "projectPath",
             "link"
@@ -14102,18 +14128,18 @@
           "purpose": "One server's workspaces of `projectPath`: `{ rows, archived }`. While the"
         },
         "listServer": {
-          "line": 304,
+          "line": 325,
           "params": [
             "projectPath"
           ],
           "purpose": "Every saved server's workspaces of `projectPath`, server by server in list order: `{ workspaces, archived }`."
         },
         "serverRoots": {
-          "line": 315,
+          "line": 336,
           "purpose": "Every known server workspace folder (server-workspace-panels): what panel"
         },
         "serverLocation": {
-          "line": 329,
+          "line": 350,
           "params": [
             "workspaceId",
             "serverKey = null"
@@ -14121,14 +14147,14 @@
           "purpose": "Where a workspace id lives on a server, or null when it is not a server"
         },
         "linkOfLocation": {
-          "line": 340,
+          "line": 361,
           "params": [
             "loc"
           ],
           "purpose": "The connected link of `loc`'s server, or null."
         },
         "serverCall": {
-          "line": 345,
+          "line": 366,
           "params": [
             "method",
             "projectPath",
@@ -14137,7 +14163,7 @@
           ]
         },
         "serverProject": {
-          "line": 366,
+          "line": 387,
           "params": [
             "projectPath",
             "serverKey",
@@ -14146,7 +14172,7 @@
           "purpose": "One saved server's link and its clone of `projectPath`, for a caller that"
         },
         "createOnServer": {
-          "line": 387,
+          "line": 408,
           "params": [
             "projectPath",
             "{ from",
@@ -14157,35 +14183,35 @@
           "purpose": "Create a workspace on one server (`serverKey`). Without a key — a caller"
         },
         "notifyRenderer": {
-          "line": 415,
+          "line": 436,
           "params": [
             "projectPath"
           ],
           "purpose": "Tell the renderer only (no spec/git refresh — those are local concerns)."
         },
         "wireServerEvents": {
-          "line": 420
+          "line": 441
         },
         "list": {
-          "line": 441,
+          "line": 462,
           "params": [
             "projectPath"
           ]
         },
         "realPath": {
-          "line": 454,
+          "line": 475,
           "params": [
             "p"
           ]
         },
         "listLocal": {
-          "line": 458,
+          "line": 479,
           "params": [
             "projectPath"
           ]
         },
         "withHeadBranch": {
-          "line": 483,
+          "line": 504,
           "params": [
             "rows",
             "worktrees"
@@ -14193,7 +14219,7 @@
           "purpose": "Display only: each row's `headBranch` is the branch git reports for its"
         },
         "withBase": {
-          "line": 493,
+          "line": 514,
           "params": [
             "projectPath",
             "rows"
@@ -14201,7 +14227,7 @@
           "purpose": "Records stored before workspaces knew their base (`base: null`) read as the"
         },
         "baseForBranch": {
-          "line": 500,
+          "line": 521,
           "params": [
             "projectPath",
             "branch"
@@ -14209,14 +14235,14 @@
           "purpose": "The base to prefill for a workspace opened from `branch` (decision B2)."
         },
         "status": {
-          "line": 509,
+          "line": 530,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "create": {
-          "line": 534,
+          "line": 555,
           "params": [
             "projectPath",
             "{ origin = null",
@@ -14225,7 +14251,7 @@
           "purpose": "Create a workspace."
         },
         "createWorkspace": {
-          "line": 545,
+          "line": 566,
           "params": [
             "projectPath",
             "{ from = 'new'",
@@ -14239,14 +14265,14 @@
           ]
         },
         "refExists": {
-          "line": 670,
+          "line": 691,
           "params": [
             "ref",
             "projectPath"
           ]
         },
         "archive": {
-          "line": 686,
+          "line": 707,
           "params": [
             "projectPath",
             "id",
@@ -14257,7 +14283,7 @@
           "purpose": "Archive. With uncommitted changes and no `action`, nothing happens and"
         },
         "restore": {
-          "line": 747,
+          "line": 772,
           "params": [
             "projectPath",
             "id"
@@ -14265,7 +14291,7 @@
           "purpose": "Restore: recreate the worktree from the branch, copy files again; refused when the branch is open elsewhere."
         },
         "rename": {
-          "line": 775,
+          "line": 800,
           "params": [
             "projectPath",
             "id",
@@ -14275,7 +14301,7 @@
           "purpose": "Rename the short name (label only; the folder stays) and/or the branch (`git branch -m`)."
         },
         "removeRecord": {
-          "line": 809,
+          "line": 834,
           "params": [
             "projectPath",
             "id"
@@ -14283,21 +14309,28 @@
           "purpose": "Forget a record whose worktree is gone (missing) or that is archived."
         },
         "setupIPC": {
-          "line": 825,
+          "line": 850,
           "params": [
             "ipcMain"
           ]
         },
         "provision": {
-          "line": 854,
+          "line": 880,
           "params": [
             "projectPath",
             "id"
           ],
           "purpose": "Refresh Frame's gitignored tooling in a workspace (on selection): copied"
         },
+        "machineNote": {
+          "line": 910,
+          "params": [
+            "id"
+          ],
+          "purpose": "What an agent in a server workspace should know about that server's"
+        },
         "createQueued": {
-          "line": 873,
+          "line": 924,
           "params": [
             "projectPath",
             "opts"
@@ -14305,7 +14338,7 @@
           "purpose": "`create` behind the per-project queue, for callers outside IPC (a Chief start)."
         },
         "archiveQueued": {
-          "line": 878,
+          "line": 929,
           "params": [
             "projectPath",
             "id",
@@ -14325,6 +14358,7 @@
           "WORKSPACE_RESTORE",
           "WORKSPACE_RENAME",
           "WORKSPACE_PROVISION",
+          "WORKSPACE_MACHINE_NOTE",
           "WORKSPACE_REMOVE_RECORD"
         ],
         "emits": [
@@ -14332,7 +14366,7 @@
           "WORKSPACES_UPDATED"
         ]
       },
-      "sizeBytes": 40719,
+      "sizeBytes": 42937,
       "extraction": {
         "status": "parsed"
       },
@@ -14354,6 +14388,7 @@
           "listOn": "6d8b2d3aaa039050",
           "listServer": "04ca1bea10b3974d",
           "localIdentity": "45f45e051f23b3c6",
+          "machineNote": "1bf579aabae8da93",
           "nameOf": "aa7f5314627d2e58",
           "notifyRenderer": "f9f667afbfb4fe2c",
           "provision": "9ac947c09181f248",
@@ -14366,6 +14401,7 @@
           "serverProject": "ed83b76f51eb0d68",
           "serverProjectFor": "16b973c83496d03e",
           "serverRoots": "a6296ff018796775",
+          "setArchiveHook": "8de0ec65aba8325d",
           "withBase": "5fcc74b573fe69cf",
           "withHeadBranch": "171e5a862b98fc02",
           "workspacesRoot": "c775b00e7f51ade2"
@@ -14756,6 +14792,8 @@
         "specNextAction",
         "shared/specFlow",
         "reportSection",
+        "shared/serverRouting",
+        "shared/machineNote",
         "aiToolSelector",
         "chiefLane",
         "workspaceSection",
@@ -14765,14 +14803,21 @@
       ],
       "functions": {
         "init": {
-          "line": 63,
+          "line": 65,
           "params": [
             "ui"
           ],
           "purpose": "Initialize with the MultiTerminalUI instance."
         },
+        "_machineNoteFor": {
+          "line": 102,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "The machine note for a lane of a server workspace, from that workspace's"
+        },
         "dispatch": {
-          "line": 113,
+          "line": 133,
           "params": [
             "{ terminalId = null",
             "createNew = false",
@@ -14786,11 +14831,11 @@
           "purpose": "Deliver a prompt to an agent in a lane."
         },
         "startDefaultAgent": {
-          "line": 275,
+          "line": 299,
           "purpose": "Start the default agent (the active AI tool) from the sidebar shortcut —"
         },
         "_startAgentIn": {
-          "line": 312,
+          "line": 336,
           "params": [
             "terminalId",
             "{ fresh = false } = {}"
@@ -14798,7 +14843,7 @@
           "purpose": "Start the active tool's CLI in an existing lane. `fresh` allows a newly"
         },
         "_trackAgentRunWhenReady": {
-          "line": 337,
+          "line": 361,
           "params": [
             "terminalId",
             "toolId"
@@ -14806,17 +14851,17 @@
           "purpose": "`agent_run_started` means the CLI came up — the bar dispatch() already"
         },
         "_startAgentInNewFrame": {
-          "line": 346
+          "line": 370
         },
         "resumeClaudeSession": {
-          "line": 372,
+          "line": 396,
           "params": [
             "sessionId"
           ],
           "purpose": "Resume a Claude Code session from the sessions list."
         },
         "resumeAgentSession": {
-          "line": 399,
+          "line": 423,
           "params": [
             "tool",
             "sessionId",
@@ -14829,7 +14874,7 @@
           "purpose": "Resume a Claude Code or Codex session in a new terminal of `projectPath`"
         },
         "_askNewOrRestart": {
-          "line": 442,
+          "line": 466,
           "params": [
             "frameName",
             "hasAgent"
@@ -14837,11 +14882,11 @@
           "purpose": "\"Open a new Frame / Kill & restart here\" — asked when the focused Frame is"
         },
         "_selectedWorkspaceId": {
-          "line": 510,
+          "line": 534,
           "purpose": "The selected workspace's id, sent with BUILD_SPEC_COMMAND_FILE: for a"
         },
         "_selectSpecWorkspace": {
-          "line": 516,
+          "line": 540,
           "params": [
             "projectPath",
             "slug"
@@ -14849,14 +14894,14 @@
           "purpose": "Select the checkout a spec lives in; returns its root (main = projectPath)."
         },
         "_workspaceForNewSpec": {
-          "line": 539,
+          "line": 563,
           "params": [
             "projectPath"
           ],
           "purpose": "The workspace a new spec is written in: the selected one, or — from main —"
         },
         "dispatchSpecCommand": {
-          "line": 562,
+          "line": 586,
           "params": [
             "{ slug",
             "title = null",
@@ -14864,7 +14909,7 @@
           ]
         },
         "_dispatchStaged": {
-          "line": 604,
+          "line": 628,
           "params": [
             "{ slug",
             "title",
@@ -14876,7 +14921,7 @@
           "purpose": "Stage a phase command and dispatch it to the spec's lane — after asking"
         },
         "_recordStatus": {
-          "line": 660,
+          "line": 684,
           "params": [
             "projectPath",
             "slug",
@@ -14884,7 +14929,7 @@
           ]
         },
         "_dispatchWithFlowChoice": {
-          "line": 674,
+          "line": 698,
           "params": [
             "{ slug",
             "title",
@@ -14895,7 +14940,7 @@
           "purpose": "The flow modal → record flow_mode → run. From Generate Plan, step by step"
         },
         "dispatchFullAuto": {
-          "line": 718,
+          "line": 742,
           "params": [
             "{ slug",
             "title = null } = {}"
@@ -14903,7 +14948,7 @@
           "purpose": "Start a full-auto run of a spec: record flow_mode and the autonomous"
         },
         "_startFullAuto": {
-          "line": 732,
+          "line": 756,
           "params": [
             "{ slug",
             "projectPath",
@@ -14912,7 +14957,7 @@
           ]
         },
         "_startFullAutoRun": {
-          "line": 741,
+          "line": 765,
           "params": [
             "{ slug",
             "projectPath",
@@ -14921,7 +14966,7 @@
           ]
         },
         "_dispatchImplement": {
-          "line": 797,
+          "line": 821,
           "params": [
             "{ slug",
             "title",
@@ -14931,21 +14976,21 @@
           "purpose": "The spec.implement path: modal → record implement_mode → stage → dispatch."
         },
         "_isSpecCreatorLane": {
-          "line": 915,
+          "line": 939,
           "params": [
             "terminalId"
           ],
           "purpose": "Still open, and still carrying the transient name we gave it."
         },
         "_onSpecData": {
-          "line": 931,
+          "line": 955,
           "params": [
             "specs"
           ],
           "purpose": "A new slug appeared — attach it to the lane that produced it."
         },
         "_startFullAutoOnTransition": {
-          "line": 964,
+          "line": 988,
           "params": [
             "previousEntries",
             "nextEntries"
@@ -14953,7 +14998,7 @@
           "purpose": "A spec switched to full auto while this window watched — see"
         },
         "_offerFullAutoStart": {
-          "line": 1002,
+          "line": 1026,
           "params": [
             "{ slug",
             "title",
@@ -14962,147 +15007,147 @@
           "purpose": "The notice for an unbound spec's switch to full auto: \"<title> is set to"
         },
         "_bindSpecCreatorLane": {
-          "line": 1031,
+          "line": 1055,
           "params": [
             "terminalId",
             "slug"
           ]
         },
         "dispatchSpecNew": {
-          "line": 1067,
+          "line": 1091,
           "params": [
             "description"
           ],
           "purpose": "Hand the user's free-form text to the standard `spec.new` flow."
         },
         "getSpecLaneInfo": {
-          "line": 1162,
+          "line": 1186,
           "params": [
             "slug"
           ],
           "purpose": "Live info about the lane a spec is assigned to, or null when unassigned"
         },
         "getTaskLaneInfo": {
-          "line": 1189,
+          "line": 1213,
           "params": [
             "taskId"
           ],
           "purpose": "Live info about the lane working on a task, or null. Unlike specs there"
         },
         "getBriefLaneInfo": {
-          "line": 1209,
+          "line": 1233,
           "params": [
             "number"
           ],
           "purpose": "Live info about the lane discussing a Frame Cloud brief, or null. Brief"
         },
         "enterBriefLane": {
-          "line": 1227,
+          "line": 1251,
           "params": [
             "number"
           ],
           "purpose": "Enter the lane discussing or shaping a brief. → entered?"
         },
         "enterLane": {
-          "line": 1235,
+          "line": 1259,
           "params": [
             "terminalId"
           ],
           "purpose": "Enter a lane by its terminal id (a part row's lane link). → false when there is none."
         },
         "showSpec": {
-          "line": 1246,
+          "line": 1270,
           "params": [
             "slug"
           ],
           "purpose": "Open a spec in the Specs grid's drawer, the way the top bar's spec chip"
         },
         "showTask": {
-          "line": 1258,
+          "line": 1282,
           "params": [
             "id"
           ],
           "purpose": "Open a task in the Tasks board's drawer, the way the top bar's task chip"
         },
         "specStatusDotHtml": {
-          "line": 1270,
+          "line": 1294,
           "params": [
             "slug"
           ],
           "purpose": "Activity dot for spec/task rows and detail headers: pulsing while the"
         },
         "taskStatusDotHtml": {
-          "line": 1274,
+          "line": 1298,
           "params": [
             "taskId"
           ]
         },
         "briefStatusDotHtml": {
-          "line": 1278,
+          "line": 1302,
           "params": [
             "number"
           ]
         },
         "_activityDotHtml": {
-          "line": 1282,
+          "line": 1306,
           "params": [
             "info"
           ]
         },
         "onSpecLaneActivity": {
-          "line": 1299,
+          "line": 1323,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to spec-lane activity. Callback: (slug) — consumers re-read"
         },
         "_notifySpecLane": {
-          "line": 1307,
+          "line": 1331,
           "params": [
             "slug"
           ]
         },
         "onTaskLaneActivity": {
-          "line": 1330,
+          "line": 1354,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to task-lane activity. Callback: (taskId|null) — null means"
         },
         "_notifyTaskLane": {
-          "line": 1338,
+          "line": 1362,
           "params": [
             "taskId"
           ]
         },
         "onBriefLaneActivity": {
-          "line": 1359,
+          "line": 1383,
           "params": [
             "callback"
           ],
           "purpose": "Subscribe to brief-lane activity. Callback: (number|null) — null means"
         },
         "_notifyBriefLane": {
-          "line": 1367,
+          "line": 1391,
           "params": [
             "number"
           ]
         },
         "_assignedLane": {
-          "line": 1387,
+          "line": 1411,
           "params": [
             "slug"
           ],
           "purpose": "Assigned lane for a slug, validated against open terminals — a closed"
         },
         "_laneName": {
-          "line": 1397,
+          "line": 1421,
           "params": [
             "terminalId"
           ]
         },
         "_askContinueOrNew": {
-          "line": 1406,
+          "line": 1430,
           "params": [
             "frameName",
             "specName"
@@ -15110,14 +15155,14 @@
           "purpose": "\"Continue in <Frame> / Open a new Frame\" — always asked when the spec"
         },
         "_waitForAgentReady": {
-          "line": 1455,
+          "line": 1479,
           "params": [
             "terminalId"
           ],
           "purpose": "Cold-start readiness gate: resolves true once laneStatus sees a known"
         },
         "_fail": {
-          "line": 1498,
+          "line": 1522,
           "params": [
             "terminalId",
             "message"
@@ -15137,7 +15182,7 @@
           "SPEC_AGENT_ACTIVITY"
         ]
       },
-      "sizeBytes": 63357,
+      "sizeBytes": 64560,
       "extraction": {
         "status": "parsed"
       },
@@ -15151,6 +15196,7 @@
           "_dispatchStaged": "cddafb0ae1c99f73",
           "_dispatchWithFlowChoice": "f35592f9318a39a0",
           "_isSpecCreatorLane": "18da917b1fa2beef",
+          "_machineNoteFor": "829bb26853d62e23",
           "_offerFullAutoStart": "ed58905dad38c701",
           "_onSpecData": "139e794738ce5f20",
           "_selectSpecWorkspace": "7edc3dacf77b1f79",
@@ -32886,7 +32932,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 19415,
+      "sizeBytes": 19732,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -36418,7 +36464,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 8883,
+      "sizeBytes": 12633,
       "extraction": {
         "status": "parsed"
       },
@@ -36432,7 +36478,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5456,
+      "sizeBytes": 5831,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -36547,6 +36593,114 @@
         }
       }
     },
+    "server/heavyJob": {
+      "file": "src/server/heavyJob.js",
+      "description": "",
+      "exports": [
+        "main",
+        "acquire",
+        "alive",
+        "lockDir",
+        "serverHome"
+      ],
+      "depends": [
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "shared/heavyJobRules",
+        "shared/machineNote",
+        "shared/procTable"
+      ],
+      "functions": {
+        "alive": {
+          "line": 53,
+          "params": [
+            "pid"
+          ],
+          "purpose": "Is `pid` running? A process of another user answers EPERM: it is."
+        },
+        "machineFacts": {
+          "line": 57
+        },
+        "readLock": {
+          "line": 64,
+          "params": [
+            "file"
+          ]
+        },
+        "tryTake": {
+          "line": 72,
+          "params": [
+            "file",
+            "mine"
+          ],
+          "purpose": "One attempt: `{ taken }`, `{ held, lock }` or `{ stale }` (a dead holder's"
+        },
+        "acquire": {
+          "line": 98,
+          "params": [
+            "display",
+            "limitSeconds"
+          ],
+          "purpose": "Take the machine, waiting up to `limitSeconds`. Resolves `{ alone, waitedMs, release, setChild }`."
+        },
+        "readOomKills": {
+          "line": 163,
+          "purpose": "The `oom_kill` counter of this process's cgroup, or null (not Linux, cgroup v1, not readable)."
+        },
+        "sampleTree": {
+          "line": 173,
+          "params": [
+            "pid"
+          ],
+          "purpose": "Resident memory (KiB) of `pid` and everything below it, now; 0 when unknown."
+        },
+        "appendRecord": {
+          "line": 183,
+          "params": [
+            "entry"
+          ]
+        },
+        "runJob": {
+          "line": 209,
+          "params": [
+            "cmd",
+            "{ onStart }"
+          ],
+          "purpose": "Run the job; resolves `{ code, signal, peakRssKb, durationMs }`."
+        },
+        "main": {
+          "line": 248,
+          "params": [
+            "argv"
+          ]
+        },
+        "pollMs": {
+          "line": 44
+        },
+        "say": {
+          "line": 49,
+          "params": [
+            "line"
+          ]
+        }
+      },
+      "sizeBytes": 11838,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "acquire": "85cdb683bf5d234e",
+          "alive": "a045f02c1a215bf2",
+          "readOomKills": "34e4583fdb387de7",
+          "runJob": "abf670d621abeed4",
+          "sampleTree": "87ecbf8ef2692e2c",
+          "tryTake": "614d81f7ea7245da"
+        }
+      }
+    },
     "server/index": {
       "file": "src/server/index.js",
       "description": "",
@@ -36582,7 +36736,8 @@
         "tasks",
         "queue",
         "sendFiles",
-        "doctor"
+        "doctor",
+        "machine"
       ],
       "functions": {
         "parseArgs": {
@@ -36679,7 +36834,7 @@
           "purpose": "An installed package carries its exact version (a dev build's is"
         }
       },
-      "sizeBytes": 11965,
+      "sizeBytes": 12187,
       "extraction": {
         "status": "parsed"
       },
@@ -36715,7 +36870,8 @@
         "main/tasksManager",
         "main/gitBranchesManager",
         "main/specManager",
-        "main/agentRunPrep"
+        "main/agentRunPrep",
+        "machine"
       ],
       "functions": {
         "claudeConfigDir": {
@@ -36730,12 +36886,69 @@
           ]
         }
       },
-      "sizeBytes": 8420,
+      "sizeBytes": 8689,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "7a94f860bc6b67e1"
+      }
+    },
+    "server/machine": {
+      "file": "src/server/machine.js",
+      "description": "Server machine — what this machine is, for the agents working on it",
+      "exports": [
+        "setup",
+        "current",
+        "note",
+        "heavyCommand"
+      ],
+      "depends": [
+        "fs",
+        "os",
+        "path",
+        "shared/machineNote",
+        "shared/heavyJobRules"
+      ],
+      "functions": {
+        "shellWord": {
+          "line": 24,
+          "params": [
+            "p"
+          ],
+          "purpose": "A path as one shell word."
+        },
+        "heavyCommand": {
+          "line": 33,
+          "purpose": "The heavy-job command as an agent types it: the installed launcher when"
+        },
+        "current": {
+          "line": 41,
+          "purpose": "This machine, now."
+        },
+        "note": {
+          "line": 50,
+          "purpose": "The note alone; '' when the machine cannot be read (the prompt then goes without it)."
+        },
+        "setup": {
+          "line": 54,
+          "params": [
+            "{ registerMethods }"
+          ]
+        }
+      },
+      "sizeBytes": 2450,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c839a26d147f62d7",
+        "purposes": {
+          "current": "d47b16dd1e5bacf1",
+          "heavyCommand": "e5d257bdfefc3efd",
+          "note": "6ed5e77645a4b89a",
+          "shellWord": "3868293f82a12f15"
+        }
       }
     },
     "server/panels": {
@@ -36799,22 +37012,23 @@
       ],
       "functions": {
         "uploadsDir": {
-          "line": 31,
+          "line": 35,
           "purpose": "Where uploads land: `<server home>/tmp` (server-onboarding)."
         },
         "projectsRoot": {
-          "line": 36
+          "line": 40
         },
         "setup": {
-          "line": 40,
+          "line": 44,
           "params": [
             "{ shim",
             "registerMethods",
-            "broadcast }"
+            "broadcast",
+            "terminals = null }"
           ]
         }
       },
-      "sizeBytes": 11632,
+      "sizeBytes": 12316,
       "extraction": {
         "status": "parsed"
       },
@@ -37034,7 +37248,8 @@
         "setup",
         "toServerId",
         "toLocalId",
-        "BOOT"
+        "BOOT",
+        "sweepSessions"
       ],
       "depends": [
         "shared/ipcChannels",
@@ -37044,34 +37259,53 @@
         "screenMirror",
         "shared/terminalLabels",
         "main/logger",
+        "child_process",
+        "shared/procTable",
         "main/ptyManager"
       ],
       "functions": {
+        "listSessions": {
+          "line": 41,
+          "purpose": "Every process with its session id: `ps -A -o pid=,sess=` (Linux procps)."
+        },
+        "sweepSessions": {
+          "line": 58,
+          "params": [
+            "sessionIds",
+            "{ platform = process.platform",
+            "list = listSessions",
+            "kill = (pid"
+          ],
+          "purpose": "What a closed terminal left behind (server-memory-and-test-load). Closing a"
+        },
         "setup": {
-          "line": 44,
+          "line": 88,
           "params": [
             "{ shim",
             "registerMethods",
-            "broadcast }"
+            "broadcast",
+            "sweep = sweepSessions }"
           ],
           "purpose": "Wire terminals into the server: `shim` is the installed electron shim,"
         },
         "toLocalId": {
-          "line": 34,
+          "line": 78,
           "params": [
             "id"
           ],
           "purpose": "An id of another boot names no terminal here."
         }
       },
-      "sizeBytes": 9438,
+      "sizeBytes": 13050,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "6ce7f00c207acc45",
         "purposes": {
+          "listSessions": "c2885a05a446a259",
           "setup": "b1faf5b173071512",
+          "sweepSessions": "664b03d5f695c77e",
           "toLocalId": "0a5473fc6a70b40e"
         }
       }
@@ -38217,6 +38451,206 @@
         }
       }
     },
+    "shared/heavyJobRules": {
+      "file": "src/shared/heavyJobRules.js",
+      "description": "heavyJobRules — the rules and wording of `frame-server heavy`",
+      "exports": [
+        "DEFAULT_WAIT_SECONDS",
+        "PREFIX",
+        "parseCommand",
+        "waitSeconds",
+        "parseLock",
+        "lockVerdict",
+        "sameLock",
+        "parseOomKills",
+        "cgroupEventsPath",
+        "memoryVerdict",
+        "exitCodeFor",
+        "waitingLine",
+        "ranAnywayLine",
+        "noLockLine",
+        "memoryAdvice",
+        "summaryLine",
+        "record",
+        "trimRecords"
+      ],
+      "depends": [
+        "os"
+      ],
+      "functions": {
+        "parseCommand": {
+          "line": 27,
+          "params": [
+            "argv"
+          ],
+          "purpose": "What to run, from the arguments after `heavy`. A leading `--` is dropped."
+        },
+        "waitSeconds": {
+          "line": 37,
+          "params": [
+            "env"
+          ],
+          "purpose": "How long a job waits for its turn, in seconds: `FRAME_HEAVY_WAIT_SECONDS`, else 600. 0 means no waiting."
+        },
+        "parseLock": {
+          "line": 45,
+          "params": [
+            "text"
+          ],
+          "purpose": "The lock file's content, or null when it is not a lock (unreadable, half-written)."
+        },
+        "lockVerdict": {
+          "line": 58,
+          "params": [
+            "lock",
+            "{ alive }"
+          ],
+          "purpose": "`free` (no lock), `held` (its wrapper or its job is alive) or `stale`"
+        },
+        "sameLock": {
+          "line": 66,
+          "params": [
+            "a",
+            "b"
+          ],
+          "purpose": "Whether two reads of the lock file show the same holder."
+        },
+        "parseOomKills": {
+          "line": 71,
+          "params": [
+            "text"
+          ],
+          "purpose": "`oom_kill` from a cgroup v2 `memory.events`, or null."
+        },
+        "cgroupEventsPath": {
+          "line": 80,
+          "params": [
+            "procSelfCgroup",
+            "root = '/sys/fs/cgroup'"
+          ],
+          "purpose": "This process's `memory.events` from `/proc/self/cgroup` (cgroup v2: the"
+        },
+        "memoryVerdict": {
+          "line": 99,
+          "params": [
+            "{ code = null",
+            "signal = null",
+            "oomBefore = null",
+            "oomAfter = null } = {}"
+          ],
+          "purpose": "Was memory the reason a job failed?"
+        },
+        "exitCodeFor": {
+          "line": 108,
+          "params": [
+            "{ code = null",
+            "signal = null } = {}",
+            "signals = require('os'"
+          ],
+          "purpose": "The wrapper's exit code: the job's, or 128 + the signal's number as a shell would say."
+        },
+        "minutes": {
+          "line": 118,
+          "params": [
+            "seconds"
+          ]
+        },
+        "shorten": {
+          "line": 124,
+          "params": [
+            "command"
+          ]
+        },
+        "waitingLine": {
+          "line": 130,
+          "params": [
+            "lock",
+            "limitSeconds"
+          ],
+          "purpose": "Said once when the machine is busy."
+        },
+        "ranAnywayLine": {
+          "line": 136,
+          "params": [
+            "limitSeconds"
+          ],
+          "purpose": "Said when the wait limit passed and the job starts next to the other one."
+        },
+        "noLockLine": {
+          "line": 141,
+          "params": [
+            "reason"
+          ],
+          "purpose": "Said when the lock could not be used at all."
+        },
+        "memoryAdvice": {
+          "line": 149,
+          "params": [
+            "verdict",
+            "workers"
+          ],
+          "purpose": "What the agent reads after a job that memory killed — the reason, and what"
+        },
+        "summaryLine": {
+          "line": 163,
+          "params": [
+            "{ durationMs = 0",
+            "peakRssMb = null } = {}"
+          ],
+          "purpose": "One line at the end of every run."
+        },
+        "record": {
+          "line": 171,
+          "params": [
+            "{ at",
+            "command",
+            "cwd",
+            "durationMs",
+            "peakRssKb = null",
+            "code = null",
+            "signal = null",
+            "memory = null",
+            "waitedMs = 0",
+            "alone = true } = {}"
+          ],
+          "purpose": "One run, as it is appended to `<server home>/heavy-jobs.jsonl`."
+        },
+        "trimRecords": {
+          "line": 190,
+          "params": [
+            "text",
+            "{ max = RECORDS_MAX",
+            "keep = RECORDS_KEEP } = {}"
+          ],
+          "purpose": "The record file kept short: past `max` lines only the last `keep` stay."
+        }
+      },
+      "sizeBytes": 8849,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "287b13fe28423bc3",
+        "purposes": {
+          "cgroupEventsPath": "4054d7965579d8ae",
+          "exitCodeFor": "eac27f70d08d97d7",
+          "lockVerdict": "50bb21e2c20892cc",
+          "memoryAdvice": "25b315f2dc17e46e",
+          "memoryVerdict": "948e3b9f9ce4737a",
+          "noLockLine": "6e111d5a45b2ed1f",
+          "parseCommand": "b5b2681557e4a9a9",
+          "parseLock": "3a0b78869009856d",
+          "parseOomKills": "9a3c16cf34f3a40f",
+          "ranAnywayLine": "f058bfe588f4c741",
+          "record": "cf09c4c1a7829dda",
+          "sameLock": "d3356663c65033a5",
+          "summaryLine": "d8f8ec7c53c9e9fb",
+          "trimRecords": "fe64a7c0aa731a49",
+          "waitSeconds": "650487ac53d89310",
+          "waitingLine": "14ebb097449a93da"
+        }
+      }
+    },
     "shared/ipcChannels": {
       "file": "src/shared/ipcChannels.js",
       "description": "IPC Channel Constants",
@@ -38225,7 +38659,7 @@
       ],
       "depends": [],
       "functions": {},
-      "sizeBytes": 30145,
+      "sizeBytes": 30411,
       "extraction": {
         "status": "parsed"
       },
@@ -38831,6 +39265,74 @@
         }
       }
     },
+    "shared/machineNote": {
+      "file": "src/shared/machineNote.js",
+      "description": "machineNote — what Frame tells an agent on a Frame Server about the",
+      "exports": [
+        "suggestWorkers",
+        "facts",
+        "startNote",
+        "runHeader",
+        "withNote"
+      ],
+      "depends": [],
+      "functions": {
+        "suggestWorkers": {
+          "line": 28,
+          "params": [
+            "cores",
+            "totalBytes"
+          ],
+          "purpose": "The most workers a test run, build or type-check should use here: half"
+        },
+        "facts": {
+          "line": 35,
+          "params": [
+            "{ cores",
+            "totalBytes } = {}"
+          ],
+          "purpose": "`{ cores, memoryGb, workers }` — memory in GiB, one decimal."
+        },
+        "startNote": {
+          "line": 51,
+          "params": [
+            "f",
+            "{ command = null",
+            "waitMinutes = 10 } = {}"
+          ],
+          "purpose": "The paragraph appended to a prompt Frame sends to a server agent. One"
+        },
+        "runHeader": {
+          "line": 63,
+          "params": [
+            "f"
+          ],
+          "purpose": "The same facts in one line, for the top of a heavy-job run."
+        },
+        "withNote": {
+          "line": 72,
+          "params": [
+            "prompt",
+            "note"
+          ],
+          "purpose": "`prompt` followed by the note; `prompt` itself when there is no note. On"
+        }
+      },
+      "sizeBytes": 3725,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c8b75661556f4ac5",
+        "purposes": {
+          "facts": "731851e714382854",
+          "runHeader": "bd9f05b4dd5244ef",
+          "startNote": "33b6a7f49936895c",
+          "suggestWorkers": "f7c68019f6b5be2b",
+          "withNote": "958c6f65bd6bce77"
+        }
+      }
+    },
     "shared/prFlow": {
       "file": "src/shared/prFlow.js",
       "description": "prFlow — the rules behind a workspace's way out: push, pull request,",
@@ -39021,6 +39523,54 @@
           "sectionLead": "7dbdd518e09a59cd",
           "updateMenuState": "ff74f58a1c2a5de4",
           "updateMessage": "c1eef6571d356a69"
+        }
+      }
+    },
+    "shared/procTable": {
+      "file": "src/shared/procTable.js",
+      "description": "procTable — reading a `ps` process table (server-memory-and-test-load).",
+      "exports": [
+        "parseRows",
+        "sessionMembers",
+        "treeRssKb"
+      ],
+      "depends": [],
+      "functions": {
+        "parseRows": {
+          "line": 20,
+          "params": [
+            "text",
+            "columns"
+          ],
+          "purpose": "`[{ pid, ppid, rss }, …]` from `ps` output; `columns` names the columns in"
+        },
+        "sessionMembers": {
+          "line": 35,
+          "params": [
+            "rows",
+            "sessionIds"
+          ],
+          "purpose": "The pids whose session (`sess`) is one of `sessionIds`."
+        },
+        "treeRssKb": {
+          "line": 45,
+          "params": [
+            "rows",
+            "rootPid"
+          ],
+          "purpose": "Resident memory (KiB) of `rootPid` and everything below it, following"
+        }
+      },
+      "sizeBytes": 2486,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "ae258d68ba89083c",
+        "purposes": {
+          "parseRows": "c55e166d4dcb9ef8",
+          "sessionMembers": "03dfbc930d043a3c",
+          "treeRssKb": "f630d98f2d96da8d"
         }
       }
     },
@@ -42512,23 +43062,33 @@
           "line": 30
         },
         "terminal": {
-          "line": 97,
+          "line": 98,
           "params": [
             "extra = {}"
           ]
         },
         "drawServerChief": {
-          "line": 123,
+          "line": 124,
           "purpose": "Put the server Chief on screen the way ensureServers does."
+        },
+        "dispatched": {
+          "line": 235,
+          "params": [
+            "id",
+            "state",
+            "prompt = 'Work on this task"
+          ],
+          "purpose": "Dispatch `prompt` to a lane where an agent already runs; returns what was typed there."
         }
       },
-      "sizeBytes": 10220,
+      "sizeBytes": 13189,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "1e11850545496556",
         "purposes": {
+          "dispatched": "30d1a2e43923ed6b",
           "drawServerChief": "299db1ba25d279bf"
         }
       }
@@ -45095,6 +45655,81 @@
         }
       }
     },
+    "test/heavyJob.test": {
+      "file": "test/heavyJob.test.js",
+      "description": "`frame-server heavy`, run for real (server-memory-and-test-load): the",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "box": {
+          "line": 21,
+          "params": [
+            "extra = {}"
+          ]
+        },
+        "run": {
+          "line": 38,
+          "params": [
+            "b",
+            "args",
+            "opts = {}"
+          ],
+          "purpose": "Run to the end: `{ code, out, err }`."
+        },
+        "start": {
+          "line": 44,
+          "params": [
+            "b",
+            "args",
+            "env = {}"
+          ],
+          "purpose": "Start one and collect: `{ done: Promise<{ code, out, err }> }`."
+        },
+        "until": {
+          "line": 53,
+          "params": [
+            "fn",
+            "ms = 10000"
+          ]
+        }
+      },
+      "sizeBytes": 12892,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "8a94a56cf1470174",
+        "purposes": {
+          "run": "385a595bf45544fb",
+          "start": "eb73abc18d5e0052"
+        }
+      }
+    },
+    "test/heavyJobRules.test": {
+      "file": "test/heavyJobRules.test.js",
+      "description": "heavyJobRules — the rules and wording of `frame-server heavy`",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/heavyJobRules"
+      ],
+      "functions": {},
+      "sizeBytes": 9080,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "287b13fe28423bc3"
+      }
+    },
     "test/hintHooks.test": {
       "file": "test/hintHooks.test.js",
       "description": "Claude Code hint hooks find Node on a machine without it (server-linux-readiness T01).",
@@ -45327,7 +45962,7 @@
           ]
         }
       },
-      "sizeBytes": 17725,
+      "sizeBytes": 19751,
       "extraction": {
         "status": "parsed"
       },
@@ -45546,7 +46181,7 @@
           "purpose": "A project on disk plus stub workspace/run/terminal adapters for a Chief"
         }
       },
-      "sizeBytes": 31380,
+      "sizeBytes": 32915,
       "extraction": {
         "status": "parsed"
       },
@@ -45691,6 +46326,24 @@
       },
       "provenance": {
         "description": "489ed77a1a39ab36"
+      }
+    },
+    "test/machineNote.test": {
+      "file": "test/machineNote.test.js",
+      "description": "machineNote — the note a server agent gets about the machine",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/machineNote"
+      ],
+      "functions": {},
+      "sizeBytes": 4260,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f48f944e8882f079"
       }
     },
     "test/menuToolSwitch.test": {
@@ -46031,6 +46684,25 @@
       },
       "provenance": {
         "description": "a50a1b013a69c595"
+      }
+    },
+    "test/procTable.test": {
+      "file": "test/procTable.test.js",
+      "description": "procTable — the `ps` table rules behind the archive's leftover sweep and",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/procTable",
+        "child_process"
+      ],
+      "functions": {},
+      "sizeBytes": 2776,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "af9ab822e112c20a"
       }
     },
     "test/programStatus.test": {
@@ -46632,7 +47304,7 @@
           ]
         }
       },
-      "sizeBytes": 7340,
+      "sizeBytes": 9145,
       "extraction": {
         "status": "parsed"
       },
@@ -46840,6 +47512,29 @@
       },
       "provenance": {
         "description": "fb4b0444d3ab7fec"
+      }
+    },
+    "test/serverMachine.test": {
+      "file": "test/serverMachine.test.js",
+      "description": "Frame Server's machine part (server-memory-and-test-load): `machine.note`",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "src/server/machine",
+        "src/shared/machineNote"
+      ],
+      "functions": {},
+      "sizeBytes": 3645,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0d5e9dcd3dcd8370"
       }
     },
     "test/serverPanelsRefuse.test": {
@@ -47328,6 +48023,30 @@
       },
       "provenance": {
         "description": "9248345063297af2"
+      }
+    },
+    "test/serverTerminalsClose.test": {
+      "file": "test/serverTerminalsClose.test.js",
+      "description": "Frame Server closes a workspace's terminals itself",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "events",
+        "src/server/electronShim",
+        "src/server/terminals"
+      ],
+      "functions": {},
+      "sizeBytes": 7104,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "81b6d569ab5b79fb"
       }
     },
     "test/serverTerminalsHome.test": {
@@ -48865,6 +49584,37 @@
         "description": "8d14ca0750c74e20"
       }
     },
+    "test/workspaceArchiveHook.test": {
+      "file": "test/workspaceArchiveHook.test.js",
+      "description": "workspaceManager's archive hook (server-memory-and-test-load): Frame Server",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "src/server/electronShim",
+        "src/server/projects",
+        "src/main/workspaceManager"
+      ],
+      "functions": {
+        "project": {
+          "line": 30
+        },
+        "workspace": {
+          "line": 44
+        }
+      },
+      "sizeBytes": 7301,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "d2884fcde978bbee"
+      }
+    },
     "test/workspaceDesk.test": {
       "file": "test/workspaceDesk.test.js",
       "description": "Desk rules — the agent desk's pure model (sidebar-redesign-agent-desk T01).",
@@ -49697,6 +50447,11 @@
       },
       "WORKSPACE_BASE_FOR_BRANCH": {
         "name": "workspace-base-for-branch",
+        "direction": "",
+        "description": ""
+      },
+      "WORKSPACE_MACHINE_NOTE": {
+        "name": "workspace-machine-note",
         "direction": "",
         "description": ""
       }
@@ -51308,6 +52063,18 @@
         "description": "Doc health — does Frame's own prose still describe a project that exists?"
       }
     ],
+    "heavy": [
+      {
+        "module": "server/heavyJob",
+        "file": "src/server/heavyJob.js",
+        "description": ""
+      },
+      {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
+      }
+    ],
     "hint": [
       {
         "module": "renderer/docsHealthHint",
@@ -51354,6 +52121,18 @@
         "module": "shared/ipcChannels",
         "file": "src/shared/ipcChannels.js",
         "description": "IPC Channel Constants"
+      }
+    ],
+    "job": [
+      {
+        "module": "server/heavyJob",
+        "file": "src/server/heavyJob.js",
+        "description": ""
+      },
+      {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
       }
     ],
     "lane": [
@@ -51437,6 +52216,18 @@
         "module": "templates/sample-project/src/ui/components/TaskList",
         "file": "src/templates/sample-project/src/ui/components/TaskList.jsx",
         "description": "TaskList — renders the user's tasks with status filters"
+      }
+    ],
+    "machine": [
+      {
+        "module": "server/machine",
+        "file": "src/server/machine.js",
+        "description": "Server machine — what this machine is, for the agents working on it"
+      },
+      {
+        "module": "shared/machineNote",
+        "file": "src/shared/machineNote.js",
+        "description": "machineNote — what Frame tells an agent on a Frame Server about the"
       }
     ],
     "manager": [
@@ -51903,6 +52694,11 @@
       }
     ],
     "rules": [
+      {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
+      },
       {
         "module": "shared/leadRules",
         "file": "src/shared/leadRules.js",
@@ -52529,7 +53325,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 531,
+        "parsed": 543,
         "unsupported": 104,
         "partial": 0
       }
@@ -52576,9 +53372,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 732,
+      "visitedEntries": 744,
       "traversedDirectories": 89,
-      "eligibleFiles": 635,
+      "eligibleFiles": 647,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52595,7 +53391,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 635,
+      "indexedFiles": 647,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52603,6 +53399,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "9df7d7d6e6c848b12e3ce2c83846d0e4ef180b102340b2774e1132b261c690a6"
+    "revision": "016433f1b8b7ba5bdb470a5827f5f2073de4b73788f78ae585227afedfe5c47b"
   }
 }
