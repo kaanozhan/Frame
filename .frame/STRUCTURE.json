@@ -36991,6 +36991,7 @@
         "crypto",
         "terminals",
         "lead",
+        "restore",
         "projects",
         "panels",
         "specs",
@@ -37057,32 +37058,32 @@
           "purpose": "This machine's Frame Server id (multi-server-connections): made once (16"
         },
         "handleRequest": {
-          "line": 172,
+          "line": 173,
           "params": [
             "client",
             "msg"
           ]
         },
         "onLastClientGone": {
-          "line": 186,
+          "line": 187,
           "params": [
             "fn"
           ]
         },
         "dropClient": {
-          "line": 190,
+          "line": 191,
           "params": [
             "client"
           ]
         },
         "onConnection": {
-          "line": 198,
+          "line": 199,
           "params": [
             "ws"
           ]
         },
         "start": {
-          "line": 221,
+          "line": 222,
           "params": [
             "argv = process.argv.slice(2"
           ]
@@ -37095,7 +37096,7 @@
           "purpose": "An installed package carries its exact version (a dev build's is"
         }
       },
-      "sizeBytes": 12187,
+      "sizeBytes": 12816,
       "extraction": {
         "status": "parsed"
       },
@@ -48290,6 +48291,65 @@
         }
       }
     },
+    "test/serverRestoreProcess.test": {
+      "file": "test/serverRestoreProcess.test.js",
+      "description": "A real Frame Server process, stopped, killed and started again",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "ws",
+        "src/shared/serverProtocol",
+        "node-pty",
+        "crypto"
+      ],
+      "functions": {
+        "until": {
+          "line": 59,
+          "params": [
+            "what",
+            "fn",
+            "ms = 15000"
+          ]
+        },
+        "boot": {
+          "line": 74
+        },
+        "end": {
+          "line": 82,
+          "params": [
+            "signal"
+          ]
+        },
+        "connect": {
+          "line": 88
+        },
+        "write": {
+          "line": 38,
+          "params": [
+            "f",
+            "t"
+          ]
+        },
+        "runs": {
+          "line": 68
+        },
+        "saved": {
+          "line": 70
+        }
+      },
+      "sizeBytes": 10929,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "146e77e03fd16262"
+      }
+    },
     "test/serverRestoreRules.test": {
       "file": "test/serverRestoreRules.test.js",
       "description": "",
@@ -54055,7 +54115,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 550,
+        "parsed": 551,
         "unsupported": 104,
         "partial": 0
       }
@@ -54102,9 +54162,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 751,
+      "visitedEntries": 752,
       "traversedDirectories": 89,
-      "eligibleFiles": 654,
+      "eligibleFiles": 655,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54121,7 +54181,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 654,
+      "indexedFiles": 655,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54129,6 +54189,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "f794d4de77ad0341eb056bfcd110586c05ae2fe917263d43cd5117e44d012483"
+    "revision": "9e182df073d5fc93f8d867604f323f4b4d4cb946d707608632caa747bf74b87b"
   }
 }

@@ -38,3 +38,11 @@ _Captured: 2026-12-24 · 5 file change(s)_
 
 ---
 
+## T06 — In the running server
+
+Wired the restore into `src/server/index.js` (it opens the terminals in the tick the socket is won, before any desktop is served) and added `restoresSessions` to `server.info`. `test/serverRestoreProcess.test.js` starts, stops, kills and restarts a real server in a temporary home with stand-in CLIs: clean stop, SIGKILL with a client connecting at once, and the crash hold. The restore's waits are real there, so it takes about 45 s, beside the other test files.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+
