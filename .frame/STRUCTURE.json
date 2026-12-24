@@ -36457,7 +36457,7 @@
       "exports": [],
       "depends": [],
       "functions": {},
-      "sizeBytes": 5456,
+      "sizeBytes": 5831,
       "extraction": {
         "status": "unsupported",
         "reason": "no-extractor"
@@ -36569,6 +36569,114 @@
         "purposes": {
           "install": "74debebdefa8ef4d",
           "onSend": "9d9f5559296ed2e1"
+        }
+      }
+    },
+    "server/heavyJob": {
+      "file": "src/server/heavyJob.js",
+      "description": "",
+      "exports": [
+        "main",
+        "acquire",
+        "alive",
+        "lockDir",
+        "serverHome"
+      ],
+      "depends": [
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "shared/heavyJobRules",
+        "shared/machineNote",
+        "shared/procTable"
+      ],
+      "functions": {
+        "alive": {
+          "line": 53,
+          "params": [
+            "pid"
+          ],
+          "purpose": "Is `pid` running? A process of another user answers EPERM: it is."
+        },
+        "machineFacts": {
+          "line": 57
+        },
+        "readLock": {
+          "line": 64,
+          "params": [
+            "file"
+          ]
+        },
+        "tryTake": {
+          "line": 72,
+          "params": [
+            "file",
+            "mine"
+          ],
+          "purpose": "One attempt: `{ taken }`, `{ held, lock }` or `{ stale }` (a dead holder's"
+        },
+        "acquire": {
+          "line": 98,
+          "params": [
+            "display",
+            "limitSeconds"
+          ],
+          "purpose": "Take the machine, waiting up to `limitSeconds`. Resolves `{ alone, waitedMs, release, setChild }`."
+        },
+        "readOomKills": {
+          "line": 163,
+          "purpose": "The `oom_kill` counter of this process's cgroup, or null (not Linux, cgroup v1, not readable)."
+        },
+        "sampleTree": {
+          "line": 173,
+          "params": [
+            "pid"
+          ],
+          "purpose": "Resident memory (KiB) of `pid` and everything below it, now; 0 when unknown."
+        },
+        "appendRecord": {
+          "line": 183,
+          "params": [
+            "entry"
+          ]
+        },
+        "runJob": {
+          "line": 209,
+          "params": [
+            "cmd",
+            "{ onStart }"
+          ],
+          "purpose": "Run the job; resolves `{ code, signal, peakRssKb, durationMs }`."
+        },
+        "main": {
+          "line": 248,
+          "params": [
+            "argv"
+          ]
+        },
+        "pollMs": {
+          "line": 44
+        },
+        "say": {
+          "line": 49,
+          "params": [
+            "line"
+          ]
+        }
+      },
+      "sizeBytes": 11838,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "purposes": {
+          "acquire": "85cdb683bf5d234e",
+          "alive": "a045f02c1a215bf2",
+          "readOomKills": "34e4583fdb387de7",
+          "runJob": "abf670d621abeed4",
+          "sampleTree": "87ecbf8ef2692e2c",
+          "tryTake": "614d81f7ea7245da"
         }
       }
     },
@@ -45457,6 +45565,63 @@
         }
       }
     },
+    "test/heavyJob.test": {
+      "file": "test/heavyJob.test.js",
+      "description": "`frame-server heavy`, run for real (server-memory-and-test-load): the",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process"
+      ],
+      "functions": {
+        "box": {
+          "line": 21,
+          "params": [
+            "extra = {}"
+          ]
+        },
+        "run": {
+          "line": 38,
+          "params": [
+            "b",
+            "args",
+            "opts = {}"
+          ],
+          "purpose": "Run to the end: `{ code, out, err }`."
+        },
+        "start": {
+          "line": 44,
+          "params": [
+            "b",
+            "args",
+            "env = {}"
+          ],
+          "purpose": "Start one and collect: `{ done: Promise<{ code, out, err }> }`."
+        },
+        "until": {
+          "line": 53,
+          "params": [
+            "fn",
+            "ms = 10000"
+          ]
+        }
+      },
+      "sizeBytes": 12892,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "8a94a56cf1470174",
+        "purposes": {
+          "run": "385a595bf45544fb",
+          "start": "eb73abc18d5e0052"
+        }
+      }
+    },
     "test/heavyJobRules.test": {
       "file": "test/heavyJobRules.test.js",
       "description": "heavyJobRules — the rules and wording of `frame-server heavy`",
@@ -51780,6 +51945,18 @@
         "description": "Doc health — does Frame's own prose still describe a project that exists?"
       }
     ],
+    "heavy": [
+      {
+        "module": "server/heavyJob",
+        "file": "src/server/heavyJob.js",
+        "description": ""
+      },
+      {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
+      }
+    ],
     "hint": [
       {
         "module": "renderer/docsHealthHint",
@@ -51826,6 +52003,18 @@
         "module": "shared/ipcChannels",
         "file": "src/shared/ipcChannels.js",
         "description": "IPC Channel Constants"
+      }
+    ],
+    "job": [
+      {
+        "module": "server/heavyJob",
+        "file": "src/server/heavyJob.js",
+        "description": ""
+      },
+      {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
       }
     ],
     "lane": [
@@ -53006,7 +53195,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 539,
+        "parsed": 541,
         "unsupported": 104,
         "partial": 0
       }
@@ -53053,9 +53242,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 740,
+      "visitedEntries": 742,
       "traversedDirectories": 89,
-      "eligibleFiles": 643,
+      "eligibleFiles": 645,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53072,7 +53261,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 643,
+      "indexedFiles": 645,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53080,6 +53269,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "ae0ce2c7ee8aa936da66dc9e4805b2ca3d5a9971b79833f41faa96f143528bc5"
+    "revision": "18cd3813358f149c147da501643597d0bc2e9422f4a5a95c4b1503309668b1ed"
   }
 }

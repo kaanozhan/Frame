@@ -54,3 +54,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T08 — frame-server heavy: the heavy-job command
+
+Added `src/server/heavyJob.js` and the `heavy` subcommand in `src/server/bin/frame-server`; `test/heavyJob.test.js` runs it for real (header, exit code, two at once, wait limit, dead and half-dead holders, SIGKILL advice, record, signals, clean `git status`, the launcher). One addition to the plan: `FRAME_HEAVY_POLL_MS`, an undocumented knob so the tests do not wait 2 s per poll. The `confirmed` memory verdict needs a real cgroup OOM kill and is covered only in the pure rules; it is a field check on a server.
+
+_Captured: 2026-12-24 · 3 file change(s)_
+
+---
+

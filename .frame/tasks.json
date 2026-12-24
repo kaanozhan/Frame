@@ -11806,13 +11806,13 @@
       "title": "Add the runner `src/server/heavyJob.js` (header on stderr, the machine-wide lock in `FRAME_HEAVY_LOCK_DIR` or `/tmp/frame-server-heavy` naming the wrapper's and the job's pid and re-read before a dead holder's lock is replaced, the wait limit `FRAME_HEAVY_WAIT_SECONDS` or 600 after which the job runs anyway and says so, a `ps` sample each second, the `oom_kill` counter before and after, memory advice, one record line in `<server home>/heavy-jobs.jsonl`, signals passed on, the job's exit code) and the `heavy` subcommand with its help line in `src/server/bin/frame-server`, with `test/heavyJob.test.js` running the command for real",
       "description": "",
       "source": "spec:server-memory-and-test-load:T08",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:56:14.120Z",
+      "completedAt": "2026-12-24T09:56:14.120Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T09",

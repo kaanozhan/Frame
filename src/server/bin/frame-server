@@ -8,6 +8,7 @@
 #   frame-server update [VERSION]               install VERSION (default: the latest release)
 #   frame-server rollback                       go back to the previous installed version
 #   frame-server install-service                (re)create the user service for the current version
+#   frame-server heavy [--] COMMAND…            run a full test suite, build or type-check while no other heavy job runs here
 #
 # Layout (managed by scripts/install-frame-server.sh):
 #   ~/.frame-server/versions/<v>/{node/bin/node,app/,bin/frame-server,VERSION}
@@ -134,7 +135,13 @@ case "${1:-}" in
   update) shift; exec bash "$INSTALLER" --version "${1:-latest}" ;;
   rollback) exec bash "$INSTALLER" --rollback ;;
   install-service) exec bash "$INSTALLER" --service-only ;;
+  heavy)
+    # One heavy job on this machine at a time (server-memory-and-test-load).
+    shift
+    [ -n "$NODE" ] || { echo "frame-server: no Node.js found for $VDIR" >&2; exit 1; }
+    exec "$NODE" "$VDIR/app/src/server/heavyJob.js" "$@"
+    ;;
   version|--version) cat "$VDIR/VERSION" 2>/dev/null || echo unknown ;;
-  ""|help|-h|--help) sed -n '2,11p' "$self" | sed 's/^# \{0,1\}//' ;;
+  ""|help|-h|--help) sed -n '2,12p' "$self" | sed 's/^# \{0,1\}//' ;;
   *) echo "frame-server: unknown command '$1' (try: frame-server help)" >&2; exit 2 ;;
 esac
