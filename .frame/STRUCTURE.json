@@ -37421,6 +37421,127 @@
         }
       }
     },
+    "server/sessionProbe": {
+      "file": "src/server/sessionProbe.js",
+      "description": "Which Claude Code or Codex session runs in which terminal, read from the",
+      "exports": [
+        "createProbe",
+        "parseEtime",
+        "parseTable",
+        "foregroundJob",
+        "codexCommand",
+        "pickRollout",
+        "dayFolders"
+      ],
+      "depends": [
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "main/sessionRestoreStore",
+        "shared/leadTranscript",
+        "main/claudeSessionsManager"
+      ],
+      "functions": {
+        "parseEtime": {
+          "line": 41,
+          "params": [
+            "text"
+          ],
+          "purpose": "`[[dd-]hh:]mm:ss` (ps etime) → milliseconds, or null."
+        },
+        "parseTable": {
+          "line": 49,
+          "params": [
+            "text"
+          ],
+          "purpose": "Rows of `ps -A -ww -o pid=,pgid=,tpgid=,etime=,args=`."
+        },
+        "foregroundJob": {
+          "line": 61,
+          "params": [
+            "rows",
+            "shellPid"
+          ],
+          "purpose": "The processes of the job in a terminal's foreground; [] at the shell's own prompt."
+        },
+        "codexCommand": {
+          "line": 71,
+          "params": [
+            "args"
+          ],
+          "purpose": "An interactive Codex command line: `{ resumeId }`, or null. The binary or"
+        },
+        "pickRollout": {
+          "line": 94,
+          "params": [
+            "proc",
+            "rollouts",
+            "{ peers = []",
+            "taken = new Set("
+          ],
+          "purpose": "The rollout of one Codex process, or null when it cannot be told."
+        },
+        "listProcesses": {
+          "line": 108
+        },
+        "cwdOf": {
+          "line": 117,
+          "params": [
+            "pid",
+            "fallback"
+          ],
+          "purpose": "The folder a process works in: Linux tells it; elsewhere the terminal's own."
+        },
+        "readRolloutHead": {
+          "line": 122,
+          "params": [
+            "file"
+          ],
+          "purpose": "A rollout's `{ sessionId, cwd, createdAt, file }`, or null for one that is no user's conversation."
+        },
+        "dayFolders": {
+          "line": 146,
+          "params": [
+            "since",
+            "now"
+          ],
+          "purpose": "The day folders (`YYYY/MM/DD`, the server's local time) from `since` until now."
+        },
+        "createProbe": {
+          "line": 156,
+          "params": [
+            "{ ps = listProcesses",
+            "now = Date.now",
+            "claudeDir = null",
+            "codexDir = null } = {}"
+          ]
+        },
+        "real": {
+          "line": 114,
+          "params": [
+            "dir"
+          ]
+        }
+      },
+      "sizeBytes": 12257,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "72886b330b9fdf7c",
+        "purposes": {
+          "codexCommand": "e71dcb43b29ba9b1",
+          "cwdOf": "25b2cb204527e653",
+          "dayFolders": "18ca2b6ffcb75863",
+          "foregroundJob": "64c5649ca6920c26",
+          "parseEtime": "8a33c76fa18d2379",
+          "parseTable": "9b4364f33d5cef91",
+          "pickRollout": "23e00a9f67e8392d",
+          "readRolloutHead": "e467407528c848b3"
+        }
+      }
+    },
     "server/specs": {
       "file": "src/server/specs.js",
       "description": "Server specs — the spec flow in a server workspace (server-specs spec).",
@@ -48469,6 +48590,44 @@
         }
       }
     },
+    "test/sessionProbe.test": {
+      "file": "test/sessionProbe.test.js",
+      "description": "Which session runs in which terminal, without a hook",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/server/sessionProbe"
+      ],
+      "functions": {
+        "claudeSession": {
+          "line": 31,
+          "params": [
+            "pid",
+            "sessionId",
+            "extra = {}"
+          ]
+        },
+        "rollout": {
+          "line": 34,
+          "params": [
+            "n",
+            "agoSec",
+            "extra = {}"
+          ]
+        }
+      },
+      "sizeBytes": 7473,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "52a0d37613e3b8b1"
+      }
+    },
     "test/sessionRestoreStore.test": {
       "file": "test/sessionRestoreStore.test.js",
       "description": "The session-restore store's pure core: which reports count, how the live",
@@ -53226,6 +53385,11 @@
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
       },
       {
+        "module": "server/sessionProbe",
+        "file": "src/server/sessionProbe.js",
+        "description": "Which Claude Code or Codex session runs in which terminal, read from the"
+      },
+      {
         "module": "templates/sample-project/src/auth/session",
         "file": "src/templates/sample-project/src/auth/session.js",
         "description": "Session middleware + requireAuth guard"
@@ -53659,7 +53823,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 544,
+        "parsed": 546,
         "unsupported": 104,
         "partial": 0
       }
@@ -53706,9 +53870,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 745,
+      "visitedEntries": 747,
       "traversedDirectories": 89,
-      "eligibleFiles": 648,
+      "eligibleFiles": 650,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53725,7 +53889,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 648,
+      "indexedFiles": 650,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53733,6 +53897,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "a6eaabdc95b987b7bae56f2bf7217336a3723a961e708be0c91afd9a4349e7ee"
+    "revision": "767914947caa7bd08d5d68e8515d1a2feb556419db62725ba975fc52a86c27cf"
   }
 }

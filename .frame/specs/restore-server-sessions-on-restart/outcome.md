@@ -6,3 +6,11 @@ _Captured: 2026-12-24 · 3 file change(s)_
 
 ---
 
+## T02 — Reading the sessions without a hook
+
+Added `src/server/sessionProbe.js` and `test/sessionProbe.test.js`. Beyond the plan, the probe remembers every Codex process that shared a folder with another (outside Frame's terminals too, on Linux), so a finished neighbour's newer thread is never taken for this one's. Limit: after `/new` in a folder where two Codex ran, the earlier thread stays recorded unless Codex's hook is trusted there.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+
