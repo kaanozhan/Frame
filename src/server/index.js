@@ -235,7 +235,8 @@ function start(argv = process.argv.slice(2)) {
     terminals,
     // The server Chief (lead-agent): the project's lead terminal on this server.
     require('./lead').setup({ registerMethods, broadcast, terminals }),
-    require('./projects').setup({ shim, registerMethods, broadcast }),
+    // Projects close an archived workspace's terminals through `terminals`.
+    require('./projects').setup({ shim, registerMethods, broadcast, terminals }),
     require('./panels').setup({ shim, registerMethods, broadcast }),
     require('./specs').setup({ shim, registerMethods, broadcast }),
     require('./tasks').setup({ shim, registerMethods, broadcast }),

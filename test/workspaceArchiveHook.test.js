@@ -126,3 +126,19 @@ test('an unknown or already archived workspace never calls the hook', async () =
   assert.match(none.error, /No workspace/);
   assert.deepEqual(calls, []);
 });
+
+// ─── the server's own wiring (src/server/projects.js) ─────────
+
+test('Frame Server wires the hook to its terminals: an archive closes them, a dirty answer does not', async () => {
+  // setup() below replaces the hook this file's beforeEach set.
+  const closed = [];
+  const terminals = { closeWorkspace: async (...args) => { closed.push(args); return { closed: 1, killed: 0 }; } };
+  require('../src/server/projects').setup({ shim: handle, registerMethods: (m) => Object.assign(methods, m), broadcast() {}, terminals });
+  const ws = await workspace();
+  fs.writeFileSync(path.join(ws.path, 'wip.txt'), 'not committed\n');
+  assert.equal((await methods['workspaces.archive']({ projectPath, id: ws.id })).dirty, true);
+  assert.deepEqual(closed, [], 'its terminals are still running');
+  const done = await methods['workspaces.archive']({ projectPath, id: ws.id, action: 'discard' });
+  assert.equal(done.error, null, done.error);
+  assert.deepEqual(closed, [[projectPath, ws.id, 'its workspace was archived']]);
+});

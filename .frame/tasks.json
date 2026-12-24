@@ -11767,13 +11767,13 @@
       "title": "Make `src/server/projects.js` take `terminals` in `setup` and set the archive hook to `terminals.closeWorkspace`, and pass `terminals` from `src/server/index.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T05",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:50:30.663Z",
+      "completedAt": "2026-12-24T09:50:30.663Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T06",

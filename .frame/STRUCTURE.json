@@ -36704,7 +36704,7 @@
           "purpose": "An installed package carries its exact version (a dev build's is"
         }
       },
-      "sizeBytes": 11965,
+      "sizeBytes": 12053,
       "extraction": {
         "status": "parsed"
       },
@@ -36824,22 +36824,23 @@
       ],
       "functions": {
         "uploadsDir": {
-          "line": 31,
+          "line": 35,
           "purpose": "Where uploads land: `<server home>/tmp` (server-onboarding)."
         },
         "projectsRoot": {
-          "line": 36
+          "line": 40
         },
         "setup": {
-          "line": 40,
+          "line": 44,
           "params": [
             "{ shim",
             "registerMethods",
-            "broadcast }"
+            "broadcast",
+            "terminals = null }"
           ]
         }
       },
-      "sizeBytes": 11632,
+      "sizeBytes": 12316,
       "extraction": {
         "status": "parsed"
       },
@@ -49024,7 +49025,7 @@
           "line": 44
         }
       },
-      "sizeBytes": 6257,
+      "sizeBytes": 7301,
       "extraction": {
         "status": "parsed"
       },
@@ -52770,6 +52771,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "d74ea187d69a0cc6d0505eed5974fb5f4c082bab2acab3a7aa8b5d282a868bd6"
+    "revision": "6db2d0eec4a4634b874c0de6881c05b979e2799f3920eef75a0ab409b45bd556"
   }
 }

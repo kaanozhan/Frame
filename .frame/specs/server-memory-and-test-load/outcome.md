@@ -30,3 +30,11 @@ _Captured: 2026-12-24 · 3 file change(s)_
 
 ---
 
+## T05 — Frame Server sets the archive hook
+
+Wired the hook: `src/server/projects.js` takes an optional `terminals` and sets `setArchiveHook` to `terminals.closeWorkspace`; `src/server/index.js` passes it. Added the wiring case to `test/workspaceArchiveHook.test.js` (T03's file) rather than a new test file. Otherwise as planned.
+
+_Captured: 2026-12-24 · 3 file change(s)_
+
+---
+
