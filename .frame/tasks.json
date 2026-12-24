@@ -11728,13 +11728,13 @@
       "title": "Add the pure `src/shared/procTable.js` (`parseRows(psText, columns)`, `sessionMembers(rows, sessionIds)`, `treeRssKb(rows, rootPid)`) with `test/procTable.test.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T02",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:47:11.858Z",
+      "completedAt": "2026-12-24T09:47:11.858Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T03",

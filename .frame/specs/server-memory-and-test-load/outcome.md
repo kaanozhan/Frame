@@ -6,3 +6,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T02 — procTable: the ps table rules
+
+Added the pure `src/shared/procTable.js` (`parseRows`, `sessionMembers`, `treeRssKb`) and `test/procTable.test.js`. Rows with any non-integer cell are dropped, which makes the session sweep a no-op on macOS by construction. No deviation from the plan.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+

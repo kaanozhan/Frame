@@ -39024,6 +39024,54 @@
         }
       }
     },
+    "shared/procTable": {
+      "file": "src/shared/procTable.js",
+      "description": "procTable — reading a `ps` process table (server-memory-and-test-load).",
+      "exports": [
+        "parseRows",
+        "sessionMembers",
+        "treeRssKb"
+      ],
+      "depends": [],
+      "functions": {
+        "parseRows": {
+          "line": 20,
+          "params": [
+            "text",
+            "columns"
+          ],
+          "purpose": "`[{ pid, ppid, rss }, …]` from `ps` output; `columns` names the columns in"
+        },
+        "sessionMembers": {
+          "line": 35,
+          "params": [
+            "rows",
+            "sessionIds"
+          ],
+          "purpose": "The pids whose session (`sess`) is one of `sessionIds`."
+        },
+        "treeRssKb": {
+          "line": 45,
+          "params": [
+            "rows",
+            "rootPid"
+          ],
+          "purpose": "Resident memory (KiB) of `rootPid` and everything below it, following"
+        }
+      },
+      "sizeBytes": 2486,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "ae258d68ba89083c",
+        "purposes": {
+          "parseRows": "c55e166d4dcb9ef8",
+          "sessionMembers": "03dfbc930d043a3c",
+          "treeRssKb": "f630d98f2d96da8d"
+        }
+      }
+    },
     "shared/programStatus": {
       "file": "src/shared/programStatus.js",
       "description": "programStatus — what Claude Code says about itself in the terminal stream",
@@ -46033,6 +46081,25 @@
         "description": "a50a1b013a69c595"
       }
     },
+    "test/procTable.test": {
+      "file": "test/procTable.test.js",
+      "description": "procTable — the `ps` table rules behind the archive's leftover sweep and",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/procTable",
+        "child_process"
+      ],
+      "functions": {},
+      "sizeBytes": 2776,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "af9ab822e112c20a"
+      }
+    },
     "test/programStatus.test": {
       "file": "test/programStatus.test.js",
       "description": "programStatus — Claude Code's OSC 7501 status reports and bracketed-paste",
@@ -52529,7 +52596,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 531,
+        "parsed": 533,
         "unsupported": 104,
         "partial": 0
       }
@@ -52576,9 +52643,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 732,
+      "visitedEntries": 734,
       "traversedDirectories": 89,
-      "eligibleFiles": 635,
+      "eligibleFiles": 637,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52595,7 +52662,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 635,
+      "indexedFiles": 637,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52603,6 +52670,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "7c4dfbcf459b7a880a939efd483cbf636b1ec7b113d988095286fb83254e3d83"
+    "revision": "0f39e07d32c8f7d5540b57e30f39ecfe5db250ce4ee835f2de3d54730f210f6b"
   }
 }
