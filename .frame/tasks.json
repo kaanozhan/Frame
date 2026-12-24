@@ -11715,13 +11715,13 @@
       "title": "Add `OOMPolicy=continue` under `[Service]` in `write_unit` of `scripts/install-frame-server.sh`, and extend `test/installScript.test.js`: the unit carries the line after an install on a systemd host, an update over a unit without it rewrites it, a detached install writes no unit, and the real-systemd case reads the policy back from systemd",
       "description": "",
       "source": "spec:server-memory-and-test-load:T01",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:46:36.286Z",
+      "completedAt": "2026-12-24T09:46:36.286Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T02",

@@ -306,6 +306,41 @@ test('S2: glibc 2.28 and newer install', { skip: REAL_SYSTEMD }, () => {
   assert.equal(r.code, 0, r.out);
 });
 
+// ─── The unit's OOM policy (server-memory-and-test-load) ─────
+
+const unitOf = (home) => path.join(home, '.config', 'systemd', 'user', 'frame-server.service');
+
+test('OOM policy: an install on a systemd host writes a unit that carries on after a memory kill', { skip: REAL_SYSTEMD }, () => {
+  const box = sandbox();
+  assert.equal(install(box, ['--package-file', makePackage(box, '9.0.0')]).code, 0);
+  const unit = fs.readFileSync(unitOf(box.home), 'utf8');
+  assert.match(unit, /^\[Service\]\n(?:.+\n)*OOMPolicy=continue$/m, 'the policy sits in [Service]');
+  assert.match(unit, /^Restart=on-failure$/m, 'the restart rule is kept');
+});
+
+test('OOM policy: an update over a unit written by an older version rewrites it with the policy', { skip: REAL_SYSTEMD }, () => {
+  const box = sandbox();
+  assert.equal(install(box, ['--package-file', makePackage(box, '9.0.0')]).code, 0);
+  // What an older installer left behind.
+  const old = fs.readFileSync(unitOf(box.home), 'utf8').replace(/^OOMPolicy=.*\n/m, '');
+  assert.doesNotMatch(old, /OOMPolicy/);
+  fs.writeFileSync(unitOf(box.home), old);
+  const r = install(box, ['--package-file', makePackage(box, '9.0.1')]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.result.version, '9.0.1');
+  assert.match(fs.readFileSync(unitOf(box.home), 'utf8'), /^OOMPolicy=continue$/m);
+});
+
+test('OOM policy: a detached install has no unit and starts as before', () => {
+  const box = sandbox();
+  const home = path.join(box.dir, 'other-home');
+  const r = install(box, ['--home', home, '--service', 'detached', '--package-file', makePackage(box, '9.0.0')]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.result.service, 'detached');
+  assert.equal(fs.existsSync(unitOf(box.home)), false, 'no unit is written');
+  assert.ok(alive(serverPid(home)), 'the server runs');
+});
+
 // ─── C1: the real systemd path (CI job with FRAME_TEST_SYSTEMD=1) ──
 
 test('C1: real systemd — install runs as a user unit, a broken update rolls back, the unit is removed after', { skip: !REAL_SYSTEMD }, () => {
@@ -320,6 +355,8 @@ test('C1: real systemd — install runs as a user unit, a broken update rolls ba
     assert.equal(first.code, 0, first.out + first.err);
     assert.equal(first.result.service, 'systemd');
     assert.equal(sys('is-active', 'frame-server').status, 0, 'the unit runs');
+    // systemd itself read the policy from the unit (server-memory-and-test-load).
+    assert.equal(sys('show', 'frame-server', '-p', 'OOMPolicy', '--value').stdout.trim(), 'continue');
     const bad = install(box, ['--package-file', makePackage(box, '9.0.1', { good: false })], env);
     assert.equal(bad.code, 13, bad.out);
     assert.equal(link(home, 'current'), '9.0.0');
