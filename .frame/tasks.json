@@ -11793,13 +11793,13 @@
       "title": "Add the pure `src/shared/heavyJobRules.js` (`parseCommand`, `lockVerdict`, `parseOomKills`, `cgroupEventsPath`, `memoryVerdict`, `exitCodeFor`, `record`, `trimRecords`, and the wording: `waitingLine`, `ranAnywayLine`, `memoryAdvice`) with `test/heavyJobRules.test.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T07",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:54:08.438Z",
+      "completedAt": "2026-12-24T09:54:08.438Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T08",

@@ -38263,6 +38263,206 @@
         }
       }
     },
+    "shared/heavyJobRules": {
+      "file": "src/shared/heavyJobRules.js",
+      "description": "heavyJobRules — the rules and wording of `frame-server heavy`",
+      "exports": [
+        "DEFAULT_WAIT_SECONDS",
+        "PREFIX",
+        "parseCommand",
+        "waitSeconds",
+        "parseLock",
+        "lockVerdict",
+        "sameLock",
+        "parseOomKills",
+        "cgroupEventsPath",
+        "memoryVerdict",
+        "exitCodeFor",
+        "waitingLine",
+        "ranAnywayLine",
+        "noLockLine",
+        "memoryAdvice",
+        "summaryLine",
+        "record",
+        "trimRecords"
+      ],
+      "depends": [
+        "os"
+      ],
+      "functions": {
+        "parseCommand": {
+          "line": 27,
+          "params": [
+            "argv"
+          ],
+          "purpose": "What to run, from the arguments after `heavy`. A leading `--` is dropped."
+        },
+        "waitSeconds": {
+          "line": 37,
+          "params": [
+            "env"
+          ],
+          "purpose": "How long a job waits for its turn, in seconds: `FRAME_HEAVY_WAIT_SECONDS`, else 600. 0 means no waiting."
+        },
+        "parseLock": {
+          "line": 45,
+          "params": [
+            "text"
+          ],
+          "purpose": "The lock file's content, or null when it is not a lock (unreadable, half-written)."
+        },
+        "lockVerdict": {
+          "line": 58,
+          "params": [
+            "lock",
+            "{ alive }"
+          ],
+          "purpose": "`free` (no lock), `held` (its wrapper or its job is alive) or `stale`"
+        },
+        "sameLock": {
+          "line": 66,
+          "params": [
+            "a",
+            "b"
+          ],
+          "purpose": "Whether two reads of the lock file show the same holder."
+        },
+        "parseOomKills": {
+          "line": 71,
+          "params": [
+            "text"
+          ],
+          "purpose": "`oom_kill` from a cgroup v2 `memory.events`, or null."
+        },
+        "cgroupEventsPath": {
+          "line": 80,
+          "params": [
+            "procSelfCgroup",
+            "root = '/sys/fs/cgroup'"
+          ],
+          "purpose": "This process's `memory.events` from `/proc/self/cgroup` (cgroup v2: the"
+        },
+        "memoryVerdict": {
+          "line": 99,
+          "params": [
+            "{ code = null",
+            "signal = null",
+            "oomBefore = null",
+            "oomAfter = null } = {}"
+          ],
+          "purpose": "Was memory the reason a job failed?"
+        },
+        "exitCodeFor": {
+          "line": 108,
+          "params": [
+            "{ code = null",
+            "signal = null } = {}",
+            "signals = require('os'"
+          ],
+          "purpose": "The wrapper's exit code: the job's, or 128 + the signal's number as a shell would say."
+        },
+        "minutes": {
+          "line": 118,
+          "params": [
+            "seconds"
+          ]
+        },
+        "shorten": {
+          "line": 124,
+          "params": [
+            "command"
+          ]
+        },
+        "waitingLine": {
+          "line": 130,
+          "params": [
+            "lock",
+            "limitSeconds"
+          ],
+          "purpose": "Said once when the machine is busy."
+        },
+        "ranAnywayLine": {
+          "line": 136,
+          "params": [
+            "limitSeconds"
+          ],
+          "purpose": "Said when the wait limit passed and the job starts next to the other one."
+        },
+        "noLockLine": {
+          "line": 141,
+          "params": [
+            "reason"
+          ],
+          "purpose": "Said when the lock could not be used at all."
+        },
+        "memoryAdvice": {
+          "line": 149,
+          "params": [
+            "verdict",
+            "workers"
+          ],
+          "purpose": "What the agent reads after a job that memory killed — the reason, and what"
+        },
+        "summaryLine": {
+          "line": 163,
+          "params": [
+            "{ durationMs = 0",
+            "peakRssMb = null } = {}"
+          ],
+          "purpose": "One line at the end of every run."
+        },
+        "record": {
+          "line": 171,
+          "params": [
+            "{ at",
+            "command",
+            "cwd",
+            "durationMs",
+            "peakRssKb = null",
+            "code = null",
+            "signal = null",
+            "memory = null",
+            "waitedMs = 0",
+            "alone = true } = {}"
+          ],
+          "purpose": "One run, as it is appended to `<server home>/heavy-jobs.jsonl`."
+        },
+        "trimRecords": {
+          "line": 190,
+          "params": [
+            "text",
+            "{ max = RECORDS_MAX",
+            "keep = RECORDS_KEEP } = {}"
+          ],
+          "purpose": "The record file kept short: past `max` lines only the last `keep` stay."
+        }
+      },
+      "sizeBytes": 8849,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "287b13fe28423bc3",
+        "purposes": {
+          "cgroupEventsPath": "4054d7965579d8ae",
+          "exitCodeFor": "eac27f70d08d97d7",
+          "lockVerdict": "50bb21e2c20892cc",
+          "memoryAdvice": "25b315f2dc17e46e",
+          "memoryVerdict": "948e3b9f9ce4737a",
+          "noLockLine": "6e111d5a45b2ed1f",
+          "parseCommand": "b5b2681557e4a9a9",
+          "parseLock": "3a0b78869009856d",
+          "parseOomKills": "9a3c16cf34f3a40f",
+          "ranAnywayLine": "f058bfe588f4c741",
+          "record": "cf09c4c1a7829dda",
+          "sameLock": "d3356663c65033a5",
+          "summaryLine": "d8f8ec7c53c9e9fb",
+          "trimRecords": "fe64a7c0aa731a49",
+          "waitSeconds": "650487ac53d89310",
+          "waitingLine": "14ebb097449a93da"
+        }
+      }
+    },
     "shared/ipcChannels": {
       "file": "src/shared/ipcChannels.js",
       "description": "IPC Channel Constants",
@@ -45257,6 +45457,24 @@
         }
       }
     },
+    "test/heavyJobRules.test": {
+      "file": "test/heavyJobRules.test.js",
+      "description": "heavyJobRules — the rules and wording of `frame-server heavy`",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/heavyJobRules"
+      ],
+      "functions": {},
+      "sizeBytes": 9080,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "287b13fe28423bc3"
+      }
+    },
     "test/hintHooks.test": {
       "file": "test/hintHooks.test.js",
       "description": "Claude Code hint hooks find Node on a machine without it (server-linux-readiness T01).",
@@ -52158,6 +52376,11 @@
     ],
     "rules": [
       {
+        "module": "shared/heavyJobRules",
+        "file": "src/shared/heavyJobRules.js",
+        "description": "heavyJobRules — the rules and wording of `frame-server heavy`"
+      },
+      {
         "module": "shared/leadRules",
         "file": "src/shared/leadRules.js",
         "description": "leadRules — the rules behind the Chief (lead-agent spec, T01)."
@@ -52783,7 +53006,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 537,
+        "parsed": 539,
         "unsupported": 104,
         "partial": 0
       }
@@ -52830,9 +53053,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 738,
+      "visitedEntries": 740,
       "traversedDirectories": 89,
-      "eligibleFiles": 641,
+      "eligibleFiles": 643,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52849,7 +53072,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 641,
+      "indexedFiles": 643,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52857,6 +53080,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "3148a22054f7717e3904ad3078095897db8861868989978b7ec2f66e932564fb"
+    "revision": "ae0ce2c7ee8aa936da66dc9e4805b2ca3d5a9971b79833f41faa96f143528bc5"
   }
 }

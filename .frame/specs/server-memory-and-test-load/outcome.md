@@ -46,3 +46,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T07 — heavyJobRules: lock, memory verdict, wording, records
+
+Added the pure `src/shared/heavyJobRules.js` and `test/heavyJobRules.test.js`. Beyond the plan's list it also holds `waitSeconds`, `parseLock`, `sameLock`, `noLockLine` and `summaryLine`, which the runner would otherwise carry untested. A lock is `held` while its wrapper or its job lives; the memory verdict is `confirmed` (counter went up) or `likely` (SIGKILL / 137).
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+
