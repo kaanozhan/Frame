@@ -4763,3 +4763,13 @@ Context: after quitting and reopening Frame, ordinary AI sessions came back but 
 - A project where only the Chief was running now also counts as the one to reopen on launch. A resume takes no focus and is not counted as `chief_started`.
 - Server Chiefs are untouched: they keep running on their server.
 - Checked against Claude Code 2.1.358 (resume keeps the session id and connects the tools; `/clear` reports from the same process) and in the real app on a temporary home with a stand-in `claude`.
+
+### [2026-12-24] Frame Server brings its sessions and Chiefs back after a restart
+
+Context: the user wants a server's Claude Code and Codex sessions and its Chiefs to come back by themselves after an update, a reboot or a crash, with no desktop connected. This supersedes "Server Chiefs are untouched" in the entry above. Spec: `restore-server-sessions-on-restart`.
+
+- The server restores, not the desktop: it is meant to work around the clock. All terminals are opened before the first desktop is served, so a desktop adopts them and never starts a second Chief.
+- It reuses the desktop's session record in the server's own home. The SessionStart hook is often missing there (a clone may not carry the Claude settings; Frame Server does not write to the user's `CODEX_HOME`), so the server also reads `~/.claude/sessions/<pid>.json` and Codex rollout headers.
+- Restoring only resumes. No prompt, no answer, no queue start, and no notes to the Chief about agents coming back.
+- Three unclean ends within an hour stop the automatic resume; the commands are then typed but not run. An out-of-memory loop caused by the agents themselves must not repeat forever.
+- Checked with Claude Code 2.1.358 and Codex 0.166.0 against a real server process on macOS, with a clean stop and a SIGKILL. After an interrupted turn Codex shows "Working" on resume but sends no request. Not checked: systemd, a real reboot, Linux.

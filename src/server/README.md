@@ -26,10 +26,30 @@ A Frame running **from source** (development) cannot use a release package. Inst
 
 ## Updates and rollback
 
-- When Frame is newer than the server, the dialog offers **Update Frame Server**. If agents are running on the server, Frame lists them and asks before updating, because an update restarts Frame Server and ends its terminals. Claude Code and Codex can resume their sessions afterwards.
+- When Frame is newer than the server, the dialog offers **Update Frame Server**. If agents are running on the server, Frame lists them and asks before updating, because an update restarts Frame Server and ends its terminals. Claude Code and Codex sessions come back by themselves (see [After a restart](#after-a-restart)); other programs do not.
 - A new version that does not start is rolled back automatically.
 - **Roll back to <version>** returns to the previous installed version. The last three versions are kept.
 - A Frame and a Frame Server that speak different protocols cannot connect. Frame then offers the update, and nothing else.
+
+## After a restart
+
+Frame Server's terminals end with it: on an update, a reboot or a crash. When it starts again it brings back, with no desktop connected:
+
+- the Claude Code and Codex sessions that were running, each with its conversation, in the terminal's project, workspace and folder;
+- each project's running Chief, with its conversation, Frame's tools and its send mode.
+
+It opens the terminals at once and resumes one session after the other, Chiefs first. It only resumes: no prompt is sent, no question is answered, and the queue is not started. An agent that was in the middle of a turn waits for you. Codex may still show that turn as "Working"; nothing is running, press Esc.
+
+Not brought back: sessions you exited or whose terminal you closed, sessions of archived or missing workspaces, sessions with no message yet, and other programs. A session that cannot be resumed leaves a normal terminal; for the Chief, **Start Chief** is there.
+
+If Frame Server ends unexpectedly three times within an hour, it stops resuming by itself. The terminals open with the resume command typed but not run, so press Enter in the ones you want; **Start Chief** continues the Chief's conversation. A clean stop, an update or an hour without a crash ends this.
+
+Limits:
+
+- A session is resumed with `claude --resume` or `codex resume` and the default options. Flags you started it with (such as a permission mode or a model) are not repeated.
+- After `/new` in Codex, in a folder where several Codex sessions ran, the earlier conversation may come back.
+- A `CLAUDE_CONFIG_DIR` or `CODEX_HOME` that is set only in your shell profile is not seen by Frame Server.
+- The first update from a version without this feature brings nothing back: that version did not record its sessions.
 
 ## Install without the desktop
 
@@ -112,6 +132,7 @@ Method: `machine.note` → `{ note, cores, memoryGb, workers, command, waitMinut
 | `~/.frame-server/current`, `previous` | symlinks to the running and the previous version |
 | `~/.frame-server/bin/frame-server` | the `frame-server` command |
 | `~/.frame-server/token`, `connection.json` | access token and, while running, socket path (or port), token and version (both 0600); `server.sock` is the socket itself (0600) |
+| `~/.frame-server/session-restore.json`, `session-boot.json` | the sessions to bring back after a restart, and whether the last run ended cleanly |
 | `~/.frame-server/server.log` | log when running as a background process (systemd: `journalctl --user -u frame-server`) |
 | `~/.frame-server/heavy-jobs.jsonl` | one line per `frame-server heavy` run: duration, peak memory, how it ended (0600, cut back to the last 500 runs past 1,000) |
 | `/tmp/frame-server-heavy/lock` | held while a heavy job runs; shared by every user of the machine |

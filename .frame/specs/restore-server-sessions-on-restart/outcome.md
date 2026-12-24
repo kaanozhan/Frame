@@ -54,3 +54,11 @@ _Captured: 2026-12-24 · 4 file change(s)_
 
 ---
 
+## T08 — README and the check with the real CLIs
+
+The README has an "After a restart" section with the limits, and the update paragraph no longer says the sessions must be resumed by hand. Checked with the real Claude Code 2.1.358 and Codex 0.166.0 against a real server in an isolated home (dummy credentials, no desktop): after SIGTERM and after SIGKILL the Chief, a Claude and a Codex session came back with the same ids, their earlier message on screen and the Chief's tools connected. A resumed Codex shows an interrupted turn as "Working" but sends no request (measured with a local provider). Full suite: 2831 tests, 2830 pass, 1 skipped. Not checked: systemd, a real reboot, Linux.
+
+_Captured: 2026-12-24 · 1 file change(s)_
+
+---
+
