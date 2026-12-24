@@ -11780,13 +11780,13 @@
       "title": "Add the pure `src/shared/machineNote.js` (`suggestWorkers`, `facts`, `startNote` — conditional on \"if you run tests, a build or a type-check\", saying it does not ask for tests to be run or written, naming cores, memory, the worker maximum, the command and its wait limit — `runHeader`, `withNote`) with `test/machineNote.test.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T06",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:52:29.316Z",
+      "completedAt": "2026-12-24T09:52:29.316Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T07",

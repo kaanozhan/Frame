@@ -38877,6 +38877,74 @@
         }
       }
     },
+    "shared/machineNote": {
+      "file": "src/shared/machineNote.js",
+      "description": "machineNote — what Frame tells an agent on a Frame Server about the",
+      "exports": [
+        "suggestWorkers",
+        "facts",
+        "startNote",
+        "runHeader",
+        "withNote"
+      ],
+      "depends": [],
+      "functions": {
+        "suggestWorkers": {
+          "line": 28,
+          "params": [
+            "cores",
+            "totalBytes"
+          ],
+          "purpose": "The most workers a test run, build or type-check should use here: half"
+        },
+        "facts": {
+          "line": 35,
+          "params": [
+            "{ cores",
+            "totalBytes } = {}"
+          ],
+          "purpose": "`{ cores, memoryGb, workers }` — memory in GiB, one decimal."
+        },
+        "startNote": {
+          "line": 51,
+          "params": [
+            "f",
+            "{ command = null",
+            "waitMinutes = 10 } = {}"
+          ],
+          "purpose": "The paragraph appended to a prompt Frame sends to a server agent. One"
+        },
+        "runHeader": {
+          "line": 63,
+          "params": [
+            "f"
+          ],
+          "purpose": "The same facts in one line, for the top of a heavy-job run."
+        },
+        "withNote": {
+          "line": 68,
+          "params": [
+            "prompt",
+            "note"
+          ],
+          "purpose": "`prompt` with the note after a blank line; `prompt` itself when there is no note."
+        }
+      },
+      "sizeBytes": 3571,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c8b75661556f4ac5",
+        "purposes": {
+          "facts": "731851e714382854",
+          "runHeader": "bd9f05b4dd5244ef",
+          "startNote": "33b6a7f49936895c",
+          "suggestWorkers": "f7c68019f6b5be2b",
+          "withNote": "789e025951f9b9d4"
+        }
+      }
+    },
     "shared/prFlow": {
       "file": "src/shared/prFlow.js",
       "description": "prFlow — the rules behind a workspace's way out: push, pull request,",
@@ -45785,6 +45853,24 @@
       },
       "provenance": {
         "description": "489ed77a1a39ab36"
+      }
+    },
+    "test/machineNote.test": {
+      "file": "test/machineNote.test.js",
+      "description": "machineNote — the note a server agent gets about the machine",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "src/shared/machineNote"
+      ],
+      "functions": {},
+      "sizeBytes": 4033,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "f48f944e8882f079"
       }
     },
     "test/menuToolSwitch.test": {
@@ -52697,7 +52783,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 535,
+        "parsed": 537,
         "unsupported": 104,
         "partial": 0
       }
@@ -52744,9 +52830,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 736,
+      "visitedEntries": 738,
       "traversedDirectories": 89,
-      "eligibleFiles": 639,
+      "eligibleFiles": 641,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52763,7 +52849,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 639,
+      "indexedFiles": 641,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52771,6 +52857,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "6db2d0eec4a4634b874c0de6881c05b979e2799f3920eef75a0ab409b45bd556"
+    "revision": "3148a22054f7717e3904ad3078095897db8861868989978b7ec2f66e932564fb"
   }
 }

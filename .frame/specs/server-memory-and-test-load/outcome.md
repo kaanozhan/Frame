@@ -38,3 +38,11 @@ _Captured: 2026-12-24 · 3 file change(s)_
 
 ---
 
+## T06 — machineNote: the worker rule and the note's wording
+
+Added the pure `src/shared/machineNote.js` (`suggestWorkers`, `facts`, `startNote`, `runHeader`, `withNote`) and `test/machineNote.test.js`. The note is a single paragraph, states that it does not ask for tests before its "if you run tests, a build or a type-check" condition, and names cores, memory, the worker maximum, the command and its wait. No deviation from the plan.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+
