@@ -30,3 +30,11 @@ _Captured: 2026-12-24 · 4 file change(s)_
 
 ---
 
+## T05 — The restore run
+
+Added `src/server/restore.js` (open every terminal at once, then resume one at a time, Chiefs first), its hooks in `terminals.js` and `lead.js`, and `test/serverRestore.test.js`. Beyond the plan, closing the terminal of a Chief that is still to come back counts as a no to it (`sessionRestore.settleChief`). A terminal the system refuses to open is logged and its session is not kept.
+
+_Captured: 2026-12-24 · 5 file change(s)_
+
+---
+

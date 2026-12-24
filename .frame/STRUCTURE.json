@@ -11479,6 +11479,7 @@
         "drop",
         "observe",
         "sessionOf",
+        "settleChief",
         "forget",
         "setupIPC"
       ],
@@ -11641,21 +11642,28 @@
           ],
           "purpose": "`{ tool, sessionId, transcriptPath }` recorded for a terminal, or null."
         },
-        "forget": {
+        "settleChief": {
           "line": 246,
+          "params": [
+            "projectPath"
+          ],
+          "purpose": "The user closed the terminal of a Chief that was still to be resumed: it is not brought back again."
+        },
+        "forget": {
+          "line": 252,
           "params": [
             "key"
           ],
           "purpose": "Drop a saved record whose project is gone."
         },
         "scheduleScan": {
-          "line": 254
+          "line": 260
         },
         "scanReports": {
-          "line": 262
+          "line": 268
         },
         "isForegroundJob": {
-          "line": 294,
+          "line": 300,
           "params": [
             "pid",
             "shellPid",
@@ -11664,30 +11672,30 @@
           "purpose": "Is `pid` the terminal's foreground job? A CLI started from inside a"
         },
         "take": {
-          "line": 317,
+          "line": 323,
           "params": [
             "projectPath"
           ],
           "purpose": "A project's restore plan. Holds the project's record until the renderer"
         },
         "restoreDone": {
-          "line": 326,
+          "line": 332,
           "params": [
             "projectPath"
           ]
         },
         "launchProject": {
-          "line": 338,
+          "line": 344,
           "purpose": "The project to open on launch instead of the default one: the project the"
         },
         "setLastActiveProject": {
-          "line": 346,
+          "line": 352,
           "params": [
             "projectPath"
           ]
         },
         "setupIPC": {
-          "line": 353,
+          "line": 359,
           "params": [
             "ipcMain"
           ]
@@ -11704,7 +11712,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 14441,
+      "sizeBytes": 14659,
       "extraction": {
         "status": "parsed"
       },
@@ -11730,6 +11738,7 @@
           "savedChief": "5c7e9f1138e1c18d",
           "sessionOf": "33b163837d2c0741",
           "setPlace": "089043e103ed00d7",
+          "settleChief": "6aa4020966b05fc3",
           "take": "d506f8cc1cf5a1ec",
           "transcriptFor": "f61a82a828b2527c"
         }
@@ -37118,6 +37127,7 @@
         "terminals",
         "main/logger",
         "main/queueStore",
+        "main/sessionRestore",
         "main/workspaceManager",
         "main/tasksManager",
         "main/gitBranchesManager",
@@ -37127,10 +37137,10 @@
       ],
       "functions": {
         "claudeConfigDir": {
-          "line": 35
+          "line": 40
         },
         "setup": {
-          "line": 45,
+          "line": 50,
           "params": [
             "{ registerMethods",
             "broadcast",
@@ -37138,7 +37148,7 @@
           ]
         }
       },
-      "sizeBytes": 8689,
+      "sizeBytes": 10843,
       "extraction": {
         "status": "parsed"
       },
@@ -37329,6 +37339,56 @@
       },
       "provenance": {
         "description": "0a0731735c299bb0"
+      }
+    },
+    "server/restore": {
+      "file": "src/server/restore.js",
+      "description": "Bringing the sessions back after Frame Server restarts",
+      "exports": [
+        "setup",
+        "BOOT_FILE",
+        "TIMING"
+      ],
+      "depends": [
+        "fs",
+        "path",
+        "main/sessionRestore",
+        "main/sessionRestoreStore",
+        "main/fsSafe",
+        "main/logger",
+        "restoreRules",
+        "sessionProbe",
+        "terminals",
+        "main/projectRegistry",
+        "shared/workspaceRegistry",
+        "main/queueStore",
+        "shared/queueRules"
+      ],
+      "functions": {
+        "setup": {
+          "line": 59,
+          "params": [
+            "{ terminals",
+            "lead",
+            "home",
+            "version",
+            "timing = {}",
+            "probe = createProbe("
+          ]
+        },
+        "isDir": {
+          "line": 50,
+          "params": [
+            "dir"
+          ]
+        }
+      },
+      "sizeBytes": 11702,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "b84086bd6b599e9c"
       }
     },
     "server/restoreRules": {
@@ -37696,15 +37756,17 @@
         "main/logger",
         "child_process",
         "shared/procTable",
-        "main/ptyManager"
+        "main/ptyManager",
+        "main/sessionRestore",
+        "main/sessionRestoreStore"
       ],
       "functions": {
         "listSessions": {
-          "line": 41,
+          "line": 44,
           "purpose": "Every process with its session id: `ps -A -o pid=,sess=` (Linux procps)."
         },
         "sweepSessions": {
-          "line": 58,
+          "line": 61,
           "params": [
             "sessionIds",
             "{ platform = process.platform",
@@ -37714,7 +37776,7 @@
           "purpose": "What a closed terminal left behind (server-memory-and-test-load). Closing a"
         },
         "setup": {
-          "line": 88,
+          "line": 91,
           "params": [
             "{ shim",
             "registerMethods",
@@ -37724,14 +37786,14 @@
           "purpose": "Wire terminals into the server: `shim` is the installed electron shim,"
         },
         "toLocalId": {
-          "line": 78,
+          "line": 81,
           "params": [
             "id"
           ],
           "purpose": "An id of another boot names no terminal here."
         }
       },
-      "sizeBytes": 13050,
+      "sizeBytes": 14850,
       "extraction": {
         "status": "parsed"
       },
@@ -48175,6 +48237,59 @@
         }
       }
     },
+    "test/serverRestore.test": {
+      "file": "test/serverRestore.test.js",
+      "description": "Restoring after a Frame Server restart (restore-server-sessions-on-restart",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "src/main/fsSafe",
+        "src/main/projectRegistry",
+        "src/server/terminals",
+        "src/main/queueStore",
+        "src/shared/queueRules",
+        "src/main/sessionRestoreStore",
+        "src/main/sessionRestore",
+        "src/server/restore"
+      ],
+      "functions": {
+        "writeRecord": {
+          "line": 46,
+          "params": [
+            "projects"
+          ]
+        },
+        "rig": {
+          "line": 57,
+          "params": [
+            "{ fails = []",
+            "version = '1'",
+            "onCreate = null } = {}"
+          ],
+          "purpose": "A fake server: terminals whose CLI comes up or not, by session id."
+        },
+        "transcript": {
+          "line": 44,
+          "params": [
+            "k"
+          ]
+        }
+      },
+      "sizeBytes": 12790,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "37b487139f0af407",
+        "purposes": {
+          "rig": "60668810407f933c"
+        }
+      }
+    },
     "test/serverRestoreRules.test": {
       "file": "test/serverRestoreRules.test.js",
       "description": "",
@@ -53264,6 +53379,11 @@
         "description": "Session restore — the renderer half (restore-ai-sessions-on-relaunch)."
       },
       {
+        "module": "server/restore",
+        "file": "src/server/restore.js",
+        "description": "Bringing the sessions back after Frame Server restarts"
+      },
+      {
         "module": "server/restoreRules",
         "file": "src/server/restoreRules.js",
         "description": "The rules of bringing sessions back after a Frame Server restart"
@@ -53935,7 +54055,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 548,
+        "parsed": 550,
         "unsupported": 104,
         "partial": 0
       }
@@ -53982,9 +54102,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 749,
+      "visitedEntries": 751,
       "traversedDirectories": 89,
-      "eligibleFiles": 652,
+      "eligibleFiles": 654,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -54001,7 +54121,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 652,
+      "indexedFiles": 654,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -54009,6 +54129,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "2d9fcc0ae0b12e2bc0d1d76e955edd17a4982c035f1115b242c657ba17a4c8a7"
+    "revision": "f794d4de77ad0341eb056bfcd110586c05ae2fe917263d43cd5117e44d012483"
   }
 }

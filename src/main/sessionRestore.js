@@ -242,6 +242,12 @@ function sessionOf(terminalId) {
   return e && e.sessionId ? { tool: e.tool, sessionId: e.sessionId, transcriptPath: e.transcriptPath } : null;
 }
 
+/** The user closed the terminal of a Chief that was still to be resumed: it is not brought back again. */
+function settleChief(projectPath) {
+  chiefSettled.add(projectPath);
+  persist(projectPath);
+}
+
 /** Drop a saved record whose project is gone. */
 function forget(key) {
   if (!state.projects[key]) return;
@@ -385,6 +391,7 @@ module.exports = {
   drop,
   observe,
   sessionOf,
+  settleChief,
   forget,
   setupIPC
 };
