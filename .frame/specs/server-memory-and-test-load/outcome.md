@@ -86,3 +86,11 @@ _Captured: 2026-12-24 · 5 file change(s)_
 
 ---
 
+## T12 — README: memory and test load
+
+Documented the four parts in `src/server/README.md`: a new "Memory and test load" section, the `heavy` row in the command table, the record file and the lock in the Files table, and the `machine.note` method. It names the hand-run `frame-server update` edge. No deviation from the plan.
+
+_Captured: 2026-12-24 · 1 file change(s)_
+
+---
+

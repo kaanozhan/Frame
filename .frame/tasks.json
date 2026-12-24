@@ -11858,13 +11858,13 @@
       "title": "Document the four parts in `src/server/README.md`: the OOM policy and which hosts ignore it, that a hand-run `frame-server update` writes the new unit only at the next `install-service` or desktop update, archive closing terminals on the server, the machine note, and `frame-server heavy` with its two environment settings and its record file",
       "description": "",
       "source": "spec:server-memory-and-test-load:T12",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T10:01:20.213Z",
+      "completedAt": "2026-12-24T10:01:20.213Z"
     }
   ],
   "lastUpdated": "2026-11-26T09:39:16.551Z",
