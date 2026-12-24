@@ -37,6 +37,8 @@ const {
   canStartOfferedRun
 } = require('../shared/specFlow');
 const reportSection = require('./reportSection');
+const { isServerTerminalId } = require('../shared/serverRouting');
+const { withNote } = require('../shared/machineNote');
 
 let multiTerminalUI = null;
 
@@ -90,6 +92,24 @@ function init(ui) {
     _notifyTaskLane(null);
     _notifyBriefLane(null);
   });
+}
+
+/**
+ * The machine note for a lane of a server workspace, from that workspace's
+ * Frame Server; null for a local lane, a server terminal outside a workspace
+ * (home, the server's main), and whenever the server has none to give.
+ */
+async function _machineNoteFor(terminalId) {
+  if (!isServerTerminalId(terminalId)) return null;
+  const lane = multiTerminalUI.getManager().getTerminal(terminalId);
+  const workspaceId = lane && lane.state ? lane.state.workspaceId : null;
+  if (!workspaceId || workspaceId === 'main') return null;
+  try {
+    const res = await ipcRenderer.invoke(IPC.WORKSPACE_MACHINE_NOTE, { id: workspaceId });
+    return res && typeof res.note === 'string' ? res.note : null;
+  } catch (_) {
+    return null; // the prompt goes without it
+  }
 }
 
 /**
@@ -245,8 +265,12 @@ async function dispatch({ terminalId = null, createNew = false, toolId = null, p
   if (typeof window.terminalSendPromptThenEnter !== 'function') {
     return _fail(targetId, 'Terminal input bridge not available');
   }
+  // A lane on a Frame Server shares its machine with other agents: the server
+  // says what this agent should know about it (server-memory-and-test-load).
+  // A local lane is never asked about, so its prompt is exactly what it was.
+  const machineNote = await _machineNoteFor(targetId);
   window.terminalSendPromptThenEnter(
-    flagsDropped && flagsDroppedNote ? `${prompt}\n\n${flagsDroppedNote}` : prompt,
+    withNote(flagsDropped && flagsDroppedNote ? `${prompt}\n\n${flagsDroppedNote}` : prompt, machineNote),
     targetId
   );
 

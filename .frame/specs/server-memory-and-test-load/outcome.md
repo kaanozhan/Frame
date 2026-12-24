@@ -78,3 +78,11 @@ _Captured: 2026-12-24 · 5 file change(s)_
 
 ---
 
+## T11 — Desktop prompts to a server workspace's lane carry the note
+
+Added `WORKSPACE_MACHINE_NOTE`, `workspaceManager.machineNote` (the `provision` pattern, 3 s limit) and one block in `agentDispatch.dispatch()` that appends the note for a server terminal in a workspace. Tighter than the plan: the renderer asks only when the terminal id is a server terminal's, so local workspaces cause no IPC call at all. Cases added to `test/serverArchived.test.js` and `test/chiefStart.test.js`.
+
+_Captured: 2026-12-24 · 5 file change(s)_
+
+---
+

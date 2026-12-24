@@ -11845,13 +11845,13 @@
       "title": "Make desktop prompts to a server workspace's lane carry the note: `WORKSPACE_MACHINE_NOTE` in `src/shared/ipcChannels.js`, `machineNote(workspaceId)` and its handler in `src/main/workspaceManager.js` (3 s limit; no note for a local workspace, an older or an unreachable server; cases in `test/serverArchived.test.js`), and in `dispatch()` of `src/renderer/agentDispatch.js` the note appended only when the lane's workspace is not `main` (cases in `test/chiefStart.test.js` for a server lane and an unchanged local prompt)",
       "description": "",
       "source": "spec:server-memory-and-test-load:T11",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T10:00:09.635Z",
+      "completedAt": "2026-12-24T10:00:09.635Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T12",

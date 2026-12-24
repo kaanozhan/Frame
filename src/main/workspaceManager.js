@@ -866,6 +866,7 @@ function setupIPC(ipcMain) {
   ipcMain.handle(IPC.WORKSPACE_RESTORE, guarded(({ projectPath, id }) => serialize(projectPath, () => restore(projectPath, id))));
   ipcMain.handle(IPC.WORKSPACE_RENAME, guarded(({ projectPath, id, ...opts }) => serialize(projectPath, () => rename(projectPath, id, opts))));
   ipcMain.handle(IPC.WORKSPACE_PROVISION, guarded(({ projectPath, id }) => provision(projectPath, id)));
+  ipcMain.handle(IPC.WORKSPACE_MACHINE_NOTE, guarded(({ id }) => machineNote(id)));
   ipcMain.handle(IPC.WORKSPACE_REMOVE_RECORD, guarded(({ projectPath, id }) => serialize(projectPath, () => removeRecord(projectPath, id))));
 }
 
@@ -894,6 +895,31 @@ async function provision(projectPath, id) {
   return { error: null, copied: tooling.provision(projectPath, record.path) };
 }
 
+// A prompt waits for this answer before it is typed: a server that is slow to
+// say what its machine is must not hold the prompt.
+const MACHINE_NOTE_TIMEOUT_MS = 3000;
+
+/**
+ * What an agent in a server workspace should know about that server's
+ * machine — its cores and memory, that it is shared, the worker maximum and
+ * the heavy-job command — as its Frame Server words it (`machine.note`,
+ * server-memory-and-test-load). `{ note: null }` for a local workspace, and
+ * for a server that predates the method, is down or does not answer in time:
+ * the prompt then goes as it is.
+ */
+async function machineNote(id) {
+  const loc = id && id !== 'main' ? serverLocation(id) : null;
+  const link = loc ? linkOfLocation(loc) : null;
+  if (!link) return { note: null };
+  try {
+    const res = await link.call('machine.note', {}, MACHINE_NOTE_TIMEOUT_MS);
+    return { note: res && typeof res.note === 'string' && res.note.trim() ? res.note.trim() : null };
+  } catch (err) {
+    if (!/Unknown method/i.test(err.message || '')) logger.warn('workspaces', `no machine note from ${loc.host}: ${err.message}`);
+    return { note: null };
+  }
+}
+
 /** `create` behind the per-project queue, for callers outside IPC (a Chief start). */
 function createQueued(projectPath, opts) {
   return serialize(projectPath, () => create(projectPath, opts));
@@ -914,6 +940,7 @@ module.exports = {
   serverRoots,
   serverProject,
   provision,
+  machineNote,
   status,
   baseForBranch,
   create,
