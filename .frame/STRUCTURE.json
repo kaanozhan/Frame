@@ -36715,7 +36715,8 @@
         "tasks",
         "queue",
         "sendFiles",
-        "doctor"
+        "doctor",
+        "machine"
       ],
       "functions": {
         "parseArgs": {
@@ -36812,7 +36813,7 @@
           "purpose": "An installed package carries its exact version (a dev build's is"
         }
       },
-      "sizeBytes": 12053,
+      "sizeBytes": 12187,
       "extraction": {
         "status": "parsed"
       },
@@ -36869,6 +36870,63 @@
       },
       "provenance": {
         "description": "7a94f860bc6b67e1"
+      }
+    },
+    "server/machine": {
+      "file": "src/server/machine.js",
+      "description": "Server machine — what this machine is, for the agents working on it",
+      "exports": [
+        "setup",
+        "current",
+        "note",
+        "heavyCommand"
+      ],
+      "depends": [
+        "fs",
+        "os",
+        "path",
+        "shared/machineNote",
+        "shared/heavyJobRules"
+      ],
+      "functions": {
+        "shellWord": {
+          "line": 24,
+          "params": [
+            "p"
+          ],
+          "purpose": "A path as one shell word."
+        },
+        "heavyCommand": {
+          "line": 33,
+          "purpose": "The heavy-job command as an agent types it: the installed launcher when"
+        },
+        "current": {
+          "line": 41,
+          "purpose": "This machine, now."
+        },
+        "note": {
+          "line": 50,
+          "purpose": "The note alone; '' when the machine cannot be read (the prompt then goes without it)."
+        },
+        "setup": {
+          "line": 54,
+          "params": [
+            "{ registerMethods }"
+          ]
+        }
+      },
+      "sizeBytes": 2450,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "c839a26d147f62d7",
+        "purposes": {
+          "current": "d47b16dd1e5bacf1",
+          "heavyCommand": "e5d257bdfefc3efd",
+          "note": "6ed5e77645a4b89a",
+          "shellWord": "3868293f82a12f15"
+        }
       }
     },
     "server/panels": {
@@ -47424,6 +47482,29 @@
         "description": "fb4b0444d3ab7fec"
       }
     },
+    "test/serverMachine.test": {
+      "file": "test/serverMachine.test.js",
+      "description": "Frame Server's machine part (server-memory-and-test-load): `machine.note`",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "src/server/machine",
+        "src/shared/machineNote"
+      ],
+      "functions": {},
+      "sizeBytes": 3645,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "0d5e9dcd3dcd8370"
+      }
+    },
     "test/serverPanelsRefuse.test": {
       "file": "test/serverPanelsRefuse.test.js",
       "description": "Panel handlers on server roots (server-hardening T7, T10): file-tree",
@@ -52100,6 +52181,18 @@
         "description": "TaskList — renders the user's tasks with status filters"
       }
     ],
+    "machine": [
+      {
+        "module": "server/machine",
+        "file": "src/server/machine.js",
+        "description": "Server machine — what this machine is, for the agents working on it"
+      },
+      {
+        "module": "shared/machineNote",
+        "file": "src/shared/machineNote.js",
+        "description": "machineNote — what Frame tells an agent on a Frame Server about the"
+      }
+    ],
     "manager": [
       {
         "module": "main/codexSessionsManager",
@@ -53195,7 +53288,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 541,
+        "parsed": 543,
         "unsupported": 104,
         "partial": 0
       }
@@ -53242,9 +53335,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 742,
+      "visitedEntries": 744,
       "traversedDirectories": 89,
-      "eligibleFiles": 645,
+      "eligibleFiles": 647,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -53261,7 +53354,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 645,
+      "indexedFiles": 647,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -53269,6 +53362,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "18cd3813358f149c147da501643597d0bc2e9422f4a5a95c4b1503309668b1ed"
+    "revision": "6c0dd18055fb23997314994cab09ed89bad72c12fe6e7809164d563c1a96366c"
   }
 }

@@ -62,3 +62,11 @@ _Captured: 2026-12-24 · 3 file change(s)_
 
 ---
 
+## T09 — machine.note on Frame Server
+
+Added `src/server/machine.js` (`current`, `note`, `heavyCommand`, method `machine.note`) and registered it in `src/server/index.js`; `test/serverMachine.test.js` runs the command the note names. The answer also carries `waitMinutes`, read from the same rule the command uses. No other deviation.
+
+_Captured: 2026-12-24 · 3 file change(s)_
+
+---
+

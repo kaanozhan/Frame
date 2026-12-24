@@ -243,7 +243,9 @@ function start(argv = process.argv.slice(2)) {
     // The work queue (work-queue): this server's queue of a project.
     require('./queue').setup({ shim, registerMethods, broadcast }),
     require('./sendFiles').setup({ shim, registerMethods, broadcast }),
-    require('./doctor').setup({ shim, registerMethods, broadcast })
+    require('./doctor').setup({ shim, registerMethods, broadcast }),
+    // What this machine is, for the agents on it (server-memory-and-test-load).
+    require('./machine').setup({ registerMethods })
   ];
   onLastClientGone(() => {
     for (const part of parts) if (part && typeof part.idle === 'function') part.idle();

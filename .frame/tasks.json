@@ -11819,13 +11819,13 @@
       "title": "Add `src/server/machine.js` (`current()` reading cores and memory and resolving the heavy-job command path, and the method `machine.note`) and register it in `src/server/index.js`, with `test/serverMachine.test.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T09",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:56:56.412Z",
+      "completedAt": "2026-12-24T09:56:56.412Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T10",
