@@ -13911,6 +13911,7 @@
         "createQueued",
         "archive",
         "archiveQueued",
+        "setArchiveHook",
         "restore",
         "rename",
         "removeRecord"
@@ -13947,8 +13948,22 @@
             "window"
           ]
         },
+        "setArchiveHook": {
+          "line": 53,
+          "params": [
+            "fn"
+          ],
+          "purpose": "`fn({ projectPath, id })`, awaited by `archive`; null removes it."
+        },
+        "runArchiveHook": {
+          "line": 57,
+          "params": [
+            "projectPath",
+            "id"
+          ]
+        },
         "serialize": {
-          "line": 47,
+          "line": 68,
           "params": [
             "projectPath",
             "fn"
@@ -13956,41 +13971,41 @@
           "purpose": "Run `fn` after every earlier mutation for this project has settled."
         },
         "notify": {
-          "line": 54,
+          "line": 75,
           "params": [
             "projectPath"
           ]
         },
         "expandHome": {
-          "line": 70,
+          "line": 91,
           "params": [
             "p"
           ]
         },
         "workspacesRoot": {
-          "line": 78,
+          "line": 99,
           "purpose": "Where this machine keeps workspace folders (machine-local user setting)."
         },
         "projectDir": {
-          "line": 83,
+          "line": 104,
           "params": [
             "projectPath"
           ]
         },
         "settingsFor": {
-          "line": 87,
+          "line": 108,
           "params": [
             "projectPath"
           ]
         },
         "records": {
-          "line": 92,
+          "line": 113,
           "params": [
             "projectPath"
           ]
         },
         "nameOf": {
-          "line": 97,
+          "line": 118,
           "params": [
             "projectPath",
             "id"
@@ -13998,23 +14013,23 @@
           "purpose": "A workspace's name by id, as its sidebar row shows it (the Chief names terminals by it), or null."
         },
         "persist": {
-          "line": 102,
+          "line": 123,
           "params": [
             "projectPath",
             "next"
           ]
         },
         "listDir": {
-          "line": 106,
+          "line": 127,
           "params": [
             "dir"
           ]
         },
         "newId": {
-          "line": 110
+          "line": 131
         },
         "copyIgnoredFiles": {
-          "line": 119,
+          "line": 140,
           "params": [
             "projectPath",
             "worktreePath",
@@ -14023,14 +14038,14 @@
           "purpose": "Copy the `copyFiles` selection from the main checkout into a worktree."
         },
         "server": {
-          "line": 168
+          "line": 189
         },
         "links": {
-          "line": 173,
+          "line": 194,
           "purpose": "Every saved server's link, in list order."
         },
         "rowsFor": {
-          "line": 178,
+          "line": 199,
           "params": [
             "projectPath",
             "serverKey"
@@ -14038,31 +14053,31 @@
           "purpose": "The cached entry of one server for `projectPath`, or null."
         },
         "setRows": {
-          "line": 183,
+          "line": 204,
           "params": [
             "projectPath",
             "entry"
           ]
         },
         "currentEntries": {
-          "line": 193,
+          "line": 214,
           "purpose": "`[projectPath, entry]` of every saved server, in the saved list's order (the"
         },
         "originOf": {
-          "line": 202,
+          "line": 223,
           "params": [
             "projectPath"
           ]
         },
         "localIdentity": {
-          "line": 212,
+          "line": 233,
           "params": [
             "projectPath"
           ],
           "purpose": "How the server knows `projectPath`: its remote, its root commit, and the key (serverRouting.projectKey)."
         },
         "findOnServer": {
-          "line": 220,
+          "line": 241,
           "params": [
             "link",
             "id"
@@ -14070,7 +14085,7 @@
           "purpose": "`link`'s clone of `projectPath`, matched by remote or (no remote) by root commit; null when none."
         },
         "ensureOnServer": {
-          "line": 234,
+          "line": 255,
           "params": [
             "projectPath",
             "link"
@@ -14078,7 +14093,7 @@
           "purpose": "Make sure `link`'s server has `projectPath` (server-onboarding): the"
         },
         "serverProjectFor": {
-          "line": 263,
+          "line": 284,
           "params": [
             "projectPath",
             "link"
@@ -14086,7 +14101,7 @@
           "purpose": "`link`'s clone of `projectPath`, or null (cached per server; matched by remote or root commit)."
         },
         "toServerRow": {
-          "line": 271,
+          "line": 292,
           "params": [
             "row",
             "serverProjectPath",
@@ -14094,7 +14109,7 @@
           ]
         },
         "listOn": {
-          "line": 280,
+          "line": 301,
           "params": [
             "projectPath",
             "link"
@@ -14102,18 +14117,18 @@
           "purpose": "One server's workspaces of `projectPath`: `{ rows, archived }`. While the"
         },
         "listServer": {
-          "line": 304,
+          "line": 325,
           "params": [
             "projectPath"
           ],
           "purpose": "Every saved server's workspaces of `projectPath`, server by server in list order: `{ workspaces, archived }`."
         },
         "serverRoots": {
-          "line": 315,
+          "line": 336,
           "purpose": "Every known server workspace folder (server-workspace-panels): what panel"
         },
         "serverLocation": {
-          "line": 329,
+          "line": 350,
           "params": [
             "workspaceId",
             "serverKey = null"
@@ -14121,14 +14136,14 @@
           "purpose": "Where a workspace id lives on a server, or null when it is not a server"
         },
         "linkOfLocation": {
-          "line": 340,
+          "line": 361,
           "params": [
             "loc"
           ],
           "purpose": "The connected link of `loc`'s server, or null."
         },
         "serverCall": {
-          "line": 345,
+          "line": 366,
           "params": [
             "method",
             "projectPath",
@@ -14137,7 +14152,7 @@
           ]
         },
         "serverProject": {
-          "line": 366,
+          "line": 387,
           "params": [
             "projectPath",
             "serverKey",
@@ -14146,7 +14161,7 @@
           "purpose": "One saved server's link and its clone of `projectPath`, for a caller that"
         },
         "createOnServer": {
-          "line": 387,
+          "line": 408,
           "params": [
             "projectPath",
             "{ from",
@@ -14157,35 +14172,35 @@
           "purpose": "Create a workspace on one server (`serverKey`). Without a key — a caller"
         },
         "notifyRenderer": {
-          "line": 415,
+          "line": 436,
           "params": [
             "projectPath"
           ],
           "purpose": "Tell the renderer only (no spec/git refresh — those are local concerns)."
         },
         "wireServerEvents": {
-          "line": 420
+          "line": 441
         },
         "list": {
-          "line": 441,
+          "line": 462,
           "params": [
             "projectPath"
           ]
         },
         "realPath": {
-          "line": 454,
+          "line": 475,
           "params": [
             "p"
           ]
         },
         "listLocal": {
-          "line": 458,
+          "line": 479,
           "params": [
             "projectPath"
           ]
         },
         "withHeadBranch": {
-          "line": 483,
+          "line": 504,
           "params": [
             "rows",
             "worktrees"
@@ -14193,7 +14208,7 @@
           "purpose": "Display only: each row's `headBranch` is the branch git reports for its"
         },
         "withBase": {
-          "line": 493,
+          "line": 514,
           "params": [
             "projectPath",
             "rows"
@@ -14201,7 +14216,7 @@
           "purpose": "Records stored before workspaces knew their base (`base: null`) read as the"
         },
         "baseForBranch": {
-          "line": 500,
+          "line": 521,
           "params": [
             "projectPath",
             "branch"
@@ -14209,14 +14224,14 @@
           "purpose": "The base to prefill for a workspace opened from `branch` (decision B2)."
         },
         "status": {
-          "line": 509,
+          "line": 530,
           "params": [
             "projectPath",
             "id"
           ]
         },
         "create": {
-          "line": 534,
+          "line": 555,
           "params": [
             "projectPath",
             "{ origin = null",
@@ -14225,7 +14240,7 @@
           "purpose": "Create a workspace."
         },
         "createWorkspace": {
-          "line": 545,
+          "line": 566,
           "params": [
             "projectPath",
             "{ from = 'new'",
@@ -14239,14 +14254,14 @@
           ]
         },
         "refExists": {
-          "line": 670,
+          "line": 691,
           "params": [
             "ref",
             "projectPath"
           ]
         },
         "archive": {
-          "line": 686,
+          "line": 707,
           "params": [
             "projectPath",
             "id",
@@ -14257,7 +14272,7 @@
           "purpose": "Archive. With uncommitted changes and no `action`, nothing happens and"
         },
         "restore": {
-          "line": 747,
+          "line": 772,
           "params": [
             "projectPath",
             "id"
@@ -14265,7 +14280,7 @@
           "purpose": "Restore: recreate the worktree from the branch, copy files again; refused when the branch is open elsewhere."
         },
         "rename": {
-          "line": 775,
+          "line": 800,
           "params": [
             "projectPath",
             "id",
@@ -14275,7 +14290,7 @@
           "purpose": "Rename the short name (label only; the folder stays) and/or the branch (`git branch -m`)."
         },
         "removeRecord": {
-          "line": 809,
+          "line": 834,
           "params": [
             "projectPath",
             "id"
@@ -14283,13 +14298,13 @@
           "purpose": "Forget a record whose worktree is gone (missing) or that is archived."
         },
         "setupIPC": {
-          "line": 825,
+          "line": 850,
           "params": [
             "ipcMain"
           ]
         },
         "provision": {
-          "line": 854,
+          "line": 879,
           "params": [
             "projectPath",
             "id"
@@ -14297,7 +14312,7 @@
           "purpose": "Refresh Frame's gitignored tooling in a workspace (on selection): copied"
         },
         "createQueued": {
-          "line": 873,
+          "line": 898,
           "params": [
             "projectPath",
             "opts"
@@ -14305,7 +14320,7 @@
           "purpose": "`create` behind the per-project queue, for callers outside IPC (a Chief start)."
         },
         "archiveQueued": {
-          "line": 878,
+          "line": 903,
           "params": [
             "projectPath",
             "id",
@@ -14332,7 +14347,7 @@
           "WORKSPACES_UPDATED"
         ]
       },
-      "sizeBytes": 40719,
+      "sizeBytes": 41693,
       "extraction": {
         "status": "parsed"
       },
@@ -14366,6 +14381,7 @@
           "serverProject": "ed83b76f51eb0d68",
           "serverProjectFor": "16b973c83496d03e",
           "serverRoots": "a6296ff018796775",
+          "setArchiveHook": "8de0ec65aba8325d",
           "withBase": "5fcc74b573fe69cf",
           "withHeadBranch": "171e5a862b98fc02",
           "workspacesRoot": "c775b00e7f51ade2"
@@ -48932,6 +48948,37 @@
         "description": "8d14ca0750c74e20"
       }
     },
+    "test/workspaceArchiveHook.test": {
+      "file": "test/workspaceArchiveHook.test.js",
+      "description": "workspaceManager's archive hook (server-memory-and-test-load): Frame Server",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "child_process",
+        "src/server/electronShim",
+        "src/server/projects",
+        "src/main/workspaceManager"
+      ],
+      "functions": {
+        "project": {
+          "line": 30
+        },
+        "workspace": {
+          "line": 44
+        }
+      },
+      "sizeBytes": 6257,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "d2884fcde978bbee"
+      }
+    },
     "test/workspaceDesk.test": {
       "file": "test/workspaceDesk.test.js",
       "description": "Desk rules — the agent desk's pure model (sidebar-redesign-agent-desk T01).",
@@ -52596,7 +52643,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 533,
+        "parsed": 534,
         "unsupported": 104,
         "partial": 0
       }
@@ -52643,9 +52690,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 734,
+      "visitedEntries": 735,
       "traversedDirectories": 89,
-      "eligibleFiles": 637,
+      "eligibleFiles": 638,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52662,7 +52709,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 637,
+      "indexedFiles": 638,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52670,6 +52717,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "0f39e07d32c8f7d5540b57e30f39ecfe5db250ce4ee835f2de3d54730f210f6b"
+    "revision": "96598599c00286eb71e3f88b2bff22d48fe229cae43945ec1878caf943e70745"
   }
 }

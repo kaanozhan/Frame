@@ -43,6 +43,27 @@ function init(window) {
   try { wireServerEvents(); } catch (err) { logger.warn('workspaces', `server events not wired: ${err.message}`); }
 }
 
+// Called by `archive` once nothing can stop it any more and before anything
+// is removed (server-memory-and-test-load). Frame Server sets it to close the
+// workspace's terminals itself; the desktop never sets it, so a local archive
+// is unchanged.
+let archiveHook = null;
+
+/** `fn({ projectPath, id })`, awaited by `archive`; null removes it. */
+function setArchiveHook(fn) {
+  archiveHook = typeof fn === 'function' ? fn : null;
+}
+
+async function runArchiveHook(projectPath, id) {
+  if (!archiveHook) return;
+  try {
+    await archiveHook({ projectPath, id });
+  } catch (err) {
+    // The archive was asked for and its checks passed: it goes on.
+    logger.warn('workspaces', `archive hook failed for ${id}: ${(err && err.message) || err}`);
+  }
+}
+
 /** Run `fn` after every earlier mutation for this project has settled. */
 function serialize(projectPath, fn) {
   const prev = queues.get(projectPath) || Promise.resolve();
@@ -720,13 +741,17 @@ async function archive(projectPath, id, { action, message, rescue = false } = {}
         return { error: `Could not create ${rescueBranch}: ${err.error || err.message}` };
       }
     }
+    // Past the dirty and head-off answers: neither may close a terminal.
+    await runArchiveHook(projectPath, id);
     // Local gitSharing mode: specs written here were never committed — bring
     // them home before the folder goes (spec-in-workspace, D3).
     tooling.handBack(projectPath, record.path);
     const removed = await git.removeWorkspaceWorktree(projectPath, record.path, true);
     if (removed.error) return { error: removed.error };
   } else {
-    // Folder already gone (deleted outside Frame): let git forget it.
+    // Folder already gone (deleted outside Frame): its terminals may still
+    // run; then let git forget it.
+    await runArchiveHook(projectPath, id);
     await git.execGitArgs(['worktree', 'prune'], projectPath).catch(() => {});
   }
 
@@ -895,6 +920,7 @@ module.exports = {
   createQueued,
   archive,
   archiveQueued,
+  setArchiveHook,
   restore,
   rename,
   removeRecord

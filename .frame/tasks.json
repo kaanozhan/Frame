@@ -11741,13 +11741,13 @@
       "title": "Add `setArchiveHook(fn)` to `src/main/workspaceManager.js` and call the hook in `archive` after the dirty and head-off gates and before anything is removed (also when the folder is already gone), logging a hook that throws and going on, with `test/workspaceArchiveHook.test.js` proving it runs on a clean archive, never on a dirty or head-off answer, and that no hook means no change",
       "description": "",
       "source": "spec:server-memory-and-test-load:T03",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:48:22.885Z",
+      "completedAt": "2026-12-24T09:48:22.885Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T04",

@@ -14,3 +14,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T03 — Archive hook in workspaceManager
+
+Added `setArchiveHook` to `src/main/workspaceManager.js`; `archive` awaits the hook after the dirty and head-off gates and before removal, and on the folder-already-gone branch. A throwing hook is logged and the archive goes on. `test/workspaceArchiveHook.test.js` proves the order against a real repo. No deviation from the plan.
+
+_Captured: 2026-12-24 · 2 file change(s)_
+
+---
+
