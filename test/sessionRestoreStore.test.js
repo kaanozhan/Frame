@@ -359,3 +359,92 @@ test('a record with only a Chief is kept; planChief skips what cannot be resumed
   assert.equal(store.planChief(rec([]), () => true), null, 'a record from before the Chief was saved');
   assert.equal(store.planChief(undefined, () => true), null);
 });
+
+// ─── Frame Server (restore-server-sessions-on-restart) ───────
+
+const seen = (terminalId, sessionId, pid, extra = {}) => ({ terminalId, tool: 'claude', sessionId, transcriptPath: `/t/${sessionId}.jsonl`, cwd: P, pid, source: 'startup', observed: true, ...extra });
+
+test('a session read from the CLI\'s files is recorded, and follows /clear in the same process', () => {
+  const live = liveWith(['term-1', P]);
+  assert.equal(store.applyReport(live, seen('term-1', S1, 50)), P);
+  assert.equal(store.applyReport(live, seen('term-1', S1, 50)), null, 'nothing new');
+  assert.equal(store.applyReport(live, seen('term-1', S2, 50)), P);
+  assert.equal(store.projectRecord(live, P, 1).sessions[0].sessionId, S2);
+});
+
+test('what was read never overrules a hook report of the same job, but a new process does', () => {
+  const live = liveWith(['term-1', P]);
+  store.applyReport(live, report('term-1', 'claude', S1)); // pid 123
+  assert.equal(store.applyReport(live, seen('term-1', S2, 123)), null);
+  assert.equal(store.applyReport(live, seen('term-1', S2, 122, { pids: [122, 123] })), null, 'a wrapper of it');
+  assert.equal(live['term-1'].sessionId, S1);
+  assert.equal(store.applyReport(live, seen('term-1', S2, 900)), P);
+});
+
+test('in the Chief terminal another process read there ends the Chief\'s record', () => {
+  const live = withChief();
+  store.applyReport(live, seen('term-1', S1, 50));
+  assert.equal(store.projectRecord(live, P, 1).chief.sessionId, S1);
+  store.applyReport(live, seen('term-1', S2, 50));
+  assert.equal(store.projectRecord(live, P, 1).chief.sessionId, S2, '/clear stays the Chief');
+  store.applyReport(live, seen('term-1', S3, 51));
+  assert.equal(store.projectRecord(live, P, 1).chief, undefined);
+});
+
+test('a waiting claim outlives what a shell profile runs; once typed, leaving the CLI ends it', () => {
+  const live = liveWith(['term-1', P]);
+  store.applyClaim(live, 'term-1', { tool: 'claude', sessionId: S1, transcriptPath: '/t', awaiting: true });
+  store.applyForeground(live, 'term-1', { processName: 'node', shellName: 'zsh' });
+  assert.equal(store.applyForeground(live, 'term-1', { processName: 'zsh', shellName: 'zsh' }), null);
+  assert.equal(store.projectRecord(live, P, 1).sessions.length, 1);
+  assert.equal(store.applyResumed(live, 'term-1'), true);
+  store.applyForeground(live, 'term-1', { processName: 'claude', shellName: 'zsh' });
+  assert.equal(store.applyForeground(live, 'term-1', { processName: 'zsh', shellName: 'zsh' }), P);
+  assert.equal(store.projectRecord(live, P, 1).sessions.length, 0);
+});
+
+test('releasing drops only a claim still waiting; a failed resume is dropped either way', () => {
+  const claim = { tool: 'claude', sessionId: S1, transcriptPath: '/t', awaiting: true };
+  const live = liveWith(['term-1', P], ['term-2', P]);
+  store.applyClaim(live, 'term-1', claim);
+  assert.equal(store.applyRelease(live, 'term-1'), P);
+  assert.equal(live['term-1'].sessionId, null);
+  store.applyClaim(live, 'term-2', claim);
+  store.applyReport(live, report('term-2', 'claude', S2)); // the user started one there
+  assert.equal(store.applyRelease(live, 'term-2'), null);
+  assert.equal(live['term-2'].sessionId, S2);
+  assert.equal(store.applyDrop(live, 'term-2'), P);
+  assert.equal(store.applyDrop(live, 'term-2'), null);
+});
+
+test('a place is saved with its session and planned back; a home terminal is filed under its own key', () => {
+  const live = {};
+  store.registerTerminal(live, 'term-1', { projectPath: null, createdAt: 1 });
+  store.registerTerminal(live, 'term-2', { projectPath: P, createdAt: 2 });
+  const place = { terminalId: 'srv-ab-1', home: true, homeFor: '/Users/me/app' };
+  store.setPlace(live, 'term-1', { key: store.HOME_KEY, place });
+  store.setPlace(live, 'term-2', { key: P, place: { terminalId: 'srv-ab-2', queue: true, name: 'T1' } });
+  assert.equal(store.applyReport(live, seen('term-1', S1, 1)), store.HOME_KEY);
+  store.applyReport(live, seen('term-2', S2, 2));
+  const plan = (key) => store.planRestore(store.projectRecord(live, key, 1), () => true).sessions.map((s) => s.place);
+  assert.deepEqual(plan(store.HOME_KEY), [place]);
+  assert.deepEqual(plan(P), [{ terminalId: 'srv-ab-2', queue: true, name: 'T1' }]);
+});
+
+test('the desktop\'s record and plan carry none of the server\'s fields', () => {
+  const live = liveWith(['term-1', P]);
+  store.applyReport(live, report('term-1', 'claude', S1));
+  const r = store.projectRecord(live, P, 1);
+  assert.deepEqual(Object.keys(r.sessions[0]).sort(), ['cwd', 'name', 'sessionId', 'tool', 'transcriptPath', 'workspaceId']);
+  assert.ok(!('place' in store.planRestore(r, () => true).sessions[0]));
+});
+
+test('the caps are the caller\'s: a server project holds more sessions, and more projects are kept', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `${String(i).padStart(8, '0')}-2222-3333-4444-555555555555`);
+  const r = { sessions: ids.map((sessionId) => ({ tool: 'claude', sessionId, transcriptPath: '/t' })) };
+  assert.equal(store.planRestore(r, () => true).sessions.length, store.MAX_RESTORE);
+  assert.equal(store.planRestore(r, () => true, { max: 100 }).sessions.length, 12);
+  const s = store.normalizeStore(null);
+  for (let i = 0; i < 25; i++) store.putRecord(s, `/p${i}`, { ...r, savedAt: i }, { maxProjects: 100 });
+  assert.equal(Object.keys(s.projects).length, 25);
+});

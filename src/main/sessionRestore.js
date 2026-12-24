@@ -20,6 +20,11 @@
  * The Chief (lead terminal) is recorded too, but restored by its own path:
  * leadManager asks for `savedChief` and launches it like Start Chief does.
  *
+ * Frame Server runs this module too (restore-server-sessions-on-restart),
+ * with its own folder (`init({ base })`) and no renderer: src/server/restore.js
+ * reopens and resumes there, and tells this module through `claim`,
+ * `resumed`, `release`, `drop` and `observe`.
+ *
  * Teardown is not a close. Quit, window close and reload all go through
  * `ptyManager.destroyAll()`, which freezes this module before a single PTY is
  * killed — otherwise the dying CLIs would read as "the user left the
@@ -52,15 +57,24 @@ const restoring = new Map(); // projectPath → hold timer while its restore run
 // ordinary session restored first) must carry it over.
 const chiefSettled = new Set();
 let frozen = false;
+// Frame Server's caps and its delay before an ended session leaves the file
+// (`init`); the desktop keeps the defaults.
+let caps = {};
+let endDelayMs = 0;
 let watcher = null;
 let scanTimer = null;
 
 /**
  * Create the report directory, drop last run's leftovers (their terminals
- * are gone), load the store and start watching.
+ * are gone), load the store and start watching. The options are Frame
+ * Server's: its own `base` folder, `maxProjects` / `maxRestore` (one project
+ * has many workspaces there), and `endDelay` — a service manager stops the
+ * agents at the same moment as the server, so an agent seen leaving is
+ * written down only once the server has outlived it by that much.
  */
-function init() {
-  const base = path.join(os.homedir(), FRAME_HOME_DIR);
+function init({ base = path.join(os.homedir(), FRAME_HOME_DIR), maxProjects, maxRestore, endDelay = 0 } = {}) {
+  caps = { ...(maxProjects ? { maxProjects } : {}), ...(maxRestore ? { max: maxRestore } : {}) };
+  endDelayMs = endDelay;
   storePath = path.join(base, STORE_FILE);
   reportDir = path.join(base, REPORT_DIR);
 
@@ -120,8 +134,16 @@ function persist(projectPath) {
   if (!record.chief && previous && previous.chief && !chiefSettled.has(projectPath)) record.chief = previous.chief;
   if (core.isEmptyRecord(record) && !previous) return;
   if (previous && sameRecord(previous, record)) return;
-  core.putRecord(state, projectPath, record);
+  core.putRecord(state, projectPath, record, caps);
   writeStore();
+}
+
+/** Rewrite a record after a session ended by itself (`init`'s endDelay). */
+function persistEnd(projectPath) {
+  if (!projectPath || !endDelayMs) return persist(projectPath);
+  const timer = setTimeout(() => persist(projectPath), endDelayMs);
+  if (timer.unref) timer.unref();
+  return undefined;
 }
 
 // ─── terminal lifecycle (ptyManager) ──────────────────────
@@ -135,14 +157,14 @@ function registerTerminal(terminalId, { projectPath = null, workspaceId = 'main'
 
 function onForeground(terminalId, processName, shellName) {
   if (frozen) return;
-  persist(core.applyForeground(live, terminalId, { processName, shellName }));
+  persistEnd(core.applyForeground(live, terminalId, { processName, shellName }));
 }
 
 /** The user closed the terminal or its shell exited. */
 function onClose(terminalId) {
   shellPids.delete(terminalId);
   if (frozen) return;
-  persist(core.applyClose(live, terminalId));
+  persistEnd(core.applyClose(live, terminalId));
 }
 
 /** App teardown: keep every record exactly as it is. */
@@ -171,6 +193,60 @@ function chiefStarted(terminalId, projectPath, session = null) {
 function chiefStopped(terminalId) {
   if (frozen) return;
   persist(core.applyChiefStop(live, terminalId));
+}
+
+// ─── Frame Server (src/server/restore.js) ─────────────────
+
+/** Keys with a saved record: project paths, and core.HOME_KEY. */
+const savedKeys = () => Object.keys(state.projects);
+
+/** File a server terminal under its key, with what it takes to reopen it as the same kind. */
+function setPlace(terminalId, place) {
+  persist(core.setPlace(live, terminalId, place));
+}
+
+/** A reopened terminal now stands for a saved session. */
+function claim(terminalId, session) {
+  persist(core.applyClaim(live, terminalId, session));
+}
+
+function setName(terminalId, name) {
+  persist(core.applyMeta(live, terminalId, { name }));
+}
+
+/** The resume of a waiting claim is being typed. */
+function resumed(terminalId) {
+  return core.applyResumed(live, terminalId);
+}
+
+/** The user took a waiting terminal over. */
+function release(terminalId) {
+  persist(core.applyRelease(live, terminalId));
+}
+
+/** The resume failed. */
+function drop(terminalId) {
+  persist(core.applyDrop(live, terminalId));
+}
+
+/** What the CLI's own files say runs in a terminal: `{ terminalId, tool, pid, pids, sessionId, transcriptPath, cwd }`. */
+function observe(found) {
+  if (frozen || !found || !core.isSessionId(found.sessionId)) return;
+  // A new process in the Chief terminal is not the Chief (isChiefReport).
+  persist(core.applyReport(live, { ...found, observed: true, source: 'startup' }));
+}
+
+/** `{ tool, sessionId, transcriptPath }` recorded for a terminal, or null. */
+function sessionOf(terminalId) {
+  const e = live[terminalId];
+  return e && e.sessionId ? { tool: e.tool, sessionId: e.sessionId, transcriptPath: e.transcriptPath } : null;
+}
+
+/** Drop a saved record whose project is gone. */
+function forget(key) {
+  if (!state.projects[key]) return;
+  delete state.projects[key];
+  writeStore();
 }
 
 // ─── reports ──────────────────────────────────────────────
@@ -239,7 +315,7 @@ function isForegroundJob(pid, shellPid, callback) {
  * the record down to one session while the rest are still being opened.
  */
 function take(projectPath) {
-  const plan = core.planRestore(state.projects[projectPath], transcriptExists);
+  const plan = core.planRestore(state.projects[projectPath], transcriptExists, caps);
   if (plan.sessions.length > 0) {
     clearTimeout(restoring.get(projectPath));
     restoring.set(projectPath, setTimeout(() => restoreDone(projectPath), RESTORE_HOLD_MS));
@@ -298,5 +374,17 @@ module.exports = {
   savedChief,
   chiefStarted,
   chiefStopped,
+  take,
+  restoreDone,
+  savedKeys,
+  setPlace,
+  claim,
+  setName,
+  resumed,
+  release,
+  drop,
+  observe,
+  sessionOf,
+  forget,
   setupIPC
 };

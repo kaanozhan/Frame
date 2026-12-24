@@ -21,6 +21,12 @@
  * `chief`: it goes back into the Chief terminal, through Start Chief's own
  * launch, and must never be reopened as an ordinary terminal.
  *
+ * Frame Server runs the same rules (restore-server-sessions-on-restart). It
+ * adds three things to an entry: `place` (which server terminal it is, so it
+ * is reopened as the same kind), `awaiting` (reopened, its resume not typed
+ * yet) and `reported` (the pid whose hook named the session). Terminals
+ * without a project — home terminals — are filed there under HOME_KEY.
+ *
  * Reducers mutate `live` and return the project path whose record must be
  * rewritten, or null when nothing persistent changed.
  */
@@ -40,6 +46,9 @@ const MAX_PROJECTS = 20;
 /** One project restores at most this many terminals — the per-project
  *  terminal cap in ptyManager / terminalManager. */
 const MAX_RESTORE = 9;
+
+/** The record key of a server's home terminals, which have no project. */
+const HOME_KEY = '~home';
 
 // Session ids reach a command line, so they must be exactly what the CLIs
 // name their transcripts: a UUID, nothing else. Codex ids are UUIDv7-shaped
@@ -104,6 +113,13 @@ function emptyEntry(terminalId, projectPath, createdAt, workspaceId, lead) {
     lead: !!lead,
     chiefRunning: false,
     pid: null,
+    // Frame Server: what kind of terminal this is there, saved as it is.
+    place: null,
+    // Reopened for a saved session whose resume is not typed yet: whatever a
+    // shell profile runs meanwhile is not the agent coming and going.
+    awaiting: false,
+    // The process whose SessionStart hook named the session.
+    reported: null,
     projectPath: projectPath || null,
     // Which workspace of the project the terminal belongs to (workspaces
     // spec); 'main' is the project's own checkout.
@@ -133,6 +149,8 @@ function endSession(entry) {
   entry.seenAgent = false;
   entry.chiefRunning = false;
   entry.pid = null;
+  entry.awaiting = false;
+  entry.reported = null;
 }
 
 /** A PTY was spawned. Terminals without a project (global) are never restored. */
@@ -146,6 +164,15 @@ function registerTerminal(live, terminalId, { projectPath = null, createdAt = 0,
   }
   if (!live[terminalId]) live[terminalId] = emptyEntry(terminalId, projectPath, createdAt, workspaceId, lead);
   return null;
+}
+
+/** Frame Server: file a terminal under `key` (a home terminal has no project) with its `place`. */
+function setPlace(live, terminalId, { key = null, place = null } = {}) {
+  const entry = live[terminalId];
+  if (!entry) return null;
+  if (!entry.projectPath && key) entry.projectPath = key;
+  entry.place = place;
+  return hasSession(entry) ? entry.projectPath : null;
 }
 
 /**
@@ -165,13 +192,19 @@ function applyChiefStart(live, terminalId, session = null) {
   return entry.projectPath;
 }
 
-/** The Chief's launch came to nothing: its terminal is back at the shell. */
-function applyChiefStop(live, terminalId) {
+/** A terminal's session came to nothing (its resume failed): the terminal is at the shell. */
+function applyDrop(live, terminalId) {
   const entry = live[terminalId];
-  if (!entry || !entry.lead) return null;
+  if (!entry) return null;
   const had = hasSession(entry);
   endSession(entry);
   return had ? entry.projectPath : null;
+}
+
+/** The Chief's launch came to nothing: its terminal is back at the shell. */
+function applyChiefStop(live, terminalId) {
+  const entry = live[terminalId];
+  return entry && entry.lead ? applyDrop(live, terminalId) : null;
 }
 
 /**
@@ -189,10 +222,15 @@ function isChiefReport(entry, report) {
  * A CLI reported its session. The caller has already checked the reporter is
  * the terminal's foreground job; an unknown terminal (closed, or from another
  * process) is ignored.
+ *
+ * `observed`: not a hook's report but what Frame Server read from the CLI's
+ * own files; `pids` are the processes of that foreground job. It never
+ * overrules a hook report from one of them.
  */
 function applyReport(live, report) {
   const entry = live[report.terminalId];
   if (!entry || !entry.projectPath) return null;
+  if (report.observed && hasSession(entry) && entry.reported !== null && (report.pids || [report.pid]).includes(entry.reported)) return null;
   if (entry.lead) {
     if (!isChiefReport(entry, report)) return applyChiefStop(live, report.terminalId);
     entry.pid = report.pid;
@@ -203,6 +241,8 @@ function applyReport(live, report) {
   entry.sessionId = report.sessionId;
   entry.transcriptPath = report.transcriptPath;
   entry.cwd = report.cwd || entry.cwd;
+  entry.reported = report.observed ? null : report.pid;
+  entry.awaiting = false;
   entry.seenAgent = true;
   return changed ? entry.projectPath : null;
 }
@@ -210,9 +250,10 @@ function applyReport(live, report) {
 /**
  * The renderer opened this terminal to resume a saved session. Registered
  * before the CLI starts so the record keeps it even if the hook never
- * reports (an untrusted Codex hook, say).
+ * reports (an untrusted Codex hook, say). `awaiting`: the resume is typed
+ * later (Frame Server resumes one session at a time) — see `applyResumed`.
  */
-function applyClaim(live, terminalId, { tool, sessionId, transcriptPath, cwd = null, name = null } = {}) {
+function applyClaim(live, terminalId, { tool, sessionId, transcriptPath, cwd = null, name = null, awaiting = false } = {}) {
   const entry = live[terminalId];
   if (!entry || !entry.projectPath) return null;
   if (!TOOLS.includes(tool) || !isSessionId(sessionId)) return null;
@@ -222,7 +263,23 @@ function applyClaim(live, terminalId, { tool, sessionId, transcriptPath, cwd = n
   entry.cwd = cwd || entry.cwd;
   if (name) entry.name = name;
   entry.seenAgent = false;
+  entry.awaiting = !!awaiting;
   return entry.projectPath;
+}
+
+/** A waiting claim's resume command is being typed now: its terminal counts like any other. */
+function applyResumed(live, terminalId) {
+  const entry = live[terminalId];
+  if (!entry || !entry.awaiting) return false;
+  entry.awaiting = false;
+  entry.seenAgent = false;
+  return true;
+}
+
+/** The user took a waiting terminal over: forget its claim. A session that reported itself there meanwhile stays. */
+function applyRelease(live, terminalId) {
+  const entry = live[terminalId];
+  return entry && entry.awaiting ? applyDrop(live, terminalId) : null;
 }
 
 /** Rename and focus, from the renderer. `active: true` clears the flag on
@@ -253,7 +310,7 @@ function applyMeta(live, terminalId, { name, active } = {}) {
  */
 function applyForeground(live, terminalId, { processName, shellName } = {}) {
   const entry = live[terminalId];
-  if (!entry || !processName) return null;
+  if (!entry || !processName || entry.awaiting) return null;
   if (baseName(processName) !== baseName(shellName)) {
     entry.seenAgent = true;
     return null;
@@ -308,7 +365,8 @@ function projectRecord(live, projectPath, now) {
       transcriptPath: e.transcriptPath,
       cwd: e.cwd,
       name: e.name,
-      workspaceId: e.workspaceId || 'main'
+      workspaceId: e.workspaceId || 'main',
+      ...(e.place ? { place: e.place } : {})
     })),
     ...(chief ? { chief: { sessionId: chief.sessionId, transcriptPath: chief.transcriptPath } } : {})
   };
@@ -322,9 +380,9 @@ function isEmptyRecord(record) {
 /**
  * Write a project's record into the store. An empty record removes the
  * project — nothing to restore is the same as no record. Prunes to
- * MAX_PROJECTS by `savedAt`, never dropping the project just written.
+ * `maxProjects` by `savedAt`, never dropping the project just written.
  */
-function putRecord(store, projectPath, record) {
+function putRecord(store, projectPath, record, { maxProjects = MAX_PROJECTS } = {}) {
   if (!projectPath) return store;
   if (isEmptyRecord(record)) {
     delete store.projects[projectPath];
@@ -332,7 +390,7 @@ function putRecord(store, projectPath, record) {
   }
   store.projects[projectPath] = record;
   const others = Object.keys(store.projects).filter((k) => k !== projectPath);
-  const excess = others.length - (MAX_PROJECTS - 1);
+  const excess = others.length - (maxProjects - 1);
   if (excess > 0) {
     others
       .sort((a, b) => (store.projects[a].savedAt || 0) - (store.projects[b].savedAt || 0))
@@ -344,10 +402,10 @@ function putRecord(store, projectPath, record) {
 
 /**
  * What to reopen for a project: its saved sessions whose transcript still
- * exists, in saved order, capped at MAX_RESTORE. `exists` is injected so the
+ * exists, in saved order, capped at `max`. `exists` is injected so the
  * wrapper does the disk check and a test can pin it.
  */
-function planRestore(record, exists) {
+function planRestore(record, exists, { max = MAX_RESTORE } = {}) {
   if (!record || !Array.isArray(record.sessions)) return { sessions: [], activeSessionId: null };
   // The Chief's conversation is never also an ordinary terminal, even when
   // the user had it open in one as well.
@@ -365,9 +423,10 @@ function planRestore(record, exists) {
       transcriptPath: s.transcriptPath,
       cwd: s.cwd || null,
       name: s.name || null,
-      workspaceId: typeof s.workspaceId === 'string' && s.workspaceId ? s.workspaceId : 'main'
+      workspaceId: typeof s.workspaceId === 'string' && s.workspaceId ? s.workspaceId : 'main',
+      ...(s.place && typeof s.place === 'object' ? { place: s.place } : {})
     });
-    if (sessions.length >= MAX_RESTORE) break;
+    if (sessions.length >= max) break;
   }
   const activeSessionId = sessions.some((s) => s.sessionId === record.activeSessionId)
     ? record.activeSessionId
@@ -387,12 +446,17 @@ module.exports = {
   TOOLS,
   MAX_PROJECTS,
   MAX_RESTORE,
+  HOME_KEY,
   isSessionId,
   parseReportName,
   parseReport,
   registerTerminal,
+  setPlace,
   applyReport,
   applyClaim,
+  applyResumed,
+  applyRelease,
+  applyDrop,
   applyMeta,
   applyForeground,
   applyClose,
