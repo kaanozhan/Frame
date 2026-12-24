@@ -46,3 +46,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T07 — The update dialog says it
+
+`serverLink.js` keeps `restoresSessions` and returns it with the consent question; `consentText` says that running agents are interrupted and come back, for an update of a server that restores. Older servers and rollbacks keep the text they had. No deviation from the plan.
+
+_Captured: 2026-12-24 · 4 file change(s)_
+
+---
+

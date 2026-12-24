@@ -39,11 +39,18 @@ function actionsDisabled(model, status) {
  * The consent sentence before an update or rollback: the named agents, or —
  * when Frame could not list the server's terminals — a general warning
  * (server-hardening S9: unknown never reads as "none running").
+ *
+ * `restores`: the running server keeps what the next one needs to bring its
+ * sessions back (restore-server-sessions-on-restart). Not after a rollback:
+ * the version before may not know how.
  */
-function consentText({ kind, agents, host }) {
+function consentText({ kind, agents, host, restores = false }) {
   const verb = kind === 'rollback' ? 'Rolling back' : 'Updating';
   if (Array.isArray(agents)) {
     const n = agents.length;
+    if (restores && kind !== 'rollback') {
+      return `${n} agent${n === 1 ? ' is' : 's are'} running on ${host}. ${verb} restarts Frame Server: what ${n === 1 ? 'it is' : 'they are'} doing now is interrupted, and Claude Code and Codex come back in the same conversations.`;
+    }
     return `${n} agent${n === 1 ? ' is' : 's are'} running on ${host}. ${verb} restarts Frame Server and ends ${n === 1 ? 'its terminal' : 'their terminals'}; Claude Code and Codex can resume their sessions afterwards.`;
   }
   return `Frame could not list the terminals running on ${host}. ${verb} restarts Frame Server and ends any terminals and agents running there.`;

@@ -11354,7 +11354,7 @@
           "purpose": "One server's link."
         }
       },
-      "sizeBytes": 21445,
+      "sizeBytes": 21664,
       "extraction": {
         "status": "parsed"
       },
@@ -26440,7 +26440,7 @@
         ],
         "emits": []
       },
-      "sizeBytes": 25804,
+      "sizeBytes": 25863,
       "extraction": {
         "status": "parsed"
       },
@@ -26519,37 +26519,38 @@
           "purpose": "Whether the dialog's action buttons are disabled."
         },
         "consentText": {
-          "line": 43,
+          "line": 47,
           "params": [
             "{ kind",
             "agents",
-            "host }"
+            "host",
+            "restores = false }"
           ],
           "purpose": "The consent sentence before an update or rollback: the named agents, or —"
         },
         "fixTerminalFor": {
-          "line": 57,
+          "line": 64,
           "params": [
             "item"
           ],
           "purpose": "The command a check-up item's \"Open terminal\" types into a server home"
         },
         "noteFixOpened": {
-          "line": 65,
+          "line": 72,
           "params": [
             "model"
           ],
           "purpose": "A fix terminal was opened: the next time the dialog opens, check again."
         },
         "takeRecheck": {
-          "line": 70,
+          "line": 77,
           "params": [
             "model"
           ],
           "purpose": "`{ recheck, model }`: whether this open should re-run the check-up, consuming the flag."
         },
         "modelFor": {
-          "line": 81,
+          "line": 88,
           "params": [
             "models",
             "key"
@@ -26557,7 +26558,7 @@
           "purpose": "The model of one server in a `{ [key]: model }` map: the dialog keeps one"
         },
         "withModel": {
-          "line": 86,
+          "line": 93,
           "params": [
             "models",
             "key",
@@ -26566,7 +26567,7 @@
           "purpose": "`models` with `key`'s model replaced."
         },
         "pruneModels": {
-          "line": 91,
+          "line": 98,
           "params": [
             "models",
             "keys"
@@ -26574,14 +26575,14 @@
           "purpose": "`models` without the servers that are no longer listed."
         },
         "summary": {
-          "line": 107,
+          "line": 114,
           "params": [
             "list"
           ],
           "purpose": "The status bar's summary of the saved servers: `{ total, connected, state }`."
         },
         "pickSelected": {
-          "line": 117,
+          "line": 124,
           "params": [
             "list",
             "wanted"
@@ -26589,7 +26590,7 @@
           "purpose": "The server to show in the dialog: `wanted` if listed, else the first connected, else the first."
         },
         "steps": {
-          "line": 139,
+          "line": 146,
           "params": [
             "status",
             "doctor"
@@ -26597,7 +26598,7 @@
           "purpose": "Where a server stands on Connect → Install Frame Server → Check-up, each"
         }
       },
-      "sizeBytes": 7117,
+      "sizeBytes": 7615,
       "extraction": {
         "status": "parsed"
       },
@@ -47890,7 +47891,7 @@
         "src/renderer/serverConnectModel"
       ],
       "functions": {},
-      "sizeBytes": 7282,
+      "sizeBytes": 7913,
       "extraction": {
         "status": "parsed"
       },
@@ -54189,6 +54190,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "9e182df073d5fc93f8d867604f323f4b4d4cb946d707608632caa747bf74b87b"
+    "revision": "bf48e7c4b1340245fd4e2f6e47a49a8e3ec2410f70702987661beaed9f5e59e1"
   }
 }

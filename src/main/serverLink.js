@@ -139,6 +139,8 @@ function waitForPort(port, child, timeoutMs) {
  * @param {(line, link) => void} [o.onProgress]         installer progress
  */
 function createLink({ key, host, frameVersion = () => '0.0.0', onStatus = () => {}, onEvent = () => {}, onProgress = () => {} }) {
+  // The server brings its Claude Code and Codex sessions back after a restart.
+  let restores = false;
   let status = { state: 'off', host, error: null, errorKind: null, frameVersion: null, platform: null, install: null, serverId: null };
   let preflighted = false;  // the host was probed in this session
   let session = 0;          // bumps on every connect/disconnect; stale loops stop
@@ -316,9 +318,11 @@ function createLink({ key, host, frameVersion = () => '0.0.0', onStatus = () => 
     // The server's permanent id (multi-server-connections): an older server
     // answers "Unknown method" and is told apart by its alias only.
     let serverId = null;
+    restores = false;
     try {
       const res = await call('server.info', {}, 10000);
       if (res && typeof res.serverId === 'string' && res.serverId) serverId = res.serverId;
+      restores = !!(res && res.restoresSessions);
     } catch (_) { /* older server */ }
     if (mySession !== session || gone) return;
     up = true;
@@ -445,7 +449,7 @@ function createLink({ key, host, frameVersion = () => '0.0.0', onStatus = () => 
   /**
    * Install, update or roll back this server with progress, then connect
    * again. Update and rollback first ask about running agents: without
-   * `confirmAgents` they return `{ needsConsent, agents }`.
+   * `confirmAgents` they return `{ needsConsent, agents, restores }`.
    */
   async function runAction(kind, { confirmAgents = false } = {}) {
     if (busy) return { error: 'An install is already running.' };
@@ -459,7 +463,7 @@ function createLink({ key, host, frameVersion = () => '0.0.0', onStatus = () => 
         const agents = connected ? await installer().runningAgents(key) : null;
         const installed = !!(status.install && status.install.current);
         // Unknown (unreadable list, or not connected) asks in general (S9).
-        if (consentNeeded({ connected, agents, installed })) return { error: null, needsConsent: true, agents };
+        if (consentNeeded({ connected, agents, installed })) return { error: null, needsConsent: true, agents, restores: connected && restores };
       }
       stop({ quiet: true });
       setStatus({ state: 'installing', host, error: null });
