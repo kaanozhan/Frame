@@ -22,3 +22,11 @@ _Captured: 2026-12-24 · 2 file change(s)_
 
 ---
 
+## T04 — closeWorkspace on the server, with the leftover sweep
+
+Added `getShellPid` to `src/main/ptyManager.js`, and to `src/server/terminals.js` a shared `destroy`, `closeWorkspace` and the exported `sweepSessions` (Linux: poll `ps` up to 2 s, then SIGKILL what is left in the closed sessions). `setup` takes an optional `sweep` so `test/serverTerminalsClose.test.js` injects it; that parameter is the one addition to the plan. `closeWorkspace` never targets `main` or a home terminal.
+
+_Captured: 2026-12-24 · 3 file change(s)_
+
+---
+

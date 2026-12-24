@@ -11754,13 +11754,13 @@
       "title": "Add `getShellPid(terminalId)` to `src/main/ptyManager.js` and `closeWorkspace(projectPath, workspaceId, reason)` to what `src/server/terminals.js` returns — the matching terminals destroyed through one destroy function shared with `terminals.destroy`, then on Linux a wait of up to 2 s and SIGKILL for whatever is left in those terminals' sessions — with `test/serverTerminalsClose.test.js`",
       "description": "",
       "source": "spec:server-memory-and-test-load:T04",
-      "status": "pending",
+      "status": "completed",
       "priority": "medium",
       "category": "feature",
       "context": "From spec: server-memory-and-test-load",
       "createdAt": "2026-12-24T09:36:11.315Z",
-      "updatedAt": "2026-12-24T09:36:11.315Z",
-      "completedAt": null
+      "updatedAt": "2026-12-24T09:49:50.102Z",
+      "completedAt": "2026-12-24T09:49:50.102Z"
     },
     {
       "id": "task-spec-server-memory-and-test-load-T05",

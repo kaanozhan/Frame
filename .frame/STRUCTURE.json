@@ -9879,6 +9879,7 @@
         "getLastUserInputAt",
         "getForegroundName",
         "getForegroundPid",
+        "getShellPid",
         "setupIPC"
       ],
       "depends": [
@@ -10023,29 +10024,36 @@
           ],
           "purpose": "The live foreground process name (node-pty), read now rather than from the gated poll."
         },
+        "getShellPid": {
+          "line": 514,
+          "params": [
+            "terminalId"
+          ],
+          "purpose": "Pid of a terminal's shell — the PTY's own child, which leads its session —"
+        },
         "getForegroundPid": {
-          "line": 510,
+          "line": 521,
           "params": [
             "terminalId"
           ],
           "purpose": "Pid of the program in the foreground of a terminal (a CLI the user started), or null."
         },
         "agentStatus": {
-          "line": 521,
+          "line": 532,
           "params": [
             "terminalId"
           ],
           "purpose": "What a terminal is doing, for the Chief (leadRules.deriveStatus): agent"
         },
         "pasteMode": {
-          "line": 534,
+          "line": 545,
           "params": [
             "terminalId"
           ],
           "purpose": "Whether the program in a terminal has bracketed paste on (D14)."
         },
         "noteUserInput": {
-          "line": 544,
+          "line": 555,
           "params": [
             "terminalId",
             "data"
@@ -10053,35 +10061,35 @@
           "purpose": "The user typed into a terminal (D15). Called from the input path only —"
         },
         "getLastUserInputAt": {
-          "line": 551,
+          "line": 562,
           "params": [
             "terminalId"
           ],
           "purpose": "When the user last typed there (epoch ms), or null."
         },
         "getTerminalsByProject": {
-          "line": 561,
+          "line": 572,
           "params": [
             "projectPath"
           ],
           "purpose": "Get terminals for a specific project"
         },
         "getTerminalInfo": {
-          "line": 576,
+          "line": 587,
           "params": [
             "terminalId"
           ],
           "purpose": "Get terminal info"
         },
         "getLastOutputAt": {
-          "line": 588,
+          "line": 599,
           "params": [
             "terminalId"
           ],
           "purpose": "Last time this terminal produced output (epoch ms), or null if unknown."
         },
         "writeToTerminal": {
-          "line": 596,
+          "line": 607,
           "params": [
             "terminalId",
             "data"
@@ -10089,7 +10097,7 @@
           "purpose": "Write data to specific terminal"
         },
         "resizeTerminal": {
-          "line": 606,
+          "line": 617,
           "params": [
             "terminalId",
             "cols",
@@ -10098,13 +10106,13 @@
           "purpose": "Resize specific terminal"
         },
         "wasDestroyedOnRequest": {
-          "line": 621,
+          "line": 632,
           "params": [
             "terminalId"
           ]
         },
         "destroyTerminal": {
-          "line": 629,
+          "line": 640,
           "params": [
             "terminalId",
             "{ teardown = false } = {}"
@@ -10112,56 +10120,56 @@
           "purpose": "Destroy specific terminal. `teardown` marks one that dies with its"
         },
         "destroyAll": {
-          "line": 650,
+          "line": 661,
           "purpose": "Destroy all terminals"
         },
         "getTerminalCount": {
-          "line": 670,
+          "line": 681,
           "purpose": "Get terminal count"
         },
         "getTerminalIds": {
-          "line": 677,
+          "line": 688,
           "purpose": "Get all terminal IDs"
         },
         "destroyExcept": {
-          "line": 687,
+          "line": 698,
           "params": [
             "knownIds"
           ],
           "purpose": "Destroy every PTY the renderer doesn't know about. A renderer reload"
         },
         "hasTerminal": {
-          "line": 697,
+          "line": 708,
           "params": [
             "terminalId"
           ],
           "purpose": "Check if terminal exists"
         },
         "serverLocationOf": {
-          "line": 726,
+          "line": 737,
           "params": [
             "workspaceId"
           ]
         },
         "server": {
-          "line": 735
+          "line": 746
         },
         "connectedLink": {
-          "line": 740,
+          "line": 751,
           "params": [
             "key"
           ],
           "purpose": "The connected link of `key`, or null."
         },
         "routeOfTerminal": {
-          "line": 746,
+          "line": 757,
           "params": [
             "terminalId"
           ],
           "purpose": "`{ link, serverTerminalId }` a desktop id routes to, or null when its server is unknown."
         },
         "createServerTerminal": {
-          "line": 752,
+          "line": 763,
           "params": [
             "loc",
             "{ cwd",
@@ -10173,14 +10181,14 @@
           ]
         },
         "serverTerminalInfo": {
-          "line": 769,
+          "line": 780,
           "params": [
             "terminalId"
           ],
           "purpose": "Local project/workspace (and server) of a server terminal this window knows, or null."
         },
         "noteServerTerminal": {
-          "line": 774,
+          "line": 785,
           "params": [
             "terminalId",
             "info"
@@ -10188,10 +10196,10 @@
           "purpose": "Remember a server terminal found on reconnect (adopted by the renderer)."
         },
         "wireServerEvents": {
-          "line": 780
+          "line": 791
         },
         "adoptFrom": {
-          "line": 833,
+          "line": 844,
           "params": [
             "link",
             "projectPath",
@@ -10200,14 +10208,14 @@
           "purpose": "One connected server's live terminals of a local project, with a screen each; null when it cannot tell."
         },
         "adoptServerTerminals": {
-          "line": 888,
+          "line": 899,
           "params": [
             "projectPath"
           ],
           "purpose": "Every connected server's live terminals of a local project, with a screen"
         },
         "setupIPC": {
-          "line": 918,
+          "line": 929,
           "params": [
             "ipcMain"
           ]
@@ -10231,7 +10239,7 @@
           "TERMINAL_PROCESS_DATA"
         ]
       },
-      "sizeBytes": 44401,
+      "sizeBytes": 44852,
       "extraction": {
         "status": "parsed"
       },
@@ -10256,6 +10264,7 @@
           "getForegroundPid": "f06d551ae0e1910a",
           "getLastOutputAt": "4ad8bccf6ad1c484",
           "getLastUserInputAt": "95cb38a9dfc47e83",
+          "getShellPid": "e3bed43467ce54d1",
           "getTerminalCount": "946350489b072cc3",
           "getTerminalIds": "eb3fa4ee8efdd797",
           "getTerminalInfo": "daaf7eb3ca940c30",
@@ -37050,7 +37059,8 @@
         "setup",
         "toServerId",
         "toLocalId",
-        "BOOT"
+        "BOOT",
+        "sweepSessions"
       ],
       "depends": [
         "shared/ipcChannels",
@@ -37060,34 +37070,53 @@
         "screenMirror",
         "shared/terminalLabels",
         "main/logger",
+        "child_process",
+        "shared/procTable",
         "main/ptyManager"
       ],
       "functions": {
+        "listSessions": {
+          "line": 41,
+          "purpose": "Every process with its session id: `ps -A -o pid=,sess=` (Linux procps)."
+        },
+        "sweepSessions": {
+          "line": 58,
+          "params": [
+            "sessionIds",
+            "{ platform = process.platform",
+            "list = listSessions",
+            "kill = (pid"
+          ],
+          "purpose": "What a closed terminal left behind (server-memory-and-test-load). Closing a"
+        },
         "setup": {
-          "line": 44,
+          "line": 88,
           "params": [
             "{ shim",
             "registerMethods",
-            "broadcast }"
+            "broadcast",
+            "sweep = sweepSessions }"
           ],
           "purpose": "Wire terminals into the server: `shim` is the installed electron shim,"
         },
         "toLocalId": {
-          "line": 34,
+          "line": 78,
           "params": [
             "id"
           ],
           "purpose": "An id of another boot names no terminal here."
         }
       },
-      "sizeBytes": 9438,
+      "sizeBytes": 13050,
       "extraction": {
         "status": "parsed"
       },
       "provenance": {
         "description": "6ce7f00c207acc45",
         "purposes": {
+          "listSessions": "c2885a05a446a259",
           "setup": "b1faf5b173071512",
+          "sweepSessions": "664b03d5f695c77e",
           "toLocalId": "0a5473fc6a70b40e"
         }
       }
@@ -47413,6 +47442,30 @@
         "description": "9248345063297af2"
       }
     },
+    "test/serverTerminalsClose.test": {
+      "file": "test/serverTerminalsClose.test.js",
+      "description": "Frame Server closes a workspace's terminals itself",
+      "exports": [],
+      "depends": [
+        "node:test",
+        "node:assert/strict",
+        "fs",
+        "os",
+        "path",
+        "node:module",
+        "events",
+        "src/server/electronShim",
+        "src/server/terminals"
+      ],
+      "functions": {},
+      "sizeBytes": 7104,
+      "extraction": {
+        "status": "parsed"
+      },
+      "provenance": {
+        "description": "81b6d569ab5b79fb"
+      }
+    },
     "test/serverTerminalsHome.test": {
       "file": "test/serverTerminalsHome.test.js",
       "description": "Frame Server home terminals (server-onboarding T04): a terminal in the",
@@ -52643,7 +52696,7 @@
     "extraction": {
       "coverage": "complete",
       "counts": {
-        "parsed": 534,
+        "parsed": 535,
         "unsupported": 104,
         "partial": 0
       }
@@ -52690,9 +52743,9 @@
       }
     },
     "counts": {
-      "visitedEntries": 735,
+      "visitedEntries": 736,
       "traversedDirectories": 89,
-      "eligibleFiles": 638,
+      "eligibleFiles": 639,
       "unreadable": 0,
       "binaryFiles": 5,
       "symlinks": 0,
@@ -52709,7 +52762,7 @@
         "config": 0,
         "depth": 0
       },
-      "indexedFiles": 638,
+      "indexedFiles": 639,
       "legacyGroups": 0
     },
     "diagnostics": {
@@ -52717,6 +52770,6 @@
       "truncated": false,
       "samples": []
     },
-    "revision": "96598599c00286eb71e3f88b2bff22d48fe229cae43945ec1878caf943e70745"
+    "revision": "d74ea187d69a0cc6d0505eed5974fb5f4c082bab2acab3a7aa8b5d282a868bd6"
   }
 }
