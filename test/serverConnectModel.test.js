@@ -38,6 +38,16 @@ test('consent text: named agents, or a general warning when they could not be li
   assert.match(general, /Rolling back/);
 });
 
+test('consentText: a server that restores its sessions says so before an update, not before a rollback', () => {
+  const agents = [{ agent: 'claude' }, { agent: 'codex' }];
+  const text = M.consentText({ kind: 'update', agents, host: 'box', restores: true });
+  assert.match(text, /2 agents are running on box/);
+  assert.match(text, /interrupted/);
+  assert.match(text, /come back in the same conversations/);
+  assert.doesNotMatch(text, /ends their terminals/);
+  for (const o of [{ kind: 'update' }, { kind: 'rollback', restores: true }]) assert.match(M.consentText({ agents, host: 'box', ...o }), /ends their terminals/);
+});
+
 // ─── server-onboarding T06: sign in from the check-up ────────
 
 test('fixTerminalFor: a missing item with a fix command opens a terminal with it; others do not', () => {

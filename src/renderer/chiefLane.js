@@ -3,7 +3,9 @@
  *
  * Every project gets one Chief: a terminal Frame opens by itself in `main`,
  * pinned first, never closed by the user, outside the terminal cap. Its
- * Claude session does not run until the user clicks Start (spec: one click).
+ * Claude session does not run until the user clicks Start (spec: one click);
+ * a local Chief that was running when Frame quit is resumed on the project's
+ * first open, without a click.
  * On top of the terminal this module draws:
  *   - the Start overlay (shown again whenever the session exits), with the
  *     send-mode switch (user-guided / full auto);
@@ -41,6 +43,9 @@ const laneStatus = require('./laneStatus');
 // `claude` started between two process polls changes no process name.
 const LINK_CHECK_MS = 5000;
 
+// How long a resumed Chief gets before Frame looks whether it came up.
+const RESUME_CHECK_MS = 8000;
+
 const MODES = [
   { id: 'user-guided', label: 'User-guided', hint: 'Every message the Chief sends waits for your approval here.' },
   { id: 'full-auto', label: 'Full auto', hint: 'The Chief sends without asking. Terminals waiting on you, and conductor lanes, are still off-limits.' }
@@ -51,6 +56,7 @@ let manager = null;
 // terminalId → { projectPath, session (shared/chiefLink), mode, pending: [], els }
 const chiefs = new Map();
 const ensuring = new Set(); // projectPaths (and `projectPath#serverKey`) with an ensure in flight
+const resumeTried = new Set(); // projectPaths whose Chief this window already brought back, or had none to
 let serverTimer = null;
 
 const LOCATION_KEY = 'frame-chief-location'; // { [projectPath]: 'local' | serverKey }
@@ -81,7 +87,10 @@ async function ensure(projectPath) {
   ensuring.add(projectPath);
   try {
     const id = await manager.createTerminal({ projectPath, workspaceId: 'main', cwd: projectPath, lead: true, name: 'Chief' });
-    if (id) decorate(id, projectPath);
+    if (id) {
+      decorate(id, projectPath);
+      resumeSaved(id, projectPath);
+    }
   } catch (err) {
     if (err && err.code === 'LEAD_EXISTS') return; // main already has one (another window); nothing to draw here
     console.warn('chiefLane: could not open the Chief terminal:', err && err.message);
@@ -89,6 +98,34 @@ async function ensure(projectPath) {
     ensuring.delete(projectPath);
   }
   ensureServers(projectPath);
+}
+
+/**
+ * Bring back the conversation the Chief had when Frame quit, once per project
+ * and window life. Nothing saved, or a resume that does not come up, leaves
+ * the Start overlay.
+ */
+async function resumeSaved(terminalId, projectPath) {
+  if (resumeTried.has(projectPath)) return;
+  resumeTried.add(projectPath);
+  const c = chiefs.get(terminalId);
+  if (!c) return;
+  try {
+    await start(terminalId, { resume: true });
+  } catch (err) {
+    console.warn('chiefLane: could not resume the Chief:', err && err.message);
+  }
+  if (!c.session.running) return;
+  const turn = c.turn;
+  setTimeout(async () => {
+    if (chiefs.get(terminalId) !== c || turn !== c.turn) return; // it already ended, or was started again
+    const up = await ipcRenderer.invoke(IPC.LEAD_RESUME_CHECK, { terminalId }).catch(() => true);
+    if (up || chiefs.get(terminalId) !== c || turn !== c.turn) return;
+    c.session = chiefLink.createSession();
+    c.turn += 1;
+    render(terminalId);
+    notify.info('The Chief\'s last conversation could not be resumed. Press Start Chief to begin a new one.');
+  }, RESUME_CHECK_MS);
 }
 
 /** One Chief per connected server that holds this project's workspaces (T12). */
@@ -355,14 +392,16 @@ async function setMode(terminalId, mode) {
   render(terminalId);
 }
 
-async function start(terminalId) {
+/** Start the Chief; `resume`: the conversation it had at the last quit, in the background. */
+async function start(terminalId, { resume = false } = {}) {
   const c = chiefs.get(terminalId);
   if (!c || c.session.running || c.starting) return;
   const btn = c.els.overlay.querySelector('.chief-start');
   btn.disabled = true;
   c.starting = true; // the menu and the Start button come here too, past the disabled button
   try {
-    const res = await ipcRenderer.invoke(IPC.LEAD_START, { projectPath: c.projectPath, terminalId });
+    const res = await ipcRenderer.invoke(IPC.LEAD_START, { projectPath: c.projectPath, terminalId, ...(resume ? { resume } : {}) });
+    if (res && res.nothingToResume) return;
     if (!res || !res.ok) {
       notify.error(`Chief could not start: ${(res && res.error) || 'unknown error'}`);
       return;
@@ -371,7 +410,7 @@ async function start(terminalId) {
     c.session = chiefLink.started();
     c.turn += 1;
     render(terminalId);
-    manager.setActiveTerminal(terminalId);
+    if (!resume) manager.setActiveTerminal(terminalId); // a restore takes no focus
     manager.sendCommand(res.command, terminalId);
   } finally {
     btn.disabled = false;

@@ -20,6 +20,7 @@ const { IPC } = require('../shared/ipcChannels');
 const { createLeadHost } = require('./leadHost');
 const transcript = require('../shared/leadTranscript');
 const { LINK, linkFrom } = require('../shared/chiefLink');
+const { STATUS } = require('../shared/leadRules');
 const ptyManager = require('./ptyManager');
 const sessionRestore = require('./sessionRestore');
 const claudeSessionsManager = require('./claudeSessionsManager');
@@ -29,6 +30,8 @@ const { isServerTerminalId, splitDesktopTerminalId, desktopTerminalId } = requir
 
 const SCREEN_TIMEOUT_MS = 3000;
 const OPEN_TERMINAL_TIMEOUT_MS = 15000;
+const SHELL_READY_MAX_MS = 6000; // a new Chief terminal's shell, before the resume is typed (as in leadHost)
+const SHELL_POLL_MS = 100;
 const MACHINE = 'desktop';
 
 let mainWindow = null;
@@ -180,6 +183,16 @@ const adapter = {
   onWorkStarted: (how) => analytics.track('chief_work_started', { how })
 };
 
+/**
+ * A new terminal's shell is at its prompt (it turns bracketed paste on), or
+ * the time is up. Typed earlier, the programs a shell profile runs would read
+ * as the Chief starting and exiting.
+ */
+async function shellReady(terminalId) {
+  const until = Date.now() + SHELL_READY_MAX_MS;
+  while (!ptyManager.pasteMode(terminalId) && Date.now() < until) await new Promise((r) => setTimeout(r, SHELL_POLL_MS));
+}
+
 // ─── server Chiefs (T12) ───────────────────────────────────
 
 function server() {
@@ -257,7 +270,7 @@ function getHost() {
 }
 
 function setupIPC(ipcMain) {
-  ipcMain.handle(IPC.LEAD_START, async (event, { projectPath, terminalId } = {}) => {
+  ipcMain.handle(IPC.LEAD_START, async (event, { projectPath, terminalId, resume = false } = {}) => {
     if (isServerTerminalId(terminalId)) {
       const route = serverRoute(terminalId);
       if (!route) return { ok: false, error: 'That server is not connected.' };
@@ -273,14 +286,31 @@ function setupIPC(ipcMain) {
     if (!terminalId || !ptyManager.isLeadTerminal(terminalId) || ptyManager.leadTerminalOf(projectPath) !== terminalId) {
       return { ok: false, error: 'Not this project\'s Chief terminal' };
     }
+    // `resume`: Frame bringing back the Chief that ran at the last quit. No
+    // saved one is the ordinary case, not an error.
+    const saved = resume ? sessionRestore.savedChief(projectPath) : null;
+    if (resume && !saved) return { ok: false, nothingToResume: true };
     try {
-      const res = await host.startChief({ chiefId: terminalId, projectPath });
-      analytics.track('chief_started', { machine: 'local', mode: res.mode });
+      if (saved) await shellReady(terminalId);
+      const res = await host.startChief({ chiefId: terminalId, projectPath, resumeSessionId: saved ? saved.sessionId : null });
+      sessionRestore.chiefStarted(terminalId, projectPath, saved);
+      // Counts the user's starts; a relaunch is not one.
+      if (!saved) analytics.track('chief_started', { machine: 'local', mode: res.mode });
       return { ok: true, command: res.command, mode: res.mode };
     } catch (e) {
       logger.error('lead', `startChief failed: ${e.message}`);
       return { ok: false, error: e.message };
     }
+  });
+
+  // Did the resumed Chief come up? One that exits at once is gone before the
+  // foreground poll sees it, so look now. Back at the shell: it is not running.
+  ipcMain.handle(IPC.LEAD_RESUME_CHECK, (event, { terminalId } = {}) => {
+    const s = ptyManager.agentStatus(terminalId);
+    if (s.status !== STATUS.READY || s.agent) return true;
+    if (host) host.stopChief(terminalId, { reason: 'The Chief could not be resumed.' });
+    sessionRestore.chiefStopped(terminalId);
+    return false;
   });
 
   ipcMain.on(IPC.LEAD_STOP, (event, { terminalId } = {}) => {

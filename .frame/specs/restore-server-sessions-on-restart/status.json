@@ -1,0 +1,21 @@
+{
+  "slug": "restore-server-sessions-on-restart",
+  "title": "Restore server sessions on restart",
+  "phase": "done",
+  "generated_task_ids": [
+    "task-spec-restore-server-sessions-on-restart-T01",
+    "task-spec-restore-server-sessions-on-restart-T02",
+    "task-spec-restore-server-sessions-on-restart-T03",
+    "task-spec-restore-server-sessions-on-restart-T04",
+    "task-spec-restore-server-sessions-on-restart-T05",
+    "task-spec-restore-server-sessions-on-restart-T06",
+    "task-spec-restore-server-sessions-on-restart-T07",
+    "task-spec-restore-server-sessions-on-restart-T08"
+  ],
+  "ai_tool": "claude-code",
+  "flow_mode": "full-auto",
+  "implement_mode": "autonomous",
+  "created_at": "2026-12-24T14:35:11Z",
+  "updated_at": "2026-12-24T14:53:54.470Z",
+  "last_phase_at": "2026-12-24T14:53:54.470Z"
+}

@@ -18,7 +18,10 @@
  *          terminal.process { terminalId, processName, shellName, commandLine }
  *          terminal.destroyed { terminalId, exitCode }
  * The PTYs live as long as the server process: a desktop disconnecting
- * changes nothing here.
+ * changes nothing here. After a restart src/server/restore.js reopens the
+ * terminals that had a Claude Code or Codex session, through
+ * `restoreTerminal`; what kind each was is kept with its session
+ * (sessionRestore's `place`).
  */
 
 const { IPC } = require('../shared/ipcChannels');
@@ -87,6 +90,8 @@ const toLocalId = (id) => {
  */
 function setup({ shim, registerMethods, broadcast, sweep = sweepSessions }) {
   const ptyManager = require('../main/ptyManager');
+  const sessionRestore = require('../main/sessionRestore');
+  const { HOME_KEY } = require('../main/sessionRestoreStore');
   ptyManager.init(shim.fakeWindow);
   const meta = new Map(); // srv id → { projectPath, workspaceId, cwd, createdAt, mirror, process }
 
@@ -153,6 +158,10 @@ function setup({ shim, registerMethods, broadcast, sweep = sweepSessions }) {
     const mirror = createMirror({ cols, rows });
     meta.set(terminalId, { projectPath, workspaceId, lead: isLead, home: home === true, homeFor: home === true && typeof homeFor === 'string' ? homeFor : null, homeWorkspace: home === true && typeof homeWorkspace === 'string' ? homeWorkspace : null, ...(queue ? { queue: true, name: name || null } : {}), cwd: (ptyManager.getTerminalInfo(localId) || {}).cwd || cwd, createdAt: Date.now(), mirror, process: null });
     if (cols !== 80 || rows !== 24) ptyManager.resizeTerminal(localId, cols, rows);
+    // What it takes to open it as the same kind after a restart.
+    const m = meta.get(terminalId);
+    if (m.home) sessionRestore.setPlace(localId, { key: HOME_KEY, place: { terminalId, home: true, homeFor: m.homeFor, homeWorkspace: m.homeWorkspace } });
+    else if (m.queue) sessionRestore.setPlace(localId, { place: { terminalId, queue: true, name: m.name } });
     return { terminalId, cols, rows };
   }
 
@@ -215,7 +224,10 @@ function setup({ shim, registerMethods, broadcast, sweep = sweepSessions }) {
     // it. With several desktops, the last one to say wins.
     'terminals.label': async ({ terminalId, name = null } = {}) => {
       const m = meta.get(terminalId);
-      if (m) m.label = cleanLabel(name);
+      if (m) {
+        m.label = cleanLabel(name);
+        sessionRestore.setName(toLocalId(terminalId), m.label);
+      }
       return null;
     }
   });
@@ -240,6 +252,29 @@ function setup({ shim, registerMethods, broadcast, sweep = sweepSessions }) {
     createQueueTerminal({ projectPath, workspaceId = 'main', cwd, name = null }) {
       const where = typeof workspaceId === 'string' && workspaceId ? workspaceId : 'main';
       return create({ projectPath, workspaceId: where, cwd }, { queue: true, name }).terminalId;
+    },
+    /**
+     * Open the terminal a saved session ran in again, after a restart
+     * (restore-server-sessions-on-restart); `lead` for the project's Chief.
+     */
+    restoreTerminal({ projectPath = null, workspaceId = 'main', cwd = null, name = null, place = null, lead = false }) {
+      const p = place || {};
+      const { terminalId } = create(
+        { projectPath, workspaceId, cwd, lead, home: !!p.home, homeFor: p.homeFor, homeWorkspace: p.homeWorkspace },
+        { queue: !!p.queue, name: p.name || null }
+      );
+      meta.get(terminalId).label = cleanLabel(name);
+      return terminalId;
+    },
+    /** Every live terminal as the session probe wants it. */
+    probeList() {
+      const out = [];
+      for (const [terminalId, m] of meta) {
+        const localId = toLocalId(terminalId);
+        const shellPid = ptyManager.getShellPid(localId);
+        if (shellPid) out.push({ terminalId: localId, shellPid, cwd: m.cwd, known: sessionRestore.sessionOf(localId) });
+      }
+      return out;
     },
     /**
      * Close every terminal of one workspace of a project — its agents and

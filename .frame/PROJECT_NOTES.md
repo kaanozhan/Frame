@@ -4749,3 +4749,27 @@ Context: the user asked for the project's Chief tabs to stay, pinned first, in e
 - Frame Server sends nothing, so work and workspaces a server Chief starts there are not counted. Starting it and answering its cards from the desktop are.
 - `server_connected` counts a server's first connection per launch. Links reconnect on their own after a drop, and counting those would measure network quality.
 - `workspace_created` has no `queue` origin: queue items run in plain worktrees, not workspaces.
+
+### [2026-12-24] The Chief is resumed on relaunch (reverses lead-agent D11)
+
+Context: after quitting and reopening Frame, ordinary AI sessions came back but the Chief's conversation was lost and its terminal showed Start Chief. The user wants the Chief to come back like the other agents: same conversation, resumed on the project's first open after a launch.
+
+- lead-agent D11 kept Chief terminals out of sessionRestore "so restore never duplicates them". That reason still holds, so the reversal keeps its guarantee: the Chief is saved apart from the ordinary sessions (`chief` in the project's record in `~/.frame/session-restore.json`), is never planned as an ordinary terminal, and the one-Chief-per-project check in `ptyManager.createTerminal` is unchanged.
+- It is resumed through Start Chief's own launch (`LEAD_START` with `resume` → `leadHost.startChief({ resumeSessionId })`), with a fresh config and token. A plain `claude --resume` would have none of the Chief's tools.
+- Only a session Frame launched as the Chief is saved; a plain `claude` typed in that terminal is not. `/clear` moves the record to the new session.
+- Frame hands out terminal ids from `term-1` again on every launch, so an id in the resumed conversation can name another agent. A resumed Chief's `terminal_*` tools are refused until it calls `terminals_list`.
+- A failed resume exits in about 1 s, faster than the 2.5 s foreground poll sees it. Frame therefore looks 8 s after a resume (`LEAD_RESUME_CHECK`) and brings the Start overlay back.
+- The resume waits for the shell's prompt: programs run by a shell profile would otherwise read as the Chief starting and exiting, which cancels its token.
+- A project where only the Chief was running now also counts as the one to reopen on launch. A resume takes no focus and is not counted as `chief_started`.
+- Server Chiefs are untouched: they keep running on their server.
+- Checked against Claude Code 2.1.358 (resume keeps the session id and connects the tools; `/clear` reports from the same process) and in the real app on a temporary home with a stand-in `claude`.
+
+### [2026-12-24] Frame Server brings its sessions and Chiefs back after a restart
+
+Context: the user wants a server's Claude Code and Codex sessions and its Chiefs to come back by themselves after an update, a reboot or a crash, with no desktop connected. This supersedes "Server Chiefs are untouched" in the entry above. Spec: `restore-server-sessions-on-restart`.
+
+- The server restores, not the desktop: it is meant to work around the clock. All terminals are opened before the first desktop is served, so a desktop adopts them and never starts a second Chief.
+- It reuses the desktop's session record in the server's own home. The SessionStart hook is often missing there (a clone may not carry the Claude settings; Frame Server does not write to the user's `CODEX_HOME`), so the server also reads `~/.claude/sessions/<pid>.json` and Codex rollout headers.
+- Restoring only resumes. No prompt, no answer, no queue start, and no notes to the Chief about agents coming back.
+- Three unclean ends within an hour stop the automatic resume; the commands are then typed but not run. An out-of-memory loop caused by the agents themselves must not repeat forever.
+- Checked with Claude Code 2.1.358 and Codex 0.166.0 against a real server process on macOS, with a clean stop and a SIGKILL. After an interrupted turn Codex shows "Working" on resume but sends no request. Not checked: systemd, a real reboot, Linux.

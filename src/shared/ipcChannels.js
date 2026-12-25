@@ -226,7 +226,8 @@ const IPC = {
   ORCH_RESUME_WORKER: 'orch-resume-worker',          // renderer → main: relaunch a recovered worker's lane in its existing worktree
 
   // Chief (lead-agent spec) — one per project per machine
-  LEAD_START: 'lead-start',                          // renderer → main (invoke): { projectPath, terminalId } → { command, mode } — register the Chief, get its launch command
+  LEAD_START: 'lead-start',                          // renderer → main (invoke): { projectPath, terminalId, resume? } → { command, mode } — register the Chief, get its launch command; `resume`: the one that ran at the last quit, or { nothingToResume }
+  LEAD_RESUME_CHECK: 'lead-resume-check',            // renderer → main (invoke): { terminalId } → boolean — a resumed Chief is running; false: it failed and was unregistered
   LEAD_STOP: 'lead-stop',                            // renderer → main: { terminalId } — the Chief session ended
   LEAD_MODE_GET: 'lead-mode-get',                    // renderer → main (invoke): { projectPath } → 'user-guided' | 'full-auto'
   LEAD_MODE_SET: 'lead-mode-set',                    // renderer → main (invoke): { projectPath, mode } → the stored mode

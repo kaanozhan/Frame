@@ -1,0 +1,10 @@
+# Tasks — Restore server sessions on restart
+
+- T01 · Extend `src/main/sessionRestoreStore.js` and `src/main/sessionRestore.js` for a server (own base folder and caps, a session's `place`, claims that wait for their resume, observed reports that never overrule a hook report of the same process, dropping a claim, a delay before an ended session leaves the file) with cases in `test/sessionRestoreStore.test.js`; the desktop's calls and file stay as they are
+- T02 · Add `src/server/sessionProbe.js`: from one `ps` table, name the Claude session (its pid file) or the Codex session (rollout header by folder and start time, only when unambiguous) in each terminal's foreground, with `test/sessionProbe.test.js`
+- T03 · Add the pure `src/server/restoreRules.js` (crash counting per hour and version, resume commands, which saved session may come back) with `test/serverRestoreRules.test.js`
+- T04 · Add `holdNotes`, `trackQueueTerminal` and `queueTerminalLost` to `src/main/leadHost.js` and `rebindTerminals` to `src/shared/queueRules.js`, with cases in `test/leadHost.test.js` and `test/queueRules.test.js`
+- T05 · Add `src/server/restore.js` and its hooks in `src/server/terminals.js` and `src/server/lead.js`: open every terminal at once, resume one by one with Chiefs first, leave a usable terminal on failure, refuse Start Chief meanwhile, re-tie queue items, hold after repeated crashes, with `test/serverRestore.test.js`
+- T06 · Wire the restore into `src/server/index.js` (open in the listen tick, mark a clean stop, `restoresSessions` in `server.info`) with `test/serverRestoreProcess.test.js` driving a real frame-server process through a clean stop, a kill, repeated kills and a client that connects at once
+- T07 · Say in the update dialog what comes back when the server can restore (`src/main/serverLink.js`, `src/renderer/serverConnect.js`, `src/renderer/serverConnectModel.js`), with cases in `test/serverConnectModel.test.js`
+- T08 · Document the restore in `src/server/README.md` and check it with the real Claude Code and Codex CLIs in an isolated home

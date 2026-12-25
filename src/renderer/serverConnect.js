@@ -353,7 +353,7 @@ function renderModal() {
   consentEl.hidden = !shownConsent;
   if (shownConsent) {
     const agents = shownConsent.agents;
-    $('#sc-consent-text').textContent = model.consentText({ kind: shownConsent.kind, agents, host: s.host });
+    $('#sc-consent-text').textContent = model.consentText({ kind: shownConsent.kind, agents, host: s.host, restores: shownConsent.restores });
     const list = $('#sc-agents');
     list.replaceChildren(...(agents || []).map((a) => el('li', null, `${a.agent} in ${a.workspace || a.workspaceId}`)));
     list.hidden = !agents || !agents.length;
@@ -580,7 +580,7 @@ async function runAction(kind, confirmAgents = false) {
   }
   const host = statusOf(key).host;
   if (res && res.needsConsent) {
-    consent = { key, kind, agents: res.agents };
+    consent = { key, kind, agents: res.agents, restores: !!res.restores };
     if (isOpen()) renderModal();
     return;
   }
