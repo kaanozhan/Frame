@@ -12,7 +12,7 @@
     "start": "npm run build && electron .",
     "test": "FRAME_STRUCTURE=on FRAME_ACTIVITY_HOME=.frame/runtime/test-activity CODEX_HOME=.frame/runtime/test-codex-home node --test test/*.test.js",
     "predev": "node scripts/name-dev-electron.js",
-    "dev": "npm run watch & electron .",
+    "dev": "node scripts/dev.js",
     "structure": "node scripts/update-structure.js",
     "structure:changed": "node scripts/update-structure.js --changed",
     "find-module": "node scripts/find-module.js",
