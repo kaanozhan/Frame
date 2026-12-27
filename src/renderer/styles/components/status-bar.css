@@ -497,6 +497,10 @@
   padding: 0;
 }
 
+#status-bar .usage-status:not([hidden]) ~ .usage-item {
+  display: none;
+}
+
 #status-bar .claude-usage-bars:hover {
   background: transparent;
   border-color: transparent;

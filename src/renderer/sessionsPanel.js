@@ -32,7 +32,7 @@ const { escapeHtml } = require('./htmlUtils');
 const TOOLS = {
   claude: {
     channel: IPC.LOAD_CLAUDE_SESSIONS,
-    footer: 'Claude Code sessions will appear here',
+    hint: 'Run claude in this project’s terminal to start a session.',
     reasons: {
       'no-claude-dir': 'Claude Code has no session history on this machine yet',
       'no-project-sessions': 'No Claude Code sessions recorded for this project yet',
@@ -41,7 +41,7 @@ const TOOLS = {
   },
   codex: {
     channel: IPC.LOAD_CODEX_SESSIONS,
-    footer: 'Codex sessions will appear here',
+    hint: 'Run codex in this project’s terminal to start a session.',
     reasons: {
       'no-codex-dir': 'Codex has no session history on this machine yet',
       'no-project-sessions': 'No Codex sessions recorded for this project yet',
@@ -203,7 +203,8 @@ function renderSessions() {
     const message = reason === 'load-failed'
       ? 'Failed to load sessions'
       : (TOOLS[activeTool].reasons[reason] || 'No sessions found for this project');
-    renderSessionsEmpty(message);
+    const noHistory = ['no-project-sessions', 'no-claude-dir', 'no-codex-dir'].includes(reason);
+    renderSessionsEmpty(message, noHistory ? TOOLS[activeTool].hint : '');
     return;
   }
 
@@ -250,7 +251,7 @@ function renderSessionItem(session) {
 /**
  * Render sessions empty state
  */
-function renderSessionsEmpty(message) {
+function renderSessionsEmpty(message, hint = '') {
   if (!contentElement) return;
 
   const countEl = document.getElementById('sessions-count');
@@ -264,7 +265,7 @@ function renderSessionsEmpty(message) {
         </svg>
       </div>
       <p>${escapeHtml(message)}</p>
-      <span>${escapeHtml(TOOLS[activeTool].footer)}</span>
+      ${hint ? `<span>${escapeHtml(hint)}</span>` : ''}
     </div>
   `;
 }
