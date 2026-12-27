@@ -88,7 +88,7 @@ function init() {
     usage.addEventListener('click', () => {
       ipcRenderer.send(IPC.REFRESH_CLAUDE_USAGE);
     });
-    tooltip.attach(usage, 'Click to refresh');
+    tooltip.attach(usage, 'Refresh Claude usage');
   }
 
   ipcRenderer.on(IPC.CLAUDE_USAGE_DATA, (event, data) => updateUsage(data));
@@ -571,14 +571,14 @@ function updateUsage(data) {
 
   const sessionItem = container.querySelector('.usage-item.session');
   const weeklyItem = container.querySelector('.usage-item.weekly');
+  const status = container.querySelector('.usage-status');
 
   container.style.display = '';
+  status.hidden = !data.error;
 
   if (data.error) {
-    // Show the error state with the reason from main (e.g. "sign in via the
-    // claude CLI") so the user knows what's degraded and why.
-    updateItem(sessionItem, 0, 'N/A', '');
-    updateItem(weeklyItem, 0, 'N/A', '');
+    const needsSignIn = data.reason === 'no-credentials' || data.reason === 'no-token';
+    status.textContent = needsSignIn ? 'Sign in to Claude Code' : 'Claude usage unavailable';
     container.title = `${data.error}\nClick to refresh`;
     return;
   }

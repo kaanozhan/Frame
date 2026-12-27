@@ -175,7 +175,7 @@ function setFilter(filter) {
 /**
  * Get filtered tasks
  */
-function getFilteredTasks() {
+function getFilteredTasks(filter = currentFilter) {
   if (!tasksData || !tasksData.tasks) return [];
 
   const allTasks = Array.isArray(tasksData.tasks)
@@ -186,7 +186,7 @@ function getFilteredTasks() {
         ...(tasksData.tasks.completed || []).map(t => ({ ...t, status: 'completed' }))
       ];
 
-  if (currentFilter === 'all') return allTasks;
+  if (filter === 'all') return allTasks;
 
   const statusMap = {
     pending: 'pending',
@@ -194,7 +194,7 @@ function getFilteredTasks() {
     completed: 'completed'
   };
 
-  return allTasks.filter(t => t.status === statusMap[currentFilter]);
+  return allTasks.filter(t => t.status === statusMap[filter]);
 }
 
 /**
@@ -206,6 +206,7 @@ function render() {
   const tasks = getFilteredTasks();
 
   if (tasks.length === 0) {
+    const filtered = getFilteredTasks('all').length > 0;
     contentElement.innerHTML = `
       <div class="tasks-empty">
         <div class="tasks-empty-icon">
@@ -214,10 +215,18 @@ function render() {
             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
           </svg>
         </div>
-        <p>No tasks found</p>
-        <span>Tasks will appear here when added</span>
+        <p>${filtered ? 'No tasks match the active filter.' : 'No tasks yet'}</p>
+        <span>${filtered ? 'Choose All to see every task.' : 'Tasks are the small units of work Frame tracks between sessions.'}</span>
       </div>
     `;
+    if (!filtered) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-primary';
+      button.textContent = '+ New Task';
+      button.addEventListener('click', showAddTaskModal);
+      contentElement.querySelector('.tasks-empty').appendChild(button);
+    }
     return;
   }
 

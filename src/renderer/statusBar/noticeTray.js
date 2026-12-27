@@ -92,7 +92,7 @@ function init(opts) {
 
   // The tooltip is fixed text; the state lives in the aria-label and in the
   // count beside the glyph.
-  tooltip.attach(buttonEl, 'Notices');
+  tooltip.attach(buttonEl, 'Notices — errors and warnings from this session');
   buttonEl.addEventListener('click', toggle);
   clearEl.addEventListener('click', () => {
     list = model.clear();

@@ -754,6 +754,10 @@
   text-align: center;
 }
 
+.tasks-empty .btn {
+  margin-top: var(--space-md);
+}
+
 .tasks-empty-icon {
   color: var(--text-muted);
   margin-bottom: var(--space-md);
